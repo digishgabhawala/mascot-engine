@@ -1,0 +1,45 @@
+import * as THREE from 'three';
+import { applyPose, createRig, defineCharacter, surface, type Character, type HandShape, type Side } from '../../engine/kit.ts';
+import { mirrored } from '../../shapes/index.ts';
+import { buildBody } from './body.ts';
+import { DEV_FACES } from './dev-faces.ts';
+import { DEV_POSES } from './dev-poses.ts';
+import { Face } from './face.ts';
+import { buildGlasses } from './glasses.ts';
+import { buildHair } from './hair.ts';
+import { GRIP, handShape } from './hands.ts';
+import { buildHead } from './head.ts';
+import { H, HEAD_SCALE, PLAN, PALETTE } from './size.ts';
+
+function create(): Character {
+  const { root, joints } = createRig(PLAN);
+  const { limbs } = buildBody(joints);
+  const head = buildHead(), face = new Face(head.mesh), hair = buildHair();
+  const top = new THREE.Group();
+  top.scale.set(...HEAD_SCALE);
+  top.add(head.mesh, ...head.ears, face.root, buildGlasses(), hair.root);
+  joints.head.add(top);
+
+  const skin = surface({ color: PALETTE.skin, shade: PALETTE.skinShade, region: 'skin', edge: 'heavy', crease: 'fine', inside: 0.25, shadowAt: 0.12 });
+  const hands: Record<Side, THREE.Mesh> = { L: new THREE.Mesh(undefined, skin), R: new THREE.Mesh(undefined, skin) };
+  const grips: Record<Side, THREE.Object3D> = { L: new THREE.Group(), R: new THREE.Group() };
+  for (const side of ['L', 'R'] as const) {
+    joints[`wrist${side}`].add(hands[side], grips[side]);
+    grips[side].position.set(GRIP[0] * H * (side === 'L' ? 1 : -1), GRIP[1] * H, GRIP[2] * H);
+    grips[side].rotation.x = Math.PI / 2;
+  }
+  const right = new Map<HandShape, THREE.BufferGeometry>();
+  return {
+    id: 'dev', root, joints, grips,
+    setPose(pose) { applyPose(joints, pose); limbs.forEach((l) => l.update()); },
+    setFace: (state) => face.set(state),
+    setView: (view) => { face.look(view); hair.look(view.head); },
+    setHand(side, shape) {
+      const left = handShape(shape);
+      if (side === 'R' && !right.has(shape)) right.set(shape, mirrored(left));
+      hands[side].geometry = side === 'L' ? left : right.get(shape)!;
+    },
+  };
+}
+
+export default defineCharacter({ id: 'dev', create, poses: DEV_POSES, faces: DEV_FACES });
