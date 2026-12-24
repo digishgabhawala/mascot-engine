@@ -1,7 +1,7 @@
 {
   "mascot": "dev",
   "pose": "pointUp",
-  "face": "neutral",
-  "camera": {"framing": "all"},
-  "size": [1024, 1024]
+  "face": "smile",
+  "camera": {"pitch": 8, "framing": "all"},
+  "size": [1080, 1080]
 }

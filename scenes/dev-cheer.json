@@ -1,0 +1,7 @@
+{
+  "mascot": "dev",
+  "pose": "cheer",
+  "face": "laugh",
+  "camera": {"pitch": 6, "framing": "all"},
+  "size": [1080, 1080]
+}

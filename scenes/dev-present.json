@@ -1,0 +1,7 @@
+{
+  "mascot": "dev",
+  "pose": "present",
+  "face": "smile",
+  "camera": {"angle": -20, "pitch": 8, "framing": "all"},
+  "size": [1080, 1080]
+}

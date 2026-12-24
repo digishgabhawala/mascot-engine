@@ -1,8 +1,7 @@
 {
   "mascot": "dev",
   "pose": "point",
-  "face": "sceptical",
-  "headTurn": 28,
-  "camera": {"angle": 68, "framing": "all"},
-  "size": [1024, 1024]
+  "face": "smile",
+  "camera": {"angle": -35, "pitch": 8, "framing": "all"},
+  "size": [1080, 1080]
 }

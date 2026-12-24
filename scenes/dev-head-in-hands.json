@@ -1,0 +1,8 @@
+{
+  "mascot": "dev",
+  "pose": "headInHands",
+  "face": "tired",
+  "props": [{"id": "dev-chair", "position": [0, 0, -0.05]}, {"id": "dev-desk", "position": [0, 0, 0.55]}],
+  "camera": {"angle": 25, "pitch": 10, "framing": "all"},
+  "size": [1080, 1080]
+}
