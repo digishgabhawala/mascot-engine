@@ -9,7 +9,7 @@ export const DEV_POSES: Record<string, Pose> = {
     feet: { R: { at: [-0.070, 0], out: 24 }, L: { at: [0.140, 0.060], out: 34 } },
     hands: {
       R: { at: [-0.105, -0.470, 0.060], elbow: [-0.7, 0, -1], fingers: [0.20, -1, 0.25], palm: [0.8, 0, -1] },
-      L: { from: 'floor', at: [0.180, 0.668, 0.062], elbow: [1, 0, -0.7], fingers: [-0.22, -1, -0.36], palm: [-1, 0, -0.35] },
+      L: { from: 'floor', at: [0.178, 0.695, 0.062], elbow: [1, 0, -0.35], fingers: [-0.34, -1, -0.30], palm: [-1, 0, -0.35] },
     },
   }),
   /** Leaning into it, chest open to the viewer, his left arm out and ahead with the elbow soft. */
