@@ -1,7 +1,7 @@
 {
   "mascot": "dev",
   "pose": "typing",
-  "face": "smile",
+  "face": {"name": "smile", "gaze": [-0.002, -0.004]},
   "props": [
     {"id": "chair", "options": {"seat": 0.31, "color": "slate"}, "position": [0, 0, -0.03]},
     {"id": "desk", "options": {"height": 0.61, "width": 1.1}, "position": [0, 0, 0.54]},

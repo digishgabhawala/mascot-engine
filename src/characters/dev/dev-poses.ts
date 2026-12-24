@@ -49,7 +49,7 @@ export const DEV_POSES: Record<string, Pose> = {
   }),
   /** At a desk with its top at 0.61 m, seat at 0.31 m. */
   typing: pose({
-    hips: [6, 0, 0], spine: [10, 4, 1], chest: [8, 6, 2], head: [6, 10, -4], height: 0.390, shift: [0, -0.020],
+    hips: [6, 0, 0], spine: [10, 4, 1], chest: [8, 6, 2], head: [14, 8, -5], height: 0.390, shift: [0, -0.020],
     feet: { L: { at: [0.135, 0.300], out: 18 }, R: { at: [-0.120, 0.180], out: 12, heel: 22 } },
     hands: {
       L: { from: 'floor', at: [0.115, 0.690, 0.375], elbow: [1, -0.6, -0.4], fingers: [-0.28, -0.22, 1], palm: [0.05, -1, -0.2] },
