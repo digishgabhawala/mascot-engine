@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import type { SceneInput } from '../src/engine/scene.ts';
-import { TILE, tilesToDraw } from '../src/engine/near.ts';
+import { Grid, TILE, tilesToDraw } from '../src/engine/near.ts';
 import { openEngine, type Engine } from '../tools/browser.ts';
 
 let engine: Engine;
@@ -8,9 +8,9 @@ beforeAll(async () => { engine = await openEngine('cpu'); });
 afterAll(async () => { await engine?.close(); });
 
 test('tiles further from a line than it reaches are left out, and near ones never', () => {
-  const across = 40, down = 30, reach = new Array<number>(across * down).fill(0), steps = [16, 8, 4, 2, 1, 1];
+  const across = 40, down = 30, grid = new Grid(across * TILE - 3, down * TILE), reach = new Array<number>(across * down).fill(0), steps = [16, 8, 4, 2, 1, 1];
   reach[10 * across + 12] = 13;
-  const passes = tilesToDraw(reach, across, down, steps);
+  const passes = tilesToDraw(grid, reach, steps);
   expect(passes).toHaveLength(steps.length + 1);
   expect(passes[0]).toEqual([[12, 13, 10]]);
   // Last pass: every tile with a pixel within 13 of a pixel of the tile with the line, and no other.
@@ -19,7 +19,7 @@ test('tiles further from a line than it reaches are left out, and near ones neve
     const far = Math.max(Math.abs(x - 12), Math.abs(y - 10)), gap = far ? (far - 1) * TILE + 1 : 0;
     expect(drawn.has(`${x},${y}`), `tile ${x},${y}`).toBe(gap <= 13);
   }
-  expect(tilesToDraw(new Array<number>(across * down).fill(0), across, down, steps).flat()).toEqual([]);
+  expect(tilesToDraw(grid, new Array<number>(across * down).fill(0), steps).flat()).toEqual([]);
 });
 
 // Every kind of line: heavy and fine, ink strokes, see-through parts, a close-up with very wide lines, an odd size.

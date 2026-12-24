@@ -13,7 +13,10 @@ export interface Film {
   stage: BuiltStage;
   /** Moves everything to picture `i` and returns the milliseconds it took. */
   move(i: number): number;
-  /** Draws the present picture, or picture `i`. The canvas belongs to the renderer and is used again for the next picture. */
+  /**
+   * Draws the present picture, or picture `i`. The canvas belongs to the renderer and is used again
+   * for the next picture. Goes fastest when nothing else is drawn in between.
+   */
   draw(i?: number): HTMLCanvasElement;
   close(): void;
 }
@@ -29,7 +32,7 @@ export function openFilm(input: unknown, { fps = 24, size }: { fps?: number; siz
   return {
     count, step: loop ? duration / count : duration / (count - 1), width: spec.size[0], height: spec.size[1], buildMs: performance.now() - start, stage,
     move(i) { const before = performance.now(); stage.setTime(i * this.step); return performance.now() - before; },
-    draw(i) { if (i !== undefined) this.move(i); engine.render(stage, quality); return engine.canvas; },
+    draw(i) { if (i !== undefined) this.move(i); engine.render(stage, quality, { film: true }); return engine.canvas; },
     close: () => stage.dispose(),
   };
 }

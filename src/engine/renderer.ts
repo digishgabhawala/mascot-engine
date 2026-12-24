@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import {
   AVERAGE_FRAG, EDGE_FRAG, EVEN_FRAG, FINISH_FRAG, MAX_HALF_WIDTH, SCREEN_VERT, SEED_FRAG, SHADOW_FRAG, SHADOW_VERT, SPREAD_FRAG,
 } from './shaders.ts';
-import { TILE, markFrag, tilesToDraw, type Run } from './near.ts';
+import { Changes, type Box } from './changes.ts';
+import { Grid, TILE, markFrag, tilesToDraw, type Run } from './near.ts';
 import { QUALITY, STYLE, type Quality } from './style.ts';
 import { Ink, Surface, frameUniforms, hexToRgb, type LineInfo } from './surface.ts';
 
@@ -36,6 +37,10 @@ export class MascotRenderer {
   private readonly screen: THREE.Mesh<THREE.BufferGeometry, THREE.RawShaderMaterial>;
   private readonly triangle = new THREE.BufferGeometry();
   private readonly tiles = new Tiles();
+  private readonly areas = new Tiles();
+  private readonly changes = new Changes();
+  /** What the canvas holds, when the next picture may build on it. */
+  private shown?: { stage: Stage; key: string; reach: number };
   private readonly screenScene = new THREE.Scene();
   private readonly screenCamera = new THREE.Camera();
   private readonly passes: Record<'edge' | 'even' | 'mark' | 'seed' | 'spread' | 'finish' | 'average', THREE.RawShaderMaterial>;
@@ -90,7 +95,11 @@ export class MascotRenderer {
     return String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
   }
 
-  render(stage: Stage, quality: Quality = 'normal'): void {
+  /**
+   * Draws the stage as it is now. With `film`, the picture builds on the last one if that showed the
+   * same stage: only what changed is drawn again. Returns false if nothing did.
+   */
+  render(stage: Stage, quality: Quality = 'normal', { film = false }: { film?: boolean } = {}): boolean {
     const { scene, camera, width, height } = stage;
     const ss = Math.max(1, Math.min(QUALITY[quality].scale, Math.floor(this.gl.capabilities.maxTextureSize / Math.max(width, height))));
     const shifts = shiftPattern(QUALITY[quality].shifts);
@@ -103,10 +112,21 @@ export class MascotRenderer {
     camera.updateProjectionMatrix();
     scene.updateMatrixWorld(true);
     camera.updateMatrixWorld(true);
+    this.aimLight();
+
+    const key = [quality, width, height, pxPerMetre, stage.background].join();
+    let changed: Box[] | undefined;
+    if (film) {
+      if (this.shown?.stage !== stage || this.shown.key !== key) this.changes.forget();
+      changed = this.changes.look(scene, camera, w, h)?.filter(([l, b, r, t]) => l < Math.min(r, w) && b < Math.min(t, h));
+      if (changed && !changed.length) return false;
+    }
+    const before = changed && !this.everywhere && this.shown;
+    delete this.shown;
 
     const { table, widest } = this.assignRows(scene);
-    const { surfaces, edges, seeds, sums, marks } = this.targetsFor(w, h, width, height);
-    this.aimLight();
+    const targets = this.targetsFor(w, h, width, height);
+    const { surfaces } = targets;
     this.drawShadowMap(scene, camera);
 
     const u = this.passes.edge.uniforms;
@@ -127,45 +147,105 @@ export class MascotRenderer {
     for (let s = 2 ** (Math.ceil(Math.log2(reach)) - 1); s >= 1; s /= 2) steps.push(s);
     steps.push(1);
 
+    if (this.canvas.width !== width || this.canvas.height !== height) this.gl.setSize(width, height, false);
+    let longest = this.layDown(stage, targets, shifts, steps, before && changed ? { boxes: changed, reach: before.reach } : undefined);
+    // A line got wider than any before, so it may show further out than was drawn: draw it all.
+    if (longest === undefined) longest = this.layDown(stage, targets, shifts, steps)!;
+    if (film) this.shown = { stage, key, reach: longest };
+    table.dispose();
+    return true;
+  }
+
+  /**
+   * All shifted drawings and their average. With `only`, just the tiles that can differ from the
+   * picture on the canvas. Returns how far the longest-reaching line goes, or nothing when that is
+   * further than `only.reach`, in which case the canvas is unchanged.
+   */
+  private layDown({ scene, camera }: Stage, { surfaces, edges, seeds, sums, marks }: NonNullable<MascotRenderer['targets']>, shifts: readonly [number, number][], steps: readonly number[], only?: { boxes: readonly Box[]; reach: number }): number | undefined {
+    const u = this.passes.edge.uniforms, { width: w, height: h } = surfaces, grid = new Grid(w, h);
+    const area = only && this.areaOf(grid, only.boxes, only.reach, steps, w, h);
+    const [ALL, EVEN, SHOWN] = area ? [0, 1, 2] : [];
+    let longest = only?.reach ?? 0;
+    const hidden = area ? this.hideOutside(scene, area.frame) : [];
+    surfaces.scissorTest = !!area;
+    if (area) surfaces.scissor.set(area.frame[0], area.frame[1], area.frame[2] - area.frame[0], area.frame[3] - area.frame[1]);
+
     this.gl.setClearColor(0x000000, 0);
     const straight = camera.projectionMatrix.clone();
-    shifts.forEach(([dx, dy], i) => {
-      camera.projectionMatrix.copy(straight);
-      camera.projectionMatrix.elements[8]! += (2 * dx) / w;
-      camera.projectionMatrix.elements[9]! += (2 * dy) / h;
-      this.gl.setRenderTarget(surfaces);
-      this.gl.clear();
-      this.gl.render(scene, camera);
-      this.runPass('edge', edges[0]!);
-      u.uEdge!.value = edges[0]!.texture;
-      this.runPass('even', edges[1]!);
-      u.uEdge!.value = edges[1]!.texture;
-      if (this.everywhere) this.tiles.fill(steps.length + 1);
-      else {
-        this.runPass('mark', marks);
-        this.tiles.set(tilesToDraw(this.readMarks(marks), marks.width, marks.height, steps), w, h);
-        seeds.forEach((t) => this.clearSeeds(t));
-      }
-      this.runPass('seed', seeds[0]!, 0);
-      let from = 0;
-      for (const [k, s] of steps.entries()) {
+    try {
+      for (const [i, [dx, dy]] of shifts.entries()) {
+        camera.projectionMatrix.copy(straight);
+        camera.projectionMatrix.elements[8]! += (2 * dx) / w;
+        camera.projectionMatrix.elements[9]! += (2 * dy) / h;
+        this.gl.setRenderTarget(surfaces);
+        this.gl.clear();
+        this.gl.render(scene, camera);
+        this.runPass('edge', edges[0]!, ALL, this.areas);
+        u.uEdge!.value = edges[0]!.texture;
+        this.runPass('even', edges[1]!, EVEN, this.areas);
+        u.uEdge!.value = edges[1]!.texture;
+        if (this.everywhere) this.tiles.fill(steps.length + 1);
+        else {
+          this.runPass('mark', marks);
+          const far = this.readMarks(marks);
+          if (area) for (let t = 0; t < far.length; t++) if (!area.even[t]) far[t] = 0; // left over from another picture
+          for (let t = 0; t < far.length; t++) if (far[t]! > longest) longest = far[t]!;
+          if (only && longest > only.reach) return undefined;
+          this.tiles.set(tilesToDraw(grid, far, steps, area?.away), w, h);
+          seeds.forEach((t) => this.clearSeeds(t));
+        }
+        this.runPass('seed', seeds[0]!, 0);
+        let from = 0;
+        for (const [k, s] of steps.entries()) {
+          u.uSeeds!.value = seeds[from]!.texture;
+          u.uStep!.value = s;
+          this.runPass('spread', seeds[1 - from]!, k + 1);
+          from = 1 - from;
+        }
         u.uSeeds!.value = seeds[from]!.texture;
-        u.uStep!.value = s;
-        this.runPass('spread', seeds[1 - from]!, k + 1);
-        from = 1 - from;
+        u.uSum!.value = sums[i % 2]!.texture;
+        u.uCount!.value = i;
+        this.runPass('finish', sums[1 - (i % 2)]!, SHOWN, this.areas);
       }
-      u.uSeeds!.value = seeds[from]!.texture;
-      u.uSum!.value = sums[i % 2]!.texture;
-      u.uCount!.value = i;
-      this.runPass('finish', sums[1 - (i % 2)]!);
-    });
-    camera.projectionMatrix.copy(straight);
-
-    if (this.canvas.width !== width || this.canvas.height !== height) this.gl.setSize(width, height, false);
+    } finally {
+      camera.projectionMatrix.copy(straight);
+      hidden.forEach((n) => n.layers.enable(0));
+    }
     u.uSum!.value = sums[shifts.length % 2]!.texture;
     u.uCount!.value = shifts.length;
-    this.runPass('average', null);
-    table.dispose();
+    this.runPass('average', null, SHOWN, this.areas);
+    return longest;
+  }
+
+  /**
+   * What must be drawn when only `boxes` changed. A change shows as far away as a line starting near
+   * it reaches; to draw that, the lines around must be known, and for those the surfaces around them.
+   */
+  private areaOf(grid: Grid, boxes: readonly Box[], reach: number, steps: readonly number[], w: number, h: number) {
+    const touched = new Uint8Array(grid.size);
+    for (const [l, b, r, t] of boxes) {
+      for (let y = Math.floor(b / TILE); y * TILE < t; y++) touched.fill(1, y * grid.across + Math.floor(l / TILE), y * grid.across + Math.min(grid.across, Math.ceil(r / TILE)));
+    }
+    // Widths are evened out over up to 24 pixels, and an edge looks two pixels around itself. One more tile, as a pixel of the finished picture can lie across two tiles.
+    const EVENED = 24, shown = grid.within(touched, reach + EVENED + 2 + TILE);
+    const even = grid.within(shown, steps.reduce((a, b) => a + b, 0)), all = grid.within(even, EVENED + 2);
+    const runs = [all, even, shown].map((on) => grid.runs(on));
+    this.areas.set(runs, w, h);
+    const frame: Box = [
+      Math.min(...runs[0]!.map(([x]) => x)) * TILE, Math.min(...runs[0]!.map(([, , y]) => y)) * TILE,
+      Math.min(w, Math.max(...runs[0]!.map(([, x]) => x)) * TILE), Math.min(h, (Math.max(...runs[0]!.map(([, , y]) => y)) + 1) * TILE),
+    ];
+    return { even, away: grid.distances(shown), frame };
+  }
+
+  /** Takes parts that lie outside `frame` out of the drawing, and returns them. */
+  private hideOutside(scene: THREE.Scene, [l, b, r, t]: Box): THREE.Object3D[] {
+    const hidden: THREE.Object3D[] = [];
+    scene.traverseVisible((n) => {
+      const box = this.changes.boxOf(n);
+      if (box && (box[2] <= l || box[0] >= r || box[3] <= b || box[1] >= t || box[2] <= box[0])) { n.layers.disable(0); hidden.push(n); }
+    });
+    return hidden;
   }
 
   /** Raw pixels, top row first. Waits for the picture to be finished. */
@@ -183,13 +263,14 @@ export class MascotRenderer {
   dispose(): void {
     this.dropTargets();
     this.tiles.dispose();
+    this.areas.dispose();
     this.shadowTarget?.dispose();
     this.gl.dispose();
   }
 
-  /** Draws one step over the whole picture, or over list `where` of the tiles. */
-  private runPass(name: keyof MascotRenderer['passes'], target: THREE.WebGLRenderTarget | null, where?: number): void {
-    this.screen.geometry = where === undefined ? this.triangle : this.tiles.list(where);
+  /** Draws one step over the whole picture, or over one list of tiles. */
+  private runPass(name: keyof MascotRenderer['passes'], target: THREE.WebGLRenderTarget | null, list?: number, tiles = this.tiles): void {
+    this.screen.geometry = list === undefined ? this.triangle : tiles.list(list);
     this.screen.material = this.passes[name];
     this.screen.material.uniformsNeedUpdate = true;
     this.gl.setRenderTarget(target);
@@ -199,7 +280,9 @@ export class MascotRenderer {
   private readMarks({ width, height }: THREE.WebGLRenderTarget): Uint16Array {
     const gl = this.gl.getContext(), raw = new Uint8Array(width * height * 4);
     gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, raw);
-    return Uint16Array.from({ length: width * height }, (_, i) => raw[i * 4]! + raw[i * 4 + 1]! * 256);
+    const out = new Uint16Array(width * height);
+    for (let i = 0; i < out.length; i++) out[i] = raw[i * 4]! + raw[i * 4 + 1]! * 256;
+    return out;
   }
 
   /** "No line start known" everywhere. three.js has no way to say this for whole numbers. */
@@ -352,7 +435,7 @@ export class MascotRenderer {
 function shiftPattern(count: number): [number, number][] {
   const hop = count >= 8 ? 3 : 2;
   return Array.from({ length: count }, (_, i) => {
-    const column = count === 4 ? [1, 3, 0, 2][i]! : (i * hop) % count;
+    const column = count === 4 ? [1, 3, 0, 2][i]! : count === 2 ? i : (i * hop) % count;
     return [(i + 0.5) / count - 0.5, (column + 0.5) / count - 0.5];
   });
 }

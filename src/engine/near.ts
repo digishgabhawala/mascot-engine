@@ -35,43 +35,73 @@ void main() {
 /** A run of tiles in one row: from tile `x0` up to, not including, `x1`. */
 export type Run = [x0: number, x1: number, y: number];
 
-/**
- * Which tiles each spreading pass must draw. `reach` holds the marks, `steps` the distances jumped,
- * pass by pass. The first entry is for the seeds, the others for the passes in order.
- */
-export function tilesToDraw(reach: ArrayLike<number>, across: number, down: number, steps: readonly number[]): Run[][] {
-  const FAR = 1e9, n = across * down;
-  // Distance to the nearest tile with a line, and the same less what that line reaches; both in pixels, tile by tile.
-  const start = new Float64Array(n), left = new Float64Array(n);
-  for (let i = 0; i < n; i++) { const r = reach[i]!; start[i] = r ? 0 : FAR; left[i] = r ? -r : FAR; }
-  const from = (i: number, j: number) => {
-    if (start[j]! + TILE < start[i]!) start[i] = start[j]! + TILE;
-    if (left[j]! + TILE < left[i]!) left[i] = left[j]! + TILE;
-  };
-  // Two sweeps give the exact distance when a diagonal step counts as much as a straight one.
-  for (let y = 0; y < down; y++) for (let x = 0; x < across; x++) {
-    const i = y * across + x;
-    if (x) from(i, i - 1);
-    if (y) { from(i, i - across); if (x) from(i, i - across - 1); if (x < across - 1) from(i, i - across + 1); }
+/** Further than any picture is wide, and small enough for whole numbers of 32 bits. */
+const AWAY = 1 << 28;
+/** Between the nearest pixels of two tiles lies almost one tile less than between the tiles. */
+const GAP = TILE - 1;
+
+/** A picture divided into tiles. Plain loops: this runs for every shifted drawing of every picture. */
+export class Grid {
+  readonly across: number;
+  readonly down: number;
+  readonly size: number;
+  constructor(width: number, height: number) { this.across = Math.ceil(width / TILE); this.down = Math.ceil(height / TILE); this.size = this.across * this.down; }
+
+  /**
+   * How far each tile is from the marked ones, in pixels between their nearest pixels. With `less`,
+   * the mark itself is taken off: how far it is to where that mark reaches.
+   */
+  distances(marks: ArrayLike<number>, less = false): Int32Array {
+    const { across, down, size } = this, wide = across + 2;
+    // A border all round saves asking for the edge of the picture.
+    const far = new Int32Array(wide * (down + 2)).fill(AWAY);
+    for (let y = 0, i = 0; y < down; y++) for (let x = 0, k = (y + 1) * wide + 1; x < across; x++, i++, k++) { const m = marks[i]!; if (m) far[k] = less ? -m : 0; }
+    // Two sweeps give the exact distance when a diagonal step counts as much as a straight one.
+    for (let y = 1; y <= down; y++) for (let k = y * wide + 1, end = k + across; k < end; k++) {
+      const v = Math.min(far[k - 1]!, far[k - wide - 1]!, far[k - wide]!, far[k - wide + 1]!) + TILE;
+      if (v < far[k]!) far[k] = v;
+    }
+    for (let y = down; y >= 1; y--) for (let k = y * wide + across, end = k - across; k > end; k--) {
+      const v = Math.min(far[k + 1]!, far[k + wide - 1]!, far[k + wide]!, far[k + wide + 1]!) + TILE;
+      if (v < far[k]!) far[k] = v;
+    }
+    const out = new Int32Array(size);
+    for (let y = 0, i = 0; y < down; y++) for (let x = 0, k = (y + 1) * wide + 1; x < across; x++, i++, k++) out[i] = far[k]! - GAP;
+    return out;
   }
-  for (let y = down - 1; y >= 0; y--) for (let x = across - 1; x >= 0; x--) {
-    const i = y * across + x;
-    if (x < across - 1) from(i, i + 1);
-    if (y < down - 1) { from(i, i + across); if (x) from(i, i + across - 1); if (x < across - 1) from(i, i + across + 1); }
+
+  /** The tiles that lie within `px` pixels of the marked ones. */
+  within(marks: ArrayLike<number>, px: number): Uint8Array {
+    const far = this.distances(marks), out = new Uint8Array(this.size);
+    for (let i = 0; i < out.length; i++) out[i] = far[i]! <= px ? 1 : 0;
+    return out;
   }
-  // Between the nearest pixels of two tiles lies almost one tile less than between the tiles.
-  const gap = TILE - 1;
-  const runs = (travelled: number, toCome: number): Run[] => {
-    const out: Run[] = [];
-    for (let y = 0; y < down; y++) {
+
+  runs(on: Uint8Array): Run[] {
+    const out: Run[] = [], { across, down } = this;
+    for (let y = 0, i = 0; y < down; y++) {
       let x0 = -1;
-      for (let x = 0; x <= across; x++) {
-        const i = y * across + x, on = x < across && start[i]! - gap <= travelled && left[i]! - gap <= toCome;
-        if (on && x0 < 0) x0 = x;
-        if (!on && x0 >= 0) { out.push([x0, x, y]); x0 = -1; }
+      for (let x = 0; x < across; x++, i++) {
+        if (on[i]) { if (x0 < 0) x0 = x; } else if (x0 >= 0) { out.push([x0, x, y]); x0 = -1; }
       }
+      if (x0 >= 0) out.push([x0, across, y]);
     }
     return out;
+  }
+}
+
+/**
+ * Which tiles each spreading pass must draw. `reach` holds the marks, `steps` the distances jumped,
+ * pass by pass. The first entry is for the seeds, the others for the passes in order. With `wanted`,
+ * the distances from the tiles that will be shown, only what can change those is drawn.
+ */
+export function tilesToDraw(grid: Grid, reach: ArrayLike<number>, steps: readonly number[], wanted?: Int32Array): Run[][] {
+  // To the nearest tile with a line, and to where the nearest line reaches.
+  const start = grid.distances(reach), left = grid.distances(reach, true), on = new Uint8Array(grid.size);
+  if (wanted) for (let i = 0; i < left.length; i++) if (wanted[i]! > left[i]!) left[i] = wanted[i]!;
+  const runs = (travelled: number, toCome: number) => {
+    for (let i = 0; i < on.length; i++) on[i] = start[i]! <= travelled && left[i]! <= toCome ? 1 : 0;
+    return grid.runs(on);
   };
   let travelled = 0, toCome = steps.reduce((a, b) => a + b, 0);
   return [runs(0, toCome), ...steps.map((s) => { travelled += s; toCome -= s; return runs(travelled, toCome); })];

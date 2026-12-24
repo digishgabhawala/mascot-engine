@@ -1,6 +1,6 @@
 import { registry, type Quality } from '../engine/index.ts';
 import { drawCompare, drawScene, drawSheet, getRenderer, magnify, type Drawn } from './draw.ts';
-import { drawPaths, drawStrip, sendFilm } from './film.ts';
+import { drawPaths, drawStrip, openFilm, sendFilm } from './film.ts';
 import { drawSlides } from './slides.ts';
 
 export interface Result { png: string; width: number; height: number; buildMs: number; drawMs: number }
@@ -26,6 +26,7 @@ const api = {
   driver: () => getRenderer().driver,
   /** For checks inside the page. */
   renderer: getRenderer,
+  open: openFilm,
   names: () => ({
     mascots: [...registry.characters.keys()], poses: [...registry.poses.keys()], faces: [...registry.faces.keys()],
     props: [...registry.props.keys()], backdrops: [...registry.backdrops.keys()],
