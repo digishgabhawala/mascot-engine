@@ -18,10 +18,12 @@ export default defineBackdrop({
     wall: z.enum(['cream', 'blush', 'sand', 'sky', 'lilac', 'mist']).optional(),
     /** Side of the window as seen in the picture. Default: where there is more room beside his head. */
     window: z.enum(['left', 'right', 'none']).optional(),
+    /** Allow a small plant on the window sill. Turn it off when a prop stands right in front of the window. */
+    sillPlant: z.boolean().default(true),
     cupboard: z.boolean().default(true),
     shelf: z.boolean().default(true),
   }),
-  create({ light, foreground, wall, window: opening, cupboard, shelf }, { seed, view }) {
+  create({ light, foreground, wall, window: opening, sillPlant, cupboard, shelf }, { seed, view }) {
     const day = light === 'day', back = -1.9, name = wall ?? (['cream', 'blush', 'sky', 'lilac', 'sand'] as const)[Math.abs(seed) % 5]!, tone = WALLS[name], NIGHT = NIGHTS[name];
     const dusk = (color: string, amount = 0.70) => (day ? color : mix(color, NIGHT, amount));
     const base = dusk(tone), ink = day ? mix(tone, '#6b5a55', 0.55) : mix(NIGHT, '#1a1c3c', 0.42);
@@ -57,10 +59,10 @@ export default defineBackdrop({
       if (day) {
         for (const [dx, dy, cw] of [[-0.12, 0.70, 0.42], [0.18, 0.52, 0.34]] as const) { const [cx, w2] = clip(x + dx * w, cw); set.box(w2, 0.085, '#f8fcff', [cx, low + h * dy, glass + 0.002], 0.042); }
       } else {
-        // The moon stays clear of the bars and of the top of the picture.
-        const my = Math.min(low + h * 0.81, f.top - 0.17), high = my > low + h * 0.62 + 0.11 ? my : low + h * 0.62 - 0.12;
-        set.disc(0.085, '#ffe9bd', [x + w * 0.23, high, glass + 0.002]);
-        set.disc(0.072, '#3a4075', [x + w * 0.23 + 0.036, high + 0.018, glass + 0.003]);
+        // The moon stays clear of the bars and of the edges of the picture.
+        const mx = x + (cut && side > 0 ? -1 : 1) * w * 0.23, my = Math.min(low + h * 0.81, f.top - 0.17), high = my > low + h * 0.62 + 0.11 ? my : low + h * 0.62 - 0.12;
+        set.disc(0.085, '#ffe9bd', [mx, high, glass + 0.002]);
+        set.disc(0.072, '#3a4075', [mx + 0.036, high + 0.018, glass + 0.003]);
         for (const [dx, dy] of [[-0.32, 0.88], [-0.12, 0.74], [-0.38, 0.52], [0.40, 0.92]] as const) set.disc(0.0085, '#e9e4ff', [x + dx * w, low + h * dy, glass + 0.002]);
       }
       // Roofs of the houses across the street.
@@ -77,7 +79,7 @@ export default defineBackdrop({
       if (day) set.poly([[x - w * 0.42, low], [x - w * 0.24, low], [x + w * 0.12, low + h], [x - w * 0.06, low + h]], '#ffffff', back + 0.026, 0.28);
       set.box(w + 0.24, 0.05, trim, [x, low - 0.075, back + 0.05], 0.01);
       set.box(w + 0.20, 0.016, dusk(mix(tone, '#8a6f60', 0.35)), [x, low - 0.108, back + 0.045]);
-      if (chance.next() < 0.75) set.prop(plant, { kind: 'small', height: 0.27, pot: chance.pick(['terracotta', 'blue', 'cream']) }, [x + side * w * chance.between(0.12, 0.28), back + 0.12], { on: low - 0.05 });
+      if (chance.next() < 0.75 && sillPlant) set.prop(plant, { kind: 'small', height: 0.27, pot: chance.pick(['terracotta', 'blue', 'cream']) }, [x + side * w * chance.between(0.12, 0.28), back + 0.12], { on: low - 0.05 });
     }
 
     // Shelf with books on the other side of his head.

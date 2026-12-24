@@ -68,7 +68,7 @@ export default defineBackdrop({
     const bar = 0.055, sill = 0.42, frame = back + 0.02;
     for (let k = -4; k <= 4; k++) if (k !== 0) {
       const x = head.x + (k > 0 ? half + (k - 1) * half * 1.7 : -half + (k + 1) * half * 1.7);
-      set.box(bar, 3, c.frame, [x, sill + 1.5, frame]);
+      set.box(bar, 3, c.frame, [x, sill + 1.5, frame]).name = 'window bar';
     }
     // A broad soft gleam on the outer panes only.
     for (const s of [-1, 1]) {
@@ -97,7 +97,7 @@ export default defineBackdrop({
     }
 
     // Furniture well behind him, on the side with more room; a tall plant on the other.
-    const far = -1.55, what = middle ?? chance.pick(['desk', 'cabinet', 'whiteboard'] as const);
+    const far = -1.55, near = view.head(far), what = middle ?? chance.pick(['desk', 'cabinet', 'whiteboard'] as const);
     const at = (share: number, zed: number) => set.across(side > 0 ? share : 1 - share, zed);
     if (what === 'desk') {
       const x = Math.max(0.98, at(0.82, far) * side) * side;
@@ -105,7 +105,7 @@ export default defineBackdrop({
       set.prop(monitor, { design: chance.pick(['line', 'bars', 'nodes']), body: 'steel' }, [x + 0.12, far - 0.08], { on: 0.66, turn: -8 });
       set.prop(chair, { color: 'slate' }, [x + side * 0.02, far + 0.55], { turn: 180 - side * 25 });
     } else if (what === 'whiteboard') {
-      set.prop(whiteboard, { design: chance.pick(['flow', 'nodes']), width: 1.2, height: 0.8, bottom: 0.72 }, [at(0.80, far), far], { turn: side * -10 });
+      set.prop(whiteboard, { design: chance.pick(['flow', 'nodes']), width: 1.2, height: 0.8, bottom: 0.72 }, [side * Math.max(side * at(0.80, far), side * near.x + near.r * 1.3 + 0.6), far], { turn: side * -10 });
     } else if (what === 'cabinet') {
       const x = at(0.80, far);
       set.prop(desk, { height: 0.58, width: 1.0, depth: 0.42, wood: 'pale', legs: 'drawers' }, [x, far]);
