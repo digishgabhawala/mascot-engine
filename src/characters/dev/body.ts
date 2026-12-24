@@ -1,27 +1,32 @@
 import * as THREE from 'three';
 import { lineScale, paintShadow, shadowPatch, surface, type JointName, type Side } from '../../engine/kit.ts';
-import { Limb, SurfaceProjector, blend, block, cut, egg, inkLine, smoothShape, solid, stick, type Field, type Ring } from '../../shapes/index.ts';
-import { gridMesh, sections, onSection, through, type Slice } from './form.ts';
-import { BONE, H, JOINT, PALETTE, seat } from './size.ts';
+import { Limb, SurfaceProjector, blend, block, chain, cut, egg, inkLine, solid, stick, type Field, type Ring } from '../../shapes/index.ts';
+import { gridMesh, perVertex, sections, onSection, through, type Slice } from './form.ts';
+import { BONE, H, JOINT, PALETTE, fromFront, seat } from './size.ts';
 
 type Joints = Record<JointName, THREE.Object3D>;
 
 /** Shirt from hem to collar. The neckline is tilted: low in front, high at the back. */
 const HEM = 0.3870, COLLAR = 0.7085;
 const SHIRT: Slice[] = [
-  { y: 0.3870, w: 0.1000, front: 0.0755, back: -0.0620, n: 2.5 },
-  { y: 0.4020, w: 0.0980, front: 0.0745, back: -0.0610, n: 2.5 },
-  { y: 0.4200, w: 0.0955, front: 0.0730, back: -0.0600, n: 2.5 },
-  { y: 0.4400, w: 0.0965, front: 0.0755, back: -0.0610, n: 2.5 },
-  { y: 0.5030, w: 0.0965, front: 0.0745, back: -0.0600, n: 2.5 },
-  { y: 0.5430, w: 0.1000, front: 0.0730, back: -0.0650, n: 2.5 },
+  { y: 0.3870, w: 0.1015, front: 0.0755, back: -0.0620, n: 2.5 },
+  { y: 0.3960, w: 0.1010, front: 0.0750, back: -0.0615, n: 2.5 },
+  { y: 0.4150, w: 0.0955, front: 0.0730, back: -0.0600, n: 2.5 },
+  { y: 0.4340, w: 0.0985, front: 0.0745, back: -0.0608, n: 2.5 },
+  { y: 0.4510, w: 0.0972, front: 0.0750, back: -0.0605, n: 2.5 },
+  { y: 0.4660, w: 0.0988, front: 0.0750, back: -0.0605, n: 2.5 },
+  { y: 0.4850, w: 0.0952, front: 0.0745, back: -0.0600, n: 2.5 },
+  { y: 0.5030, w: 0.0958, front: 0.0745, back: -0.0600, n: 2.5 },
+  { y: 0.5430, w: 0.0995, front: 0.0730, back: -0.0650, n: 2.5 },
   { y: 0.6055, w: 0.1080, front: 0.0700, back: -0.0690, n: 2.5 },
-  { y: 0.6370, w: 0.1150, front: 0.0630, back: -0.0680, n: 2.4 },
-  { y: 0.6570, w: 0.1235, front: 0.0550, back: -0.0640, n: 2.3 },
-  { y: 0.6680, w: 0.1270, front: 0.0490, back: -0.0580, n: 2.2 },
-  { y: 0.6750, w: 0.1230, front: 0.0460, back: -0.0545, n: 2.1 },
-  { y: 0.6850, w: 0.1000, front: 0.0440, back: -0.0505, n: 2 },
-  { y: 0.6970, w: 0.0740, front: 0.0420, back: -0.0455, n: 2 },
+  { y: 0.6370, w: 0.1140, front: 0.0630, back: -0.0680, n: 2.4 },
+  { y: 0.6560, w: 0.1235, front: 0.0540, back: -0.0650, n: 2.3 },
+  // The slope from the neck runs on until it touches the round top of the sleeve (see `sleeve`), so the two meet without a step.
+  { y: 0.6660, w: 0.1310, front: 0.0480, back: -0.0620, n: 2.15 },
+  { y: 0.6732, w: 0.1310, front: 0.0455, back: -0.0590, n: 2.05 },
+  { y: 0.6787, w: 0.1210, front: 0.0445, back: -0.0560, n: 2 },
+  { y: 0.6870, w: 0.1010, front: 0.0440, back: -0.0505, n: 2 },
+  { y: 0.6985, w: 0.0755, front: 0.0420, back: -0.0455, n: 2 },
   { y: 0.7085, w: 0.0530, front: 0.0410, back: -0.0415, n: 2 },
 ];
 const shirtAt = sections(SHIRT);
@@ -29,10 +34,23 @@ const tiltAt = through([[0.64, 0], [0.675, 0.35], [COLLAR, 1]]);
 /** A point of the shirt. `y` is the height at his sides; the collar dips in front and rises behind. */
 function onShirt(y: number, degrees: number, out = 0): THREE.Vector3 {
   const p = onSection(shirtAt, y, degrees), c = Math.cos((degrees * Math.PI) / 180), tilt = tiltAt(y);
-  p.y += tilt * (c > 0 ? -0.0225 * c : 0.0125 * -c);
+  p.y -= 0.008 * Math.max(0, c) * Math.max(0, 1 - (y - HEM) / 0.05) ** 2; // the hem hangs lower in front
+  p.y += tilt * (c > 0 ? -0.0150 * c : 0.0125 * -c);
   if (out) { const flat = new THREE.Vector3(p.x, 0, p.z * 1.4).normalize(); p.addScaledVector(flat, out); }
   return p;
 }
+
+/** The outline follows these: the shade ends under the side line, just short of the edge. */
+const FLANK: readonly (readonly [number, number])[] = Array.from({ length: 24 }, (_, i) => { const y = 0.388 + (0.202 * i) / 23; return [y, shirtAt.w(y) - 0.0028] as const; });
+const HEMLINE: readonly (readonly [number, number])[] = [[0.0985, 0.388], [0.060, 0.3710], [0, 0.3655], [-0.060, 0.3710], [-0.0985, 0.388]];
+/** `paintShadow` by vertex number. */
+function paintAt(geometry: THREE.BufferGeometry, value: (i: number, y: number) => number): void {
+  const y = geometry.getAttribute('position');
+  perVertex(geometry, 'shadowMask', (i) => value(i, y.getY(i)));
+}
+/** Points along a smooth curve through the given ones. */
+const curved = (points: readonly (readonly [number, number])[], n = 24): [number, number][] =>
+  new THREE.SplineCurve(points.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(n).map((q) => [q.x, q.y]);
 
 export interface Body { limbs: Limb[] }
 
@@ -63,22 +81,37 @@ export function buildBody(joints: Joints): Body {
     if (i === 0) return new THREE.Vector3(0, HEM + 0.012, 0);
     return onShirt(heights[i - 1]!, (j / turns) * 360, i === last ? -0.007 : 0);
   }, { loop: true }), JOINT.hips);
+  // Shade carries on round his sides, below a slanted edge.
+  const flankTop = through([[60, 0.36], [69.9, 0.36], [70, 0.592], [80, 0.560], [92, 0.500], [104, 0.462], [112, 0.448], [120, 0.405], [128, 0.36]]);
+  const column = (i: number) => { const d = ((i % turns) / turns) * 360; return Math.min(d, 360 - d); };
+  paintAt(cloth, (i, y) => 0.5 + (flankTop(column(i)) - (y / H + JOINT.hips[1])) * 50);
   const front = new SurfaceProjector(cloth), back = new SurfaceProjector(cloth, { facing: 180 });
   spine.attach(new THREE.Mesh(cloth, shirt));
   // Collar band.
   spine.attach(inkLine(Array.from({ length: 121 }, (_, i) => {
-    const d = i * 3 - 180, y = COLLAR - 0.0125, at = onShirt(y, d);
+    const d = i * 3 - 180, c = Math.cos((d * Math.PI) / 180), y = COLLAR - 0.0070 - 0.0115 * ((1 + c) / 2) ** 2 - 0.0045 * ((1 - c) / 2) ** 3, at = onShirt(y, d);
     const n = onShirt(y, d + 1).sub(onShirt(y, d - 1)).cross(onShirt(y + 0.002, d).sub(onShirt(y - 0.002, d))).normalize();
     return { at: at.sub(new THREE.Vector3(...JOINT.hips)).multiplyScalar(H), normal: n };
   }), { host: shirt, width: 'fine' }));
-  const f = (points: readonly (readonly [number, number])[]) => points.map(([x, y]) => [x * H, (y - JOINT.hips[1]) * H] as const);
-  // Cloth folds: a wide U that hangs from the armpits, with two wedges across it.
-  const fold = shadowPatch(shirt);
-  for (const shape of [
-    [[-0.0905, 0.4835], [-0.070, 0.4495], [-0.040, 0.4315], [0.000, 0.4245], [0.040, 0.4305], [0.068, 0.4455], [0.088, 0.4755], [0.073, 0.4375], [0.045, 0.4165], [0.000, 0.4095], [-0.045, 0.4165], [-0.075, 0.4385]],
-    [[-0.016, 0.4255], [0.020, 0.4375], [0.058, 0.4655], [0.036, 0.4415], [0.006, 0.4235]],
-  ] as const) spine.attach(front.shape(smoothShape(f(shape)), fold));
-  spine.attach(back.shape(smoothShape(f([[-0.088, 0.483], [-0.060, 0.441], [0.000, 0.428], [0.060, 0.441], [0.088, 0.483], [0.070, 0.430], [0.000, 0.414], [-0.070, 0.430]])), fold));
+  // Heights of drawn shapes are as seen in the front picture, like those of the face; `deep` is how far the cloth stands out in the middle.
+  const f = (points: readonly (readonly [number, number])[], deep = 0) => points.map(([x, y]) =>
+    [x * H, ((deep ? fromFront(y, deep * Math.max(0, 1 - Math.abs(x / 0.1) ** 2.5) ** 0.4) : y) - JOINT.hips[1]) * H] as const);
+  // Cloth folds: everything below a wide U that hangs from the armpits is in shade, with light folds on top.
+  const fold = shadowPatch(shirt), lit = surface({ color: PALETTE.shirt, region: 'shirt', edge: 'none', shadowAt: -1, receives: false, layer: 2 });
+  const shape = (points: readonly (readonly [number, number])[]) => new THREE.Shape(f(points, 0.073).map(([x, y]) => new THREE.Vector2(x, y)));
+  spine.attach(front.shape(shape([
+    ...curved([[-0.1040, 0.588], [-0.0935, 0.556], [-0.0840, 0.532], [-0.0690, 0.5245]]), ...curved([[-0.0905, 0.5375], [-0.0830, 0.5040], [-0.0650, 0.4745], [-0.0410, 0.4530], [-0.0195, 0.4375]]),
+    ...curved([[-0.0190, 0.4375], [0.0180, 0.4465], [0.0450, 0.4670], [0.0590, 0.4800]]), ...curved([[0.0480, 0.4590], [0.0660, 0.4800], [0.0780, 0.5040]]),
+    ...curved([[0.0765, 0.4945], [0.0850, 0.5150], [0.0880, 0.5335]]), ...curved([[0.0630, 0.5245], [0.0800, 0.5350], [0.0930, 0.556], [0.1040, 0.588]]),
+    ...FLANK.map(([y, x]): [number, number] => [x, y]).reverse(), ...curved(HEMLINE), ...FLANK.map(([y, x]): [number, number] => [-x, y]),
+  ]), fold));
+  spine.attach(front.shape(shape([
+    ...curved([[-0.0840, 0.4375], [-0.0740, 0.4115], [-0.0500, 0.3915], [-0.0030, 0.3835], [0.0450, 0.3895], [0.0700, 0.4110], [0.0790, 0.4290]]),
+    ...curved([[0.0780, 0.4285], [0.0540, 0.4130], [0.0250, 0.4045], [-0.0100, 0.4050]]), ...curved([[-0.0090, 0.4055], [0.0300, 0.4165], [0.0610, 0.4370], [0.0795, 0.4685]]),
+    ...curved([[0.0785, 0.4675], [0.0360, 0.4425], [-0.0050, 0.4280], [-0.0420, 0.4390], [-0.0765, 0.4650]]), ...curved([[-0.0755, 0.4635], [-0.0580, 0.4400], [-0.0290, 0.4245]]), ...curved([[-0.0300, 0.4238], [-0.0600, 0.4280], [-0.0835, 0.4370]]),
+  ]), lit));
+  // Behind: two slanted wedges from the sides.
+  for (const m of [-1, 1]) spine.attach(back.shape(shape(curved([[m * 0.0920, 0.500], [m * 0.070, 0.462], [m * 0.018, 0.436], [m * 0.055, 0.436], [m * 0.0920, 0.452]])), fold));
 
   // Neck. It widens inside the collar, so the neckline is simply where the shirt ends.
   const neck = new Limb({
@@ -87,18 +120,31 @@ export function buildBody(joints: Joints): Body {
   });
   limbs.push(neck);
   const jaw = (at: THREE.Vector3) => (at.y / H + JOINT.neck[1]);
-  const shadeFrom = through([[-0.03, 0.800], [0.000, 0.778], [0.020, 0.750], [0.036, 0.7235], [0.045, 0.7160]]);
+  const shadeFrom = through([[-0.03, 0.800], [0.000, 0.778], [0.020, 0.742], [0.032, 0.7180], [0.045, 0.7090]]);
   // Shade under the chin, and the heaviest line of the drawing where the chin crosses the neck.
   paintShadow(neck.mesh.geometry, (at) => 0.5 + (jaw(at) - shadeFrom(at.z / H) - Math.abs(at.x / H) * 0.15) * 60);
   lineScale(neck.mesh.geometry, (at, n) => 1 + 0.6 * Math.max(0, n.z) * Math.max(0, Math.min(1, (jaw(at) - 0.722) / 0.012)));
 
   // Seat of the trousers. The legs run into it.
-  const seatShape = blend(0.03,
-    egg([0, 0.383, 0.003], [0.0935, 0.042, 0.0635]),
-    egg([0.050, 0.356, -0.006], [0.046, 0.040, 0.054]), egg([-0.050, 0.356, -0.006], [0.046, 0.040, 0.054]));
+  const seatShape = blend(0.026,
+    egg([0, 0.383, 0.003], [0.0945, 0.042, 0.0635]), egg([0, 0.357, 0.002], [0.030, 0.034, 0.052]),
+    egg([0.050, 0.354, -0.004], [0.0465, 0.040, 0.0555]), egg([-0.050, 0.354, -0.004], [0.0465, 0.040, 0.0555]));
   const hips = seat(solid(seatShape, { min: [-0.11, 0.28, -0.08], max: [0.11, 0.44, 0.085], cell: 0.0042 }), JOINT.hips);
-  paintShadow(hips, (at) => 0.5 + (at.y / H + JOINT.hips[1] - 0.3755) * 60);
+  // The shirt drops a shadow on it, a little lower in front, like the hem.
+  paintShadow(hips, (at) => 0.5 + (at.y / H + JOINT.hips[1] - (at.z > 0 ? 0.3620 + 0.06 * Math.abs(at.x / H) : 0.372)) * 60);
   joints.hips.add(new THREE.Mesh(hips, denim));
+  const pelvis = new SurfaceProjector(hips), behind = new SurfaceProjector(hips, { facing: 180 });
+  const pen = (on: SurfaceProjector, points: readonly (readonly [number, number])[], width: 'fine' | number, taper: readonly [number, number] = [0, 0]) =>
+    joints.hips.add(on.stroke(f(curved(points), 0.062), { host: denim, width: typeof width === 'number' ? width * H : width, taper: [...taper] }));
+  for (const m of [-1, 1]) {
+    pen(pelvis, [[m * 0.0745, 0.378], [m * 0.0765, 0.364], [m * 0.0830, 0.353], [m * 0.0935, 0.344]], 0.0030);
+    // Patch pockets behind.
+    pen(behind, [[m * 0.030, 0.372], [m * 0.0295, 0.342], [m * 0.036, 0.331], [m * 0.054, 0.3265], [m * 0.072, 0.332], [m * 0.079, 0.344], [m * 0.0785, 0.372]], 0.0028);
+  }
+  pen(pelvis, [[-0.0112, 0.372], [-0.0112, 0.346], [-0.0100, 0.337], [-0.0070, 0.3300]], 0.0030, [0, 0.25]);
+  pen(pelvis, [[0.0092, 0.372], [0.0086, 0.342], [0.0060, 0.3300]], 0.0030, [0, 0.25]);
+  pen(pelvis, [[-0.0350, 0.3285], [-0.0190, 0.3235], [0, 0.3215], [0.0190, 0.3235], [0.0350, 0.3285]], 0.0046, [0.45, 0.45]);
+  pen(behind, [[0, 0.374], [0, 0.345], [0, 0.324]], 0.0030);
 
   const shoe = shoes();
   for (const side of ['L', 'R'] as const) {
@@ -108,23 +154,38 @@ export function buildBody(joints: Joints): Body {
     const own = (rings: readonly Ring[]) => m(rings.map((r) => ({ ...r, ...(r.shift ? { shift: [r.shift[0] * k, r.shift[1]] as const } : {}) })));
     const sleeve = new Limb({
       joints: arm, surface: sleeveCloth, end: 'flat', step: 0.005, sides: 48,
-      rings: own([{ at: 0, r: [0.0255, 0.0345] }, { at: 0.03, r: [0.0265, 0.0370], shift: [0.0005, 0] }, { at: 0.06, r: [0.0285, 0.0385], shift: [0.002, 0] }, { at: 0.0935, r: [0.0305, 0.0400], shift: [0.004, 0] }]),
+      rings: own([
+        { at: 0, r: [0.0258, 0.0338] }, { at: 0.012, r: [0.0264, 0.0358], shift: [0.0005, 0] },
+        { at: 0.035, r: [0.0275, 0.0375], shift: [0.0020, 0] }, { at: 0.06, r: [0.0295, 0.0390], shift: [0.0040, 0] }, { at: 0.0935, r: [0.0320, 0.0405], shift: [0.0065, 0] },
+      ]),
     });
     sleeve.ring((0.0935 - 0.012) * H);
+    // Share of the way from the middle of a limb to its inner edge.
+    const inner = (x: number, r: number, off = 0) => (-(x / H) * k + off) / r;
+    paintShadow(sleeve.mesh.geometry, (at) => { const down = -at.y / H; return 0.5 + (inner(at.x, 0.030, 0.004) - 0.42 - 24 * Math.max(0, 0.060 - down)) * 4; });
     const trouser = new Limb({
       joints: leg, surface: denim, end: 'flat', bend: 0.055 * H,
       rings: own([
-        { at: -0.004, r: [0.0445, 0.0530] }, { at: 0.0515, r: [0.0410, 0.0425], shift: [0.001, 0.001] }, { at: 0.1025, r: [0.0360, 0.0365], shift: [0.003, 0.001] },
-        { at: 0.1475, r: [0.0320, 0.0330], shift: [0.004, -0.002] }, { at: 0.194, r: [0.0300, 0.0310], shift: [0.004, -0.006] }, { at: 0.240, r: [0.0285, 0.0290], shift: [0.004, -0.0075] },
-        { at: 0.268, r: [0.0285, 0.0270], shift: [0.004, -0.007] }, { at: 0.2865, r: [0.0310, 0.0295], shift: [0.004, -0.006] },
+        { at: -0.004, r: [0.0445, 0.0530] }, { at: 0.0515, r: [0.0415, 0.0430], shift: [0.001, 0.001] }, { at: 0.1025, r: [0.0378, 0.0380], shift: [0.003, 0.001] },
+        { at: 0.1475, r: [0.0350, 0.0350], shift: [0.004, -0.002] }, { at: 0.194, r: [0.0335, 0.0335], shift: [0.004, -0.005] }, { at: 0.238, r: [0.0330, 0.0320], shift: [0.004, -0.0065] },
+        { at: 0.252, r: [0.0335, 0.0320], shift: [0.004, -0.0065] }, { at: 0.2620, r: [0.0360, 0.0340], shift: [0.004, -0.0065] }, { at: 0.2740, r: [0.0338, 0.0325], shift: [0.004, -0.006] }, { at: 0.2865, r: [0.0345, 0.0330], shift: [0.004, -0.0055] },
       ]),
     });
+    paintShadow(trouser.mesh.geometry, (at) => { const down = -at.y / H; return 0.5 + (inner(at.x, 0.040 - 0.030 * down, 0.003) - 0.60 - 6 * Math.max(0, 0.03 - down)) * 5; });
+    const cuff = new SurfaceProjector(trouser.rest);
+    trouser.attach(cuff.stroke(curved([[k * 0.0200, -0.2590], [k * 0.0020, -0.2600], [k * -0.0180, -0.2680]]).map(([x, y]) => [x * H, y * H] as const), { host: denim, width: 0.0042 * H, taper: [0.4, 0.4] }));
     const bare = new Limb({
-      joints: arm, surface: skin, step: 0.006,
-      rings: m([
-        { at: 0.045, r: [0.0225, 0.0265] }, { at: 0.110, r: [0.0235, 0.0265] }, { at: 0.160, r: [0.0222, 0.0240] }, { at: 0.200, r: [0.0236, 0.0238] },
-        { at: 0.245, r: [0.0200, 0.0208] }, { at: 0.282, r: [0.0152, 0.0165] }, { at: 0.300, r: [0.0140, 0.0145] },
+      joints: arm, surface: skin, step: 0.006, sides: 40,
+      rings: own([
+        { at: 0.045, r: [0.0225, 0.0265] }, { at: 0.110, r: [0.0255, 0.0265], shift: [0.001, 0] }, { at: 0.150, r: [0.0240, 0.0240], shift: [0.001, 0] }, { at: 0.164, r: [0.0240, 0.0236], shift: [0.001, 0] },
+        { at: 0.198, r: [0.0258, 0.0240], shift: [0.0015, 0] }, { at: 0.222, r: [0.0245, 0.0228], shift: [0.001, 0] }, { at: 0.260, r: [0.0190, 0.0190] }, { at: 0.284, r: [0.0156, 0.0162] }, { at: 0.298, r: [0.0125, 0.0125] },
       ]),
+    });
+    // A strip of shade on the inner side with a nick at the elbow, and a band under the sleeve.
+    const armR = through([[0, 0.025], [0.11, 0.0255], [0.164, 0.024], [0.198, 0.0258], [0.26, 0.019], [0.3, 0.014]]);
+    paintShadow(bare.mesh.geometry, (at) => {
+      const down = -at.y / H, strip = (inner(at.x, armR(down)) - 0.66 + 0.55 * Math.max(0, 1 - Math.abs(down - 0.150) / 0.008) - 6 * Math.max(0, down - 0.26)) * 4;
+      return 0.5 + Math.max(strip, (0.1020 - down) * 60);
     });
     limbs.push(sleeve, trouser, bare);
     joints[`ankle${side}`].add(...shoe.map((g) => g.clone()));
@@ -136,22 +197,22 @@ export function buildBody(joints: Joints): Body {
 function shoes(): THREE.Mesh[] {
   const floor = -(JOINT.hip[1] - BONE.thigh - BONE.shin), top = floor + 0.0115;
   const upper: Field = cut(
-    blend(0.022,
-      stick([0, 0.010, -0.007], [0, -0.022, -0.010], 0.0235, 0.0270),
-      egg([0, floor + 0.0135, 0.052], [0.0270, 0.0235, 0.0345]),
-      stick([0, -0.020, 0.008], [0, floor + 0.020, 0.050], 0.021, 0.0165)),
+    blend(0.020,
+      stick([0, 0.010, -0.007], [0, -0.024, -0.011], 0.0240, 0.0240),
+      chain([[0, -0.006, 0.006], [0, floor + 0.0265, 0.040], [0, floor + 0.0165, 0.066]], [0.0225, 0.0195, 0.0165], 0.006),
+      egg([0, floor + 0.0125, 0.064], [0.0275, 0.0200, 0.0315])),
     block([0, top - 0.05, 0], [0.3, 0.1, 0.4]), 0.0015);
   const flat = (x: number, z: number) => {
     // Outline of the sole from above: two circles joined.
-    const a = -0.0125, b = 0.0560, t = Math.max(0, Math.min(1, (z - a) / (b - a)));
-    return Math.hypot(x, z - (a + (b - a) * t)) - (0.0262 + 0.0030 * t);
+    const a = -0.0125, b = 0.0660, t = Math.max(0, Math.min(1, (z - a) / (b - a)));
+    return Math.hypot(x, z - (a + (b - a) * t)) - (0.0272 + 0.0026 * t);
   };
   const sole: Field = (x, y, z) => {
     const d = flat(x, z), e = Math.abs(y - (floor + top) / 2) - (top - floor) / 2;
     const r = 0.0025;
     return Math.min(Math.max(d + r, e + r), 0) + Math.hypot(Math.max(d + r, 0), Math.max(e + r, 0)) - r;
   };
-  const box = { min: [-0.04, floor - 0.006, -0.05], max: [0.04, 0.042, 0.096], cell: 0.0026 } as const;
+  const box = { min: [-0.04, floor - 0.006, -0.05], max: [0.04, 0.042, 0.104], cell: 0.0026 } as const;
   return [
     new THREE.Mesh(solid(upper, box).scale(H, H, H), surface({ color: PALETTE.shoe, shade: PALETTE.shoeShade, region: 'shoe', edge: 'medium', shadowAt: 0.2 })),
     new THREE.Mesh(solid(sole, box).scale(H, H, H), surface({ color: PALETTE.sole, shade: PALETTE.soleShade, region: 'sole', edge: 'medium', shadowAt: 0.3 })),

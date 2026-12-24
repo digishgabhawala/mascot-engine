@@ -49,11 +49,11 @@ export function buildHead(): Head {
   // Ears stand out at 45 degrees, so they show both from the front and from the side.
   const plate = blend(0.014, egg([0, 0.006, -0.001], [0.0075, 0.0225, 0.0215]), egg([0, -0.0145, 0.004], [0.0065, 0.0135, 0.013]));
   const bowl = egg([0.011, 0.003, 0.002], [0.0075, 0.0145, 0.0115]);
-  const earShape = seat(solid(place(cut(plate, bowl, 0.004), [0.0835, 0.8225, -0.013], [0, -46, 4]),
+  const earShape = seat(solid(place(cut(plate, bowl, 0.004), [0.0835, 0.8265, -0.013], [0, -46, 4]),
     { min: [0.045, 0.78, -0.05], max: [0.117, 0.866, 0.025], cell: 0.002 }), JOINT.head);
   const earSkin = skin('ear', 'heavy', -1);
   const ear = new THREE.Mesh(earShape, earSkin);
-  const onEar = new SurfaceProjector(earShape, { facing: 46, origin: [0.0835 * H, (0.8225 - JOINT.head[1]) * H, -0.013 * H] });
+  const onEar = new SurfaceProjector(earShape, { facing: 46, origin: [0.0835 * H, (0.8265 - JOINT.head[1]) * H, -0.013 * H] });
   const p = (points: readonly (readonly [number, number])[]) => points.map(([x, y]) => [x * H, y * H] as const);
   // Seen from outside: x to the right is towards the back of the head.
   ear.add(

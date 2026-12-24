@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { applyPose, createRig, defineCharacter, surface, type Character, type HandShape, type Side } from '../../engine/kit.ts';
-import { mirrored } from '../../shapes/index.ts';
+import { inkLine, mirrored } from '../../shapes/index.ts';
 import { buildBody } from './body.ts';
 import { DEV_FACES } from './dev-faces.ts';
 import { DEV_POSES } from './dev-poses.ts';
 import { Face } from './face.ts';
+import type { OnForm } from './form.ts';
 import { buildGlasses } from './glasses.ts';
 import { buildHair } from './hair.ts';
 import { GRIP, handShape } from './hands.ts';
@@ -20,7 +21,7 @@ function create(): Character {
   top.add(head.mesh, ...head.ears, face.root, face.plates, buildGlasses(), hair.root);
   joints.head.add(top);
 
-  const skin = surface({ color: PALETTE.skin, shade: PALETTE.skinShade, region: 'skin', edge: 'heavy', crease: 'fine', inside: 0.25, shadowAt: 0.12 });
+  const skin = surface({ color: PALETTE.skin, shade: PALETTE.skinShade, region: 'skin', edge: 'heavy', inside: 0.25, shadowAt: -0.3 });
   const hands: Record<Side, THREE.Mesh> = { L: new THREE.Mesh(undefined, skin), R: new THREE.Mesh(undefined, skin) };
   const grips: Record<Side, THREE.Object3D> = { L: new THREE.Group(), R: new THREE.Group() };
   for (const side of ['L', 'R'] as const) {
@@ -29,15 +30,18 @@ function create(): Character {
     grips[side].rotation.x = Math.PI / 2;
   }
   const right = new Map<HandShape, THREE.BufferGeometry>();
+  const mirror = ({ at, normal }: OnForm): OnForm => ({ at: at.clone().setX(-at.x), normal: normal.clone().setX(-normal.x) });
   return {
     id: 'dev', root, joints, grips,
     setPose(pose) { applyPose(joints, pose); limbs.forEach((l) => l.update()); },
     setFace: (state) => face.set(state),
     setView: (view) => { face.look(view); hair.look(view.head); },
     setHand(side, shape) {
-      const left = handShape(shape);
-      if (side === 'R' && !right.has(shape)) right.set(shape, mirrored(left));
-      hands[side].geometry = side === 'L' ? left : right.get(shape)!;
+      const { geometry, lines } = handShape(shape), hand = hands[side];
+      if (side === 'R' && !right.has(shape)) right.set(shape, mirrored(geometry));
+      hand.geometry = side === 'L' ? geometry : right.get(shape)!;
+      hand.clear();
+      for (const l of lines) hand.add(inkLine(side === 'L' ? l : l.map(mirror), { host: skin, width: 0.0030 * H, taper: [0.3, 0.05] }));
     },
   };
 }

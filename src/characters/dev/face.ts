@@ -7,7 +7,7 @@ import { H, JOINT, PALETTE, fromFront, seat } from './size.ts';
 
 type P2 = readonly [number, number];
 
-const EYE = { x: 0.0361, y: fromFront(0.8355, 0.092), w: 0.0170, h: 0.0130 };
+const EYE = { x: 0.0361, y: fromFront(0.8375, 0.092), w: 0.0168, h: 0.0124 };
 const IRIS = { rx: 0.0099, ry: 0.0112, dy: 0.0004 };
 const MOUTH_Y = fromFront(0.7724, 0.095);
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
@@ -22,6 +22,7 @@ export class Face {
   private readonly glass: Record<Side, SurfaceProjector>;
   private readonly line: Surface;
   private state: FaceState | undefined;
+  private slide = 0;
   private view: ViewAngles = { body: 0, head: 0, pitch: 0 };
 
   constructor(head: THREE.Mesh<THREE.BufferGeometry, Surface>) {
@@ -37,13 +38,13 @@ export class Face {
   look(view: ViewAngles): void { this.view = view; this.draw(); }
 
   private stroke(points: readonly P2[], width: number, taper: P2 = [0, 0], layer = 8, on = this.on): void {
-    this.root.add(on.stroke(points.map(([x, y]) => [x * H, (y - JOINT.head[1]) * H] as const), { host: this.line, width: width * H, taper, layer }));
+    this.root.add(on.stroke(points.map(([x, y]) => [(x + this.slide) * H, (y - JOINT.head[1]) * H] as const), { host: this.line, width: width * H, taper, layer }));
   }
 
   private patch(points: readonly P2[], color: string, layer: number, on = this.on): void {
     if (points.length < 3) return;
     const s = surface({ color, region: on === this.on ? 'head' : 'glasses', edge: 'none', fold: 'none', shadowAt: -1, receives: false, layer });
-    const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x * H, (y - JOINT.head[1]) * H)));
+    const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2((x + this.slide) * H, (y - JOINT.head[1]) * H)));
     this.root.add(on.shape(shape, s));
   }
 
@@ -53,7 +54,10 @@ export class Face {
     this.root.clear();
     this.shades();
     for (const side of ['L', 'R'] as const) { this.eye(side); this.brow(side); }
+    // A drawing cheat: past three quarters the mouth slides a little towards the viewer, as in the side drawings.
+    this.slide = Math.sign(this.view.head) * ease(Math.abs(this.view.head), 38, 75) * 0.016;
     this.mouth();
+    this.slide = 0;
     this.nose();
   }
 
@@ -131,7 +135,9 @@ export class Face {
   }
 
   private brow(side: Side): void {
-    const m = side === 'L' ? 1 : -1, { raise, tilt } = side === 'L' ? this.state!.browL : this.state!.browR;
+    const m = side === 'L' ? 1 : -1;
+    if (-m * this.view.head > 62) return; // behind the far frame; only crumbs of it would show
+    const { raise, tilt } = side === 'L' ? this.state!.browL : this.state!.browR;
     const calm = through([[0.0140, 0.8660], [0.022, 0.8672], [0.034, 0.8676], [0.045, 0.8652], [0.056, 0.8606], [0.066, 0.8545]]);
     const slope = Math.tan((clamp(tilt, -45, 45) * Math.PI) / 180);
     const bend = ease(tilt, 18, 32) * 0.0035; // a hard frown becomes an S

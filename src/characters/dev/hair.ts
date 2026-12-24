@@ -65,6 +65,8 @@ interface Lock {
   rims?: readonly (readonly [number, number, number, (-1 | 1)?])[];
   /** Only there for the outline from the side: no lines or tones of its own, and tucked away in front and back views. */
   twin?: boolean;
+  /** Lies flatter when the head is turned, where its bow would be seen end-on as a round bump. */
+  settles?: number;
   /** Drops a shadow on the forehead. */
   casts?: boolean;
 }
@@ -73,15 +75,15 @@ const LOCKS: Record<string, Lock> = {
   // Swept to his right. Each lies over the one below it, like roof tiles, so its lower edge shows.
   crown: {
     path: [[0.036, 0.946, 0.068], [0.026, 0.9695, 0.060], [0.004, 0.9835, 0.045], [-0.018, 0.9855, 0.028], [-0.036, 0.9825, 0.010], [-0.0485, 0.9885, -0.003]],
-    width: 0.044, shaded: 0.3, rims: [[0.06, 0.85, 0.0050]], streaks: [[-0.1, 0.28, 0.75, 0.0044]],
+    width: 0.044, shaded: 0.3, settles: 0.62, rims: [[0.06, 0.85, 0.0050]], streaks: [[-0.1, 0.28, 0.75, 0.0044]],
   },
   flickB: {
     path: [[0.034, 0.940, 0.081], [0.020, 0.965, 0.087], [-0.008, 0.9765, 0.087], [-0.036, 0.9700, 0.077], [-0.060, 0.9605, 0.057], [-0.076, 0.963, 0.034], [-0.0855, 0.9757, 0.024]],
-    width: 0.043, shaded: 0.30, rims: [[0.05, 0.85, 0.0050]], streaks: [[-0.15, 0.22, 0.66, 0.0046]],
+    width: 0.043, shaded: 0.30, settles: 0.70, rims: [[0.05, 0.85, 0.0050]], streaks: [[-0.15, 0.22, 0.66, 0.0046]],
   },
   flickA: {
     path: [[0.033, 0.932, 0.090], [0.018, 0.9535, 0.1025], [-0.010, 0.9610, 0.1085], [-0.036, 0.9530, 0.1060], [-0.066, 0.941, 0.091], [-0.090, 0.937, 0.068], [-0.104, 0.943, 0.056], [-0.1145, 0.955, 0.053]],
-    width: 0.043, shaded: 0.46, rims: [[0.05, 0.85, 0.0052]], streaks: [[-0.2, 0.18, 0.52, 0.0048], [0.05, 0.50, 0.80, 0.0034]],
+    width: 0.043, shaded: 0.46, settles: 0.78, rims: [[0.05, 0.85, 0.0052]], streaks: [[-0.2, 0.18, 0.52, 0.0048], [0.05, 0.50, 0.80, 0.0034]],
   },
   wing: {
     path: [[0.032, 0.930, 0.092], [0.014, 0.9410, 0.104], [-0.012, 0.9395, 0.1100], [-0.036, 0.9290, 0.1080], [-0.068, 0.916, 0.090], [-0.094, 0.904, 0.058], [-0.1115, 0.888, 0.034]],
@@ -92,11 +94,14 @@ const LOCKS: Record<string, Lock> = {
     width: 0.033, thick: 0.4, shaded: 0.45, rims: [[0.06, 0.86, 0.0050, -1]], streaks: [[-0.15, 0.25, 0.62, 0.0040]],
   },
   // The same flicks again, pointing forward and back. They grow out as the head turns to the side.
-  flickA2: { path: [[0.000, 0.944, 0.070], [-0.016, 0.950, 0.096], [-0.030, 0.944, 0.113], [-0.039, 0.945, 0.123], [-0.045, 0.956, 0.134]], width: 0.036, twin: true },
-  flickB2: { path: [[0.004, 0.960, 0.040], [-0.008, 0.970, 0.066], [-0.019, 0.966, 0.086], [-0.025, 0.968, 0.093], [-0.030, 0.978, 0.101]], width: 0.032, twin: true },
+  flickA2: { path: [[0.004, 0.948, 0.050], [-0.012, 0.963, 0.080], [-0.026, 0.957, 0.105], [-0.037, 0.956, 0.122], [-0.045, 0.972, 0.139]], width: 0.042, twin: true },
+  flickB2: { path: [[0.010, 0.955, 0.016], [-0.002, 0.978, 0.046], [-0.014, 0.979, 0.070], [-0.024, 0.981, 0.086], [-0.030, 0.997, 0.101]], width: 0.038, twin: true },
+  crownD2: { path: [[0.030, 0.950, -0.020], [0.024, 0.976, 0.002], [0.018, 0.988, 0.022], [0.016, 1.004, 0.040]], width: 0.036, twin: true },
+  crownC2: { path: [[0.030, 0.945, -0.045], [0.022, 0.970, -0.030], [0.016, 0.984, -0.012], [0.014, 1.005, 0.002]], width: 0.037, twin: true },
+  spikeE2: { path: [[0.034, 0.935, -0.062], [0.026, 0.958, -0.054], [0.022, 0.972, -0.042], [0.020, 0.994, -0.030]], width: 0.036, twin: true },
   drop: { path: [[-0.022, 0.925, 0.088], [-0.036, 0.920, 0.108], [-0.046, 0.903, 0.116], [-0.052, 0.880, 0.114]], width: 0.032, twin: true },
-  tuftF2: { path: [[0.035, 0.950, 0.020], [0.028, 0.962, -0.020], [0.024, 0.955, -0.060], [0.022, 0.942, -0.084], [0.022, 0.926, -0.100]], width: 0.040, twin: true },
-  lockG2: { path: [[0.030, 0.945, -0.020], [0.022, 0.936, -0.060], [0.017, 0.915, -0.084], [0.015, 0.892, -0.0915], [0.015, 0.873, -0.100]], width: 0.046, twin: true },
+  tuftF2: { path: [[0.035, 0.945, 0.000], [0.028, 0.955, -0.040], [0.024, 0.950, -0.072], [0.022, 0.938, -0.092], [0.022, 0.922, -0.106]], width: 0.042, twin: true },
+  lockG2: { path: [[0.030, 0.935, -0.030], [0.022, 0.924, -0.066], [0.017, 0.905, -0.088], [0.015, 0.887, -0.097], [0.015, 0.870, -0.103]], width: 0.046, twin: true },
   // His left.
   temple: {
     path: [[0.049, 0.9250, 0.086], [0.0655, 0.918, 0.078], [0.0760, 0.900, 0.066], [0.0810, 0.880, 0.055], [0.083, 0.858, 0.046]],
@@ -165,17 +170,22 @@ export function buildHair(): Hair {
     });
     root.add(new THREE.Mesh(seat(s, JOINT.head), light));
   }
-  const twins: { group: THREE.Group; pivot: THREE.Vector3 }[] = [];
+  const twins: { group: THREE.Group; pivot: THREE.Vector3 }[] = [], bows: { group: THREE.Group; pivot: number; low: number }[] = [];
   for (const lock of Object.values(LOCKS)) {
     const group = buildLock(lock, lock.twin ? quiet : lock.casts ? over : body, light);
     root.add(group);
     const [x, seen, z] = lock.path[0]!;
+    if (lock.settles) bows.push({ group, pivot: (fromFront(seen, z) - JOINT.head[1]) * H, low: lock.settles });
     if (lock.twin) twins.push({ group, pivot: new THREE.Vector3(x, fromFront(seen, z), z).sub(new THREE.Vector3(...JOINT.head)).multiplyScalar(H) });
   }
   return {
     root,
     look(yaw) {
       const turn = Math.abs(((yaw + 540) % 360) - 180), grown = ease(turn, 14, 40) * (1 - ease(turn, 135, 165));
+      for (const { group, pivot, low } of bows) {
+        group.scale.y = 1 - (1 - low) * grown;
+        group.position.y = pivot * (1 - group.scale.y);
+      }
       for (const { group, pivot } of twins) {
         group.visible = grown > 0.02;
         group.scale.setScalar(Math.max(0.02, grown));
@@ -187,7 +197,7 @@ export function buildHair(): Hair {
 
 /** Height where the base brown turns to shadow brown, by degrees away from the front: uneven points, as if locks ended there. */
 const SHADE_EDGE = through([
-  [0, 0.86], [60, 0.862], [70, 0.885], [76, 0.858], [86, 0.893], [93, 0.862], [104, 0.898], [112, 0.858], [121, 0.886], [128, 0.852], [141, 0.892], [149, 0.848], [159, 0.878], [166, 0.846], [180, 0.888],
+  [0, 0.86], [50, 0.862], [60, 0.880], [67, 0.872], [82, 0.912], [90, 0.882], [104, 0.918], [111, 0.874], [122, 0.902], [129, 0.862], [141, 0.896], [149, 0.852], [159, 0.880], [166, 0.846], [180, 0.888],
 ]);
 
 /** From and to (degrees round the head), height at both ends, width. */
