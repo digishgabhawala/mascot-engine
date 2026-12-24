@@ -20,13 +20,16 @@ export function meeterAt(character: Character, who: Meeter): THREE.Vector3 {
   const ahead = new THREE.Vector3(0, 0, 1).transformDirection(grip.matrixWorld);
   const p = new THREE.Vector3(), tip = new THREE.Vector3();
   let best = -Infinity;
-  character.joints[`wrist${sideOf(who)}`].children.forEach((n) => {
-    const position = n !== grip && (n as THREE.Mesh).isMesh ? (n as THREE.Mesh).geometry.getAttribute('position') : undefined;
+  // The meshes of a hand may lie in groups; what the hand holds hangs from the grip and does not count.
+  const scan = (n: THREE.Object3D): void => {
+    const position = (n as THREE.Mesh).isMesh ? (n as THREE.Mesh).geometry.getAttribute('position') : undefined;
     if (position) for (let i = 0; i < position.count; i++) {
       const d = p.fromBufferAttribute(position, i).applyMatrix4(n.matrixWorld).dot(ahead);
       if (d > best) { best = d; tip.copy(p); }
     }
-  });
+    for (const c of n.children) if (c !== grip) scan(c);
+  };
+  scan(character.joints[`wrist${sideOf(who)}`]);
   return tip.addScaledVector(ahead, SKIN);
 }
 

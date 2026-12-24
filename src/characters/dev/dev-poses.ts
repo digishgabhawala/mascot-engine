@@ -92,6 +92,33 @@ export const DEV_POSES: Record<string, Pose> = {
       L: { at: [0.045, -0.478, 0.060], elbow: [0.5, 0, -1], fingers: [-0.14, -1, 0.20], palm: [-1, 0, -0.75] },
     },
   }),
+  /** A mug held at his chest, the other hand in his pocket: the calm of a job done. */
+  holdMug: pose({
+    hips: [0, 4, -5], spine: [-3, -2, 5], chest: [1, 2, 5], head: [3, 4, -6], shift: [-0.040, 0.010], bend: 4,
+    feet: { R: { at: [-0.070, 0], out: 24 }, L: { at: [0.140, 0.060], out: 34 } },
+    hands: {
+      R: { shape: 'grip', by: 'grip', at: [-0.010, -0.150, 0.310], elbow: [-0.8, -1, -0.2], fingers: [0.42, 0.10, 1], palm: [1, 0, -0.42] },
+      L: { from: 'floor', at: [0.156, 0.700, 0.066], elbow: [1, 0, -0.75], fingers: [-0.30, -1, -0.10], palm: [-1, 0, -0.45] },
+    },
+  }),
+  /** A finger on a screen that stands on a desk ahead of him, the other hand on his hip; his arm stays bent. */
+  tap: pose({
+    hips: [5, 6, 5], spine: [7, -2, -6], chest: [5, -8, -5], head: [6, 6, 4], shift: [0.045, 0.030], bend: 7,
+    feet: { L: { at: [0.095, 0.060], out: 22 }, R: { at: [-0.130, -0.100], out: 30, heel: 14 } },
+    hands: {
+      L: { shape: 'point', from: 'floor', at: [0.140, 1.045, 0.440], elbow: [0.7, -1, -0.2], fingers: [-0.05, 0.04, 1], palm: [-0.45, -1, 0] },
+      R: { from: 'floor', shape: 'fist', at: [-0.165, 0.735, -0.010], elbow: [-1, 0, -0.7], fingers: [0.8, -0.6, 0.35], palm: [0.4, 0.4, -1] },
+    },
+  }),
+  /** Leaning over a desk of 0.72 m: right fist round what he sets, left hand flat on the desk. */
+  adjust: pose({
+    hips: [12, 4, -4], spine: [8, -2, 4], chest: [7, -4, 5], head: [14, -8, -6], shift: [-0.030, 0.010], bend: 8,
+    feet: { R: { at: [-0.090, 0.070], out: 18 }, L: { at: [0.140, -0.090], out: 26, heel: 14 } },
+    hands: {
+      R: { shape: 'grip', from: 'floor', by: 'grip', at: [-0.160, 0.975, 0.480], elbow: [-1, -0.8, -0.2], fingers: [0.20, 0.05, 1], palm: [1, 0, -0.2] },
+      L: { shape: 'open', from: 'floor', at: [0.235, 0.775, 0.400], elbow: [1, 0.1, -0.4], fingers: [-0.35, -0.12, 1], palm: [0, -1, -0.12] },
+    },
+  }),
   /** A finger at his chin, that elbow resting on the other forearm. */
   think: pose({
     hips: [0, 6, -5], spine: [-2, 2, 6], chest: [4, 2, 4], head: [-5, 12, -9], shift: [-0.045, 0], bend: 4,

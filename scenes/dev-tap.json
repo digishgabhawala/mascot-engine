@@ -1,0 +1,7 @@
+{
+  "mascot": "dev",
+  "pose": "tap",
+  "face": "smile",
+  "camera": {"angle": -66, "pitch": 9, "framing": "all"},
+  "size": [1080, 1080]
+}
