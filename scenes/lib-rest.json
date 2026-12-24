@@ -1,0 +1,13 @@
+{
+  "mascot": "dev",
+  "pose": { "name": "sit", "joints": { "spine": [-9, 0, 0], "chest": [-4, 0, 0], "head": [9, 0, -3], "shoulderL": [-18, 0, 26], "shoulderR": [-18, 0, -26], "elbowL": [-60, 0, 0], "elbowR": [-60, 0, 0], "hipL": [-84, 0, 9], "hipR": [-84, 0, -9], "ankleL": [-4, 24, 0], "ankleR": [-4, -24, 0] }, "handTwist": { "L": -80, "R": 80 } },
+  "hands": { "L": "relaxed", "R": "relaxed" },
+  "reach": { "handL": [0.35, 0.575, 0.12], "handR": [-0.35, 0.575, 0.12] },
+  "face": "smile",
+  "props": [
+    { "id": "armchair", "meet": "seat", "options": { "color": "coral" } }
+  ],
+  "backdrop": { "id": "homeDesk", "options": { "light": "evening", "wall": "sky", "cupboard": false } },
+  "seed": 7,
+  "camera": { "angle": 26, "framing": "full", "pitch": 9, "zoom": 0.98 }
+}

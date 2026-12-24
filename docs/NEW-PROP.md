@@ -79,7 +79,7 @@ The lowest point is at y = 0 and the middle at x = z = 0. `change` sets everythi
 
 ## 6. Touching points
 
-`marker(parent, [x, y, z], [degrees around x, degrees around y])` points out of the surface along +Z: `[0, 0]` front, `[0, 90]` right side, `[0, -90]` left, `[-90, 0]` top, `[90, 0]` underside. Add `area: [half width, half height]` when anywhere on a patch will do. Put markers on the part that moves, so the hand goes with it. A handle: the grip in its middle, unturned. A disc held by its lower rim (compass, wheel): copy the grip of `src/props/compass.ts`. A prop held in **both** hands gets an option such as `held` and a `follow({ L, R })`, see `src/props/book.ts`.
+`marker(parent, [x, y, z], [degrees around x, degrees around y])` points out of the surface along +Z: `[0, 0]` front, `[0, 90]` right side, `[0, -90]` left, `[-90, 0]` top, `[90, 0]` underside. Add `area: [half width, half height]` when anywhere on a patch will do. Put markers on the part that moves, so the hand goes with it. An unturned grip in the middle of a handle, or low on the rim of a disc, suits both hands: the fist closes round it and the rest stands above. Always look at it in his hand before you call it done. A prop held in **both** hands gets an option such as `held` and a `follow({ L, R })`, see `src/props/book.ts`.
 
 ## 7. Look at it
 

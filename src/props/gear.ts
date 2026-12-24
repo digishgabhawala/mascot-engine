@@ -86,10 +86,8 @@ export default defineProp({
         left: { at: marker(stand, [-flat, 0, 0], [0, -90]) }, right: { at: marker(stand, [flat, 0, 0], [0, 90]) },
         under: { at: marker(stand, [0, -flat, 0], [90, 0]) },
       };
-      // In one hand: the fist closes round the lower right of the rim, thumb in front.
-      const grip = new THREE.Object3D();
-      grip.position.set(flat * 0.64, -flat * 0.64, 0);
-      grip.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(Math.SQRT1_2, Math.SQRT1_2, 0), new THREE.Vector3(Math.SQRT1_2, -Math.SQRT1_2, 0)));
+      // In one hand: the fist closes round the lower rim, the wheel stands above it. The same for both hands.
+      const grip = put(new THREE.Object3D(), [0, -flat * 0.82, 0]);
       stand.add(grip);
       return { root, grip, change, contacts };
     }

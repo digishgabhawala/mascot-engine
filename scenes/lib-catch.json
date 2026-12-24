@@ -1,0 +1,13 @@
+{
+  "mascot": "dev",
+  "pose": { "name": "holdCable", "joints": { "hips": [0, 0, 0], "hipL": [0, 0, 5], "hipR": [0, 0, -5], "ankleL": [0, 40, 0], "ankleR": [0, -40, 0], "spine": [-2, 0, 0], "head": [-8, 0, -4], "shoulderL": [-70, -10, 30], "elbowL": [-50, 0, 0], "shoulderR": [-20, 20, 0], "elbowR": [-70, 0, 0], "wristL": [0, 0, 0], "wristR": [0, 0, 0] } },
+  "reach": { "handR": [-0.02, 0.84, 0.24], "handL": [0.33, 1.06, 0.22] },
+  "face": { "name": "bigSmile", "gaze": [0.004, 0.004] },
+  "headTurn": 14,
+  "props": [
+    { "id": "net", "options": { "held": true } }
+  ],
+  "backdrop": { "id": "studio", "options": { "mood": "coral", "shape": "pebble" } },
+  "seed": 5,
+  "camera": { "angle": 0, "framing": "waist", "pitch": 5, "zoom": 0.72, "shift": [-0.14, -0.05] }
+}

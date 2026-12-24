@@ -69,7 +69,7 @@ describe('example scenes', () => {
   for (const file of readdirSync('scenes').filter((f) => f.startsWith('lib-'))) test(`${file}: hands reach what they should, and nothing hangs in the air`, () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const input = JSON.parse(readFileSync(`scenes/${file}`, 'utf8')) as SceneInput;
-    const { scene } = buildStage(parseScene(input));
+    const { scene, character } = buildStage(parseScene(input));
     expect(warn.mock.calls.flat()).toEqual([]);
     warn.mockRestore();
     scene.updateMatrixWorld(true);
@@ -77,6 +77,13 @@ describe('example scenes', () => {
       if (p.hand) return;
       const place: THREE.Object3D[] = [];
       scene.traverse((n) => { if ((n.userData.drawnObject as { name: string } | undefined)?.name === `${p.id} ${i + 1}`) place.push(n); });
+      const inBoth = (p.options as { held?: boolean; state?: string } | undefined);
+      if (inBoth?.held || inBoth?.state === 'juggled') {
+        // It lies in both hands instead: each fist is at it.
+        const box = new THREE.Box3().setFromObject(place[0]!, true);
+        for (const side of ['L', 'R'] as const) expect(box.distanceToPoint(character.grips[side].getWorldPosition(new THREE.Vector3())), `${p.id} ${side}`).toBeLessThan(0.04);
+        return;
+      }
       const box = new THREE.Box3().setFromObject(place[0]!), at = place[0]!.getWorldPosition(new THREE.Vector3());
       expect(Math.abs(box.min.y - at.y), p.id).toBeLessThan(0.02);
       if (p.on === undefined) { expect(at.y).toBe(0); return; }

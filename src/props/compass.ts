@@ -74,10 +74,8 @@ export default defineProp({
 
     const change = (now: { needle: number }) => { turning.rotation.z = -now.needle * RAD; };
     change({ needle });
-    // In the hand: the fist closes round the lower rim, thumb in front.
-    const grip = new THREE.Object3D();
-    grip.position.set(r * 0.62, -r * 0.62, 0);
-    grip.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(Math.SQRT1_2, Math.SQRT1_2, 0), new THREE.Vector3(Math.SQRT1_2, -Math.SQRT1_2, 0)));
+    // In the hand: the fist closes round the lower rim, the dial stays free above it. The same for both hands.
+    const grip = put(new THREE.Object3D(), [0, -r * 0.96, 0]);
     body.add(grip);
     return { root, grip, change, contacts: { glass: { at: marker(body, [0, 0, front]), area: [r * 0.5, r * 0.5] }, rim: { at: marker(body, [r, 0, 0], [0, 90]) } } };
   },

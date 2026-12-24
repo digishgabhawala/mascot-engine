@@ -1,0 +1,12 @@
+{
+  "mascot": "dev",
+  "pose": { "name": "hold", "joints": { "shoulderR": [-24, 14, -6], "elbowR": [-104, 0, 0], "head": [8, 0, -3] } },
+  "face": { "name": "focused", "gaze": [-0.004, -0.004] },
+  "headTurn": -10,
+  "props": [
+    { "id": "compass", "hand": "R", "options": { "state": "held", "needle": 40, "size": 0.22 } }
+  ],
+  "backdrop": { "id": "studio", "options": { "mood": "mist", "shape": "sweep" } },
+  "seed": 8,
+  "camera": { "angle": -14, "framing": "waist", "pitch": 6, "zoom": 1, "shift": [0.1, 0] }
+}

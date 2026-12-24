@@ -44,7 +44,7 @@ export default defineProp({
     flange([-half + bend + 0.030, top, 0], 90);
     flange([half - bend - 0.030, top, 0], 90);
     // Where it goes into the ground.
-    for (const x of [-half, half]) root.add(put(mesh(lathe([[0, 0], [R + 0.048, 0], [R + 0.048, 0.016], [R + 0.018, 0.030], [R + 0.010, 0.046], [0, 0.046]]), collar), [x, 0, 0]), footShadow([0.135, 0.115], [x + 0.012, 0.008]));
+    for (const x of [-half, half]) root.add(put(mesh(lathe([[0, 0.003], [R + 0.048, 0.003], [R + 0.048, 0.016], [R + 0.018, 0.030], [R + 0.010, 0.046], [0, 0.046]]), collar), [x, 0, 0]), footShadow([0.135, 0.115], [x + 0.012, 0.008]));
 
     // Light along the upper side of the level part and down the left of the upright ones. The shade is left to the engine.
     const streak = (from: P3, to: P3, out: P3, width: number): void => {

@@ -20,14 +20,14 @@ export default defineProp({
     const seam = mix(TONE[color][1], '#000000', 0.45);
 
     // The body below the cushion, with its own front panel.
-    const base = extrude(plate(0.60, 0.150, 0.02), 0.60, 0.012).translate(0, 0.150, -0.02);
-    root.add(mesh(base, cloth), pen(cloth, [[-0.27, 0.098, 0.2805], [0, 0.094, 0.2805], [0.27, 0.098, 0.2805]], { out: [0, 0, 1], width: 0.0045, color: seam, taper: [0.06, 0.06] }));
+    const base = extrude(plate(0.60, 0.150, 0.02), 0.565, 0.012).translate(0, 0.150, -0.0375);
+    root.add(mesh(base, cloth), pen(cloth, [[-0.27, 0.098, 0.2455], [0, 0.094, 0.2455], [0.27, 0.098, 0.2455]], { out: [0, 0, 1], width: 0.0045, color: seam, taper: [0.06, 0.06] }));
 
     // Back: a thick pad that wraps round a little, higher in the middle, leaning.
     const lean = 0.16, pad: Field = block([0, 0, 0], [0.64, 0.74, 0.150], 0.070);
     const back = solid((x, y, zed) => {
       const h = y - 0.60, puff = 0.016 * Math.max(0, 1 - (x / 0.30) ** 2) * Math.max(0, 1 - (h / 0.36) ** 2);
-      return pad(x, h - 0.045 * Math.max(0, 1 - (x / 0.32) ** 2) * Math.max(0, h / 0.37), zed + 0.235 + h * lean - 0.62 * x * x + (zed > -0.235 - h * lean ? -puff : 0));
+      return pad(x, h - 0.045 * Math.max(0, 1 - (x / 0.32) ** 2) * Math.max(0, h / 0.37), zed + 0.190 + h * lean - 0.62 * x * x + (zed > -0.190 - h * lean ? -puff : 0));
     }, { min: [-0.36, 0.18, -0.46], max: [0.36, 1.06, 0.06], cell: 0.012 });
     root.add(mesh(back, rest));
     const front = new SurfaceProjector(back), behind = new SurfaceProjector(back, { facing: 180 });
@@ -48,7 +48,7 @@ export default defineProp({
     root.add(behind.stroke(edge, { host: rest, width: 0.0048, closed: true }), behind.shape(swash([[0.10, 0.45], [0.13, 0.62], [0.11, 0.82]], 0.03), dim(rest)));
 
     // Seat cushion, puffed up in the middle, with piping all round.
-    const sit: Field = block([0, 0, 0], [0.525, 0.120, 0.530], 0.042), cushion = solid((x, y, zed) => sit(x, y - (SEAT - 0.066) - 0.008 * Math.max(0, 1 - (x / 0.26) ** 2) * Math.max(0, 1 - ((zed - 0.045) / 0.27) ** 2) * Math.sign(y - SEAT + 0.066), zed - 0.052), { min: [-0.29, 0.16, -0.25], max: [0.29, 0.34, 0.35], cell: 0.011 });
+    const sit: Field = block([0, 0, 0], [0.525, 0.120, 0.490], 0.042), cushion = solid((x, y, zed) => sit(x, y - (SEAT - 0.066) - 0.008 * Math.max(0, 1 - (x / 0.26) ** 2) * Math.max(0, 1 - ((zed - 0.030) / 0.25) ** 2) * Math.sign(y - SEAT + 0.066), zed - 0.036), { min: [-0.29, 0.16, -0.25], max: [0.29, 0.34, 0.35], cell: 0.011 });
     root.add(mesh(cushion, soft));
     const pillow = new SurfaceProjector(cushion), below = SEAT - 0.108, above = SEAT - 0.026;
     root.add(pillow.stroke([[-0.245, above], [0, above - 0.003], [0.245, above]], { host: soft, width: 0.0048, taper: [0.04, 0.04] }), pillow.stroke([[-0.245, below], [0, below - 0.003], [0.245, below]], { host: soft, width: 0.0048, taper: [0.04, 0.04] }));
@@ -103,10 +103,10 @@ export default defineProp({
     return {
       root,
       contacts: {
-        seat: { at: marker(root, [0, SEAT, -0.005], [-90, 0]) },
+        seat: { at: marker(root, [0, SEAT, 0.075], [-90, 0]) },
         armL: { at: marker(root, [roll[0], roll[1] + rr, 0.16], [-90, 0]), area: [0.03, 0.10] },
         armR: { at: marker(root, [-roll[0], roll[1] + rr, 0.16], [-90, 0]), area: [0.03, 0.10] },
-        back: { at: marker(root, [0, 0.97, -0.30]), area: [0.18, 0] },
+        back: { at: marker(root, [0, 0.97, -0.255]), area: [0.18, 0] },
       },
     };
   },
