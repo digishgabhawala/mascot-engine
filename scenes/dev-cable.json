@@ -2,7 +2,7 @@
   "mascot": "dev",
   "pose": "holdCable",
   "face": "laugh",
-  "props": [{"id": "desk", "position": [0, 0, 0.56]}, {"id": "dev-cable"}],
+  "props": [{"id": "desk", "options": {"height": 0.74}, "position": [0, 0, 0.56]}, {"id": "dev-cable"}],
   "camera": {"angle": 62, "framing": "waist", "pitch": 14, "zoom": 0.72, "shift": [0.16, 0.12]},
   "size": [1080, 1080]
 }

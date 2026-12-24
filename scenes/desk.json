@@ -4,7 +4,7 @@
   "face": "grin",
   "hands": { "L": "open", "R": "thumbsUp" },
   "props": [
-    { "id": "desk", "position": [0, 0, 0.55] },
+    { "id": "desk", "options": {"height": 0.74}, "position": [0, 0, 0.55] },
     { "id": "mug", "position": [0.35, 0.74, 0.5], "rotation": [0, -40, 0] }
   ],
   "camera": { "angle": 25, "framing": "all", "pitch": 12 }

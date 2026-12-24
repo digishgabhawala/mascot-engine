@@ -1,9 +1,11 @@
 # Mascot engine
 
-Draws cartoon mascot scenes from a JSON file to a PNG, entirely with code. No image model, and a graphics card is optional.
+Draws cartoon mascot scenes from a JSON file, entirely with code: a picture, a set of slides, or a short loop. No image model, and a graphics card is optional.
 
 - `docs/DESIGN.md`: goal and decisions
 - `docs/LOOK.md`: how lines and shadows work, and how to get clean ones
+- `docs/LIBRARY.md`: which poses, props and places to build
+- `docs/SPEED.md`: how long a picture or a loop takes, with and without a graphics card, and which browsers can save what
 - `src/characters/placeholder`: a plain dummy that uses every part of the engine. Read it before building a mascot.
 
 ## Start
@@ -15,7 +17,8 @@ npm ci
 npx playwright-core install chromium-headless-shell   # only if this browser is not installed yet
 npm test
 npm run typecheck
-npm run dev                                           # viewer with a time slider
+npm run dev                                           # viewer: time slider, Play, and Save as PNG, MP4 or PDF
+npm run build                                         # the same page as plain files in dist/, for any web server
 ```
 
 ## Commands
@@ -24,7 +27,10 @@ npm run dev                                           # viewer with a time slide
 npm run render -- scenes/stand.json
 npm run turnaround -- placeholder
 npm run sheet -- scenes/*.json
+npm run props -- mug desk --angles 0,35,90
 npm run compare -- scenes/stand.json refs/dev/front-hero.png --fit
+npm run loop -- scenes/loop-coffee.json --gif --strip
+npm run slides -- scenes/slides/tangle-to-launch.json
 ```
 
 | Command | What it makes |
@@ -32,7 +38,12 @@ npm run compare -- scenes/stand.json refs/dev/front-hero.png --fit
 | `render <scene>` | One scene, one PNG |
 | `turnaround <mascot>` | Front, three-quarter, side and back. `--pose`, `--face`, `--angles front,45,70/55` (body 70°, head 55°) |
 | `sheet <scenes...>` | Many scenes, labelled. Or `sheet --mascot placeholder --poses all`, `--faces all`, `--hands all` |
+| `props [ids...]` | Props by themselves, all of them if none is named. `--angles 0,35,90`, `--with '{"color":"coral"}'`, or options per prop: `'controlBox{"control":"dial"}'` |
 | `compare <scene> <image>` | Render, reference and a 50% overlay at the same height. `--fit` crops both to the figure first |
+| `loop <scene>` | A moving scene as MP4: 1080 x 1080, H.264, 24 pictures a second. `--gif` adds a GIF, `--strip` a strip. `--twos` draws 12 pictures a second and shows each twice, as many cartoons do, in half the time. Needs ffmpeg; name another one in `FFMPEG` |
+| `strip <scene>` | Pictures of a moving scene side by side: `--every 3`, `--from 1 --to 2`. `--paths` lays them over each other and plots how fast head and hands move |
+| `slides <list>` | Numbered PNGs and one PDF, 1080 x 1350 |
+| `moves` | The menu of named moves, as JSON |
 
 Useful with all of them:
 
@@ -42,7 +53,7 @@ Useful with all of them:
 | `--cpu` | Draw in software. The default is `--gpu`; it stops with an error if there is none |
 | `--crop x,y,w,h --zoom 4` | Look closely at joins and line ends |
 | `--set key=value` | Change the scene without editing it: `--set camera.angle=side --set pose=walk --set t=0.25` |
-| `--quality draft` | Almost three times faster in software. `fine` gives the smoothest lines |
+| `--quality draft` | Draws in less than half the time without a graphics card. `fine` gives the smoothest lines. Loops use `film`, which looks like `normal` and takes half the time |
 
 Each run prints the time for building the scene, drawing it, and the whole command.
 
@@ -69,17 +80,139 @@ Only `mascot` is required. Mistakes are listed with their place, and an unknown 
 |---|---|
 | `pose`, `face` | A name, or an object with `name` and the parts to change |
 | `hands` | `relaxed`, `fist`, `point`, `open`, `grip`, `thumbsUp`. Default: what the pose says |
-| `props` | Give `hand` to hold it, or `position` in metres. `rotation` in degrees, `scale` |
+| `props` | Give `hand` to hold it, or `position` in metres. `rotation` in degrees, `scale`. More below |
 | `reach` | Moves `handL`, `handR`, `footL` or `footR` to a point in metres by bending the limb. The pose decides which way the elbow points |
 | `camera.angle` | `front`, `three-quarter`, `side`, `profile`, `back`, `three-quarter-back`, the first three also with `-right`, `profile-right`, or degrees towards the mascot's left |
 | `camera.framing` | `full`, `waist`, `closeup`, `handL`, `handR`, or `all` to include props |
 | `camera` also | `pitch` (12), `zoom` (1), `shift` ([0, 0], share of the picture), `lens` (18°, stay below 25°) |
 | `headTurn` | Extra degrees of head turn. `side` sets 15 by itself: body at 70°, head at 55°, because a true profile hides the face |
 | `position`, `turn` | Where the mascot stands, and degrees turned to their left |
+| `backdrop` | A name, or `{ "id", "options", "seed" }` |
+| `seed` | Whole number that decides everything left to chance: notes, charts, skyline. Default 1. A prop or backdrop may have its own |
 | `background`, `size`, `lines` | Colour, pixels, and a factor for all line widths |
 | `t` | Time in seconds. The same scene and `t` always give the same picture |
+| `motion` | Makes the scene move. See Movement |
 
 `src/engine/scene.ts` has every field with its limits.
+
+### Props that stand, touch and vary
+
+```json
+"props": [
+  { "id": "desk", "position": [0.05, 0, 0.86], "options": { "wood": "walnut", "width": 1.4 } },
+  { "id": "mug", "on": "desk", "position": [-0.44, 0, -0.12] },
+  { "id": "monitor", "on": "desk", "rotation": [0, 236, 0], "meet": { "to": "fingerL", "spot": [-0.75, 0] }, "options": { "design": "line" } }
+]
+```
+
+| Field | Meaning |
+|---|---|
+| `on` | Stands on an earlier prop that has a flat top. `position` then counts from the middle of that top |
+| `meet` | Brings the prop to the mascot, so that its contact point meets `handL`, `handR`, `fingerL`, `fingerR` or `seat` |
+| `meet.at` | Which contact point, such as `keys` or `lever`. Default: the prop's first |
+| `meet.spot` | Where on a larger area, `[right, up]`, each from -1 to 1. Default: the middle |
+| `options` | What this prop lets you choose. A wrong option lists the right ones |
+
+- A prop that meets a hand slides along the ground, or along the prop it stands on, and never leaves it. The hand then moves the rest of the way. A warning says so when the arm is too short.
+- `rotation` is kept while a prop is brought to the hand, so turn it first.
+- `npm run props -- <id>` shows what a prop looks like from several sides. Its options are at the top of its file.
+
+**Places.** `office` and `homeDesk` both take `light` (`day`, `evening`) and `foreground` (`left`, `right`, `none`). `office` also takes `middle` and `clock`; `homeDesk` takes `wall`, `window`, `sillPlant`, `cupboard` and `shelf`. They arrange themselves around the mascot's head for every camera.
+
+**Screens, boards and notes** show a drawing from `src/drawings`: `line`, `falling`, `bars`, `nodes`, `flow`, `notes`, `terminal` or `off`. The same design and seed always give the same picture.
+
+The `scenes/lib-*.json` files are finished examples, `scenes/loop-*.json` the moving ones.
+
+## Movement
+
+A scene without `motion` is a still picture. With it, the still scene is where everything starts and returns to:
+
+```json
+"motion": {
+  "duration": 4,
+  "moves": ["tap"],
+  "props": { "monitor": { "drawn": [{ "at": 1.9, "to": 0, "ease": "cut" }, { "at": 1.95, "to": 1, "take": 1.2 }] } }
+}
+```
+
+`"motion": {}` is enough for a loop that looks alive: breathing, blinking, small shifts of weight, head and eyes.
+
+| Field | Meaning |
+|---|---|
+| `duration` | Seconds. Default 4 |
+| `loop` | `true` (default): the end leads into the start without a jump |
+| `life` | How lively he is when nothing else happens, 0 to 1. Default 0.6 |
+| `moves` | Names from the menu below, or `{ "do": "wave", "at": 0.5, "times": 2, "take": 3, "strength": 0.8, "hand": "L" }`. Without `at` they follow one another, evenly spread |
+| `pose`, `face`, `gaze`, `hands.L`, `hands.R` | Tracks, with the same values as in the still scene |
+| `joints.<joint>` | Track of degrees **added** to the pose |
+| `props.<id>.<option>` | Track of an option of that prop. A second mug is called `mug 2` |
+| `camera` | Tracks for `angle`, `pitch`, `zoom` and `shift` |
+
+A **track** is a list of changes: `{ "at": 1.5, "to": ..., "take": 0.5, "ease": "soft" }`. The change begins at `at`, takes `take` seconds, then holds until the next one. In a loop the last value carries over into the start, so end with the value you began with, or let the first change bring it back. `ease` is `soft` (default), `quick` (draws back, shoots past, settles), `spring`, `even` or `cut` (at once).
+
+| Move | For | Needs |
+|---|---|---|
+| `idle` | shifts his weight, looks aside and comes back | |
+| `wave` | hello, goodbye | a free hand |
+| `nod` | yes, agreed | |
+| `tap` | taps what he points at; a ripple shows on a screen | a hand that touches |
+| `typing` | types in bursts | hands that touch, by `reach` or `meet` |
+| `sip` | drinks, enjoys it | a cup in the hand |
+| `untangle` | tugs at a cable | `holdCable` and the `cable` prop |
+| `lever` | pulls a lever over and brings it back; the needle follows | a hand on the `lever` of a `controlBox` |
+| `cheer` | crouches, throws the arms up, bounces | free hands |
+| `walkOnSpot` | walks without leaving the place | free hands |
+
+| Prop | Options that can move |
+|---|---|
+| `monitor`, `laptop`, `whiteboard` | `drawn` 0 to 1: the picture draws itself. `monitor` and `whiteboard` also `pulse` |
+| `laptop` | `open` |
+| `controlBox` | `value`, `needle` |
+| `cable` | `pull` |
+| `mug` | `heat`: how much steam rises. Steam moves by itself |
+| `confetti` | falls by itself |
+
+Feet stay on the floor and hands stay on what they touch: they are fixed to that spot after everything else has moved, and only a move may lift them.
+
+A mascot's drawing depends on the side it is seen from. While a scene moves, that side stays the one of the still picture, so lines do not jump when the head moves a little. Only a camera `angle` or `pitch` track changes it.
+
+## Slides
+
+```json
+{
+  "shared": { "mascot": "dev", "backdrop": { "id": "homeDesk", "options": { "wall": "cream" } }, "camera": { "framing": "waist", "zoom": 0.7 } },
+  "slides": [{ "pose": "hold", "props": [{ "id": "mug", "hand": "R" }] }, { "pose": "holdCable", "camera": { "angle": 60 } }]
+}
+```
+
+Each slide is a scene. It adds to `shared` or changes single fields of it. Keep place, wall colour, zoom and one or two prop colours the same, and leave the same area free for a title.
+
+## Files made in the browser
+
+The viewer's Save buttons and any app that contains the engine use one function. It draws on the user's own computer, in a worker, so nothing is uploaded and the page does not freeze.
+
+```ts
+import { makeFile } from './src/page/save.ts';
+
+const control = new AbortController();
+const file = await makeFile('mp4', scene, {
+  onProgress: (share) => { bar.value = share; }, // 0 to 1
+  signal: control.signal,                        // control.abort() cancels at once
+});
+video.src = URL.createObjectURL(file);           // a Blob
+```
+
+| Kind | Takes | Gives |
+|---|---|---|
+| `png` | a scene | the picture at its time `t` |
+| `mp4` | a scene with `motion` | H.264, 24 pictures a second. More options: `twos`, `fps`, `size` |
+| `pdf` | a slide list, or one scene | one page for each slide, without loss |
+
+- `quality` works as on the command line.
+- The promise is rejected with a message you can show: a mistake in the scene, or a browser without H.264. After `abort()` it is an `AbortError`.
+- Needs a bundler that understands `new Worker(new URL('./worker.ts', import.meta.url))`, such as Vite.
+- MP4 needs a page that comes over https or from `localhost`; browsers offer their video encoder nowhere else.
+- `docs/SPEED.md` lists the browsers that were tried.
 
 ## Joint angles
 
@@ -102,7 +235,7 @@ To mirror a pose, swap L and R and change the sign of y and z; `mirrorPose()` do
 
 Add a file and it is found; there is no list to edit. The file default-exports one definition, or an array of them. Two files with the same id are an error.
 
-Import from `engine/kit.ts` and `shapes/index.ts` only.
+Import from `engine/kit.ts` and `shapes/index.ts` only. Props and backdrops may also use `drawings/index.ts`, and a backdrop may use props.
 
 ### A pose: `src/poses/<any>.ts`
 
@@ -142,7 +275,51 @@ export default defineProp({
 });
 ```
 
+A prop may also have options, places to touch, and a top:
+
+```ts
+export default defineProp({
+  id: 'sign',
+  options: z.strictObject({ color: z.enum(['red', 'blue']).default('red') }),
+  create({ color }, seed) {
+    // ...
+    return { root, contacts: { face: { at, area: [0.2, 0.1] } }, top: 0.5 };
+  },
+});
+```
+
+- `contacts`: `at` is an object inside `root`. Its +Z points out of the surface, +Y up along it. `area` is half the width and height that may be touched.
+- `top`: height at which other props can stand on it.
+- `follow(hands)`: for things that bend, such as a cable. Called after posing.
+- `moving: ['open']` next to `options` names the options that may change over time. `create` then also returns `change(options)`, which is called with all options and must set, not add.
+- `live(clock)`: for what moves by itself, such as steam. `clock.rounds(3)` counts rounds of about 3 seconds that fit the loop exactly.
+- `seed`: use `new Chance(seed)` for anything random, never `Math.random()`.
+- The prop's front faces +Z and its lowest point is at y = 0.
+
 In the hand, the grip's +Y points to the thumb side and +Z to the finger side. Turn the grip, not the prop, until it sits well.
+
+### A move: `src/moves/<name>.ts`
+
+```ts
+import { curve, defineMove } from '../engine/kit.ts';
+
+export default defineMove({
+  id: 'shrug', says: 'lifts both shoulders; for who knows, no idea', times: 1,
+  length: () => 1.4,
+  create({ strength: k, face }) {
+    const up = curve([[0, 0], [0.12, -0.15], [0.45, 1], [0.8, 1], [1.4, 0]]), doubt = face('sceptical', 'skeptical');
+    return (s) => ({
+      joints: { shoulderL: [0, 0, 8 * k * up(s)], shoulderR: [0, 0, -8 * k * up(s)], head: [0, 0, 6 * k * up(s - 0.08)] },
+      stretch: { neck: 1 - 0.05 * k * up(s) },
+      ...(doubt ? { face: { to: doubt, share: Math.max(0, up(s)) } } : {}),
+    });
+  },
+});
+```
+
+It returns what it **adds** at second `s`; `src/engine/moment.ts` lists everything it can add. It must begin and end with nothing added, and at rest: `curve()` rests at its first and last point and never passes a point. Draw back a little first, go past the goal, and let head and hands come 0.05 to 0.1 s after the body. Use `by` and `turn` in `limbs` to lift a hand or foot from its place; everything else leaves it there.
+
+Judge it with `npm run strip`: every second picture for shape, `--paths` for arcs and speed. Then add a small scene for it to `tests/moving.ts`; that checks the seam, the contacts and jumps.
 
 ### A backdrop: `src/backdrops/<id>.ts`
 
@@ -165,6 +342,8 @@ export default defineBackdrop({
 ```
 
 The floor is at y = 0 and the backdrop turns with the camera, so it is behind the mascot from every side.
+
+A backdrop may have `options` like a prop. `create(options, { seed, view })` also gets `view.head(z)`, the circle hidden by the head at that depth, and `view.frame(z)`, the edges of the picture. Use them to keep strong lines away from the head. `quiet()` in `src/backdrops/parts/set.ts` tones a normal prop down for the background.
 
 ### A mascot: `src/characters/<id>/index.ts`
 
@@ -216,6 +395,7 @@ export default defineCharacter({ id: 'blob', create });
 
 - `defineCharacter` also takes `poses` and `faces`: records of those that suit only this mascot. They win over shared ones with the same name, so two people can each have their own `stand`.
 - `setView(view)` is optional. It is called after posing with the camera's direction as seen by body and head, so a mascot can move the nose line to the far side. It must depend on `view` only.
+- `lips: [x, y, z]` in the space of the head is optional: where a cup meets the mouth. Without it the engine finds the front of the face above the chin.
 - `setPose` must set every joint, not only those in the pose. `applyPose` does this.
 - To show the difference between two versions of one mascot, give them two folders and two ids.
 

@@ -15,7 +15,9 @@ Lines are found in the finished picture, not modelled.
 2. Mark the pixels where a line starts: an object ends, a region meets another, a part passes in front of another, or a sharp inward corner. Pen strokes lie on surfaces and are marked too.
 3. Even out the width along each line, so it swells and thins like a pen line.
 4. Grow each mark to its width with a distance search (jump flooding). Ends and corners are therefore round and joined.
-5. Repeat with small sub-pixel shifts and average.
+5. Repeat with small sub-pixel shifts and average: 4 for a picture, 2 for each picture of a loop.
+
+Step 4 only runs in small tiles that a line can reach, and a loop only redraws what changed since the picture before. Neither changes a single pixel; tests compare them with drawing everything. If you change how far a line reaches in `shaders.ts`, change `markFrag` in `near.ts` with it. See `docs/SPEED.md`.
 
 ### Tried
 | Method | Result |
@@ -62,6 +64,12 @@ Every `surface()` belongs to a **region**, by default its colour. Surfaces of on
 - A part that `casts` must be a closed shape. Parts hidden inside clothes should not cast, because only the first one the light meets counts.
 - Make fingers as separate fields in one `solid([...])` call. One blended field gives ragged lines between them.
 - Shape cloth with `wrinkle` only gently. Draw folds with strokes and shadow patches; they stay clean from every side.
+
+## Backgrounds
+- Everything behind the mascot is quieter than the mascot: thin coloured lines or none, colours mixed towards the wall or sky. `quiet()` does this to a normal prop, so near and far share one drawing style.
+- Keep strong lines and dark shapes out of the circle `view.head(z)`. The lightest or warmest part of the background belongs there.
+- Furniture stands clear of the picture's edge or runs well out of it. Something that only just touches the edge, or another object, looks like a mistake.
+- White steam or light in front of skin looks like a mark on it. Leave it out or move it.
 
 ## Known weak spots
 - Inside of a knee bent beyond about 130°: a dot about 2 pixels wide can show.

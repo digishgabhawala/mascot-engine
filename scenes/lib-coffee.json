@@ -1,0 +1,62 @@
+{
+  "mascot": "dev",
+  "pose": {
+    "name": "hold",
+    "joints": {
+      "shoulderR": [
+        -26,
+        10,
+        -8
+      ],
+      "elbowR": [
+        -92,
+        0,
+        0
+      ],
+      "head": [
+        2,
+        0,
+        -4
+      ],
+      "shoulderL": [
+        25,
+        -75,
+        0
+      ],
+      "elbowL": [
+        -40,
+        0,
+        0
+      ]
+    }
+  },
+  "face": "smile",
+  "props": [
+    {
+      "id": "mug",
+      "hand": "R",
+      "options": {
+        "color": "yellow",
+        "steam": true
+      }
+    }
+  ],
+  "backdrop": {
+    "id": "homeDesk",
+    "options": {
+      "wall": "cream",
+      "window": "left"
+    }
+  },
+  "seed": 1,
+  "camera": {
+    "angle": -12,
+    "framing": "waist",
+    "pitch": 6,
+    "zoom": 1.06,
+    "shift": [
+      0.13,
+      -0.02
+    ]
+  }
+}

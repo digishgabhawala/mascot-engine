@@ -13,7 +13,12 @@
     "render": "node tools/cli.ts render",
     "turnaround": "node tools/cli.ts turnaround",
     "sheet": "node tools/cli.ts sheet",
-    "compare": "node tools/cli.ts compare"
+    "props": "node tools/cli.ts props",
+    "compare": "node tools/cli.ts compare",
+    "loop": "node tools/cli.ts loop",
+    "strip": "node tools/cli.ts strip",
+    "slides": "node tools/cli.ts slides",
+    "moves": "node tools/cli.ts moves"
   },
   "dependencies": {
     "three": "0.188.0",

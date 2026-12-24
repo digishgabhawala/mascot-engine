@@ -1,0 +1,37 @@
+{
+  "mascot": "dev",
+  "pose": "walk",
+  "t": 0.25,
+  "face": "smile",
+  "headTurn": 24,
+  "props": [
+    {
+      "id": "laptop",
+      "hand": "L",
+      "options": {
+        "open": 0
+      }
+    }
+  ],
+  "backdrop": {
+    "id": "office",
+    "seed": 5,
+    "options": {
+      "middle": "desk",
+      "foreground": "left"
+    }
+  },
+  "camera": {
+    "angle": 62,
+    "framing": "full",
+    "pitch": 9,
+    "zoom": 0.92,
+    "shift": [
+      0.08,
+      -0.01
+    ]
+  },
+  "hands": {
+    "L": "grip"
+  }
+}
