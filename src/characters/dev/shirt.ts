@@ -144,8 +144,13 @@ function hemStraight(cloth: THREE.BufferGeometry): void {
 function drawSeams(shirt: Garment, cloth: THREE.BufferGeometry, host: Surface): void {
   const seam = (side: (p: P3) => number, here: (p: P3) => boolean): void => {
     for (const path of contour(cloth, (p) => side(shares(p)), 14)) {
-      const kept = path.map((p) => (here(shares(p.at)) ? p : null));
-      if (kept.filter((p) => p).length > 6) shirt.add(inkLine(kept, { host, width: 'fine' }));
+      const inside = path.map((p) => here(shares(p.at))), cut = inside.indexOf(false);
+      // Where a seam runs out of sight it ends like a pen stroke, not with a stump.
+      const runs = cut < 0 ? [path] : [...path.slice(cut), ...path.slice(0, cut)].reduce<OnForm[][]>((all, p, i) => {
+        if (!inside[(i + cut) % path.length]) all.push([]); else all.at(-1)!.push(p);
+        return all;
+      }, [[]]);
+      for (const run of runs) if (run.length > 6) shirt.add(inkLine(run, { host, width: 'fine', taper: cut < 0 ? [0, 0] : [0.22, 0.22] }));
     }
   };
   // Collar band: at an even distance from the neck opening, a little further in front, where it is seen from above.

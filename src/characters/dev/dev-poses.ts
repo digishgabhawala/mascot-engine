@@ -8,8 +8,8 @@ export const DEV_POSES: Record<string, Pose> = {
     hips: [0, 6, -5], spine: [-3, -2, 5], chest: [2, -4, 5], head: [2, 3, -4], shift: [-0.040, 0.010], bend: 4,
     feet: { R: { at: [-0.070, 0], out: 24 }, L: { at: [0.140, 0.060], out: 34 } },
     hands: {
-      R: { at: [-0.105, -0.470, 0.060], elbow: [-0.7, 0, -1], fingers: [0.20, -1, 0.25], palm: [0.8, 0, -1] },
-      L: { from: 'floor', at: [0.178, 0.695, 0.062], elbow: [1, 0, -0.35], fingers: [-0.34, -1, -0.30], palm: [-1, 0, -0.35] },
+      R: { at: [-0.042, -0.478, 0.070], elbow: [-0.45, 0, -1], fingers: [0.16, -1, 0.22], palm: [1, 0, -0.55] },
+      L: { from: 'floor', at: [0.156, 0.700, 0.066], elbow: [1, 0, -0.75], fingers: [-0.30, -1, -0.10], palm: [-1, 0, -0.45] },
     },
   }),
   /** Leaning into it, chest open to the viewer, his left arm out and ahead with the elbow soft. */
@@ -83,13 +83,13 @@ export const DEV_POSES: Record<string, Pose> = {
       L: { shape: 'open', at: [0.400, 0.120, 0.120], elbow: [0.3, -1, -0.4], fingers: [0.95, 0.65, 0.15], palm: [-0.3, 0.3, 1] },
     },
   }),
-  /** One hand at his chin, that elbow resting on the other forearm. */
+  /** A finger at his chin, that elbow resting on the other forearm. */
   think: pose({
-    hips: [0, 6, -5], spine: [-2, 2, 6], chest: [4, 2, 4], head: [-4, 14, -9], shift: [-0.045, 0], bend: 4,
+    hips: [0, 6, -5], spine: [-2, 2, 6], chest: [4, 2, 4], head: [-5, 12, -9], shift: [-0.045, 0], bend: 4,
     feet: { R: { at: [-0.080, 0], out: 22 }, L: { at: [0.120, 0.060], out: 34 } },
     hands: {
-      R: { shape: 'fist', from: 'floor', at: [-0.030, 1.180, 0.245], elbow: [-0.5, -1, 0.1], fingers: [0.20, 1, -0.10], palm: [0.6, 0.1, -1] },
-      L: { from: 'floor', at: [-0.085, 0.915, 0.240], elbow: [1, -0.6, 0], fingers: [-1, 0.10, 0.05], palm: [-0.1, 0.3, -1] },
+      R: { shape: 'point', from: 'floor', at: [-0.004, 1.163, 0.222], elbow: [-0.6, -1, 0.35], fingers: [0.16, 1, -0.30], palm: [0.55, -0.20, -1] },
+      L: { from: 'floor', at: [-0.085, 0.900, 0.245], elbow: [1, -0.6, 0], fingers: [-1, 0.10, 0.05], palm: [-0.1, 0.3, -1] },
     },
   }),
   /** On hands and feet, not knees: back arched, head up, one foot ahead of the other. */
