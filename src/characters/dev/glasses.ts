@@ -35,9 +35,12 @@ export function lensPlate(side: Side): THREE.BufferGeometry {
   }, { flip: true }), JOINT.head);
 }
 
+/** Drawn glasses sit closer to the middle of a turned face than real ones would: how far they slide along the picture. */
+export const slideAt = (yaw: number): number => 0.0195 * Math.sign(yaw) * ease(Math.abs(yaw), 12, 46) * (1 - ease(Math.abs(yaw), 58, 90));
+
 /**
- * The glasses. A drawing never shows a lens edge-on: as the head turns to the side, the near lens
- * opens towards the viewer and the far one swings forward, both about the bridge.
+ * The glasses. A drawing never shows a lens edge-on: as the head turns to the side, both lenses
+ * open towards the viewer, about the bridge.
  */
 export class Glasses {
   readonly root = new THREE.Group();
@@ -45,6 +48,9 @@ export class Glasses {
   readonly lens: Record<Side, THREE.Group> = { L: new THREE.Group(), R: new THREE.Group() };
   private readonly hinge: Record<Side, THREE.Group> = { L: new THREE.Group(), R: new THREE.Group() };
   private readonly bar: Record<Side, THREE.Mesh>;
+  /** The light along the top of each arm. */
+  private readonly glint: Record<Side, THREE.Mesh>;
+  private readonly bridge: THREE.Mesh;
 
   constructor() {
     // Black already, so no line is added around it: the frame keeps its drawn weight.
@@ -57,7 +63,8 @@ export class Glasses {
       lens.add(
         mesh(hoop(side, LENS.rx, LENS.ry, LENS.frame, 0.0075)),
         mesh(hoop(side, LENS.rx - LENS.frame / 2 - 0.0005, LENS.ry - LENS.frame / 2 - 0.0005, 0.0011, 0.001, 0.0008), gleam),
-        mesh(hoop(side, LENS.rx + 0.0002, LENS.ry + 0.0002, 0.0014, 0.001, 0.0040, 105, 158), sheen),
+        mesh(hoop(side, LENS.rx + 0.0006, LENS.ry + 0.0006, 0.0017, 0.001, 0.0040, 98, 172), sheen),
+        mesh(hoop(side, LENS.rx + 0.0006, LENS.ry + 0.0006, 0.0013, 0.001, 0.0040, -62, -18), sheen),
       );
       hinge.position.copy(pivot);
       lens.position.copy(pivot).negate();
@@ -65,31 +72,50 @@ export class Glasses {
       this.root.add(hinge);
     }
     this.bar = { L: new THREE.Mesh(undefined, black), R: new THREE.Mesh(undefined, black) };
-    this.root.add(this.bar.L, this.bar.R);
-    const inner = onLens('L', -(LENS.rx - 0.0005), 0.008), y = inner.y;
-    this.root.add(mesh(tube([[-inner.x, y - 0.0005, inner.z], [-inner.x * 0.5, y + 0.0030, inner.z + 0.001], [0, y + 0.0040, inner.z + 0.0015], [inner.x * 0.5, y + 0.0030, inner.z + 0.001], [inner.x, y - 0.0005, inner.z]], 0.0044, { sides: 12 })));
-    this.look(0);
+    this.glint = { L: new THREE.Mesh(undefined, sheen), R: new THREE.Mesh(undefined, sheen) };
+    this.bridge = new THREE.Mesh(undefined, black);
+    this.root.add(this.bar.L, this.bar.R, this.glint.L, this.glint.R, this.bridge);
+    this.look(0, 0);
   }
 
-  /** `yaw`: degrees from which the head is seen. */
-  look(yaw: number): void {
-    const turned = ease(Math.abs(yaw), 38, 92) * (1 - ease(Math.abs(yaw), 110, 170));
+  /** `yaw` and `pitch`: degrees from which the head is seen, round it and above it. */
+  look(yaw: number, pitch: number): void {
+    const far = Math.abs(yaw), front = 1 - ease(far, 110, 170), angle = yaw * radians;
+    const turn = ease(far, 10, 88) * front, open = ease(far, 8, 44) * front;
+    const slide = slideAt(yaw);
+    const shift = new THREE.Vector3(slide * Math.cos(angle), 0, -slide * Math.sin(angle));
+    // Straight towards the viewer changes nothing in the picture, but keeps nose and cheek behind the glass.
+    const up = pitch * radians;
+    shift.addScaledVector(new THREE.Vector3(Math.sin(angle) * Math.cos(up), Math.sin(up), Math.cos(angle) * Math.cos(up)), 0.026 * ease(far, 20, 52) * front);
+    const inner = {} as Record<Side, THREE.Vector3>;
     for (const side of ['L', 'R'] as const) {
-      const m = side === 'L' ? 1 : -1, near = m * yaw > 0;
-      this.hinge[side].rotation.y = m * turned * (near ? 40 : -33) * radians;
-      this.hinge[side].position.copy(this.pivot(side));
-      if (near) this.hinge[side].position.add(new THREE.Vector3(m * 0.030, 0, -0.006).multiplyScalar(H * turned)); // clear of the cheek and the nose
-      this.hinge[side].updateMatrix();
-      const at = onLens(side, m * (LENS.rx - 0.001), 0.0085, -0.003).sub(new THREE.Vector3(...JOINT.head)).multiplyScalar(H)
-        .sub(this.pivot(side)).applyMatrix4(this.hinge[side].matrix).divideScalar(H).add(new THREE.Vector3(...JOINT.head));
+      const m = side === 'L' ? 1 : -1, near = m * yaw > 0, hinge = this.hinge[side], middle = new THREE.Vector3(...JOINT.head);
+      hinge.rotation.y = m * (near ? 40 * turn : -36 * open) * radians;
+      hinge.position.copy(shift);
+      if (near) hinge.position.add(new THREE.Vector3(m * 0.012, 0, -0.006).multiplyScalar(turn)); // clear of the nose
+      hinge.position.multiplyScalar(H).add(this.pivot(side));
+      hinge.updateMatrix();
+      const placed = (u: number, v: number, up: number) => onLens(side, u, v, up).sub(middle).multiplyScalar(H).sub(this.pivot(side)).applyMatrix4(hinge.matrix).divideScalar(H).add(middle);
+      const at = placed(m * (LENS.rx - 0.001), 0.0085, -0.003);
+      inner[side] = placed(-m * (LENS.rx - 0.0005), 0.008, 0);
       const shown = 1 - ease(-m * yaw, 30, 48); // the far one is behind its lens by then
       this.bar[side].visible = shown > 0.05;
+      const lit = ease(m * yaw, 10, 26);
+      this.glint[side].visible = lit > 0.02;
       this.bar[side].geometry.dispose();
+      this.glint[side].geometry.dispose();
       // From the lens to the top of the ear, where it slips under the hair.
-      this.bar[side].geometry = seat(tube([
-        [at.x, at.y, at.z], [m * 0.0790, 0.8560, Math.min(0.074, at.z - 0.012)], [m * 0.0850, 0.8550, 0.040], [m * 0.0845, 0.8540, 0.014], [m * 0.0790, 0.8525, -0.002],
-      ], 0.0045 * Math.max(0.05, shown), { sides: 12 }), JOINT.head);
+      const arm = [[at.x, at.y, at.z], [m * 0.0790, 0.8560, Math.min(0.074, at.z - 0.012)], [m * 0.0850, 0.8550, 0.040], [m * 0.0845, 0.8540, 0.014], [m * 0.0790, 0.8525, -0.002]] as const;
+      this.bar[side].geometry = seat(tube(arm, 0.0045 * Math.max(0.05, shown), { sides: 12 }), JOINT.head);
+const top = arm.map(([x, y, z], k) => {
+        const a = arm[Math.max(0, k - 1)]!, b = arm[Math.min(4, k + 1)]!, l = Math.hypot(b[0] - a[0], b[2] - a[2]);
+        return [x - (m * 0.0038 * (b[2] - a[2])) / l, y + 0.0024, z + (m * 0.0038 * (b[0] - a[0])) / l] as const;
+      });
+      this.glint[side].geometry = seat(tube(top, (t) => 0.0011 * lit * Math.sin(Math.PI * Math.min(1, Math.max(0, (t - 0.08) / 0.72))) ** 0.5, { sides: 8 }), JOINT.head);
     }
+    const { L, R } = inner, on = (k: number, up: number) => { const p = R.clone().lerp(L, k); return [p.x, p.y + up, p.z + up * 0.3] as const; };
+    this.bridge.geometry.dispose();
+    this.bridge.geometry = seat(tube([on(0, -0.0005), on(0.25, 0.0030), on(0.5, 0.0040), on(0.75, 0.0030), on(1, -0.0005)], 0.0044, { sides: 12 }), JOINT.head);
   }
 
   private pivot(side: Side): THREE.Vector3 {

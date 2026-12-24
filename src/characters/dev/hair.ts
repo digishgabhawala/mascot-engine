@@ -114,12 +114,6 @@ const LOCKS: readonly Lock[] = [
     right: [[-0.006, 0.940, 0.040], [-0.001, 0.962, 0.030], [0.009, 0.978, 0.015], [0.022, 0.987, 0.005], [0.0385, 0.996, 0.000]],
     width: [0.036, 0.028], narrow: 0.30, over: 0.040, under: -1, shaded: 0.26, rim: [0.10, 0.80, 0.0042], streaks: [[0.12, 0.16, 0.70, 0.0036], [-0.30, 0.28, 0.66, 0.0022]],
   },
-  { // the little one beside it
-    front: [[0.054, 0.940, 0.030], [0.0655, 0.955, 0.020], [0.0720, 0.9645, 0.012], [0.0745, 0.9750, 0.006]],
-    side: [[-0.052, 0.940, 0.044], [-0.061, 0.956, 0.034], [-0.0660, 0.9665, 0.022], [-0.0670, 0.9780, 0.012]],
-    right: [[0.045, 0.945, 0.040], [0.060, 0.962, 0.030], [0.080, 0.970, 0.015], [0.0985, 0.986, 0.000]],
-    width: [0.022, 0.022], narrow: 0.30, over: 0.030, under: -1, shaded: 0.30,
-  },
   // His left.
   { // down past the temple
     front: [[0.048, 0.924, 0.078], [0.064, 0.915, 0.076], [0.074, 0.897, 0.068], [0.0795, 0.876, 0.058], [0.0825, 0.856, 0.048]],
@@ -188,7 +182,8 @@ export function buildHair(): Hair {
     return p.addScaledVector(to, k).setY(y);
   }, { loop: true });
   const pole = cap.getAttribute('normal'); // all of the top row is one point
-  for (let i = pole.count - turns.length; i < pole.count; i++) pole.setXYZ(i, 0, 1, 0);
+  const point = cap.getAttribute('position'), last = pole.count - turns.length;
+  for (let i = last; i < pole.count; i++) { pole.setXYZ(i, 0, 1, 0); point.setXYZ(i, 0, point.getY(last), 0.016); }
   // The lower part at the back and round the ears is in shadow, with a zigzag edge.
   const position = cap.getAttribute('position');
   perVertex(cap, 'shadowMask', (i) => {

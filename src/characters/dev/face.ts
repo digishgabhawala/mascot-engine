@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { surface, type FaceState, type Side, type Surface, type ViewAngles } from '../../engine/kit.ts';
 import { SurfaceProjector } from '../../shapes/index.ts';
 import { ease, perVertex, ribbon, through } from './form.ts';
-import { LENS, lensPlate, type Glasses } from './glasses.ts';
+import { LENS, lensPlate, slideAt, type Glasses } from './glasses.ts';
 import { heavyJaw, longerNose } from './head.ts';
 import { H, JOINT, PALETTE, fromFront, seat } from './size.ts';
 
@@ -149,36 +149,37 @@ export class Face {
       const x0 = LENS.x * m, reach = 0.0235, high = 0.0212, arc = steps(22).map((s) => -1.15 + 2.3 * s);
       const rim = arc.map((a): P2 => [x0 + m * Math.cos(a) * reach, LENS.y + Math.sin(a) * high]);
       const inner = [...arc].reverse().map((a): P2 => [x0 + m * (Math.cos(1.15) * reach + (Math.cos(a) - Math.cos(1.15)) * reach * (1 - 1.15 * k)), LENS.y + Math.sin(a) * high]);
-      this.patch([...rim, ...inner.slice(1, -1)], PALETTE.white, 6, side);
+      this.patch([...rim, ...inner.slice(1, -1)], PALETTE.glass, 6, side);
     }
   }
 
-  /** Thick at the nose, running out to a point. The far one shortens as it goes round the corner. */
+  /** Thick at the nose, running out to a point. The far one shortens, and turns to the viewer together with its lens. */
   private brow(side: Side): void {
     const m = side === 'L' ? 1 : -1, away = -m * this.view.head;
-    const left = 1 - ease(away, 42, 60);
+    const left = 1 - ease(away, 62, 80);
     if (left < 0.03) return;
     const { raise, tilt } = side === 'L' ? this.state!.browL : this.state!.browR;
     const calm = through([[0.0135, 0.8655], [0.022, 0.8685], [0.034, 0.8705], [0.045, 0.8690], [0.056, 0.8640], [0.067, 0.8565]]);
     const slope = Math.tan((clamp(tilt, -45, 45) * Math.PI) / 180);
     const bend = ease(tilt, 14, 30) * 0.0035; // a hard frown becomes an S
     const arch = ease(-tilt, 6, 26) * 0.0030;
-    const first = 0.0140 + 0.007 * ease(-away, 55, 90), last = 0.0675 - 0.030 * ease(away, 18, 52);
+    const first = 0.0140 + 0.007 * ease(-away, 55, 90), last = 0.0675 - 0.041 * ease(away, 8, 60) - 0.020 * ease(-away, 15, 60);
+    const slide = slideAt(this.view.head) * ease(-away, 0, 10);
     const front = 1 - ease(Math.abs(this.view.head), 30, 70);
     const path = steps(9).map((k) => {
       const x = first + (last - first) * k, u = (x - 0.040) / 0.026;
       const seen = calm(x) + raise + (x - 0.040) * slope * 0.8 + bend * Math.sin(u * Math.PI * 0.9) + arch * (1 - u * u);
-      const y = fromFront(seen, 0.09), on = this.on.point(x * m * H, (y - JOINT.head[1]) * H);
+      const y = fromFront(seen, 0.09), on = this.on.point((x * m + slide) * H, (y - JOINT.head[1]) * H);
       // On the face itself; a brow that sinks to the lid is drawn over the glass.
       const z = (on ? on.position.z / H : 0.05) + 0.004;
-      return [x * m, y, Math.max(z, 0.1135 * ease(-raise, 0.004, 0.010) * front)] as const;
+      return [x * m + slide, y, Math.max(z, 0.1135 * ease(-raise, 0.004, 0.010) * front)] as const;
     });
     const wide = through([[0, 0.0112], [0.05, 0.0130], [0.30, 0.0128], [0.60, 0.0102], [0.85, 0.0054], [1, 0.0008]]);
     const out = new THREE.Vector3(Math.sin((this.view.head * Math.PI) / 180), 0.1, Math.cos((this.view.head * Math.PI) / 180));
     const b = ribbon({ path, width: (t) => wide(t) * left, thick: (t) => 0.003 + 0.003 * Math.min(1, t * 8, (1 - t) * 3), out: () => out, segments: 34, sides: 14 });
     perVertex(b.geometry, 'lineScale', () => 0);
     const black = surface({ color: PALETTE.black, shade: PALETTE.black, region: 'brow', edge: 'none', fold: 'none', outline: 'none', shadowAt: -1 });
-    this.root.add(new THREE.Mesh(seat(b.geometry, JOINT.head), black));
+    (away > 0 ? this.eyes[side] : this.root).add(new THREE.Mesh(seat(b.geometry, JOINT.head), black));
   }
 
   private mouth(): void {
@@ -211,7 +212,7 @@ export class Face {
     const lower = (x: number) => upper(x) - h * Math.max(0, 1 - at(x) ** 2) ** 0.60;
     const xs = (k: number) => rounded(44).map((u) => u * w * k), rim = 0.0036;
     this.between(xs(1), upper, lower, PALETTE.black, 2);
-    const jaw = ease(h, 0.031, 0.042), bite = (x: number) => Math.max(lower(x) + rim, upper(x) - h * (1 - 0.52 * jaw));
+    const jaw = ease(h, 0.0295, 0.0345), bite = (x: number) => Math.max(lower(x) + rim, upper(x) - h * (1 - 0.52 * jaw));
     this.between(xs(0.955), (x) => upper(x) - rim * 0.85, bite, PALETTE.white, 3);
     if (jaw > 0.2) this.between(xs(0.60), (x) => lower(0) + rim * 0.6 + h * 0.34 * Math.sqrt(Math.max(0, 1 - (x / (w * 0.60)) ** 2)), (x) => lower(x) + rim * 0.8, PALETTE.tongue, 4);
     for (const s of [-1, 1]) this.stroke([[s * (w - 0.0052), upper(s * w) + 0.0062], [s * (w + 0.0008), upper(s * w) + 0.0024], [s * (w + 0.0038), upper(s * w) - 0.0032]], 0.0046, [0.4, 0.4]);

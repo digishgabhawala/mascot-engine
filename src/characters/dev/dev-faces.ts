@@ -14,7 +14,7 @@ export const DEV_FACES: Record<string, FaceState> = {
   neutral: { ...both(0, 0), ...lids(1), gaze: [0, 0], mouth: line(0.052, 0.0016) },
   smile: { ...both(0.002, -2), ...lids(1), gaze: [0, 0], mouth: line(0.074, 0.0092) },
   bigSmile: { ...both(0.006, -5), ...lids(1.02), gaze: [0, 0], mouth: open(0.084, 0.013, 0.029) },
-  laugh: { ...both(0.010, -8), ...lids(1.04), gaze: [0, 0], mouth: open(0.074, 0.012, 0.041) },
+  laugh: { ...both(0.010, -8), ...lids(1.04), gaze: [0, 0], mouth: open(0.062, 0.0105, 0.034) },
   focused: { ...both(-0.001, 13), ...lids(0.86), gaze: [0, -0.003], mouth: line(0.044, -0.0010) },
   determined: { ...both(-0.003, 19), ...lids(0.90), gaze: [0, 0], mouth: line(0.066, 0.0062) },
   thoughtful: { browR: brow(0.010, -10), browL: brow(0.001, 3), ...lids(1), gaze: [0.0055, 0.0050], mouth: line(0.036, -0.0025) },
