@@ -63,7 +63,7 @@ export function buildBody(joints: Joints): Body {
   const green = { color: PALETTE.shirt, shade: PALETTE.shirtShade, fold: 'heavy', casts: true } as const;
   const shirt = surface({ ...green, region: 'shirt', edge: 'none', shadowAt: 0.1 });
   const sleeveCloth = surface({ ...green, region: 'sleeve', edge: 'fine', shadowAt: 0.1 });
-  const skin = surface({ color: PALETTE.skin, shade: PALETTE.skinShade, region: 'skin', edge: 'heavy', inside: 0.25, shadowAt: 0.12 });
+  const skin = surface({ color: PALETTE.skin, shade: PALETTE.skinShade, region: 'skin', edge: 'heavy', inside: 0.25, shadowAt: -0.4 }); // almost all of its shade is painted
   const denim = surface({ color: PALETTE.trousers, shade: PALETTE.trousersShade, region: 'trousers', edge: 'heavy', shadowAt: 0.16 });
 
   // A plain tube carries the bending; the real shirt is laid on it and bends along.

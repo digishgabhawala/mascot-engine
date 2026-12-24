@@ -75,8 +75,8 @@ export class Face {
       this.patch([...arc(cx, LENS.y, rx, ry, 195, 345), ...arc(cx, LENS.y - 0.0042, rx, ry, 345, 195)], PALETTE.skinShade, 1);
     }
     // A sliver of shade down the cheek on the light side; the other side gets it from the light.
-    const cheek = [[-0.0660, 0.8180], [-0.0652, 0.8050], [-0.0620, 0.7880], [-0.0560, 0.7710], [-0.0460, 0.7540], [-0.0360, 0.7440]] as const;
-    if (this.view.head > -8) this.patch([...cheek.map(([x, v]): P2 => [x * 0.968, v]), ...cheek.map(([x, v], i): P2 => [x + 0.0095 * Math.sin((Math.PI * i) / 5) ** 0.7, v + 0.001]).reverse().slice(1, -1)], PALETTE.skinShade, 1);
+    const cheek = [[-0.0660, 0.8180], [-0.0652, 0.8050], [-0.0622, 0.7900], [-0.0570, 0.7770], [-0.0505, 0.7650], [-0.0430, 0.7560]] as const;
+    if (this.view.head > -8) this.patch([...cheek.map(([x, v]): P2 => [x * 0.955, v]), ...cheek.map(([x, v], i): P2 => [x * 0.955 + 0.0072 * Math.sin((Math.PI * i) / 5) ** 0.7, v + 0.001]).reverse().slice(1, -1)], PALETTE.skinShade, 1);
     const y = fromFront(0.7900, 0.1);
     this.patch([[-0.0115, y + 0.004], [-0.006, y + 0.0005], [0, y - 0.0004], [0.006, y + 0.001], [0.0118, y + 0.0055], [0.0085, y - 0.0012], [0.003, y - 0.0048], [-0.003, y - 0.0048], [-0.0085, y - 0.002]], PALETTE.skinShade, 1);
   }

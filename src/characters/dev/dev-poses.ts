@@ -16,10 +16,10 @@ export const DEV_POSES: Record<string, Pose> = {
   /** Up, forward and to his left; the other hand rests behind his back. */
   pointUp: {
     joints: {
-      ...standing, shoulderL: [-122, 0, 12], elbowL: [-5, 0, 10], wristL: [-20, 0, 25], shoulderR: [25, 75, 0], elbowR: [-40, 0, 0], wristR: [0, 0, 0],
+      ...standing, shoulderL: [-119, 0, 16], elbowL: [-5, 0, 6], wristL: [-15, 0, 15], shoulderR: [25, 75, 0], elbowR: [-40, 0, 0], wristR: [0, 0, 0],
       hipL: [0, 0, 5], hipR: [0, 0, -5], ankleL: [0, 44, -5], ankleR: [0, -44, 5],
     },
-    hands: { L: 'point', R: 'relaxed' }, handTwist: { L: -140, R: 25 },
+    hands: { L: 'point', R: 'relaxed' }, handTwist: { L: -50, R: 25 },
   },
   /** Leaning over a desk, one hand each side of what he holds. */
   holdCable: {
