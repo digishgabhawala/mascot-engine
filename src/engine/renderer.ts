@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {
-  AVERAGE_FRAG, EDGE_FRAG, FINISH_FRAG, MAX_HALF_WIDTH, SCREEN_VERT, SEED_FRAG, SHADOW_FRAG, SHADOW_VERT, SPREAD_FRAG,
+  AVERAGE_FRAG, EDGE_FRAG, EVEN_FRAG, FINISH_FRAG, MAX_HALF_WIDTH, SCREEN_VERT, SEED_FRAG, SHADOW_FRAG, SHADOW_VERT, SPREAD_FRAG,
 } from './shaders.ts';
 import { QUALITY, STYLE, type Quality } from './style.ts';
 import { Ink, Surface, frameUniforms, hexToRgb, type LineInfo } from './surface.ts';
@@ -32,9 +32,9 @@ export class MascotRenderer {
   private readonly screen: THREE.Mesh<THREE.BufferGeometry, THREE.RawShaderMaterial>;
   private readonly screenScene = new THREE.Scene();
   private readonly screenCamera = new THREE.Camera();
-  private readonly passes: Record<'edge' | 'seed' | 'spread' | 'finish' | 'average', THREE.RawShaderMaterial>;
+  private readonly passes: Record<'edge' | 'even' | 'seed' | 'spread' | 'finish' | 'average', THREE.RawShaderMaterial>;
   private readonly shadowMaterial: THREE.RawShaderMaterial;
-  private targets?: { key: string; surfaces: THREE.WebGLRenderTarget; edge: THREE.WebGLRenderTarget; seeds: THREE.WebGLRenderTarget[]; sums: THREE.WebGLRenderTarget[] };
+  private targets?: { key: string; surfaces: THREE.WebGLRenderTarget; edges: THREE.WebGLRenderTarget[]; seeds: THREE.WebGLRenderTarget[]; sums: THREE.WebGLRenderTarget[] };
   private shadowTarget?: THREE.WebGLRenderTarget;
 
   constructor(canvas?: HTMLCanvasElement) {
@@ -63,7 +63,7 @@ export class MascotRenderer {
       glslVersion: THREE.GLSL3, vertexShader: SCREEN_VERT, fragmentShader, uniforms: shared,
       depthTest: false, depthWrite: false,
     });
-    this.passes = { edge: pass(EDGE_FRAG), seed: pass(SEED_FRAG), spread: pass(SPREAD_FRAG), finish: pass(FINISH_FRAG), average: pass(AVERAGE_FRAG) };
+    this.passes = { edge: pass(EDGE_FRAG), even: pass(EVEN_FRAG), seed: pass(SEED_FRAG), spread: pass(SPREAD_FRAG), finish: pass(FINISH_FRAG), average: pass(AVERAGE_FRAG) };
     // Back sides: what counts is where the light would leave a sleeve or a jaw, as the distance from
     // there to the shaded part decides whether the shadow is short enough to draw.
     this.shadowMaterial = new THREE.RawShaderMaterial({
@@ -100,7 +100,7 @@ export class MascotRenderer {
     camera.updateMatrixWorld(true);
 
     const { table, widest } = this.assignRows(scene);
-    const { surfaces, edge, seeds, sums } = this.targetsFor(w, h, width, height);
+    const { surfaces, edges, seeds, sums } = this.targetsFor(w, h, width, height);
     this.aimLight();
     this.drawShadowMap(scene, camera);
 
@@ -108,7 +108,6 @@ export class MascotRenderer {
     u.uId!.value = surfaces.textures[1];
     u.uDepth!.value = surfaces.depthTexture;
     u.uColorMap!.value = surfaces.textures[0];
-    u.uEdge!.value = edge.texture;
     u.uTable!.value = table;
     u.uNear!.value = camera.near;
     u.uFar!.value = camera.far;
@@ -132,7 +131,10 @@ export class MascotRenderer {
       this.gl.setRenderTarget(surfaces);
       this.gl.clear();
       this.gl.render(scene, camera);
-      this.runPass('edge', edge);
+      this.runPass('edge', edges[0]!);
+      u.uEdge!.value = edges[0]!.texture;
+      this.runPass('even', edges[1]!);
+      u.uEdge!.value = edges[1]!.texture;
       this.runPass('seed', seeds[0]!);
       let from = 0;
       for (const s of steps) {
@@ -182,9 +184,9 @@ export class MascotRenderer {
 
   private dropTargets(): void {
     if (!this.targets) return;
-    const { surfaces, edge, seeds, sums } = this.targets;
+    const { surfaces, edges, seeds, sums } = this.targets;
     surfaces.depthTexture?.dispose();
-    [surfaces, edge, ...seeds, ...sums].forEach((t) => t.dispose());
+    [surfaces, ...edges, ...seeds, ...sums].forEach((t) => t.dispose());
     delete this.targets;
   }
 
@@ -202,7 +204,7 @@ export class MascotRenderer {
     });
     // Full floats: half floats round the sum and shift colours by a step or two.
     const sum = () => new THREE.WebGLRenderTarget(width, height, { ...flat, type: THREE.FloatType });
-    this.targets = { key, surfaces, edge: new THREE.WebGLRenderTarget(w, h, flat), seeds: [seed(), seed()], sums: [sum(), sum()] };
+    this.targets = { key, surfaces, edges: [new THREE.WebGLRenderTarget(w, h, flat), new THREE.WebGLRenderTarget(w, h, flat)], seeds: [seed(), seed()], sums: [sum(), sum()] };
     return this.targets;
   }
 

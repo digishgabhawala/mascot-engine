@@ -52,7 +52,8 @@ export function buildStage(spec: SceneSpec): BuiltStage {
       for (const [who, target] of targets) {
         const { joints, missing } = reach(character, who, new THREE.Vector3(...target));
         pose.joints = { ...pose.joints, ...joints };
-        if (missing > 0.02) console.warn(`${who} is ${Math.round(missing * 100)} cm short of its target; move the prop closer or bend the body`);
+        if (missing > 0.02 && !warned.has(who)) console.warn(`${who} is ${Math.round(missing * 100)} cm short of its target; move the target closer or bend the body`);
+        if (missing > 0.02) warned.add(who);
       }
       character.setPose(pose);
     }
@@ -67,6 +68,7 @@ export function buildStage(spec: SceneSpec): BuiltStage {
   };
 
   const held = new Set<THREE.Object3D>();
+  const warned = new Set<string>();
   let shadow: THREE.Object3D | undefined;
   const loose: THREE.Object3D[] = [];
   spec.props.forEach((p, i) => {
@@ -207,6 +209,9 @@ function aimCamera(spec: SceneSpec, character: Character, loose: THREE.Object3D[
   if (framing === 'full' || framing === 'all') {
     eachPoint(character.root, none, include);
     if (framing === 'all') loose.forEach((o) => eachPoint(o, none, include));
+  } else if (framing === 'handL' || framing === 'handR') {
+    eachPoint(character.joints[framing === 'handL' ? 'wristL' : 'wristR'], none, include);
+    margin = 1.7;
   } else {
     eachPoint(character.joints.head, none, include);
     if (framing === 'waist') {
