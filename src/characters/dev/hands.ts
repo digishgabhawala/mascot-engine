@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { HandShape } from '../../engine/kit.ts';
-import { blend, chain, egg, solid, stick, type Field } from '../../shapes/index.ts';
-import type { OnForm, P3 } from './form.ts';
+import { blend, egg, solid, type Field } from '../../shapes/index.ts';
+import { ease, loft, type OnForm, type P3 } from './form.ts';
 import { H } from './size.ts';
 
 /**
@@ -10,77 +10,103 @@ import { H } from './size.ts';
  */
 interface Finger { z: number; y: number; parts: readonly [number, number, number]; r: number }
 const FINGERS: readonly Finger[] = [
-  { z: 0.0178, y: -0.0490, parts: [0.0192, 0.0130, 0.0090], r: 0.0076 },
-  { z: 0.0059, y: -0.0525, parts: [0.0202, 0.0138, 0.0092], r: 0.0078 },
-  { z: -0.0059, y: -0.0510, parts: [0.0180, 0.0124, 0.0085], r: 0.0076 },
-  { z: -0.0172, y: -0.0460, parts: [0.0146, 0.0102, 0.0075], r: 0.0069 },
+  { z: 0.0182, y: -0.0480, parts: [0.0198, 0.0134, 0.0092], r: 0.0082 },
+  { z: 0.0061, y: -0.0515, parts: [0.0212, 0.0142, 0.0094], r: 0.0084 },
+  { z: -0.0060, y: -0.0500, parts: [0.0194, 0.0132, 0.0090], r: 0.0081 },
+  { z: -0.0174, y: -0.0450, parts: [0.0156, 0.0108, 0.0080], r: 0.0073 },
 ];
 
 interface Grip {
   /** Bend at the three joints of each finger, in degrees. */
   curl: readonly (readonly [number, number, number])[];
-  /** Fan between neighbouring fingers, in degrees. */
-  fan: number;
+  /** Lean of each finger towards the thumb, in degrees, and how much it grows from joint to joint. */
+  lean: readonly [number, number, number, number];
+  sweep?: number;
   thumb: readonly P3[];
   thumbR?: readonly number[];
-  /** Longer first finger for pointing. */
-  reach?: number;
+  /** Length and thickness of single fingers. */
+  long?: readonly [number, number, number, number];
+  thick?: readonly [number, number, number, number];
   /** The hand is closed: fingers a little thicker and wider apart, like stacked bars. */
   closed?: boolean;
   /** Pen lines between neighbouring fingers: where they start and end, 0 = back of the hand, 1 = finger tip. */
-  lines?: readonly (readonly [number, number] | null)[];
+  lines: readonly (readonly [number, number] | null)[];
 }
 
-const FIST: Grip['curl'] = [[80, 96, 60], [80, 97, 60], [80, 97, 60], [80, 97, 60]];
+const FIST: Grip['curl'] = [[78, 98, 62], [80, 99, 62], [82, 99, 62], [84, 98, 62]];
+const CLOSED = [[0.24, 1], [0.24, 1], [0.24, 1]] as const;
 const SHAPES: Record<HandShape, Grip> = {
+  // Loose, not limp: each finger curls a little more than the one before, and the tips drift together.
   relaxed: {
-    curl: [[8, 14, 10], [15, 20, 14], [20, 25, 16], [25, 30, 18]], fan: 1.0, lines: [[0.42, 0.97], [0.36, 0.97], [0.40, 0.97]],
-    thumb: [[-0.001, -0.012, 0.0135], [-0.0050, -0.030, 0.0275], [-0.0095, -0.045, 0.0325], [-0.0125, -0.056, 0.0330]],
+    curl: [[4, 14, 10], [11, 19, 13], [17, 24, 15], [22, 28, 17]], lean: [-3, 1, 5, 9], sweep: 2.5, lines: [[0.50, 0.97], [0.44, 0.97], [0.46, 0.96]],
+    thumb: [[-0.001, -0.010, 0.0125], [-0.0045, -0.026, 0.0265], [-0.0090, -0.042, 0.0325], [-0.0130, -0.055, 0.0325]],
   },
+  // Offering: fingers fanned, tips bent back a touch at the first and curling in towards the little one.
   open: {
-    curl: [[1, 3, 3], [0, 3, 3], [1, 3, 3], [3, 4, 4]], fan: 14, lines: [[0.36, 0.74], [0.34, 0.74], [0.36, 0.74]],
-    thumb: [[-0.001, -0.010, 0.0120], [-0.003, -0.022, 0.0300], [-0.004, -0.031, 0.0440], [-0.004, -0.039, 0.0530]],
+    curl: [[0, 4, 3], [3, 6, 5], [7, 8, 6], [11, 10, 8]], lean: [15, 4, -7, -20], long: [1.06, 1.06, 1.06, 1.12, ], lines: [[0.40, 0.66], [0.38, 0.66], [0.40, 0.68]],
+    thumb: [[-0.001, -0.008, 0.0115], [-0.003, -0.020, 0.0300], [-0.004, -0.028, 0.0450], [-0.002, -0.034, 0.0570]],
   },
   fist: {
-    curl: FIST, fan: 0, closed: true, lines: [[0.20, 1], [0.20, 1], [0.20, 1]],
-    thumb: [[-0.004, -0.014, 0.0175], [-0.018, -0.031, 0.0270], [-0.0320, -0.047, 0.0190], [-0.0355, -0.053, 0.0060]],
+    curl: FIST, lean: [0, 0, 0, 0], closed: true, lines: CLOSED,
+    thumb: [[-0.004, -0.012, 0.0165], [-0.018, -0.030, 0.0275], [-0.0325, -0.046, 0.0200], [-0.0370, -0.053, 0.0050]],
   },
   point: {
-    curl: [[2, 4, 3], FIST[1]!, FIST[2]!, FIST[3]!], fan: 0, reach: 1.45, closed: true, lines: [null, [0.20, 1], [0.20, 1]],
-    thumb: [[-0.004, -0.014, 0.0175], [-0.018, -0.031, 0.0255], [-0.0315, -0.047, 0.0150], [-0.0350, -0.052, 0.0020]],
+    curl: [[1, 3, 2], FIST[1]!, FIST[2]!, FIST[3]!], lean: [2, 0, 0, 0], long: [1.38, 1, 1, 1], thick: [1.10, 1, 1, 1], closed: true, lines: [null, CLOSED[1], CLOSED[2]],
+    thumb: [[-0.004, -0.012, 0.0165], [-0.018, -0.029, 0.0260], [-0.0320, -0.046, 0.0160], [-0.0360, -0.052, 0.0010]],
   },
   grip: {
-    curl: [[62, 74, 46], [64, 76, 48], [66, 78, 48], [68, 80, 48]], fan: 0, closed: true, lines: [[0.20, 1], [0.20, 1], [0.20, 1]],
-    thumb: [[-0.004, -0.012, 0.0175], [-0.020, -0.024, 0.0300], [-0.0340, -0.038, 0.0290], [-0.0395, -0.047, 0.0230]],
+    curl: [[60, 76, 48], [63, 78, 50], [66, 80, 50], [69, 82, 50]], lean: [0, 0, 0, 0], closed: true, lines: CLOSED,
+    thumb: [[-0.004, -0.010, 0.0165], [-0.020, -0.023, 0.0300], [-0.0345, -0.037, 0.0290], [-0.0400, -0.047, 0.0220]],
   },
   thumbsUp: {
-    curl: FIST, fan: 0, closed: true, lines: [[0.20, 1], [0.20, 1], [0.20, 1]],
-    thumb: [[-0.003, -0.018, 0.0140], [-0.0075, -0.0245, 0.0350], [-0.0085, -0.0235, 0.0530], [-0.0065, -0.0200, 0.0670]], thumbR: [0.0110, 0.0104, 0.0098, 0.0092],
+    curl: FIST, lean: [0, 0, 0, 0], closed: true, lines: CLOSED,
+    thumb: [[-0.003, -0.016, 0.0140], [-0.0070, -0.0240, 0.0350], [-0.0080, -0.0225, 0.0530], [-0.0050, -0.0165, 0.0680]], thumbR: [0.0115, 0.0106, 0.0102, 0.0094],
   },
 };
-const WIDER = 1.13;
+const WIDER = 1.10;
 
 function fingerPath(f: Finger, i: number, grip: Grip): P3[] {
-  const rad = Math.PI / 180, long = i === 0 ? grip.reach ?? 1 : 1, spread = grip.closed ? WIDER : 1;
-  const lean = (1.5 - i) * grip.fan * rad, z = f.z * spread;
-  let at: P3 = [0.0015, f.y, z];
-  const points: P3[] = [[0.001, -0.026, z * 0.76], at];
+  const rad = Math.PI / 180, long = grip.long?.[i] ?? 1, z = f.z * (grip.closed ? WIDER : 1);
+  let at: P3 = [grip.closed ? 0.0025 : 0.0015, f.y, z];
+  const points: P3[] = [[0.001, -0.026, z * 0.80], at];
   let bend = 0;
   grip.curl[i]!.forEach((a, k) => {
     bend += a * rad;
+    const lean = (grip.lean[i]! + (grip.sweep ?? 0) * k * (i + 1)) * rad;
     const l = f.parts[k]! * long, straight = Math.cos(bend) * l;
-    at = [at[0] - Math.sin(bend) * l, at[1] - straight * Math.cos(lean), at[2] + straight * Math.sin(lean)];
+    at = [at[0] - Math.sin(bend) * l, at[1] - straight * Math.cos(lean), at[2] + (Math.abs(straight) + 0.25 * l) * Math.sin(lean)];
     points.push(at);
   });
   return points;
 }
 
+/** A smooth round finger along a curve. Unlike a chain of blended sticks it has no swellings at the joints. */
+function worm(points: readonly P3[], radii: readonly number[], steps = 14): Field {
+  const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)), false, 'centripetal');
+  const radius = (t: number) => { const u = t * (radii.length - 1), k = Math.min(radii.length - 2, Math.floor(u)); return radii[k]! + (radii[k + 1]! - radii[k]!) * (u - k); };
+  const at = Array.from({ length: steps + 1 }, (_, i) => curve.getPoint(i / steps)), r = at.map((_, i) => radius(i / steps));
+  return (x, y, z) => {
+    let best = Infinity;
+    for (let i = 0; i < steps; i++) {
+      const a = at[i]!, b = at[i + 1]!, bx = b.x - a.x, by = b.y - a.y, bz = b.z - a.z, px = x - a.x, py = y - a.y, pz = z - a.z;
+      const t = Math.max(0, Math.min(1, (px * bx + py * by + pz * bz) / (bx * bx + by * by + bz * bz)));
+      best = Math.min(best, Math.hypot(px - bx * t, py - by * t, pz - bz * t) - (r[i]! + (r[i + 1]! - r[i]!) * t));
+    }
+    return best;
+  };
+}
+
 /** Palm, in one piece with the wrist so the arm runs into it without a step. */
-const palm = (closed: boolean): Field => blend(0.014,
-  stick([0, 0.012, 0], [0, -0.012, 0.0005], 0.0146, 0.0142),
-  egg([0, -0.030, 0.001], [0.0125, 0.030, closed ? 0.0260 : 0.0240]),
-  egg([closed ? 0.0005 : 0, -0.045, 0], [closed ? 0.0130 : 0.0110, 0.0135, closed ? 0.0265 : 0.0232]),
-  egg([-0.003, -0.022, 0.0125], [0.0100, 0.0180, 0.0120]));
+const palm = (closed: boolean): Field => {
+  const k = closed ? 1.07 : 1, slice = (y: number, w: number, front: number, back: number, n = 2.3) => ({ y, w, front: front * k, back: back * k, n });
+  return blend(0.012,
+    loft([
+      slice(0.0160, 0.0165, 0.0168, -0.0168, 2), slice(0.0040, 0.0160, 0.0168, -0.0166, 2.05), slice(-0.0080, 0.0152, 0.0186, -0.0178),
+      slice(-0.0220, 0.0146, 0.0222, -0.0206), slice(-0.0360, 0.0140, 0.0250, -0.0236, 2.5), slice(-0.0470, closed ? 0.0145 : 0.0122, 0.0258, -0.0240, 2.6),
+      slice(-0.0550, closed ? 0.0125 : 0.0092, 0.0236, -0.0215, 2.5), slice(-0.0600, 0.0055, 0.0170, -0.0150, 2.3),
+    ]),
+    egg([-0.004, -0.021, 0.0130], [0.0110, 0.0175, 0.0115]));
+};
 
 export interface HandForm {
   geometry: THREE.BufferGeometry;
@@ -94,19 +120,29 @@ export function handShape(shape: HandShape): HandForm {
   if (known) return known;
   const grip = SHAPES[shape], base = palm(!!grip.closed);
   const paths = FINGERS.map((f, i) => fingerPath(f, i, grip));
-  const parts = [
-    ...FINGERS.map((f, i) => {
-      const r = f.r * (grip.closed ? 1.08 : 1);
-      return blend(0.005, base, chain(paths[i]!, [r, r, r, r * 0.97, r * 0.90], 0.002));
-    }),
-    blend(0.007, base, chain(grip.thumb, grip.thumbR ?? [0.0100, 0.0092, 0.0086, 0.0074], 0.003)),
-  ];
-  const geometry = solid(parts, { min: [-0.066, -0.132, -0.056], max: [0.03, 0.03, 0.086], cell: 0.0017 }).scale(H, H, H);
-  const fingers: Field = (x, y, z) => Math.min(...parts.slice(0, 4).map((p) => p(x, y, z)));
-  const lines = (grip.lines ?? []).flatMap((range, i) => (range ? [groove(fingers, paths[i]!, paths[i + 1]!, range)] : [])).filter((l) => l.length > 3);
+  const fingers = FINGERS.map((f, i) => { const r = f.r * (grip.closed ? 1.05 : 1) * (grip.thick?.[i] ?? 1); return worm(paths[i]!, [r, r * 1.03, r, r * 0.96, r * 0.86]); });
+  const thumb = worm(grip.thumb, grip.thumbR ?? [0.0108, 0.0101, 0.0094, 0.0082]);
+  const parts = [...fingers.map((f) => blend(grip.closed ? 0.004 : 0.007, base, f)), blend(0.010, base, thumb)];
+  const geometry = solid(parts, { min: [-0.068, -0.140, -0.060], max: [0.03, 0.022, 0.090], cell: 0.0017 });
+  softLight(geometry, blend(0.022, base, ...fingers, thumb));
+  geometry.scale(H, H, H);
+  const outside: Field = (x, y, z) => Math.min(...parts.slice(0, 4).map((p) => p(x, y, z)));
+  const lines = grip.lines.flatMap((range, i) => (range ? [groove(outside, paths[i]!, paths[i + 1]!, range)] : [])).filter((l) => l.length > 3);
   const form = { geometry, lines };
   cache.set(shape, form);
   return form;
+}
+
+/** Lights the hand as one soft form, so that no crumbs of shadow collect between the fingers. */
+function softLight(geometry: THREE.BufferGeometry, form: Field): void {
+  const at = geometry.getAttribute('position'), normal = geometry.getAttribute('normal'), n = new THREE.Vector3(), own = new THREE.Vector3(), e = 0.004;
+  for (let i = 0; i < at.count; i++) {
+    const x = at.getX(i), y = at.getY(i), z = at.getZ(i);
+    n.set(form(x + e, y, z) - form(x - e, y, z), form(x, y + e, z) - form(x, y - e, z), form(x, y, z + e) - form(x, y, z - e)).normalize();
+    // At the wrist it is lit like the arm it grows out of.
+    own.fromBufferAttribute(normal, i).lerp(n, ease(y, -0.004, -0.032)).normalize();
+    normal.setXYZ(i, own.x, own.y, own.z);
+  }
 }
 
 /** Follows the groove between two fingers: from outside, straight in to the surface. */

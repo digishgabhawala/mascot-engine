@@ -30,7 +30,7 @@ export function buildBody(joints: Joints): Body {
     at: r.at * H, r: typeof r.r === 'number' ? r.r * H : [r.r[0] * H, r.r[1] * H], ...(r.shift ? { shift: [r.shift[0] * H, r.shift[1] * H] as const } : {}),
   }));
 
-  const skin = surface({ color: PALETTE.skin, shade: PALETTE.skinShade, region: 'skin', edge: 'heavy', inside: 0.25, shadowAt: -0.4 }); // almost all of its shade is painted
+  const skin = surface({ color: PALETTE.skin, shade: PALETTE.skinShade, region: 'skin', edge: 'heavy', inside: 0.2, shadowAt: -0.16 }); // most of its shade is painted
   const denim = surface({ color: PALETTE.trousers, shade: PALETTE.trousersShade, region: 'trousers', edge: 'heavy', shadowAt: -0.05 });
 
   const shirt = buildShirt(joints);
@@ -121,7 +121,7 @@ export function buildBody(joints: Joints): Body {
       joints: arm, surface: skin, step: 0.006, sides: 40,
       rings: own([
         { at: 0.066, r: 0.013 }, { at: 0.082, r: [0.0225, 0.0250] }, { at: 0.110, r: [0.0255, 0.0265], shift: [0.001, 0] }, { at: 0.150, r: [0.0240, 0.0240], shift: [0.001, 0] }, { at: 0.164, r: [0.0240, 0.0236], shift: [0.001, 0] },
-        { at: 0.198, r: [0.0258, 0.0240], shift: [0.0015, 0] }, { at: 0.222, r: [0.0245, 0.0228], shift: [0.001, 0] }, { at: 0.260, r: [0.0190, 0.0190] }, { at: 0.284, r: [0.0156, 0.0162] }, { at: 0.298, r: [0.0125, 0.0125] },
+        { at: 0.198, r: [0.0258, 0.0240], shift: [0.0015, 0] }, { at: 0.222, r: [0.0245, 0.0228], shift: [0.001, 0] }, { at: 0.258, r: [0.0198, 0.0196] }, { at: 0.284, r: [0.0163, 0.0167] }, { at: 0.304, r: [0.0120, 0.0120] },
       ]),
     });
     // A strip of shade on the inner side with a nick at the elbow, and a band under the sleeve.
