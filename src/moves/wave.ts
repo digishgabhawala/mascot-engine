@@ -22,7 +22,7 @@ export default defineMove({
     return (s) => ({
       toward: {
         // Forearm and hand swing from side to side, the hand a little after the arm.
-        pose: { ...up, joints: { ...up.joints, [b]: swingSideways(up, b, m * 14 * k * swing(s)), [c]: swingSideways(up, c, m * 15 * k * swing(s - 0.075)) } },
+        pose: { ...up, joints: { ...up.joints, [b]: swingSideways(up, b, m * 17 * k * swing(s)), [c]: swingSideways(up, c, m * 15 * k * swing(s - 0.075)) } },
         share: { [a]: shoulder(s), [b]: elbow(s), [c]: wrist(s) },
       },
       hands: s > 0.34 && s < end + 0.42 ? { [side]: 'open' as const } : {},

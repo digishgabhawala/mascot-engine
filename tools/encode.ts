@@ -2,7 +2,8 @@ import { spawn } from 'node:child_process';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Engine } from './browser.ts';
 
-const FFMPEG = process.env.FFMPEG ?? (process.platform === 'darwin' ? '/opt/homebrew/bin/ffmpeg' : 'ffmpeg');
+/** Another ffmpeg can be named in the environment variable FFMPEG. */
+export const FFMPEG = process.env.FFMPEG ?? (process.platform === 'darwin' ? '/opt/homebrew/bin/ffmpeg' : 'ffmpeg');
 
 export interface Encoding { fps: number; width: number; height: number; kind: 'mp4' | 'gif'; file: string }
 
