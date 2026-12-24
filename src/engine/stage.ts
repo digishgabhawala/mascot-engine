@@ -111,6 +111,8 @@ export function buildStage(spec: SceneSpec): BuiltStage {
       seat.applyMatrix4(inner.invert());
       place.add(seat);
       seat.add(prop.root);
+      // What is held stands on nothing.
+      prop.root.traverse((n) => { if (n.userData.footShadow) n.visible = false; });
       character.grips[p.hand].add(place);
       held.add(place);
     } else {

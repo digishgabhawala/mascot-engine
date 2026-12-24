@@ -30,6 +30,7 @@ export interface Contact {
 export interface HandAt { at: THREE.Vector3; along: THREE.Vector3 }
 
 export interface Prop {
+  /** A mesh in it with `userData.footShadow` is hidden while the prop is held. */
   root: THREE.Object3D;
   /** Where a hand holds it, using the same directions as `Character.grips`. Must be inside `root`. */
   grip?: THREE.Object3D;
