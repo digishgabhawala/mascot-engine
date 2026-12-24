@@ -29,7 +29,7 @@ export const VIEWS = {
   'profile-right': { yaw: -90, headTurn: 0 },
   'three-quarter-back': { yaw: 135, headTurn: 0 },
 } as const;
-export const FRAMINGS = ['full', 'waist', 'closeup', 'all'] as const;
+export const FRAMINGS = ['full', 'waist', 'closeup', 'all', 'handL', 'handR'] as const;
 
 export const sceneSchema = z.strictObject({
   /** Which mascot to draw. */

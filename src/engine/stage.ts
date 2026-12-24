@@ -209,6 +209,9 @@ function aimCamera(spec: SceneSpec, character: Character, loose: THREE.Object3D[
   if (framing === 'full' || framing === 'all') {
     eachPoint(character.root, none, include);
     if (framing === 'all') loose.forEach((o) => eachPoint(o, none, include));
+  } else if (framing === 'handL' || framing === 'handR') {
+    eachPoint(character.joints[framing === 'handL' ? 'wristL' : 'wristR'], none, include);
+    margin = 1.7;
   } else {
     eachPoint(character.joints.head, none, include);
     if (framing === 'waist') {

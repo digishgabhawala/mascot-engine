@@ -166,8 +166,10 @@ function create(): Character {
       Array.from({ length: 7 }, (_, i) => { const x = from! + ((to! - from!) * i) / 6; return [x * w, -0.083 + c / 2 - (1 - x * x) * (c + drop)]; });
     if (kind === 'open') {
       const inside = surface({ color: PALETTE.mouth, region: 'mouth', edge: 'medium', shadowAt: -1, layer: 1 });
+      // Without a curve it is a round "oh", with one a grin.
       const lower = bow(h, [1, -1]).slice(1, -1), upper = bow(0);
-      face.add(onFace.shape(smoothShape([...upper, ...lower].map(([x, y]) => [x, y + h / 2])), inside));
+      const hole = Math.abs(curve) < 0.001 ? ellipse(w, h / 2) : smoothShape([...upper, ...lower].map(([x, y]) => [x, y + 0.083 + h / 2]));
+      face.add(onFace.shape(hole, inside, { at: [0, -0.083] }));
     } else face.add(onFace.stroke(bow(0), { host: line, width: 'medium', taper: [0.15, 0.15] }));
   };
 

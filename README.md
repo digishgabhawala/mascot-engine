@@ -72,7 +72,7 @@ Only `mascot` is required. Mistakes are listed with their place, and an unknown 
 | `props` | Give `hand` to hold it, or `position` in metres. `rotation` in degrees, `scale` |
 | `reach` | Moves `handL`, `handR`, `footL` or `footR` to a point in metres by bending the limb. The pose decides which way the elbow points |
 | `camera.angle` | `front`, `three-quarter`, `side`, `profile`, `back`, `three-quarter-back`, the first three also with `-right`, `profile-right`, or degrees towards the mascot's left |
-| `camera.framing` | `full`, `waist`, `closeup`, or `all` to include props |
+| `camera.framing` | `full`, `waist`, `closeup`, `handL`, `handR`, or `all` to include props |
 | `camera` also | `pitch` (12), `zoom` (1), `shift` ([0, 0], share of the picture), `lens` (18°, stay below 25°) |
 | `headTurn` | Extra degrees of head turn. `side` sets 15 by itself: body at 70°, head at 55°, because a true profile hides the face |
 | `position`, `turn` | Where the mascot stands, and degrees turned to their left |
