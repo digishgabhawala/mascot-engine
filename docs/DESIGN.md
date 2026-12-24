@@ -12,7 +12,8 @@ The first mascot is Dev. He must be recognisable and charming, not pixel-identic
 4. **Scenes are data.** A JSON file names the mascot, pose, face, props, backdrop and camera. A text model can fill it in from a menu.
 5. **Slow work happens once.** Building a mascot, pose or prop takes many render-look-fix rounds. Making a post takes none.
 6. **Runs in a browser.** The engine has no Node dependency, so the user's own browser can draw. Headless Chromium is only one way to run it.
-7. **No outside art.** Models are built by our own code: no downloaded meshes, textures or logos.
+7. **Movement is added to the still scene.** Life, moves and tracks each say what they add at time `t`. Hands and feet are then put back on what they touch. So every still scene can move, and no frame depends on the one before.
+8. **No outside art.** Models are built by our own code: no downloaded meshes, textures or logos.
 
 ## Conventions
 - Metres, Y up, the mascot faces +Z, feet at y = 0. Dev is 1.75 m tall.
@@ -26,9 +27,10 @@ The first mascot is Dev. He must be recognisable and charming, not pixel-identic
 | `src/engine` | Toon material, outlines, cameras, scene building, drawing at time `t` |
 | `src/characters/<id>` | One mascot: shapes, palette, joints, faces, hand shapes, grip points |
 | `src/poses` | Named poses as joint angles, blendable for animation |
+| `src/moves` | Named moves: what is added to the pose, second by second |
 | `src/props`, `src/backdrops` | Reusable objects with grip points, and places |
 | `scenes/*.json` | Example and test scenes |
-| `tools/` | Command line: scene to PNG, contact sheets, comparison with a reference |
+| `tools/` | Command line: scene to PNG, MP4, GIF or slides, contact sheets and strips, comparison with a reference |
 
 ## Contract every mascot meets
 ```ts

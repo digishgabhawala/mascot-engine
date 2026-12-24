@@ -435,6 +435,14 @@ Then the faces `determined`, `thoughtful`, `tired` and `strained`.
 
 3 to 5 seconds each. Every loop ends exactly where it began.
 
+Built so far, as named moves (`npm run moves`, README "Movement"): `idle`, `wave`, `nod`, `tap`, `typing`, `sip`, `untangle`, `lever`, `cheer`, `walkOnSpot`. The examples are `scenes/loop-*.json`. What worked:
+
+- One clear action, then a rest of a second or more. Life fills the rest.
+- Raising an arm takes 0.5 to 0.8 s. In 0.3 s the hand moves 25 cm from one picture to the next, too far for the eye to follow.
+- A blink hides a change of face. Eyes go first, then the head, then the body.
+- For a raised arm, turn the upper arm about its own length and bend the elbow about x only. Bending it about z looks like rubber on the way up.
+- Something on the screen or in the cup should answer the hand.
+
 | Pose | Loop |
 |---|---|
 | `point` | taps the surface twice; the shape under the finger pulses |

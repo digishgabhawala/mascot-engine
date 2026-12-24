@@ -1,4 +1,4 @@
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import { Chance } from '../shapes/chance.ts';
 import { Sketch, type P2 } from './sketch.ts';
 
@@ -38,7 +38,7 @@ function trend(sheet: Sheet, up: boolean): void {
     return [x0 + wide * (0.03 + (0.92 * i) / (n - 1)), y0 + high * (up ? share : 1.04 - share)];
   });
   const colour = up ? 'blue' : 'coral';
-  s.poly([[points[0]![0], y0], ...points, [points.at(-1)![0], y0]], paper.fill[colour], 2);
+  s.appear(0, 1).poly([[points[0]![0], y0], ...points, [points.at(-1)![0], y0]], paper.fill[colour], 2);
   s.arrow(points, u * 0.52, ACCENT[colour], 4, u * 1.15);
   points.slice(0, -1).forEach(([x, y]) => s.disc(x, y, u * 0.50, ACCENT[colour], 5).disc(x, y, u * 0.24, paper.card, 6));
 }
@@ -52,7 +52,7 @@ const DRAW: Record<Design, (sheet: Sheet) => void> = {
     const step = (x1 - x0) / n, best = chance.whole(n - 2, n - 1);
     for (let i = 0; i < n; i++) {
       const share = i === best ? 0.97 : 0.24 + (0.44 * i) / (n - 1) + chance.between(-0.08, 0.10), tall = (y1 - y0) * share;
-      s.box(x0 + step * (i + 0.5), y0 + tall / 2, step * 0.62, tall, i === best ? ACCENT.coral : i % 2 ? ACCENT.blue : '#7fb4e6', { layer: 2, round: step * 0.08 });
+      s.appear(i * 0.09, i * 0.09 + 0.55, 'up').box(x0 + step * (i + 0.5), y0 + tall / 2, step * 0.62, tall, i === best ? ACCENT.coral : i % 2 ? ACCENT.blue : '#7fb4e6', { layer: 2, round: step * 0.08 });
     }
   },
 
@@ -65,12 +65,13 @@ const DRAW: Record<Design, (sheet: Sheet) => void> = {
     });
     const gap = chance.whole(0, n - 1);
     ring.forEach((p, i) => {
+      s.appear(0.10 + i * 0.09, 0.30 + i * 0.09);
       if (i !== gap) s.line([p, ring[(i + 1) % n]!], u * 0.24, paper.mid, 2);
       if (i % 2 === 0 || i === 3) s.line([hub, p], u * 0.24, paper.mid, 2);
     });
     const colours = chance.shuffle([ACCENT.blue, ACCENT.coral, ACCENT.yellow, ACCENT.teal, ACCENT.blue, ACCENT.coral, ACCENT.violet]);
-    ring.forEach(([x, y], i) => s.disc(x, y, u * chance.between(0.66, 0.90), colours[i]!, 3));
-    s.disc(...hub, u * 1.35, ACCENT.blue, 3).disc(...hub, u * 0.62, paper.card, 4);
+    ring.forEach(([x, y], i) => s.appear(0.26 + i * 0.09, 0.40 + i * 0.09).disc(x, y, u * chance.between(0.66, 0.90), colours[i]!, 3));
+    s.appear(0, 0.14).disc(...hub, u * 1.35, ACCENT.blue, 3).disc(...hub, u * 0.62, paper.card, 4);
   },
 
   /** Steps from left to right, then a branch. Each box carries a plain shape. */
@@ -78,8 +79,9 @@ const DRAW: Record<Design, (sheet: Sheet) => void> = {
     const bw = w * 0.178, bh = Math.min(h * 0.29, bw * 1.05), xs = [-w * 0.375, -w * 0.07, w * 0.365] as const, bend = h * 0.22;
     const colours = chance.shuffle([ACCENT.blue, ACCENT.teal, ACCENT.yellow, ACCENT.violet]), signs = chance.shuffle([0, 1, 2, 3]);
     const boxes: P2[] = [[xs[0], 0], [xs[1], 0], [xs[2], bend], [xs[2], -bend]];
+    const from = [0, 0.32, 0.68, 0.82];
     boxes.forEach(([x, y], i) => {
-      s.box(x, y, bw, bh, i === 2 ? ACCENT.coral : colours[i % 4]!, { layer: 3, round: u * 0.5 });
+      s.appear(from[i]!, from[i]! + 0.18).box(x, y, bw, bh, i === 2 ? ACCENT.coral : colours[i % 4]!, { layer: 3, round: u * 0.5 });
       const r = Math.min(bw, bh) * 0.24, sign = signs[i];
       if (sign === 0) s.disc(x, y, r, paper.card, 4);
       else if (sign === 1) s.box(x, y, r * 1.8, r * 1.8, paper.card, { layer: 4, round: r * 0.25 });
@@ -87,9 +89,9 @@ const DRAW: Record<Design, (sheet: Sheet) => void> = {
       else for (const k of [-1, 0, 1]) s.box(x, y + k * r * 0.75, r * 2.2, r * 0.4, paper.card, { layer: 4, round: r * 0.2 });
     });
     const line = u * 0.32, half = bw / 2 + u * 0.35, fork = (xs[1] + xs[2]) / 2 - u * 0.4;
-    s.arrow([[xs[0] + half, 0], [xs[1] - half, 0]], line, paper.ink, 2, u * 0.95);
-    s.line([[xs[1] + half, 0], [fork, 0]], line, paper.ink, 2);
-    for (const y of [bend, -bend]) s.arrow([[fork, 0], [fork, y], [xs[2] - half, y]], line, paper.ink, 2, u * 0.95);
+    s.appear(0.18, 0.32).arrow([[xs[0] + half, 0], [xs[1] - half, 0]], line, paper.ink, 2, u * 0.95);
+    s.appear(0.50, 0.60).line([[xs[1] + half, 0], [fork, 0]], line, paper.ink, 2);
+    for (const y of [bend, -bend]) s.appear(y > 0 ? 0.58 : 0.72, y > 0 ? 0.70 : 0.84).arrow([[fork, 0], [fork, y], [xs[2] - half, y]], line, paper.ink, 2, u * 0.95);
   },
 
   /** Three loose groups of square notes. */
@@ -100,7 +102,7 @@ const DRAW: Record<Design, (sheet: Sheet) => void> = {
       const many = [4, 3, 2][g]!, cells = ([[-0.55, 0.55], [0.55, 0.55], [-0.55, -0.55], [0.55, -0.55]] as const).slice(0, many);
       for (const [cx, cy] of cells) {
         const x = gx * w + cx * size * 1.12, y = gy * h + cy * size * 1.12, turn = chance.between(-5, 5);
-        s.box(x, y, size, size, colours[g]!, { layer: 2, turn });
+        s.appear(g * 0.3 + (cy < 0 ? 0.14 : 0), g * 0.3 + (cy < 0 ? 0.36 : 0.22), 'down').box(x, y, size, size, colours[g]!, { layer: 2, turn });
         s.box(x, y + size * 0.14, size * 0.6, size * 0.1, '#3b475b', { layer: 3, turn }).box(x - size * 0.1, y - size * 0.12, size * 0.4, size * 0.1, '#3b475b', { layer: 3, turn });
       }
     });
@@ -113,7 +115,8 @@ const DRAW: Record<Design, (sheet: Sheet) => void> = {
     for (let i = 0; i < rows; i++) {
       const y = h * 0.39 - step * (i + 0.5);
       let x = left + inset * w * 0.075;
-      if (i === rows - 1) { s.box(x + thick * 0.6, y, thick * 1.2, thick * 1.5, ACCENT.yellow, { layer: 2 }); break; }
+      if (i === rows - 1) { s.appear().box(x + thick * 0.6, y, thick * 1.2, thick * 1.5, ACCENT.yellow, { layer: 2 }); break; }
+      s.appear(i / (rows - 1), (i + 1) / (rows - 1));
       const words = chance.whole(2, 4), end = w * chance.between(0.05, 0.36);
       for (let k = 0; k < words && x < end; k++) {
         const long = w * chance.between(0.12, 0.28), wide = Math.min(long, w * 0.41 - x);
@@ -131,12 +134,33 @@ const DRAW: Record<Design, (sheet: Sheet) => void> = {
 export interface DrawingOptions { width: number; height: number; seed: number; paper?: PaperName; /** Colour of the sheet, instead of the paper's own. */ sheet?: string }
 
 /** A finished drawing with the sheet it lies on. The same design, size and seed always give the same picture. */
-export function drawing(design: Design, { width: w, height: h, seed, paper: name = 'light', sheet }: DrawingOptions): THREE.Group {
+export const drawing = (design: Design, options: DrawingOptions): THREE.Group => livingDrawing(design, options).root;
+
+/** The same, for a drawing that can draw itself: see `Sketch.show`. */
+export function livingDrawing(design: Design, { width: w, height: h, seed, paper: name = 'light', sheet }: DrawingOptions): { root: THREE.Group; show(share: number): void } {
   const paper = PAPER[name], s = new Sketch();
   // `u` sets the thickness of everything, so a design is as bold on a small screen as on a large board.
   const sheetOf: Sheet = { w, h, paper, s, u: Math.min(w * 0.7, h) * 0.075, chance: new Chance(seed, design) };
   s.box(0, 0, w, h, sheet ?? (design === 'off' ? '#2b3240' : paper.sheet), { layer: 0 });
   if (design === 'off') s.poly([[-w * 0.10, h / 2], [w * 0.16, h / 2], [-w * 0.20, -h / 2], [-w * 0.46, -h / 2]], '#39424f').poly([[w * 0.24, h / 2], [w * 0.32, h / 2], [-w * 0.04, -h / 2], [-w * 0.12, -h / 2]], '#39424f');
   DRAW[design](sheetOf);
-  return s.build();
+  return { root: s.build(), show: (share) => s.show(share) };
+}
+
+/** A ring that runs out from a touch: 0 and 1 = nothing to see. Put `root` on the surface, +Z out of it. */
+export function ripple(color: string, size: number): { root: THREE.Group; show(share: number, at: readonly [number, number]): void } {
+  const root = new THREE.Group();
+  return {
+    root,
+    show(share, [x, y]) {
+      root.traverse((n) => { (n as THREE.Mesh).geometry?.dispose(); });
+      root.clear();
+      if (share <= 0 || share >= 1) return;
+      const out = 1 - (1 - share) ** 2;
+      const s = new Sketch().ring(0, 0, size * (0.25 + 0.75 * out), size * 0.26 * (1 - share) + 0.0008, color, 7);
+      if (share < 0.7) s.ring(0, 0, size * 0.62 * out + 0.002, size * 0.20 * (0.7 - share), color, 7);
+      root.add(s.build());
+      root.position.set(x, y, 0);
+    },
+  };
 }

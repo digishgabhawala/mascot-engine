@@ -1,0 +1,34 @@
+{
+  "mascot": "dev",
+  "pose": {
+    "name": "point",
+    "joints": { "spine": [6, 0, 0], "head": [6, 0, 0], "shoulderL": [-80, 0, 0], "elbowL": [-18, 0, 0] }
+  },
+  "face": { "name": "smile", "gaze": [-0.002, -0.001] },
+  "headTurn": -16,
+  "props": [
+    { "id": "desk", "position": [0.05, 0, 0.86], "options": {"width": 1.4, "depth": 0.62} },
+    {
+      "id": "monitor",
+      "on": "desk",
+      "rotation": [0, 236, 0],
+      "meet": { "to": "fingerL", "at": "screen", "spot": [-0.75, 0] },
+      "options": { "design": "line" }
+    },
+    {
+      "id": "mug",
+      "on": "desk",
+      "position": [-0.44, 0, -0.12],
+      "rotation": [0, 150, 0],
+      "options": { "color": "coral" }
+    }
+  ],
+  "backdrop": { "id": "office", "seed": 4, "options": {"middle": "none"} },
+  "seed": 2,
+  "camera": { "angle": -66, "framing": "waist", "pitch": 9, "zoom": 0.74, "shift": [-0.24, 0.05] },
+  "motion": {
+    "duration": 4,
+    "moves": ["tap"],
+    "props": { "monitor": {"drawn": [{"at": 1.9, "to": 0, "ease": "cut"}, {"at": 1.95, "to": 1, "take": 1.2}]} }
+  }
+}

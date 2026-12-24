@@ -1,4 +1,4 @@
-import type { BackdropDef, CharacterDef, FaceDef, PoseDef, PropDef } from './define.ts';
+import type { BackdropDef, CharacterDef, FaceDef, MoveDef, PoseDef, PropDef } from './define.ts';
 
 type Files = Record<string, unknown>;
 
@@ -20,6 +20,7 @@ export const registry = {
   characters: collect<CharacterDef>('character', import.meta.glob('../characters/*/index.ts', { eager: true, import: 'default' })),
   poses: collect<PoseDef>('pose', import.meta.glob('../poses/**/*.ts', { eager: true, import: 'default' })),
   faces: collect<FaceDef>('face', import.meta.glob('../faces/**/*.ts', { eager: true, import: 'default' })),
+  moves: collect<MoveDef>('move', import.meta.glob('../moves/**/*.ts', { eager: true, import: 'default' })),
   props: collect<PropDef>('prop', import.meta.glob(['../props/*.ts', '../props/*/index.ts'], { eager: true, import: 'default' })),
   backdrops: collect<BackdropDef>('backdrop', import.meta.glob(['../backdrops/*.ts', '../backdrops/*/index.ts'], { eager: true, import: 'default' })),
 };

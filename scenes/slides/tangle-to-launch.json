@@ -1,0 +1,76 @@
+{
+  "shared": {
+    "mascot": "dev",
+    "size": [1080, 1350],
+    "seed": 6,
+    "backdrop": {"id": "homeDesk", "options": {"wall": "cream", "cupboard": false, "shelf": false, "sillPlant": false}},
+    "camera": {"framing": "waist", "pitch": 9, "zoom": 0.7}
+  },
+  "slides": [
+    {
+      "pose": {
+        "name": "hold",
+        "joints": {"shoulderR": [-26, 10, -8], "elbowR": [-92, 0, 0], "head": [2, 0, -4], "shoulderL": [25, -75, 0], "elbowL": [-40, 0, 0]}
+      },
+      "face": "smile",
+      "props": [{"id": "mug", "hand": "R", "options": {"color": "yellow", "steam": true}}],
+      "camera": {"angle": -12, "shift": [0, -0.11], "zoom": 0.76}
+    },
+    {
+      "pose": "holdCable",
+      "face": "focused",
+      "headTurn": 24,
+      "props": [
+        {"id": "desk", "position": [0, 0, 0.6], "options": {"wood": "birch", "width": 1.4}},
+        {"id": "cable", "on": "desk", "position": [-0.02, 0, 0], "options": {"state": "tangled", "color": "pale", "second": "yellow"}},
+        {"id": "mug", "on": "desk", "position": [0.5, 0, -0.02], "rotation": [0, 20, 0], "options": {"color": "yellow"}}
+      ],
+      "camera": {"angle": 60, "shift": [0.12, -0.1]}
+    },
+    {
+      "pose": {"name": "hold", "joints": {"spine": [8, 0, 0], "head": [10, 0, 0], "shoulderR": [-34, 12, -8], "elbowR": [-62, 0, 0]}},
+      "face": {"name": "focused", "gaze": [0.004, -0.002]},
+      "headTurn": -14,
+      "props": [
+        {"id": "desk", "position": [0.12, 0, 0.55], "options": {"wood": "birch", "width": 1.4}},
+        {
+          "id": "controlBox",
+          "on": "desk",
+          "rotation": [0, -30, 0],
+          "meet": {"to": "handR", "at": "lever"},
+          "options": {"value": 0.8, "color": "yellow"}
+        },
+        {"id": "monitor", "on": "desk", "position": [0.42, 0, 0.03], "rotation": [0, -72, 0], "options": {"design": "nodes"}}
+      ],
+      "camera": {"angle": -40, "shift": [-0.17, -0.11], "zoom": 0.64}
+    },
+    {
+      "pose": {"name": "point", "joints": {"spine": [6, 0, 0], "head": [6, 0, 0]}},
+      "face": {"name": "smile", "gaze": [-0.002, -0.001]},
+      "headTurn": -16,
+      "props": [
+        {"id": "desk", "position": [0.05, 0, 0.86], "options": {"wood": "birch", "width": 1.4, "depth": 0.62}},
+        {
+          "id": "monitor",
+          "on": "desk",
+          "rotation": [0, 236, 0],
+          "meet": {"to": "fingerL", "at": "screen", "spot": [-0.75, 0]},
+          "options": {"design": "line"}
+        },
+        {"id": "mug", "on": "desk", "position": [-0.44, 0, -0.12], "rotation": [0, 150, 0], "options": {"color": "yellow"}}
+      ],
+      "camera": {"angle": -66, "shift": [-0.22, -0.11], "zoom": 0.66}
+    },
+    {
+      "pose": {
+        "name": "stand",
+        "joints": {"shoulderL": [-62, -32, 111], "shoulderR": [-62, 32, -111], "elbowL": [-24, 0, 0], "elbowR": [-24, 0, 0]},
+        "handTwist": {"L": 0, "R": 0}
+      },
+      "hands": {"L": "open", "R": "open"},
+      "face": "bigSmile",
+      "props": [{"id": "confetti", "options": {"count": 70, "height": 2.4, "width": 2.2}}],
+      "camera": {"angle": -6, "shift": [0, -0.12], "zoom": 0.66}
+    }
+  ]
+}
