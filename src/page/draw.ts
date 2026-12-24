@@ -3,14 +3,16 @@ import { MascotRenderer, buildStage, parseScene, type Quality, type SceneInput }
 import { pick, registry } from '../engine/registry.ts';
 import { parseOptions } from '../engine/scene.ts';
 import { markObject } from '../engine/surface.ts';
+import type { Pixels } from './pdf.ts';
 
 export interface Drawn { canvas: HTMLCanvasElement; buildMs: number; drawMs: number }
 
 let renderer: MascotRenderer | undefined;
-export const getRenderer = (): MascotRenderer => (renderer ??= new MascotRenderer());
+/** One for the page, or for the worker, where there is no document to make a canvas. */
+export const getRenderer = (): MascotRenderer => (renderer ??= new MascotRenderer(typeof document === 'undefined' ? new OffscreenCanvas(1, 1) : undefined));
 
-/** Scene in, picture out. The returned canvas is a copy, so the next drawing does not change it. */
-export function drawScene(input: unknown, quality?: Quality): Drawn {
+/** Scene in, pixels out. */
+export function drawPixels(input: unknown, quality?: Quality): { pixels: Pixels; buildMs: number; drawMs: number } {
   const spec = parseScene(input);
   const engine = getRenderer();
   const start = performance.now();
@@ -18,10 +20,21 @@ export function drawScene(input: unknown, quality?: Quality): Drawn {
   const built = performance.now();
   try {
     engine.render(stage, quality);
-    engine.readPixels(); // waits until the picture is really finished, so the time is honest
+    const data = new Uint8ClampedArray(engine.readPixels().buffer), { width, height } = engine.canvas;
+    return { pixels: { data, width, height }, buildMs: built - start, drawMs: performance.now() - built };
   } finally { stage.dispose(); }
-  const done = performance.now();
-  return { canvas: copyOf(engine.canvas), buildMs: built - start, drawMs: done - built };
+}
+
+/** Scene in, picture out. The returned canvas is a copy, so the next drawing does not change it. */
+export function drawScene(input: unknown, quality?: Quality): Drawn {
+  const { pixels, ...times } = drawPixels(input, quality);
+  return { canvas: canvasOf(pixels), ...times };
+}
+
+export function canvasOf({ data, width, height }: Pixels): HTMLCanvasElement {
+  const [canvas, ctx] = blank(width, height);
+  ctx.putImageData(new ImageData(data, width, height), 0, 0);
+  return canvas;
 }
 
 export function blank(width: number, height: number, color = '#ffffff'): [HTMLCanvasElement, CanvasRenderingContext2D] {
@@ -34,7 +47,7 @@ export function blank(width: number, height: number, color = '#ffffff'): [HTMLCa
   return [canvas, ctx];
 }
 
-const copyOf = (source: HTMLCanvasElement): HTMLCanvasElement => {
+const copyOf = (source: HTMLCanvasElement | OffscreenCanvas): HTMLCanvasElement => {
   const [canvas, ctx] = blank(source.width, source.height);
   ctx.drawImage(source, 0, 0);
   return canvas;

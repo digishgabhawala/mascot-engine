@@ -1,6 +1,6 @@
 import type { Quality, SceneInput } from '../engine/index.ts';
-import { drawScene } from './draw.ts';
-import { pdfOf } from './pdf.ts';
+import { drawPixels } from './draw.ts';
+import { pdfOf, type Pixels } from './pdf.ts';
 
 /**
  * A set of pictures that belong together. `shared` holds what all have in common: mascot, size,
@@ -17,6 +17,9 @@ function join(shared: unknown, own: unknown): unknown {
   return Object.fromEntries([...new Set([...Object.keys(shared), ...Object.keys(own)])].map((k) => [k, join(shared[k], own[k])]));
 }
 
+export const isSlideList = (input: unknown): input is SlideList => isObject(input) && 'slides' in input;
+
+/** Every slide as a whole scene. */
 export function readSlides(input: unknown): SceneInput[] {
   const list = input as SlideList;
   if (!isObject(input) || !Array.isArray(list.slides) || !list.slides.length) throw new Error('A slide list needs "slides": [ ...scenes ], and may have "shared": { fields for all of them }');
@@ -25,12 +28,12 @@ export function readSlides(input: unknown): SceneInput[] {
   return list.slides.map((s) => join({ size: [1080, 1350], ...list.shared }, s) as SceneInput);
 }
 
-/** Draws all slides, and one PDF with a page for each. Pages must have one size. */
-export async function drawSlides(input: unknown, quality?: Quality): Promise<{ pages: { canvas: HTMLCanvasElement; buildMs: number; drawMs: number }[]; pdf: Uint8Array }> {
-  const pages = readSlides(input).map((scene, i) => {
-    try { return drawScene(scene, quality); } catch (e) { throw new Error(`Slide ${i + 1}: ${(e as Error).message}`); }
+/** Draws all slides, and one PDF with a page for each. Pages must have one size. `progress` hears which share is done. */
+export async function drawSlides(input: unknown, quality?: Quality, progress?: (share: number) => void): Promise<{ pages: { pixels: Pixels; buildMs: number; drawMs: number }[]; pdf: Uint8Array }> {
+  const pages = readSlides(input).map((scene, i, { length }) => {
+    try { const page = drawPixels(scene, quality); progress?.((i + 1) / length); return page; } catch (e) { throw new Error(`Slide ${i + 1}: ${(e as Error).message}`); }
   });
   const [first] = pages;
-  if (pages.some(({ canvas: c }) => c.width !== first!.canvas.width || c.height !== first!.canvas.height)) throw new Error('All slides must have the same size. Put "size" into "shared"');
-  return { pages, pdf: await pdfOf(pages.map((p) => p.canvas)) };
+  if (pages.some(({ pixels: p }) => p.width !== first!.pixels.width || p.height !== first!.pixels.height)) throw new Error('All slides must have the same size. Put "size" into "shared"');
+  return { pages, pdf: await pdfOf(pages.map((p) => p.pixels)) };
 }

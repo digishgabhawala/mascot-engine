@@ -16,8 +16,8 @@ const FLAGS = {
   cpu: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu'],
 };
 
-/** Opens the engine in a hidden browser. `cpu` draws in software and needs no graphics card. */
-export async function openEngine(mode: 'gpu' | 'cpu'): Promise<Engine> {
+/** Opens the engine in a hidden browser. `cpu` draws in software and needs no graphics card. `flags` are more switches for the browser. */
+export async function openEngine(mode: 'gpu' | 'cpu', flags: string[] = []): Promise<Engine> {
   const receivers = new Map<string, Connect.SimpleHandleFunction>();
   const root = fileURLToPath(new URL('..', import.meta.url));
   const server = await createServer({
@@ -28,7 +28,7 @@ export async function openEngine(mode: 'gpu' | 'cpu'): Promise<Engine> {
   await server.listen();
   const address = server.httpServer!.address();
   if (!address || typeof address === 'string') throw new Error('The local page server did not start');
-  const browser = await chromium.launch({ args: FLAGS[mode] });
+  const browser = await chromium.launch({ args: [...FLAGS[mode], ...flags] });
   const close = async () => { await browser.close(); await server.close(); };
   try {
     const page = await browser.newPage();

@@ -2,7 +2,8 @@ import { afterAll, beforeAll, expect, test } from 'vitest';
 import type { SceneInput } from '../src/engine/scene.ts';
 import { openEngine, type Engine } from '../tools/browser.ts';
 
-// Software drawing, so this also runs on a machine without a graphics card.
+// Software drawing, so this also runs on a machine without a graphics card. Test files run side by side: only
+// drawing, film and save open browsers, at most four in all.
 let engine: Engine;
 beforeAll(async () => { engine = await openEngine('cpu'); });
 afterAll(async () => { await engine?.close(); });
@@ -39,4 +40,19 @@ test('flat areas have exactly the palette colour', async () => {
     return found;
   });
   for (const colour of ['#e0913a', '#b46d24', '#4a5f8a', '#35466b', '#c7d2de', '#000000', '#ffffff']) expect(counts[colour], colour).toBeGreaterThan(20);
+});
+
+// Every kind of line: heavy and fine, ink strokes, see-through parts, a close-up with very wide lines, an odd size.
+const scenes: Record<string, SceneInput> = {
+  room: { mascot: 'dev', pose: 'hold', props: [{ id: 'mug', hand: 'R', options: { steam: true } }], backdrop: 'homeDesk', camera: { framing: 'waist', angle: 30 }, size: [270, 270] },
+  close: { mascot: 'dev', face: 'smile', camera: { framing: 'closeup', angle: 20 }, lines: 1.5, size: [301, 203] },
+  plain: { mascot: 'placeholder', pose: 'walk', size: [200, 240] },
+};
+for (const [name, scene] of Object.entries(scenes)) test(`growing lines only where they can be gives the same picture to the last bit: ${name}`, async () => {
+  const [near, everywhere] = await engine.page.evaluate(async (s) => {
+    const renderer = window.mascot.renderer(), pictures: string[] = [];
+    try { for (renderer.everywhere of [false, true]) pictures.push((await window.mascot.render(s, {}, 'normal')).png); } finally { renderer.everywhere = false; }
+    return pictures;
+  }, scene);
+  expect(near === everywhere).toBe(true);
 });

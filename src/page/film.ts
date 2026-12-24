@@ -17,7 +17,7 @@ export interface Film {
    * Draws the present picture, or picture `i`. The canvas belongs to the renderer and is used again
    * for the next picture. Goes fastest when nothing else is drawn in between.
    */
-  draw(i?: number): HTMLCanvasElement;
+  draw(i?: number): HTMLCanvasElement | OffscreenCanvas;
   close(): void;
 }
 

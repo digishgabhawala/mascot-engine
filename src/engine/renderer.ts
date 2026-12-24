@@ -30,7 +30,7 @@ const SHADOW_SIZE = 2048;
 const NOWHERE = new Uint32Array(4).fill(65535);
 
 export class MascotRenderer {
-  readonly canvas: HTMLCanvasElement;
+  readonly canvas: HTMLCanvasElement | OffscreenCanvas;
   /** Grows lines in every pixel, as a check on `near.ts`. The picture is the same, and takes far longer without a graphics card. */
   everywhere = false;
   private readonly gl: THREE.WebGLRenderer;
@@ -48,7 +48,7 @@ export class MascotRenderer {
   private targets?: { key: string; surfaces: THREE.WebGLRenderTarget; edges: THREE.WebGLRenderTarget[]; seeds: THREE.WebGLRenderTarget[]; sums: THREE.WebGLRenderTarget[]; marks: THREE.WebGLRenderTarget };
   private shadowTarget?: THREE.WebGLRenderTarget;
 
-  constructor(canvas?: HTMLCanvasElement) {
+  constructor(canvas?: HTMLCanvasElement | OffscreenCanvas) {
     this.gl = new THREE.WebGLRenderer({
       ...(canvas ? { canvas } : {}),
       antialias: false,
@@ -249,7 +249,7 @@ export class MascotRenderer {
   }
 
   /** Raw pixels, top row first. Waits for the picture to be finished. */
-  readPixels(): Uint8Array {
+  readPixels(): Uint8Array<ArrayBuffer> {
     const gl = this.gl.getContext();
     const { width, height } = this.canvas;
     this.gl.setRenderTarget(null);

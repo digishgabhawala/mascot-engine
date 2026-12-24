@@ -1,6 +1,7 @@
 import { registry, type Quality } from '../engine/index.ts';
-import { drawCompare, drawScene, drawSheet, getRenderer, magnify, type Drawn } from './draw.ts';
+import { canvasOf, drawCompare, drawScene, drawSheet, getRenderer, magnify, type Drawn } from './draw.ts';
 import { drawPaths, drawStrip, openFilm, sendFilm } from './film.ts';
+import { makeFile } from './save.ts';
 import { drawSlides } from './slides.ts';
 
 export interface Result { png: string; width: number; height: number; buildMs: number; drawMs: number }
@@ -27,6 +28,7 @@ const api = {
   /** For checks inside the page. */
   renderer: getRenderer,
   open: openFilm,
+  makeFile,
   names: () => ({
     mascots: [...registry.characters.keys()], poses: [...registry.poses.keys()], faces: [...registry.faces.keys()],
     props: [...registry.props.keys()], backdrops: [...registry.backdrops.keys()],
@@ -41,7 +43,7 @@ const api = {
   film: sendFilm,
   slides: async (list: unknown, quality?: Quality) => {
     const { pages, pdf } = await drawSlides(list, quality);
-    return { pages: await Promise.all(pages.map((p) => finish(p))), pdf: await base64(pdf) };
+    return { pages: await Promise.all(pages.map(({ pixels, ...times }) => finish({ canvas: canvasOf(pixels), ...times }))), pdf: await base64(pdf) };
   },
   menu: () => [...registry.moves.values()].map(({ id, says, whole, needs, times, length }) => ({ id, says, whole: !!whole, needs, seconds: whole ? undefined : length(times) })),
 };

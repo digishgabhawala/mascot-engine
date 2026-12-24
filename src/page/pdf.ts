@@ -4,8 +4,11 @@ const text = new TextEncoder();
 const pack = async (data: Uint8Array): Promise<Uint8Array> =>
   new Uint8Array(await new Response(new Blob([data as Uint8Array<ArrayBuffer>]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
 
+/** A finished picture: red, green, blue and a fourth byte for each pixel, top row first. */
+export interface Pixels { data: Uint8ClampedArray<ArrayBuffer>; width: number; height: number }
+
 /** Red, green and blue of each pixel, each row written as the difference from the row above, which packs flat colours small. */
-function rowsOf({ data, width, height }: ImageData): Uint8Array {
+function rowsOf({ data, width, height }: Pixels): Uint8Array {
   const line = width * 3, out = new Uint8Array((line + 1) * height);
   for (let y = 0; y < height; y++) {
     const at = y * (line + 1);
@@ -18,7 +21,7 @@ function rowsOf({ data, width, height }: ImageData): Uint8Array {
   return out;
 }
 
-export async function pdfOf(pages: readonly HTMLCanvasElement[]): Promise<Uint8Array> {
+export async function pdfOf(pages: readonly Pixels[]): Promise<Uint8Array> {
   const parts: Uint8Array[] = [], starts: number[] = [];
   let long = 0;
   const put = (piece: string | Uint8Array) => { const bytes = typeof piece === 'string' ? text.encode(piece) : piece; parts.push(bytes); long += bytes.length; };
@@ -32,9 +35,9 @@ export async function pdfOf(pages: readonly HTMLCanvasElement[]): Promise<Uint8A
   put(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a])); // says that the file is not plain text
   object(1, '<< /Type /Catalog /Pages 2 0 R >>');
   object(2, `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}] >>`);
-  for (const [i, canvas] of pages.entries()) {
-    const { width: w, height: h } = canvas, id = 3 + i * 3, pw = w * 0.75, ph = h * 0.75; // 96 pixels to the inch
-    const picture = await pack(rowsOf(canvas.getContext('2d')!.getImageData(0, 0, w, h)));
+  for (const [i, page] of pages.entries()) {
+    const { width: w, height: h } = page, id = 3 + i * 3, pw = w * 0.75, ph = h * 0.75; // 96 pixels to the inch
+    const picture = await pack(rowsOf(page));
     const draw = text.encode(`q ${pw} 0 0 ${ph} 0 0 cm /P Do Q`);
     object(id, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Contents ${id + 1} 0 R /Resources << /XObject << /P ${id + 2} 0 R >> >> >>`);
     object(id + 1, `<< /Length ${draw.length} >>`, draw);
