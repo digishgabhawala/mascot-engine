@@ -26,7 +26,7 @@ export interface DrawnObject {
 
 const SHADOW_SIZE = 2048;
 /** See TABLE in shaders.ts. */
-const TABLE_COLUMNS = 5;
+const TABLE_COLUMNS = 6;
 
 /** Lines grow more slowly than the figure; see STYLE.closeUp. The framing decides, so a width never changes within a picture. */
 export const closeUpScale = (metresShown: number): number =>
@@ -64,7 +64,7 @@ export class MascotRenderer {
       uFoldStart: { value: STYLE.foldStart }, uFoldFull: { value: STYLE.foldFull }, uPixelAngle: { value: 1 }, uTouch: { value: 0.03 },
       uCreaseStart: { value: (STYLE.creaseStart * Math.PI) / 180 }, uCreaseFull: { value: (STYLE.creaseFull * Math.PI) / 180 },
       uAwayFromLight: { value: new THREE.Vector2() }, uSwell: { value: STYLE.lineSwell },
-      uTrimFrom: { value: new THREE.Vector2(STYLE.trimFrom[0], STYLE.trimFrom[1]).normalize() }, uTrimClear: { value: STYLE.trimClear },
+      uTrimFrom: { value: new THREE.Vector2(STYLE.trimFrom[0], STYLE.trimFrom[1]).normalize() }, uTrimClear: { value: STYLE.trimClear }, uLongestDrop: { value: 0 },
       uBackground: { value: new THREE.Vector3(1, 1, 1) }, uSum: { value: null }, uCount: { value: 1 },
     };
     const pass = (fragmentShader: string) => new THREE.RawShaderMaterial({
@@ -108,7 +108,7 @@ export class MascotRenderer {
     scene.updateMatrixWorld(true);
     camera.updateMatrixWorld(true);
 
-    const { table, widest } = this.assignRows(scene);
+    const { table, widest, longestDrop } = this.assignRows(scene);
     const { surfaces, edges, seeds, sums } = this.targetsFor(w, h, width, height);
     this.aimLight();
     this.drawShadowMap(scene, camera);
@@ -125,6 +125,7 @@ export class MascotRenderer {
     u.uPxPerMetre!.value = pxPerMetre;
     u.uSS!.value = ss;
     u.uPixelAngle!.value = pixelAngle;
+    u.uLongestDrop!.value = longestDrop;
     (u.uBackground!.value as THREE.Vector3).copy(hexToRgb(stage.background));
 
     // Steps halve down to 1, then one extra pass at 1 mends the few pixels flooding gets wrong.
@@ -220,12 +221,12 @@ export class MascotRenderer {
   }
 
   /** Gives every surface a row in the lookup table and tells each mesh its row. */
-  private assignRows(scene: THREE.Scene): { table: THREE.DataTexture; widest: number } {
+  private assignRows(scene: THREE.Scene): { table: THREE.DataTexture; widest: number; longestDrop: number } {
     const rows = new Map<string, number>();
     const regions = new Map<string, number>();
     const objects = new Map<THREE.Object3D, number>();
     const data: number[] = Array<number>(TABLE_COLUMNS * 4).fill(0); // row 0 = empty background
-    let widest = 0;
+    let widest = 0, longestDrop = 0;
 
     const visit = (node: THREE.Object3D, owner: THREE.Object3D): void => {
       if (!node.visible) return;
@@ -237,7 +238,7 @@ export class MascotRenderer {
         if (!regions.has(line.region)) regions.set(line.region, regions.size + 1);
         const object = objects.get(owner)!;
         const info = owner.userData.drawnObject as DrawnObject | undefined;
-        const key = [object, line.region, line.outline, line.edge, line.fold, line.crease, line.inside, line.ink, line.trim?.lit, line.trim?.light, line.trim?.width].join('|');
+        const key = [object, line.region, line.outline, line.edge, line.fold, line.crease, line.inside, line.ink, ...Object.values(line.tone)].join('|');
         let row = rows.get(key);
         if (row === undefined) {
           row = rows.size + 1;
@@ -245,8 +246,9 @@ export class MascotRenderer {
           const ink = hexToRgb(line.ink);
           data.push(object, regions.get(line.region)!, line.inside, 0);
           data.push(line.outline, line.edge, line.fold, line.crease, ink.x, ink.y, ink.z, 0);
-          const { lit, light, width } = line.trim ?? { lit: '#000000', light: '#000000', width: 0 };
-          data.push(...hexToRgb(lit).toArray(), width, ...hexToRgb(light).toArray(), 0);
+          const { lit, light, shade, trim, drops, receives } = line.tone;
+          data.push(...hexToRgb(lit).toArray(), trim, ...hexToRgb(light).toArray(), drops, ...hexToRgb(shade).toArray(), receives ? 1 : 0);
+          longestDrop = Math.max(longestDrop, drops);
         }
         const { geometry } = node as THREE.Mesh;
         widest = Math.max(widest, line.outline, line.edge, line.fold, line.crease, (geometry.userData.widest as number | undefined) ?? 0);
@@ -271,7 +273,7 @@ export class MascotRenderer {
 
     const table = new THREE.DataTexture(new Float32Array(data), TABLE_COLUMNS, data.length / (TABLE_COLUMNS * 4), THREE.RGBAFormat, THREE.FloatType);
     table.needsUpdate = true;
-    return { table, widest };
+    return { table, widest, longestDrop };
   }
 
   private aimLight(): void {

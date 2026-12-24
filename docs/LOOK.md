@@ -45,6 +45,7 @@ Every `surface()` belongs to a **region**, by default its colour. Surfaces of on
 ## Choosing shadows
 - The light is fixed to the camera, 35° above it and 15° to the left of the picture. The limit is `shadowAt` (0.4): higher means more shadow, -1 none, 1 always.
 - `casts: true` lets a part shade nearby parts of other regions: sleeve on arm, jaw on neck.
+- `drops: 0.017` gives a thin even shadow, that many metres wide, on parts of other regions just behind: a fringe on a forehead, glasses on a cheek, a sleeve on an arm. It is found in the picture, so its edge stays crisp in a close-up where a cast shadow shows steps. Prefer it for anything that lies close.
 - `paintShadow(geometry, fn)` makes an area always shadow, for example a band under a hem. Let `fn` change gradually through 0.5, or the edge follows the triangles.
 - `shadowPatch(host)` with `projector.shape()` is a shadow with a drawn outline, for example a cloth fold.
 

@@ -46,7 +46,14 @@ export interface SurfaceOptions {
    * parts hidden inside clothes should not cast.
    */
   casts?: boolean;
-  /** false: takes no such shadow. */
+  /**
+   * Drops a thin even shadow, this many metres wide, on parts of other regions of the same object
+   * that lie just behind: a fringe on a forehead, glasses on a cheek, a sleeve on an arm. It is
+   * measured in the picture, so its edge stays crisp in a close-up. Part of it lies under the line
+   * between the two.
+   */
+  drops?: number;
+  /** false: takes neither kind of shadow. */
   receives?: boolean;
   /** Below 1: a see-through tint with no lines of its own. */
   opacity?: number;
@@ -63,8 +70,8 @@ export interface LineInfo {
   crease: number;
   inside: number;
   ink: string;
-  /** Light trim: drawn on pixels of colour `lit`. Absent = none. */
-  trim?: { lit: string; light: string; width: number };
+  /** What the light trim and dropped shadows need: they recolour pixels that show `lit`. */
+  tone: { lit: string; shade: string; light: string; trim: number; drops: number; receives: boolean };
 }
 
 export function hexToRgb(hex: string): THREE.Vector3 {
@@ -141,7 +148,11 @@ export class Surface extends THREE.RawShaderMaterial {
       crease: lineWidth(options.crease ?? 'none'),
       inside: options.inside ?? STYLE.outlineInside,
       ink: options.ink ?? STYLE.ink,
-      ...(options.light ? { trim: { lit: options.color, light: options.light, width: options.lightWidth ?? STYLE.trimWidth } } : {}),
+      tone: {
+        lit: options.color, shade: options.shade ?? shadeOf(options.color), light: options.light ?? options.color,
+        trim: options.light ? options.lightWidth ?? STYLE.trimWidth : 0,
+        drops: options.drops ?? 0, receives: options.receives !== false && options.shadowAt !== -1 && !options.layer,
+      },
     };
   }
 }
