@@ -4,13 +4,13 @@ Status: `[ ]` not started, `[~]` in progress, `[x]` done and checked.
 
 - [x] **T1 Foundation.** Scene format, cartoon look, renderer, command line, placeholder figure, tests.
 - [x] **T2 Style spec.** Dev's proportions, colours, line weights and angles, measured from `refs/dev`.
-- [~] **T3 Dev, two independent versions.** Same contract, built separately, judged side by side.
-- [ ] **T4 Pick and merge.** Keep the better one and take the best parts of the other.
-- [ ] **T5 Four proof poses.** Standing, pointing, cable, crawling, plus faces and hand shapes.
-- [ ] **T5b Appeal pass.** The measured poses are accurate but stiff. Rework the four proof poses for life: a clear line of action, weight on one leg, tilted shoulders and hips, head tilt, uneven arms, stronger expressions. Judge by eye against the old Qwen images, not by joint angles.
+- [x] **T3 Dev, two independent versions.** Same contract, built separately, judged side by side.
+- [~] **T4 Pick and merge.** Base: version B (branch dev-b), for its front hair and glasses that hold at every angle. Take from version A (branch dev-a): shoulders and sleeves, jaw, side hair.
+- [~] **T5 Four proof poses.** Standing, pointing, cable, crawling, plus faces and hand shapes.
+- [~] **T5b Appeal pass.** The measured poses are accurate but stiff. Rework the four proof poses for life: a clear line of action, weight on one leg, tilted shoulders and hips, head tilt, uneven arms, stronger expressions. Judge by eye against the old Qwen images, not by joint angles.
 - [ ] **GATE: Digish looks at Dev.** Nothing connects to the LinkedIn app before this.
 - [ ] **T6 Pose and face library.** About 20 poses and 10 faces. Menu decided in LIBRARY.md.
-- [ ] **T7 Props and backdrops.** Desk, laptop, mug, whiteboard, cable, net, scales; office, home desk, cafe.
+- [~] **T7 Props and backdrops.** Desk, laptop, mug, whiteboard, cable, net, scales; office, home desk, cafe.
 - [ ] **T8 Scene menu and checks.** Text model output to scene file; catch overlaps, floating props and cropped heads.
 - [ ] **T9 Slides and loops.** Multi-page export, 3 to 5 second loops, MP4.
 - [ ] **T10 No-GPU and in-browser test.** Measured times for both.
