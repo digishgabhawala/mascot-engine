@@ -49,6 +49,21 @@ export function mirrorPose(pose: Pose): Pose {
   };
 }
 
+const CHAIN: Partial<Record<JointName, JointName[]>> = { elbowL: ['shoulderL'], elbowR: ['shoulderR'], wristL: ['shoulderL', 'elbowL'], wristR: ['shoulderR', 'elbowR'] };
+
+/**
+ * The angles of a joint after turning it by `degrees` around the line from his back to his front,
+ * whatever way the arm is held: this is how a forearm or a hand waves from side to side as seen
+ * from the front. Positive goes towards his own right when the arm is up.
+ */
+export function swingSideways({ joints }: Pose, name: JointName, degrees: number): Vec3 {
+  const turn = (v: Vec3 = [0, 0, 0]) => new THREE.Quaternion().setFromEuler(new THREE.Euler(v[0] * RAD, v[1] * RAD, v[2] * RAD, 'XYZ'));
+  const parents = (CHAIN[name] ?? []).reduce((q, n) => q.multiply(turn(joints[n])), new THREE.Quaternion());
+  const across = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), degrees * RAD), joint = new THREE.Object3D();
+  joint.quaternion.copy(parents.clone().invert().multiply(across).multiply(parents).multiply(turn(joints[name])));
+  return readJoint(joint);
+}
+
 const mix = (a: number, b: number, w: number) => a + (b - a) * w;
 
 /** Pose between a (w = 0) and b (w = 1). Each joint takes the shortest way. Hand shapes and `ground` switch halfway. */

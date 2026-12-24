@@ -104,7 +104,7 @@ export function buildStage(spec: SceneSpec): BuiltStage {
   let settling = false;
   let shadow: THREE.Object3D | undefined;
   const loose: THREE.Object3D[] = [];
-  const meets: { who: Meeter; contact: Contact; spot: readonly [number, number]; id: string; place: THREE.Object3D }[] = [];
+  const meets: { who: Meeter; contact: Contact; spot: readonly [number, number]; id: string; place: THREE.Object3D; entry: MovingProp }[] = [];
   const bending: { prop: Prop; place: THREE.Object3D }[] = [];
   const named: (MovingProp & { prop: Prop; shown: string })[] = [];
   const standing = new Map<string, THREE.Object3D>();
@@ -113,7 +113,7 @@ export function buildStage(spec: SceneSpec): BuiltStage {
     const options = parseOptions(def.options, p.options, `props[${i}].options`), prop = def.create(options, p.seed ?? spec.seed);
     const same = spec.props.slice(0, i).filter((q) => q.id === p.id).length;
     const entry: (typeof named)[number] = {
-      name: same ? `${p.id} ${same + 1}` : p.id, options, moving: prop.change ? def.moving ?? [] : [], prop, shown: JSON.stringify(options),
+      name: same ? `${p.id} ${same + 1}` : p.id, options, moving: prop.change ? def.moving ?? [] : [], prop, shown: JSON.stringify(options), follows: !!prop.follow,
       ...(p.hand ? { heldBy: p.hand, drink: !!prop.contacts?.rim } : {}),
     };
     named.push(entry);
@@ -154,7 +154,7 @@ export function buildStage(spec: SceneSpec): BuiltStage {
       const names = Object.keys(prop.contacts ?? {});
       const contact = prop.contacts?.[at ?? names[0] ?? ''];
       if (!contact) throw new Error(`Prop "${p.id}" has no contact${at ? ` "${at}"` : ''}. Available: ${names.join(', ') || 'none'}`);
-      meets.push({ who: to, contact, spot, id: p.id, place });
+      meets.push({ who: to, contact, spot, id: p.id, place, entry });
       if (to !== 'seat') entry.touchedBy = to.endsWith('L') ? 'L' : 'R';
     }
     if (prop.follow) bending.push({ prop, place });
@@ -228,7 +228,12 @@ export function buildStage(spec: SceneSpec): BuiltStage {
       if (spec.reach[who]) touching[who] = { spot: grip };
       else if (low.y < spec.position[1] + 0.03) touching[who] = { spot: low };
     }
-    for (const { who, contact } of meets) if (who !== 'seat') touching[who.endsWith('L') ? 'handL' : 'handR'] = { surface: contact.at, spot: meeterAt(character, who) };
+    for (const { who, contact, entry } of meets) {
+      if (who === 'seat') continue;
+      const spot = meeterAt(character, who), { x, y } = contact.at.worldToLocal(spot.clone());
+      touching[who.endsWith('L') ? 'handL' : 'handR'] = { surface: contact.at, spot };
+      entry.at = [x, y];
+    }
     const rims = Object.fromEntries(named.flatMap(({ heldBy, prop }) => {
       const rim = prop.contacts?.rim;
       return heldBy && rim ? [[`hand${heldBy}`, { at: rim.at, radius: rim.area?.[0] ?? 0 }]] : [];

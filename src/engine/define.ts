@@ -97,7 +97,11 @@ export interface MoveScene {
   /** True when the scene is a loop: a move with `whole` must then end as it began. */
   loop: boolean;
   /** The prop it is about, by its name in the scene, and the values of its options in the still scene. */
-  prop?: { name: string; options: Record<string, unknown>; moving: readonly string[] };
+  prop?: {
+    name: string; options: Record<string, unknown>; moving: readonly string[];
+    /** The spot his hand touches: metres to the right of the middle of that surface, and up. */
+    at: readonly [number, number];
+  };
   /** Finds the first of these poses or faces that this mascot has. */
   pose(...names: string[]): Pose | undefined;
   face(...names: string[]): FaceState | undefined;

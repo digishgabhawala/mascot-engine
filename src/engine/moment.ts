@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Reacher } from './reach.ts';
-import { HAND_SHAPES, JOINT_NAMES, type FaceState, type HandShape, type JointName, type JointPose, type Pose, type Side, type Vec3 } from './types.ts';
+import { JOINT_NAMES, type FaceState, type HandShape, type JointName, type JointPose, type Pose, type Side, type Vec3 } from './types.ts';
 import { blendFaces, readJoint } from './pose.ts';
 
 /** Takes a hand or a foot somewhere by bending the whole limb. */
@@ -99,4 +99,3 @@ export function movePuts(moments: readonly Moment[]): Partial<Record<Reacher, Pu
   return out;
 }
 
-export const isHandShape = (name: string): name is HandShape => (HAND_SHAPES as readonly string[]).includes(name);

@@ -9,7 +9,7 @@ import { clockAt, mixValues, readTrack, wrap, type Clock } from './time.ts';
 import type { FaceState, HandShape, JointName, Pose, Side, Vec3 } from './types.ts';
 
 /** A prop as movement sees it. */
-export interface MovingProp { name: string; options: Record<string, unknown>; moving: readonly string[]; touchedBy?: Side; heldBy?: Side; drink?: boolean }
+export interface MovingProp { name: string; options: Record<string, unknown>; moving: readonly string[]; touchedBy?: Side; heldBy?: Side; drink?: boolean; /** Bends between both hands. */ follows?: boolean; at?: readonly [number, number] }
 
 export interface MotionScene {
   spec: SceneSpec;
@@ -127,13 +127,13 @@ function planMoves(scene: MotionScene): ((clock: Clock) => Moment)[] {
     if (at === undefined && !def.whole) { long *= tight; start = next; next += long + rest; }
     if (long > duration + 1e-6 || (!loop && start + long > duration + 1e-6)) refuse([`motion.moves: "${name}" lasts ${long.toFixed(1)} s from ${start.toFixed(1)} s on, longer than the scene (${duration} s)`]);
     const busy = (side: Side) => touching[side] || props.some((p) => p.heldBy === side);
-    const fits = (side: Side) => (def.needs === 'touch' ? props.some((p) => p.touchedBy === side) : def.needs === 'drink' ? props.some((p) => p.heldBy === side && p.drink) : def.needs === 'free' ? !busy(side) : true);
+    const fits = (side: Side) => (def.needs === 'touch' ? touching[side] || props.some((p) => p.touchedBy === side) : def.needs === 'drink' ? props.some((p) => p.heldBy === side && p.drink) : def.needs === 'free' ? !busy(side) : true);
     const side = hand ?? (['R', 'L'] as const).find(fits) ?? 'R';
-    if (!fits(side)) refuse([`motion.moves: "${name}" needs ${def.needs === 'touch' ? 'a hand that touches a prop: give one "meet"' : def.needs === 'drink' ? 'a hand that holds something to drink from, such as a mug' : 'a hand that is free'}`]);
-    const prop = props.find((p) => (def.needs === 'drink' ? p.heldBy === side && p.drink : p.touchedBy === side));
+    if (!fits(side)) refuse([`motion.moves: "${name}" needs ${def.needs === 'touch' ? 'a hand that touches something: give a prop "meet", or a hand "reach"' : def.needs === 'drink' ? 'a hand that holds something to drink from, such as a mug' : 'a hand that is free'}`]);
+    const prop = props.find((p) => (def.needs === 'drink' ? p.heldBy === side && p.drink : p.touchedBy === side)) ?? props.find((p) => p.follows);
     const make = def.create({
       side, times, strength, seconds: natural, loop, still: scene.still, sits: scene.sits, chance: new Chance(scene.spec.seed, name),
-      ...(prop ? { prop: { name: prop.name, options: prop.options, moving: prop.moving } } : {}),
+      ...(prop ? { prop: { name: prop.name, options: prop.options, moving: prop.moving, at: prop.at ?? [0, 0] } } : {}),
       pose: scene.findPose, face: scene.findFace,
     });
     if (def.whole) return (clock) => make(clock.t);
