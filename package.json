@@ -13,6 +13,7 @@
     "render": "node tools/cli.ts render",
     "turnaround": "node tools/cli.ts turnaround",
     "sheet": "node tools/cli.ts sheet",
+    "props": "node tools/cli.ts props",
     "compare": "node tools/cli.ts compare"
   },
   "dependencies": {

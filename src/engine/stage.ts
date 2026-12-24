@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { ellipse } from '../shapes/solids.ts';
+import { handsIn, meeterAt, slide, spotOn, type Meeter } from './meet.ts';
 import { reach, type Reacher } from './reach.ts';
-import type { PoseSource } from './define.ts';
+import type { Contact, PoseSource, Prop, View } from './define.ts';
 import { pick, registry } from './registry.ts';
 import type { Stage } from './renderer.ts';
-import { VIEWS, type SceneSpec } from './scene.ts';
+import { VIEWS, parseOptions, type SceneSpec } from './scene.ts';
 import { markObject, surface } from './surface.ts';
 import type { Character, FaceState, Pose, Side, ViewAngles } from './types.ts';
 
@@ -57,6 +58,22 @@ export function buildStage(spec: SceneSpec): BuiltStage {
       }
       character.setPose(pose);
     }
+    for (const { who, contact, spot, id } of meets) {
+      if (who === 'seat') continue;
+      // A fingertip moves a little when the arm turns, so go there in a few steps.
+      for (let round = 0; round < 4; round++) {
+        character.root.updateWorldMatrix(true, true);
+        const from = meeterAt(character, who), goal = spotOn(contact, from, spot);
+        if (from.distanceTo(goal) < 0.002) break;
+        const side = who.endsWith('L') ? 'L' : 'R';
+        const { joints, missing } = reach(character, `hand${side}`, character.grips[side].getWorldPosition(new THREE.Vector3()).add(goal).sub(from));
+        pose.joints = { ...pose.joints, ...joints };
+        character.setPose(pose);
+        if (missing > 0.02 && !settling && !warned.has(who + id)) { console.warn(`${who} is ${Math.round(missing * 100)} cm short of "${id}"`); warned.add(who + id); }
+      }
+    }
+    character.root.updateWorldMatrix(true, true);
+    for (const { prop, place } of bending) { place.updateWorldMatrix(true, false); prop.follow!(handsIn(character, place)); }
     if (camera && character.setView) character.setView(viewFrom(camera, character));
     if (shadow) {
       const low = new THREE.Box3(); // only what is near the floor
@@ -69,10 +86,15 @@ export function buildStage(spec: SceneSpec): BuiltStage {
 
   const held = new Set<THREE.Object3D>();
   const warned = new Set<string>();
+  let settling = false;
   let shadow: THREE.Object3D | undefined;
   const loose: THREE.Object3D[] = [];
+  const meets: { who: Meeter; contact: Contact; spot: readonly [number, number]; id: string; place: THREE.Object3D }[] = [];
+  const bending: { prop: Prop; place: THREE.Object3D }[] = [];
+  const standing = new Map<string, THREE.Object3D>();
   spec.props.forEach((p, i) => {
-    const prop = pick('prop', registry.props, p.id).create();
+    const def = pick('prop', registry.props, p.id);
+    const prop = def.create(parseOptions(def.options, p.options, `props[${i}].options`), p.seed ?? spec.seed);
     // The wrapper carries the placing, so a prop may move its own root freely.
     const place = new THREE.Group();
     markObject(place, `${p.id} ${i + 1}`);
@@ -89,31 +111,71 @@ export function buildStage(spec: SceneSpec): BuiltStage {
       seat.applyMatrix4(inner.invert());
       place.add(seat);
       seat.add(prop.root);
+      // What is held stands on nothing.
+      prop.root.traverse((n) => { if (n.userData.footShadow) n.visible = false; });
       character.grips[p.hand].add(place);
       held.add(place);
     } else {
-      scene.add(place);
+      const under = p.on === undefined ? scene : standing.get(p.on);
+      if (!under) throw new Error(`props[${i}].on: no earlier prop "${p.on}" with a top to stand on. Available: ${[...standing.keys()].join(', ') || 'none'}`);
+      under.add(place);
       loose.push(place);
     }
+    if (prop.top !== undefined && !standing.has(p.id)) {
+      const top = new THREE.Group();
+      top.position.y = prop.top;
+      place.add(top);
+      standing.set(p.id, top);
+    }
+    if (p.meet) {
+      const { to, at, spot = [0, 0] } = typeof p.meet === 'string' ? { to: p.meet } : p.meet;
+      const names = Object.keys(prop.contacts ?? {});
+      const contact = prop.contacts?.[at ?? names[0] ?? ''];
+      if (!contact) throw new Error(`Prop "${p.id}" has no contact${at ? ` "${at}"` : ''}. Available: ${names.join(', ') || 'none'}`);
+      meets.push({ who: to, contact, spot, id: p.id, place });
+    }
+    if (prop.follow) bending.push({ prop, place });
   });
+
+  // Props come to the hands as they are at the first moment, and then stay where they are. A hand that
+  // must go lower than in the pose may not get as far out, so the prop then comes closer.
+  const waiting = meets.splice(0);
+  settling = waiting.length > 0;
+  for (let round = 0; settling && round < 6; round++) {
+    setTime(0);
+    scene.updateMatrixWorld(true);
+    let off = 0;
+    for (const m of waiting) {
+      const target = meeterAt(character, m.who), spot = spotOn(m.contact, target, m.spot);
+      off = Math.max(off, Math.hypot(target.x - spot.x, target.z - spot.z));
+      slide(m.place, spot, target);
+    }
+    if (round === 0) meets.push(...waiting);
+    else if (off < 0.002) break;
+  }
+  settling = false;
+  setTime(0);
+  scene.updateMatrixWorld(true);
+  // The camera is set once, from the first moment, so it stays still while the mascot moves.
+  const { camera: aimed, focus } = aimCamera(spec, character, loose);
 
   let background = spec.background ?? '#ffffff';
   if (spec.backdrop) {
-    const backdrop = pick('backdrop', registry.backdrops, spec.backdrop);
-    const place = backdrop.create();
-    markObject(place, backdrop.id, true);
+    const { id, options = {}, seed = spec.seed } = typeof spec.backdrop === 'string' ? { id: spec.backdrop } : spec.backdrop;
+    const def = pick('backdrop', registry.backdrops, id);
+    const place = new THREE.Group();
+    markObject(place, id, true);
     // The set always stands behind the mascot as the camera sees it, whatever the angle.
     place.position.set(...spec.position);
     place.rotation.y = cameraYaw(spec);
     scene.add(place);
-    background = spec.background ?? backdrop.background ?? background;
-    if (backdrop.groundShadow) scene.add(shadow = groundShadow(backdrop.groundShadow));
+    place.updateMatrixWorld(true);
+    const made = def.create(parseOptions(def.options, options, 'backdrop.options'), { seed, view: viewOf(aimed, place, character) });
+    const { root, background: own = def.background, groundShadow: oval = def.groundShadow } = made instanceof THREE.Object3D ? { root: made } : made;
+    place.add(root);
+    background = spec.background ?? own ?? background;
+    if (oval) scene.add(shadow = groundShadow(oval));
   }
-
-  // The camera is set once, from the first moment, so it stays still while the mascot moves.
-  setTime(0);
-  scene.updateMatrixWorld(true);
-  const { camera: aimed, focus } = aimCamera(spec, character, loose);
   camera = aimed;
   setTime(spec.t);
 
@@ -184,6 +246,26 @@ function viewFrom(camera: THREE.Camera, character: Character): ViewAngles {
   return {
     body: Math.atan2(body.x, body.z) * degrees, head: Math.atan2(head.x, head.z) * degrees,
     pitch: Math.atan2(head.y, Math.hypot(head.x, head.z)) * degrees,
+  };
+}
+
+/** Lets a place arrange itself around the head and within the picture. */
+function viewOf(camera: THREE.PerspectiveCamera, place: THREE.Object3D, character: Character): View {
+  const eye = place.worldToLocal(camera.position.clone());
+  /** The point at depth `z` that is seen at (u, v) in the picture; both run from -1 to 1. */
+  const seen = (u: number, v: number, z: number): THREE.Vector3 => {
+    const ahead = place.worldToLocal(new THREE.Vector3(u, v, 0.5).unproject(camera)).sub(eye);
+    return ahead.multiplyScalar((z - eye.z) / ahead.z).add(eye);
+  };
+  const box = new THREE.Box2(), at = new THREE.Vector2();
+  eachPoint(character.joints.head, new Set(), (p) => { const q = p.clone().project(camera); box.expandByPoint(at.set(q.x, q.y)); });
+  const middle = box.getCenter(new THREE.Vector2());
+  return {
+    head(z) {
+      const { x, y } = seen(middle.x, middle.y, z);
+      return { x, y, r: Math.max(seen(box.max.x, middle.y, z).x - x, seen(middle.x, box.max.y, z).y - y) };
+    },
+    frame: (z) => ({ left: seen(-1, 0, z).x, right: seen(1, 0, z).x, bottom: seen(0, -1, z).y, top: seen(0, 1, z).y }),
   };
 }
 

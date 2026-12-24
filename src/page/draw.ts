@@ -1,4 +1,8 @@
+import * as THREE from 'three';
 import { MascotRenderer, buildStage, parseScene, type Quality, type SceneInput } from '../engine/index.ts';
+import { pick, registry } from '../engine/registry.ts';
+import { parseOptions } from '../engine/scene.ts';
+import { markObject } from '../engine/surface.ts';
 
 export interface Drawn { canvas: HTMLCanvasElement; buildMs: number; drawMs: number }
 
@@ -44,11 +48,39 @@ export function magnify(source: HTMLCanvasElement, [x, y, w, h]: [number, number
   return canvas;
 }
 
-export interface Cell { label: string; scene: SceneInput }
+/** One prop by itself, seen from `angle` degrees round its front. Lines are as thick as in a scene. */
+export interface PropShot { id: string; options?: Record<string, unknown>; seed?: number; angle: number; size: number; background?: string }
+
+export function drawProp({ id, options = {}, seed = 1, angle, size, background = '#eef2f6' }: PropShot, quality?: Quality): Drawn {
+  const start = performance.now();
+  const def = pick('prop', registry.props, id), prop = def.create(parseOptions(def.options, options, `${id}.options`), seed);
+  prop.follow?.({
+    L: { at: new THREE.Vector3(0.11, 0.24, 0), along: new THREE.Vector3(0.2, 1, 0).normalize() },
+    R: { at: new THREE.Vector3(-0.11, 0.30, 0), along: new THREE.Vector3(-0.2, 1, 0).normalize() },
+  });
+  const scene = new THREE.Scene();
+  markObject(prop.root, id);
+  scene.add(prop.root);
+  scene.updateMatrixWorld(true);
+  const ball = new THREE.Box3().setFromObject(prop.root).getBoundingSphere(new THREE.Sphere());
+  const lens = 18, pitch = (12 * Math.PI) / 180, yaw = (angle * Math.PI) / 180, away = (ball.radius * 1.06) / Math.sin((lens * Math.PI) / 360);
+  const camera = new THREE.PerspectiveCamera(lens, 1, away * 0.1, away + 10);
+  camera.position.copy(ball.center).add(new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(away));
+  camera.lookAt(ball.center);
+  const built = performance.now(), engine = getRenderer();
+  engine.render({ scene, camera, width: size, height: size, background, focus: away }, quality);
+  engine.readPixels();
+  return { canvas: copyOf(engine.canvas), buildMs: built - start, drawMs: performance.now() - built };
+}
+
+export type Cell = { label: string } & ({ scene: SceneInput } | { prop: Omit<PropShot, 'size'> });
 
 /** Many scenes on one labelled sheet. Each is drawn at its shown size, so line widths are as in a real picture of that size. */
 export function drawSheet(cells: Cell[], { columns, cell, title }: { columns?: number; cell: number; title?: string }, quality?: Quality) {
-  const pictures = cells.map(({ label, scene }) => {
+  const pictures = cells.map((c) => {
+    const { label } = c;
+    if ('prop' in c) return { label, ...drawProp({ ...c.prop, size: cell }, quality) };
+    const { scene } = c;
     const [w, h] = scene.size ?? [1080, 1080];
     const k = cell / h;
     return { label, ...drawScene({ ...scene, size: [Math.round(w * k), Math.round(h * k)] }, quality) };

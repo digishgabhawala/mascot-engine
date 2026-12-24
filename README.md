@@ -4,6 +4,7 @@ Draws cartoon mascot scenes from a JSON file to a PNG, entirely with code. No im
 
 - `docs/DESIGN.md`: goal and decisions
 - `docs/LOOK.md`: how lines and shadows work, and how to get clean ones
+- `docs/LIBRARY.md`: which poses, props and places to build
 - `src/characters/placeholder`: a plain dummy that uses every part of the engine. Read it before building a mascot.
 
 ## Start
@@ -24,6 +25,7 @@ npm run dev                                           # viewer with a time slide
 npm run render -- scenes/stand.json
 npm run turnaround -- placeholder
 npm run sheet -- scenes/*.json
+npm run props -- mug desk --angles 0,35,90
 npm run compare -- scenes/stand.json refs/dev/front-hero.png --fit
 ```
 
@@ -32,6 +34,7 @@ npm run compare -- scenes/stand.json refs/dev/front-hero.png --fit
 | `render <scene>` | One scene, one PNG |
 | `turnaround <mascot>` | Front, three-quarter, side and back. `--pose`, `--face`, `--angles front,45,70/55` (body 70°, head 55°) |
 | `sheet <scenes...>` | Many scenes, labelled. Or `sheet --mascot placeholder --poses all`, `--faces all`, `--hands all` |
+| `props [ids...]` | Props by themselves, all of them if none is named. `--angles 0,35,90`, `--with '{"color":"coral"}'`, or options per prop: `'controlBox{"control":"dial"}'` |
 | `compare <scene> <image>` | Render, reference and a 50% overlay at the same height. `--fit` crops both to the figure first |
 
 Useful with all of them:
@@ -69,17 +72,47 @@ Only `mascot` is required. Mistakes are listed with their place, and an unknown 
 |---|---|
 | `pose`, `face` | A name, or an object with `name` and the parts to change |
 | `hands` | `relaxed`, `fist`, `point`, `open`, `grip`, `thumbsUp`. Default: what the pose says |
-| `props` | Give `hand` to hold it, or `position` in metres. `rotation` in degrees, `scale` |
+| `props` | Give `hand` to hold it, or `position` in metres. `rotation` in degrees, `scale`. More below |
 | `reach` | Moves `handL`, `handR`, `footL` or `footR` to a point in metres by bending the limb. The pose decides which way the elbow points |
 | `camera.angle` | `front`, `three-quarter`, `side`, `profile`, `back`, `three-quarter-back`, the first three also with `-right`, `profile-right`, or degrees towards the mascot's left |
 | `camera.framing` | `full`, `waist`, `closeup`, `handL`, `handR`, or `all` to include props |
 | `camera` also | `pitch` (12), `zoom` (1), `shift` ([0, 0], share of the picture), `lens` (18°, stay below 25°) |
 | `headTurn` | Extra degrees of head turn. `side` sets 15 by itself: body at 70°, head at 55°, because a true profile hides the face |
 | `position`, `turn` | Where the mascot stands, and degrees turned to their left |
+| `backdrop` | A name, or `{ "id", "options", "seed" }` |
+| `seed` | Whole number that decides everything left to chance: notes, charts, skyline. Default 1. A prop or backdrop may have its own |
 | `background`, `size`, `lines` | Colour, pixels, and a factor for all line widths |
 | `t` | Time in seconds. The same scene and `t` always give the same picture |
 
 `src/engine/scene.ts` has every field with its limits.
+
+### Props that stand, touch and vary
+
+```json
+"props": [
+  { "id": "desk", "position": [0.05, 0, 0.86], "options": { "wood": "walnut", "width": 1.4 } },
+  { "id": "mug", "on": "desk", "position": [-0.44, 0, -0.12] },
+  { "id": "monitor", "on": "desk", "rotation": [0, 236, 0], "meet": { "to": "fingerL", "spot": [-0.75, 0] }, "options": { "design": "line" } }
+]
+```
+
+| Field | Meaning |
+|---|---|
+| `on` | Stands on an earlier prop that has a flat top. `position` then counts from the middle of that top |
+| `meet` | Brings the prop to the mascot, so that its contact point meets `handL`, `handR`, `fingerL`, `fingerR` or `seat` |
+| `meet.at` | Which contact point, such as `keys` or `lever`. Default: the prop's first |
+| `meet.spot` | Where on a larger area, `[right, up]`, each from -1 to 1. Default: the middle |
+| `options` | What this prop lets you choose. A wrong option lists the right ones |
+
+- A prop that meets a hand slides along the ground, or along the prop it stands on, and never leaves it. The hand then moves the rest of the way. A warning says so when the arm is too short.
+- `rotation` is kept while a prop is brought to the hand, so turn it first.
+- `npm run props -- <id>` shows what a prop looks like from several sides. Its options are at the top of its file.
+
+**Places.** `office` and `homeDesk` both take `light` (`day`, `evening`) and `foreground` (`left`, `right`, `none`). `office` also takes `middle` and `clock`; `homeDesk` takes `wall`, `window`, `sillPlant`, `cupboard` and `shelf`. They arrange themselves around the mascot's head for every camera.
+
+**Screens, boards and notes** show a drawing from `src/drawings`: `line`, `falling`, `bars`, `nodes`, `flow`, `notes`, `terminal` or `off`. The same design and seed always give the same picture.
+
+The `scenes/lib-*.json` files are finished examples.
 
 ## Joint angles
 
@@ -102,7 +135,7 @@ To mirror a pose, swap L and R and change the sign of y and z; `mirrorPose()` do
 
 Add a file and it is found; there is no list to edit. The file default-exports one definition, or an array of them. Two files with the same id are an error.
 
-Import from `engine/kit.ts` and `shapes/index.ts` only.
+Import from `engine/kit.ts` and `shapes/index.ts` only. Props and backdrops may also use `drawings/index.ts`, and a backdrop may use props.
 
 ### A pose: `src/poses/<any>.ts`
 
@@ -142,6 +175,25 @@ export default defineProp({
 });
 ```
 
+A prop may also have options, places to touch, and a top:
+
+```ts
+export default defineProp({
+  id: 'sign',
+  options: z.strictObject({ color: z.enum(['red', 'blue']).default('red') }),
+  create({ color }, seed) {
+    // ...
+    return { root, contacts: { face: { at, area: [0.2, 0.1] } }, top: 0.5 };
+  },
+});
+```
+
+- `contacts`: `at` is an object inside `root`. Its +Z points out of the surface, +Y up along it. `area` is half the width and height that may be touched.
+- `top`: height at which other props can stand on it.
+- `follow(hands)`: for things that bend, such as a cable. Called after posing.
+- `seed`: use `new Chance(seed)` for anything random, never `Math.random()`.
+- The prop's front faces +Z and its lowest point is at y = 0.
+
 In the hand, the grip's +Y points to the thumb side and +Z to the finger side. Turn the grip, not the prop, until it sits well.
 
 ### A backdrop: `src/backdrops/<id>.ts`
@@ -165,6 +217,8 @@ export default defineBackdrop({
 ```
 
 The floor is at y = 0 and the backdrop turns with the camera, so it is behind the mascot from every side.
+
+A backdrop may have `options` like a prop. `create(options, { seed, view })` also gets `view.head(z)`, the circle hidden by the head at that depth, and `view.frame(z)`, the edges of the picture. Use them to keep strong lines away from the head. `quiet()` in `src/backdrops/parts/set.ts` tones a normal prop down for the background.
 
 ### A mascot: `src/characters/<id>/index.ts`
 
