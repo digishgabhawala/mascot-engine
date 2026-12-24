@@ -277,9 +277,9 @@ export function buildStage(spec: SceneSpec): BuiltStage {
       for (const [who, far] of Object.entries(missing)) if (far > 0.005 && !warned.has(who)) { console.warn(`At ${t.toFixed(2)} s ${who} is ${Math.round(far * 1000)} mm short of its place`); warned.add(who); }
       now = { ...now, pose };
       character.setPose(pose);
-      // Drawing a face or a hand anew costs time, so only when it changes.
-      const look = JSON.stringify(now.face), shapes = JSON.stringify(now.hands);
-      if (look !== looks) { character.setFace(now.face); looks = look; }
+      // Drawing a face or a hand anew costs time, so only when it changes by something that can be seen.
+      const look = JSON.stringify(now.face, (_, v) => (typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v)), shapes = JSON.stringify(now.hands);
+      if (look !== looks) { character.setFace(JSON.parse(look)); looks = look; }
       if (shapes !== hands) { for (const side of ['L', 'R'] as const) character.setHand(side, now.hands[side] ?? 'relaxed'); hands = shapes; }
       character.root.updateWorldMatrix(true, true);
       for (const { prop, place } of bending) { place.updateWorldMatrix(true, false); prop.follow!(handsIn(character, place)); }

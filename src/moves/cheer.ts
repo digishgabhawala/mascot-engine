@@ -29,7 +29,7 @@ export default defineMove({
         limbs: sits ? {} : { footL: { turn: [heel, 0, 0] }, footR: { turn: [heel, 0, 0] } },
         joints: {
           shoulderL: [0, 0, -9 * k * pump(s)], shoulderR: [0, 0, 9 * k * pump(s)],
-          hips: [y < 0 ? -8 * y : 0, 0, 0], spine: [-3 * k * back(s), 0, 0], chest: [-4 * k * back(s), 0, 0], neck: [-1.5 * k * back(s), 0, 0], head: [-5 * k * back(s) + 2 * k * pump(s - 0.08), 0, 0],
+          hips: [y < 0 ? -8 * y : 0, 0, 0], spine: [-3 * k * back(s), 0, 0], chest: [-4 * k * back(s), 0, 0], neck: [-1.5 * k * back(s), 0, 0], head: [3 * k * back(s) + 2 * k * pump(s - 0.08), 0, 0],
         },
         face: { ...(happy ? { to: happy, share: glad(s) } : {}), brows: 0.006 * k * glad(s) },
       };
