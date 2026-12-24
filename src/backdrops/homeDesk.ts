@@ -118,9 +118,10 @@ export default defineBackdrop({
       const lx = side * (Math.abs(set.across(side > 0 ? 1 : 0, zed)) - 0.24), metal = mix(day ? '#e07a5f' : '#d9725a', base, day ? 0.30 : 0.36), zl = zed + 0.02;
       set.box(0.17, 0.022, metal, [lx, h + 0.012, zl], 0.01);
       const limb = (x0: number, y0: number, x1: number, y1: number) => { const long = Math.hypot(x1 - x0, y1 - y0), m = set.box(long + 0.016, 0.016, metal, [(x0 + x1) / 2, (y0 + y1) / 2, zl - 0.002], 0.008); m.rotation.z = Math.atan2(y1 - y0, x1 - x0); };
-      limb(lx, h + 0.02, lx + side * 0.09, h + 0.21);
-      limb(lx + side * 0.09, h + 0.21, lx - side * 0.07, h + 0.37);
-      const hx = lx - side * 0.09, hy = h + 0.36, shade = set.poly([[-0.035, 0.05], [0.035, 0.05], [0.085, -0.055], [-0.085, -0.055]], metal, 0);
+      // Low enough to stay under the window sill.
+      limb(lx, h + 0.02, lx + side * 0.09, h + 0.17);
+      limb(lx + side * 0.09, h + 0.17, lx - side * 0.07, h + 0.28);
+      const hx = lx - side * 0.09, hy = h + 0.27, shade = set.poly([[-0.035, 0.05], [0.035, 0.05], [0.085, -0.055], [-0.085, -0.055]], metal, 0);
       shade.position.set(hx, hy, zl + 0.004);
       shade.rotation.z = (side * -16 * Math.PI) / 180;
       if (!day) {
