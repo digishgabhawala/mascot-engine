@@ -143,7 +143,8 @@ const palm = (closed: boolean): Field => {
   const k = closed ? 1.07 : 1, slice = (y: number, w: number, front: number, back: number, n = 2.3) => ({ y, w, front: front * k, back: back * k, n });
   return blend(0.012,
     loft([
-      slice(0.0160, 0.0165, 0.0168, -0.0168, 2), slice(0.0040, 0.0160, 0.0168, -0.0166, 2.05), slice(-0.0080, 0.0152, 0.0186, -0.0178),
+      // The top is a ball about the wrist joint, like the end of the arm, so no edge shows when the wrist bends.
+      ...[0.0158, 0.0140, 0.0110, 0.0070, 0.0030].map((y) => { const r = Math.sqrt(0.0162 ** 2 - y * y) / k; return slice(y, r, r, -r, 2); }), slice(-0.0080, 0.0152, 0.0182, -0.0176, 2.1),
       slice(-0.0220, 0.0146, 0.0222, -0.0206), slice(-0.0360, 0.0138, 0.0246, -0.0230, 2.5),
       ...(closed ? [slice(-0.0450, 0.0125, 0.0240, -0.0205, 2.5), slice(-0.0510, 0.0070, 0.0190, -0.0150, 2.3)]
         : [slice(-0.0470, 0.0118, 0.0256, -0.0234, 2.6), slice(-0.0540, 0.0088, 0.0234, -0.0203, 2.5), slice(-0.0590, 0.0050, 0.0165, -0.0135, 2.3)]),

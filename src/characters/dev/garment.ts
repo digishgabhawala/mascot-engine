@@ -13,7 +13,11 @@ export interface Hinge {
 
 interface Part {
   geometry: THREE.BufferGeometry; position: THREE.BufferAttribute; normal: THREE.BufferAttribute;
-  rest: Float32Array; restNormal: Float32Array; weights: Float32Array[];
+  /** One entry, or several to blend between. */
+  keys: { rest: ArrayLike<number>; restNormal: ArrayLike<number>; weights: Float32Array[] }[];
+  /** 0 = first key, 1 = last. At 0 a part with several keys is hidden. */
+  amount: () => number;
+  mesh: THREE.Object3D;
 }
 
 /**
@@ -37,12 +41,24 @@ export class Garment {
 
   /** Adds the cloth itself, or a drawing that lies on it. */
   add<T extends THREE.Mesh | THREE.LineSegments>(part: T): T {
+    return this.addFold(part, [part.geometry], () => 1);
+  }
+
+  /** A fold that comes and goes with the pose: `keys` are the same mesh at growing size, `amount` says how far along they are. */
+  addFold<T extends THREE.Mesh | THREE.LineSegments>(part: T, keys: readonly THREE.BufferGeometry[], amount: () => number): T {
     part.frustumCulled = false;
     this.host.add(part);
     const { geometry } = part, p = new THREE.Vector3();
-    const position = geometry.getAttribute('position') as THREE.BufferAttribute, normal = geometry.getAttribute('normal') as THREE.BufferAttribute;
-    const weights = this.hinges.map((h) => Float32Array.from({ length: position.count }, (_, i) => h.weight(p.fromBufferAttribute(position, i))));
-    this.parts.push({ geometry, position, normal, rest: Float32Array.from(position.array), restNormal: Float32Array.from(normal.array), weights });
+    this.parts.push({
+      geometry, amount, mesh: part, position: geometry.getAttribute('position') as THREE.BufferAttribute, normal: geometry.getAttribute('normal') as THREE.BufferAttribute,
+      keys: keys.map((key) => {
+        const position = key.getAttribute('position') as THREE.BufferAttribute;
+        return {
+          rest: Float32Array.from(position.array), restNormal: Float32Array.from(key.getAttribute('normal').array),
+          weights: this.hinges.map((h) => Float32Array.from({ length: position.count }, (_, i) => h.weight(p.fromBufferAttribute(position, i)))),
+        };
+      }),
+    });
     return part;
   }
 
@@ -53,12 +69,18 @@ export class Garment {
       if (turn.w < 0) turn.set(-turn.x, -turn.y, -turn.z, -turn.w);
       return { turn, pivot, shift: joint.position.clone().sub(this.places[h]!) };
     });
-    for (const { position, normal, rest, restNormal, weights, geometry } of this.parts) {
+    const other = new THREE.Vector3();
+    for (const { position, normal, keys, amount, mesh, geometry } of this.parts) {
+      const at = Math.max(0, Math.min(1, amount())) * (keys.length - 1), first = Math.min(keys.length - 2, Math.floor(at)), between = at - first;
+      const a = keys[Math.max(0, first)]!, b = keys[first + 1]!;
+      mesh.visible = keys.length === 1 || at > 0.02;
+      if (!mesh.visible) continue;
       for (let i = 0; i < position.count; i++) {
-        p.fromArray(rest, i * 3);
-        n.fromArray(restNormal, i * 3);
+        p.fromArray(a.rest, i * 3);
+        n.fromArray(a.restNormal, i * 3);
+        if (a !== b) { p.lerp(other.fromArray(b.rest, i * 3), between); n.lerp(other.fromArray(b.restNormal, i * 3), between).normalize(); }
         moves.forEach(({ turn, pivot, shift }, h) => {
-          const w = weights[h]![i]!;
+          const w = a === b ? a.weights[h]![i]! : a.weights[h]![i]! * (1 - between) + b.weights[h]![i]! * between;
           if (w <= 0) return;
           if (w >= 1) q.copy(turn); else q.slerpQuaternions(none, turn, w);
           p.sub(pivot).applyQuaternion(q).add(pivot).addScaledVector(shift, w);

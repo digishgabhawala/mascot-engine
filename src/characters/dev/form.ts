@@ -178,17 +178,17 @@ export function perVertex(geometry: THREE.BufferGeometry, name: 'lineScale' | 's
   geometry.setAttribute(name, new THREE.Float32BufferAttribute(Array.from({ length: geometry.getAttribute('position').count }, (_, i) => value(i)), 1));
 }
 
-/** A thin flat strip lying on a form: a light streak in the hair. */
-export function strip(on: (s: number, side: number) => OnForm, steps = 24): THREE.BufferGeometry {
-  const position: number[] = [], normal: number[] = [], index: number[] = [];
-  for (let i = 0; i <= steps; i++) for (const side of [-1, 1]) {
-    const { at, normal: n } = on(i / steps, side);
+/** A thin flat strip lying on a form: a light streak in the hair, a fold. A wide one needs more `lanes` to follow a round surface. */
+export function strip(on: (s: number, side: number) => OnForm, steps = 24, lanes = 1): THREE.BufferGeometry {
+  const position: number[] = [], normal: number[] = [], index: number[] = [], row = lanes + 1;
+  for (let i = 0; i <= steps; i++) for (let j = 0; j <= lanes; j++) {
+    const { at, normal: n } = on(i / steps, (2 * j) / lanes - 1);
     position.push(at.x, at.y, at.z);
     normal.push(n.x, n.y, n.z);
   }
   const p = (k: number) => new THREE.Vector3().fromArray(position, k * 3), q = (k: number) => new THREE.Vector3().fromArray(normal, k * 3);
-  for (let i = 0; i < steps; i++) {
-    const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+  for (let i = 0; i < steps; i++) for (let j = 0; j < lanes; j++) {
+    const a = i * row + j, b = a + 1, c = a + row, d = c + 1;
     for (const [e, f, g] of [[a, b, c], [b, d, c]] as const) {
       const face = p(f).sub(p(e)).cross(p(g).sub(p(e)));
       if (face.dot(q(e)) >= 0) index.push(e, f, g); else index.push(e, g, f);

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { applyPose, createRig, defineCharacter, surface, type Character, type HandShape, type Side } from '../../engine/kit.ts';
 import { inkLine, mirrored } from '../../shapes/index.ts';
-import { buildBody, moveShoulders } from './body.ts';
+import { buildBody } from './body.ts';
 import { DEV_FACES } from './dev-faces.ts';
 import { DEV_POSES } from './dev-poses.ts';
 import { Face } from './face.ts';
@@ -10,6 +10,7 @@ import { Glasses } from './glasses.ts';
 import { buildHair } from './hair.ts';
 import { GRIP, handShape } from './hands.ts';
 import { buildHead } from './head.ts';
+import { moveShoulders } from './posing.ts';
 import { H, HEAD_SCALE, PLAN, PALETTE } from './size.ts';
 
 function create(): Character {

@@ -13,19 +13,8 @@ const curved = (points: readonly (readonly [number, number])[], n = 24): [number
 
 export interface Body { parts: { update(): void }[] }
 
-/** The skeleton has no collar bone, so a raised or reaching arm takes its shoulder along here. Call it right after posing. */
-export function moveShoulders(joints: Joints): void {
-  for (const side of ['L', 'R'] as const) {
-    const joint = joints[`shoulder${side}`], arm = new THREE.Vector3(0, -1, 0).applyQuaternion(joint.quaternion);
-    const up = ease(arm.y, -0.45, 1), k = side === 'L' ? 1 : -1;
-    joint.position.x -= 0.016 * H * up * k + 0.010 * H * ease(-arm.x * k, 0.05, 0.8) * k;
-    joint.position.y += 0.030 * H * up;
-    joint.position.z += 0.012 * H * ease(arm.z, 0.3, 1);
-  }
-}
-
 export function buildBody(joints: Joints): Body {
-  const limbs: Limb[] = [];
+  const limbs: Limb[] = [], extras: Body['parts'] = [];
   const m = (rings: readonly Ring[]): Ring[] => rings.map((r) => ({
     at: r.at * H, r: typeof r.r === 'number' ? r.r * H : [r.r[0] * H, r.r[1] * H], ...(r.shift ? { shift: [r.shift[0] * H, r.shift[1] * H] as const } : {}),
   }));
@@ -118,19 +107,23 @@ export function buildBody(joints: Joints): Body {
     legs.push(cuff);
     trouser.attach(cuff.stroke(curved([[k * 0.0200, -0.2700], [k * 0.0020, -0.2720], [k * -0.0180, -0.2820]]).map(([x, y]) => [x * H, y * H] as const), { host: denim, width: 0.0042 * H, taper: [0.4, 0.4] }));
     const bare = new Limb({
-      joints: arm, surface: skin, step: 0.006, sides: 40,
+      joints: arm, surface: skin, step: 0.006, sides: 40, bend: 0.017 * H,
       rings: own([
-        { at: 0.066, r: 0.013 }, { at: 0.082, r: [0.0225, 0.0250] }, { at: 0.110, r: [0.0255, 0.0265], shift: [0.001, 0] }, { at: 0.150, r: [0.0240, 0.0240], shift: [0.001, 0] }, { at: 0.164, r: [0.0240, 0.0236], shift: [0.001, 0] },
-        { at: 0.198, r: [0.0258, 0.0240], shift: [0.0015, 0] }, { at: 0.222, r: [0.0245, 0.0228], shift: [0.001, 0] }, { at: 0.258, r: [0.0198, 0.0196] }, { at: 0.284, r: [0.0163, 0.0167] }, { at: 0.304, r: [0.0120, 0.0120] },
+        // The elbow is a bone, not a bend in a hose: narrower across, and it stands out behind. The forearm is fullest just below it.
+        { at: 0.066, r: 0.013 }, { at: 0.082, r: [0.0225, 0.0250] }, { at: 0.110, r: [0.0255, 0.0262], shift: [0.001, 0] }, { at: 0.142, r: [0.0236, 0.0232], shift: [0.001, 0] }, { at: 0.164, r: [0.0236, 0.0250], shift: [0.001, -0.0022] },
+        { at: 0.192, r: [0.0264, 0.0252], shift: [0.0020, 0.0006] }, { at: 0.218, r: [0.0246, 0.0232], shift: [0.001, 0.0006] }, { at: 0.256, r: [0.0187, 0.0186] }, { at: 0.284, r: 0.0163 }, { at: 0.292, r: 0.0162 }, { at: 0.299, r: 0.0146 }, { at: 0.304, r: 0.0110 },
       ]),
     });
-    // A strip of shade on the inner side with a nick at the elbow, and a band under the sleeve.
+    // A strip of shade on the inner side, and a band under the sleeve.
     const armR = through([[0, 0.025], [0.11, 0.0255], [0.164, 0.024], [0.198, 0.0258], [0.26, 0.019], [0.3, 0.014]]);
     paintShadow(bare.mesh.geometry, (at) => {
-      const down = -at.y / H, strip = (inner(at.x, armR(down)) - 0.66 + 0.55 * Math.max(0, 1 - Math.abs(down - 0.150) / 0.008) - 0.75 * ease(down, 0.205, 0.285)) * 4;
+      const down = -at.y / H, strip = (inner(at.x, armR(down)) - 0.66 - 0.75 * ease(down, 0.205, 0.285)) * 4;
       return 0.5 + Math.max(strip, (0.1020 - down) * 60);
     });
+    // One small crease in the crook of the elbow.
+    const crook = bare.attach(new SurfaceProjector(bare.rest).stroke(curved([[k * -0.0205, -0.1570], [k * -0.0140, -0.1615], [k * -0.0050, -0.1625]]).map(([x, y]) => [x * H, y * H] as const), { host: skin, width: 0.0034 * H, taper: [0.15, 0.7] }));
     limbs.push(trouser, bare);
+    extras.push({ update: () => { crook.visible = Math.abs(arm[1]!.rotation.x) < 1.1; } }); // folded away in a tight bend
     joints[`ankle${side}`].add(...shoe.map((g) => g.clone()));
   }
   // The crease runs over both legs and bridges the dip between them.
@@ -139,7 +132,7 @@ export function buildBody(joints: Joints): Body {
     return { at: new THREE.Vector3(x * H, (creaseAt(x) - JOINT.hips[1]) * H, (hit?.position.z ?? 0) + JOINT.hip[2] * H), normal: new THREE.Vector3(0, 0, 1) };
   };
   joints.hips.add(inkLine(Array.from({ length: 41 }, (_, i) => across(-0.036 + 0.0018 * i)), { host: denim, width: 0.0050 * H, taper: [0.5, 0.5] }));
-  return { parts: [shirt, ...limbs] };
+  return { parts: [shirt, ...limbs, ...extras] };
 }
 
 /** Slip-on: dark upper on a flat sole, toe to the front. Ankle at the origin. */
