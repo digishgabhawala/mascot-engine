@@ -1,29 +1,10 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import * as THREE from 'three';
 import { describe, expect, test, vi } from 'vitest';
+import { checkStands, fingerprint, make } from './made.ts';
 import { DESIGNS, drawing } from '../src/drawings/index.ts';
-import type { PropDef } from '../src/engine/define.ts';
-import { registry } from '../src/engine/registry.ts';
 import { parseScene, type SceneInput } from '../src/engine/scene.ts';
 import { buildStage } from '../src/engine/stage.ts';
-
-const make = (id: string, options: object = {}, seed = 1) => {
-  const def = registry.props.get(id) as PropDef;
-  const prop = def.create(def.options.parse(options) as never, seed);
-  prop.follow?.({ L: { at: new THREE.Vector3(0.1, 0.25, 0), along: new THREE.Vector3(0, 1, 0) }, R: { at: new THREE.Vector3(-0.1, 0.3, 0), along: new THREE.Vector3(0, 1, 0) } });
-  prop.root.updateMatrixWorld(true);
-  return prop;
-};
-/** Everything that decides how a part looks, as text. */
-const fingerprint = (root: THREE.Object3D): string => {
-  const parts: string[] = [];
-  root.updateMatrixWorld(true);
-  root.traverse((n) => {
-    const g = (n as THREE.Mesh).geometry;
-    if (g) parts.push([...n.matrixWorld.elements, ...Array.from(g.getAttribute('position').array)].map((v) => v.toFixed(5)).join());
-  });
-  return parts.join('|');
-};
 
 const VARIANTS: Record<string, object[]> = {
   desk: [{}, { legs: 'drawers', height: 0.61 }],
@@ -39,21 +20,7 @@ const VARIANTS: Record<string, object[]> = {
 };
 
 describe('props', () => {
-  for (const [id, variants] of Object.entries(VARIANTS)) test(`${id} stands on the ground in every variant, and its touching points are part of it`, () => {
-    for (const options of variants) {
-      const { root, contacts = {}, grip, top } = make(id, options), box = new THREE.Box3().setFromObject(root);
-      expect(box.min.y).toBeGreaterThan(-0.01);
-      expect(box.min.y).toBeLessThan(0.02);
-      if (top !== undefined) expect(box.max.y).toBeCloseTo(top, 1);
-      const near = box.clone().expandByScalar(0.01);
-      for (const [name, { at }] of [...Object.entries(contacts), ...(grip ? [['grip', { at: grip }] as const] : [])]) {
-        let up: THREE.Object3D = at;
-        while (up.parent) up = up.parent;
-        expect(up, name).toBe(root);
-        expect(near.containsPoint(at.getWorldPosition(new THREE.Vector3())), name).toBe(true);
-      }
-    }
-  });
+  for (const [id, variants] of Object.entries(VARIANTS)) checkStands(id, variants);
 
   test('the same seed gives the same prop, another seed another one', () => {
     for (const id of ['monitor', 'noteWall', 'cable', 'plant']) {
