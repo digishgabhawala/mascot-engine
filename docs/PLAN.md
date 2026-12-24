@@ -7,6 +7,7 @@ Status: `[ ]` not started, `[~]` in progress, `[x]` done and checked.
 - [~] **T3 Dev, two independent versions.** Same contract, built separately, judged side by side.
 - [ ] **T4 Pick and merge.** Keep the better one and take the best parts of the other.
 - [ ] **T5 Four proof poses.** Standing, pointing, cable, crawling, plus faces and hand shapes.
+- [ ] **T5b Appeal pass.** The measured poses are accurate but stiff. Rework the four proof poses for life: a clear line of action, weight on one leg, tilted shoulders and hips, head tilt, uneven arms, stronger expressions. Judge by eye against the old Qwen images, not by joint angles.
 - [ ] **GATE: Digish looks at Dev.** Nothing connects to the LinkedIn app before this.
 - [ ] **T6 Pose and face library.** About 20 poses and 10 faces. Menu decided in LIBRARY.md.
 - [ ] **T7 Props and backdrops.** Desk, laptop, mug, whiteboard, cable, net, scales; office, home desk, cafe.
