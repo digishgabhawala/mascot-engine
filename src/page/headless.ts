@@ -1,4 +1,4 @@
-import { registry } from '../engine/index.ts';
+import { registry, type Quality } from '../engine/index.ts';
 import { drawCompare, drawScene, drawSheet, getRenderer, magnify, type Drawn } from './draw.ts';
 
 export interface Result { png: string; width: number; height: number; buildMs: number; drawMs: number }
@@ -21,10 +21,10 @@ const api = {
     props: [...registry.props.keys()], backdrops: [...registry.backdrops.keys()],
     own: Object.fromEntries([...registry.characters].map(([id, d]) => [id, { poses: Object.keys(d.poses ?? {}), faces: Object.keys(d.faces ?? {}) }])),
   }),
-  render: (scene: unknown, look: Look, ss?: number) => finish(drawScene(scene, ss), look),
-  sheet: (cells: Parameters<typeof drawSheet>[0], options: Parameters<typeof drawSheet>[1], look: Look, ss?: number) => finish(drawSheet(cells, options, ss), look),
-  compare: async (scene: Parameters<typeof drawCompare>[0], reference: string, options: Parameters<typeof drawCompare>[2], look: Look, ss?: number) =>
-    finish(await drawCompare(scene, reference, options, ss), look),
+  render: (scene: unknown, look: Look, quality?: Quality) => finish(drawScene(scene, quality), look),
+  sheet: (cells: Parameters<typeof drawSheet>[0], options: Parameters<typeof drawSheet>[1], look: Look, quality?: Quality) => finish(drawSheet(cells, options, quality), look),
+  compare: async (scene: Parameters<typeof drawCompare>[0], reference: string, options: Parameters<typeof drawCompare>[2], look: Look, quality?: Quality) =>
+    finish(await drawCompare(scene, reference, options, quality), look),
 };
 export type HeadlessApi = typeof api;
 declare global { interface Window { mascot: HeadlessApi } }

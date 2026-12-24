@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Surface } from '../engine/surface.ts';
+import { inkLine, type StrokeOptions } from './onSurface.ts';
 
 export interface Ring {
   /** Metres along the limb from the first joint. May be negative to reach back into the body. */
@@ -9,6 +10,8 @@ export interface Ring {
   /** Moves the ring off the bone: [sideways, front-to-back]. */
   shift?: readonly [number, number];
 }
+
+export type LimbEnd = 'round' | 'flat' | 'open';
 
 export interface LimbOptions {
   /**
@@ -21,15 +24,21 @@ export interface LimbOptions {
   surface: Surface;
   /** How far before and after a joint the bend is spread, in metres. Default: 1.1 x the thickness there. */
   bend?: number;
-  /** 'round' closes the end with a dome, 'open' leaves a hole (sleeve, trouser leg). */
-  start?: 'round' | 'open';
-  end?: 'round' | 'open';
+  /**
+   * 'round' closes the end with a dome. 'flat' closes it with a disc: right for a sleeve, trouser leg
+   * or shirt hem, where the arm or leg comes out of a plain dark opening. 'open' leaves a real hole.
+   */
+  start?: LimbEnd;
+  end?: LimbEnd;
   /** Extra radius in metres at an angle (radians, 0 = front, + towards +X) and distance: cloth folds. */
   wrinkle?: (angle: number, at: number) => number;
   /** Mesh fineness in metres along the limb, and number of sides. */
   step?: number;
   sides?: number;
 }
+
+/** A place inside a bend: direction and distance to the pivot, the hinge axis, and how far through (0..1). */
+interface Bent { inward: THREE.Vector3; hinge: THREE.Vector3; room: number; along: number }
 
 /**
  * A tube that follows a chain of joints and stays smooth however far they bend.
@@ -40,21 +49,27 @@ export interface LimbOptions {
  * can be added with `attach()` and bend with it.
  */
 export class Limb {
+  /** To use `paintShadow` or `lineScale` on `mesh.geometry`, do it while building the mascot, before the first pose. */
   readonly mesh: THREE.Mesh<THREE.BufferGeometry, Surface>;
   /** Unbent copy, for projecting flat shapes and lines onto. */
   readonly rest: THREE.BufferGeometry;
   private readonly joints: readonly THREE.Object3D[];
   /** -1 for a limb that hangs down, 1 for one that stands up. */
   private readonly up: 1 | -1;
+  private readonly options: LimbOptions;
   private readonly bend: number[];
+  /** Bone lengths at rest, so a pose may stretch a bone. */
+  private readonly lengths: number[];
   private readonly parts: { position: THREE.BufferAttribute; normal: THREE.BufferAttribute; restPosition: Float32Array; restNormal: Float32Array; geometry: THREE.BufferGeometry }[] = [];
 
   constructor(options: LimbOptions) {
+    this.options = options;
     this.joints = options.joints;
     this.up = (options.joints[1]?.position.y ?? -1) > 0 ? 1 : -1;
     this.rest = tubeFromRings(options, this.up);
     const radius = ringReader(options.rings);
     let at = 0;
+    this.lengths = options.joints.map((j, i) => (i ? j.position.length() : 0));
     this.bend = options.joints.map((j, i) => {
       if (i === 0) return 0;
       const length = j.position.length();
@@ -80,6 +95,26 @@ export class Limb {
     return part;
   }
 
+  /**
+   * A pen line round the limb at a distance along it, for example stitching a little before a hem.
+   * The hem itself needs none: it gets the outline. `from`/`to` in degrees (0 = front) draw only a part.
+   */
+  ring(at: number, { from = -180, to = 180, ...line }: Omit<StrokeOptions, 'host'> & { from?: number; to?: number } = {}): THREE.LineSegments {
+    const read = ringReader(this.options.rings);
+    const steps = 96;
+    const point = (where: number, angle: number) => {
+      const c = read(where), extra = this.options.wrinkle?.(angle, where) ?? 0;
+      return new THREE.Vector3(c.cx + Math.sin(angle) * (c.rx + extra), this.up * where, c.cz + Math.cos(angle) * (c.rz + extra));
+    };
+    const path = Array.from({ length: steps + 1 }, (_, i) => {
+      const angle = ((from + ((to - from) * i) / steps) * Math.PI) / 180;
+      const here = point(at, angle);
+      const around = point(at, angle + 0.02).sub(point(at, angle - 0.02));
+      return { at: here, normal: around.cross(new THREE.Vector3(0, 1, 0)).normalize() };
+    });
+    return this.attach(inkLine(path, { host: this.mesh.material, ...line }));
+  }
+
   /** Call after the joints have moved. */
   update(): void {
     const at = this.frames();
@@ -87,9 +122,11 @@ export class Limb {
     for (const part of this.parts) {
       const { restPosition, restNormal, position, normal } = part;
       for (let i = 0; i < position.count; i++) {
-        at(this.up * restPosition[i * 3 + 1]!, centre, q);
-        p.set(restPosition[i * 3]!, 0, restPosition[i * 3 + 2]!).applyQuaternion(q).add(centre);
+        const bent = at(this.up * restPosition[i * 3 + 1]!, centre, q);
+        p.set(restPosition[i * 3]!, 0, restPosition[i * 3 + 2]!).applyQuaternion(q);
         n.fromArray(restNormal, i * 3).applyQuaternion(q);
+        if (bent) this.easeInside(p, n, bent);
+        p.add(centre);
         position.setXYZ(i, p.x, p.y, p.z);
         normal.setXYZ(i, n.x, n.y, n.z);
       }
@@ -98,6 +135,23 @@ export class Limb {
       part.geometry.boundingBox = null;
       part.geometry.boundingSphere = null;
     }
+  }
+
+  /**
+   * The inside of a tight bend. Points stop at the pivot instead of folding over it (the rest is
+   * hidden where the two halves overlap), and the dimple this leaves at the sides is filled and
+   * shaded flat, so an elbow or knee has one clean crease and no dark spot.
+   */
+  private easeInside(p: THREE.Vector3, n: THREE.Vector3, { inward, hinge, room, along }: Bent): void {
+    const size = p.length(), towards = p.dot(inward);
+    if (towards <= 0) return;
+    if (towards > room) p.addScaledVector(inward, room - towards);
+    if (size <= room) return;
+    const near = Math.min(1, towards / room);
+    const ease = Math.sin(Math.PI * along) * near * near * (3 - 2 * near) * Math.min(1, (size / room - 1) * 4);
+    const fill = Math.min(1.5, size / Math.sqrt(size * size - (near * room) ** 2)) - 1;
+    p.addScaledVector(hinge, p.dot(hinge) * fill * ease);
+    n.addScaledVector(inward, -n.dot(inward) * ease).normalize();
   }
 
   private track(geometry: THREE.BufferGeometry): void {
@@ -109,8 +163,11 @@ export class Limb {
     });
   }
 
-  /** Returns a function: distance down the limb -> centre point and orientation there. */
-  private frames(): (s: number, centre: THREE.Vector3, q: THREE.Quaternion) => void {
+  /**
+   * Returns a function: distance along the limb -> centre point and orientation there. Its result
+   * describes the bend at that place, or is null where the limb is straight.
+   */
+  private frames(): (s: number, centre: THREE.Vector3, q: THREE.Quaternion) => Bent | null {
     const axis = new THREE.Vector3(0, this.up, 0);
     const joints = this.joints.map((_, i) => ({ s: 0, at: new THREE.Vector3(), q: new THREE.Quaternion(), bend: this.bend[i]! }));
     for (let i = 1; i < joints.length; i++) {
@@ -132,8 +189,19 @@ export class Limb {
       const inward = hinge.clone().cross(from).normalize();
       return { from, angle, hinge, inward, twist, radius: angle > 1e-4 ? here.bend / Math.tan(angle / 2) : 0 };
     });
+    const starts = this.lengths.map((_, i) => this.lengths.slice(0, i + 1).reduce((a, b) => a + b, 0));
+    /** Distance on the unstretched limb -> distance on the limb as it is now. */
+    const stretched = (s: number): number => {
+      let i = 1;
+      while (i < starts.length && s > starts[i]!) i++;
+      if (s <= 0) return s;
+      if (i >= starts.length) return joints.at(-1)!.s + s - starts.at(-1)!;
+      return joints[i - 1]!.s + ((s - starts[i - 1]!) * (joints[i]!.s - joints[i - 1]!.s)) / this.lengths[i]!;
+    };
     const none = new THREE.Quaternion(), turn = new THREE.Quaternion(), roll = new THREE.Quaternion();
-    return (s, centre, q) => {
+    const bent: Bent = { inward: new THREE.Vector3(), hinge: new THREE.Vector3(), room: 0, along: 0 };
+    return (rest, centre, q) => {
+      const s = stretched(rest);
       let bone = 0;
       for (let i = 1; i < joints.length; i++) {
         const here = joints[i]!;
@@ -147,11 +215,17 @@ export class Limb {
         turn.setFromAxisAngle(c.hinge, c.angle * t);
         roll.slerpQuaternions(none, c.twist, t);
         q.copy(turn).multiply(joints[i - 1]!.q).multiply(roll);
-        return;
+        if (c.angle <= 1e-4) return null;
+        bent.inward.copy(c.inward).applyQuaternion(turn);
+        bent.hinge.copy(c.hinge);
+        bent.room = c.radius * 0.98;
+        bent.along = t;
+        return bent;
       }
       const b = joints[bone]!;
       q.copy(b.q);
       centre.copy(axis).applyQuaternion(b.q).multiplyScalar(s - b.s).add(b.at);
+      return null;
     };
   }
 }
@@ -230,6 +304,19 @@ function tubeFromRings({ rings, start = 'round', end = 'round', wrinkle, step = 
       const v = i * (sides + 1) + j, u = v - sides - 1;
       if (up < 0) index.push(u - 1, v - 1, u, u, v - 1, v);
       else index.push(u - 1, u, v - 1, u, v, v - 1);
+    }
+  }
+  for (const [cap, row, out] of [[start, 0, -up], [end, rows.length - 1, up]] as const) {
+    if (cap !== 'flat') continue;
+    const middle = position.length / 3;
+    const c = read(rows[row]!.read);
+    position.push(c.cx, up * rows[row]!.at, c.cz);
+    normal.push(0, out, 0);
+    for (let j = 0; j <= sides; j++) {
+      point(row, j, p);
+      position.push(p.x, p.y, p.z);
+      normal.push(0, out, 0);
+      if (j) index.push(middle, ...(out > 0 ? [middle + j, middle + j + 1] : [middle + j + 1, middle + j]));
     }
   }
   const g = new THREE.BufferGeometry();

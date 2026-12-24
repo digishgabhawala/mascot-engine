@@ -11,77 +11,69 @@ export const JOINT_NAMES = [
 export type JointName = (typeof JOINT_NAMES)[number];
 
 /**
- * Joint angles are degrees with body meanings, the same on both sides, so the
- * same numbers on L and R always give a mirror-symmetric pose. Missing = 0.
- * What each one does is in README.md, "Joint angles".
+ * Joint rotations are [x, y, z] in degrees, three.js Euler order 'XYZ', in the parent's frame.
+ * At rest every joint frame is parallel to the world: arms and legs hang along -Y, face to +Z.
+ *   x negative: arm or leg swings forward, elbow bends. x positive: knee bends, body or head leans forward.
+ *   y positive: turns towards the mascot's own left (+X).
+ *   z positive: a left arm or leg moves away from the body. For the right side it is negative.
+ * To mirror a pose swap L and R and change the sign of y and z (`mirrorPose`).
  */
-export interface JointAngles {
-  forward?: number;
-  side?: number;
-  turn?: number;
-  out?: number;
-  twist?: number;
-  bend?: number;
-}
-
-/** Which angles each kind of joint understands. */
-export const JOINT_FIELDS: Record<JointName, readonly (keyof JointAngles)[]> = {
-  hips: ['forward', 'side', 'turn'],
-  spine: ['forward', 'side', 'turn'],
-  chest: ['forward', 'side', 'turn'],
-  neck: ['forward', 'side', 'turn'],
-  head: ['forward', 'side', 'turn'],
-  shoulderL: ['forward', 'out', 'twist'],
-  shoulderR: ['forward', 'out', 'twist'],
-  elbowL: ['bend', 'twist'],
-  elbowR: ['bend', 'twist'],
-  wristL: ['bend', 'side', 'twist'],
-  wristR: ['bend', 'side', 'twist'],
-  hipL: ['forward', 'out', 'twist'],
-  hipR: ['forward', 'out', 'twist'],
-  kneeL: ['bend'],
-  kneeR: ['bend'],
-  ankleL: ['bend', 'side', 'twist'],
-  ankleR: ['bend', 'side', 'twist'],
-};
-
-export type JointPose = Partial<Record<JointName, JointAngles>>;
+export type JointPose = Partial<Record<JointName, Vec3>>;
 
 export const HAND_SHAPES = ['relaxed', 'fist', 'point', 'open', 'grip', 'thumbsUp'] as const;
 export type HandShape = (typeof HAND_SHAPES)[number];
 
 export interface Pose {
   joints: JointPose;
+  /** Hand shapes that belong to the pose. A scene can override them. */
+  hands?: Partial<Record<Side, HandShape>>;
+  /** Degrees about the hand's own long axis. At 0 the thumb points forward and the palm faces the thigh. */
+  handTwist?: Partial<Record<Side, number>>;
+  /** Longer forearm, 1 to 1.2, for poses the drawings cheat on: crossed arms, typing. */
+  forearmStretch?: Partial<Record<Side, number>>;
   /** Moves the hips from their rest place, in metres. */
   offset?: Vec3;
   /**
    * true (default): the body is moved up or down until its lowest point touches the floor.
-   * false: height comes from `offset` only, for sitting or jumping.
+   * false: height comes from `offset` only, for sitting on something or jumping.
    */
   ground?: boolean;
-  /** Hand shapes that belong to the pose. A scene can override them. */
-  hands?: Partial<Record<Side, HandShape>>;
 }
 
-export const MOUTH_SHAPES = ['flat', 'smile', 'grin', 'open', 'o', 'frown', 'smirk'] as const;
-export type MouthShape = (typeof MOUTH_SHAPES)[number];
-
 export interface BrowState {
-  /** -1 low, 0 normal, 1 high */
+  /** Up or down, as a share of the mascot's height: 0.01 is a clear lift. */
   raise: number;
-  /** 1 = inner end down (angry), -1 = inner end up (worried) */
+  /** Degrees. Positive drops the inner end (angry), negative lifts it (worried). */
   tilt: number;
 }
 
+export interface MouthState {
+  kind: 'line' | 'open';
+  /** All sizes are shares of the mascot's height. */
+  width: number;
+  /** How far the middle hangs below the ends. Negative = frown. */
+  curve: number;
+  /** Height of the opening; 0 for a line. */
+  open: number;
+}
+
 export interface FaceState {
-  brows: Record<Side, BrowState>;
-  /** Eye size: 1 normal, 1.25 surprised, 0.85 squint */
-  eyes: number;
-  /** Where the pupils look, -1..1. [x, y]: +x = the mascot's own left, +y = up */
+  browL: BrowState;
+  browR: BrowState;
+  /** How far each eye is open: 0 shut, 0.5 half, 1 normal, 1.45 wide with surprise. */
+  lidL: number;
+  lidR: number;
+  /** Moves the irises: [towards the mascot's own left, up], as shares of its height. */
   gaze: [number, number];
-  /** 0 = open, 1 = shut */
-  lids: Record<Side, number>;
-  mouth: MouthShape;
+  mouth: MouthState;
+}
+
+/** Where the camera is, in degrees: 0 = straight in front, 90 = on the mascot's own left. */
+export interface ViewAngles {
+  body: number;
+  head: number;
+  /** How far above the head's own level the camera is. */
+  pitch: number;
 }
 
 /** Every mascot meets this. The engine never looks past it. */
@@ -98,4 +90,9 @@ export interface Character {
    * With the forearm level and the thumb up, +Y is up, so an upright mug stays upright.
    */
   grips: Record<Side, THREE.Object3D>;
+  /**
+   * Optional. Called after the pose is set and before drawing, so a mascot can cheat as a
+   * draughtsman would: put the nose line on the far side, shift the irises. Must depend on `view` only.
+   */
+  setView?(view: ViewAngles): void;
 }

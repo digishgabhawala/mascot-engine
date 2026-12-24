@@ -30,7 +30,7 @@ export async function openEngine(mode: 'gpu' | 'cpu'): Promise<Engine> {
     const page = await browser.newPage();
     const problems: string[] = [];
     page.on('pageerror', (e) => problems.push(e.message));
-    page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.error(`[page] ${m.text()}`); });
+    page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && !m.text().includes('GPU stall')) console.error(`[page] ${m.text()}`); });
     await page.goto(`http://127.0.0.1:${address.port}/headless.html`);
     await page.waitForFunction(() => 'mascot' in window, undefined, { timeout: 30_000 }).catch((e: Error) => {
       throw new Error(problems.length ? problems.join('\n') : `The page did not load: ${e.message}`);

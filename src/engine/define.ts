@@ -28,11 +28,14 @@ export interface PropDef { kind: 'prop'; id: string; create(): Prop }
 export interface BackdropDef {
   kind: 'backdrop';
   id: string;
-  /** The place, in metres, floor at y = 0, open towards +Z. Drawn without outlines unless its surfaces ask for them. */
+  /**
+   * The place, in metres: floor at y = 0, the mascot at the origin, the camera on the +Z side.
+   * It turns with the camera, so it is behind the mascot from every angle.
+   */
   create(): THREE.Object3D;
   /** Colour behind everything, when the scene gives none. */
   background?: string;
-  /** Colour of the soft-free oval under the mascot. Leave out for none. */
+  /** Colour of the flat oval under the mascot. Leave out for none. */
   groundShadow?: string;
 }
 

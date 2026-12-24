@@ -21,10 +21,8 @@ export interface ProjectorOptions {
 
 export interface StrokeOptions {
   host: Surface;
-  /** Screen pixels ('thin', 2...). The same on screen at any distance, like an outline. */
+  /** 'heavy', 'medium', 'fine' (default) or a width in metres. */
   width?: LineWeight;
-  /** Metres on the model instead. Grows in a close-up, like something painted on. */
-  painted?: number;
   /** Share of the length over which the line thins to nothing at the [start, end]. */
   taper?: P2;
   color?: string;
@@ -41,14 +39,11 @@ export interface StrokeOptions {
 export class SurfaceProjector {
   private readonly toLocal: THREE.Matrix4;
   private readonly toModel: THREE.Matrix4;
-
   private readonly corners: Float64Array; // u, v, depth, x, y, z, nx, ny, nz per corner, in local space
   private readonly bins = new Map<number, number[]>();
   private readonly bin: number;
 
   constructor(geometry: THREE.BufferGeometry, { kind = 'flat', origin = [0, 0, 0], facing = 0, radius = 0.1 }: ProjectorOptions = {}) {
-
-
     this.toModel = new THREE.Matrix4().makeRotationY((facing * Math.PI) / 180).setPosition(...origin);
     this.toLocal = this.toModel.clone().invert();
     const g = geometry.index ? geometry.toNonIndexed() : geometry;
@@ -158,8 +153,8 @@ export class SurfaceProjector {
 }
 
 /** A pen line through points in space. `null` breaks the line. */
-export function inkLine(path: readonly ({ at: THREE.Vector3; normal: THREE.Vector3 } | null)[], { host, width = 'thin', painted, taper = [0, 0], color, layer }: StrokeOptions): THREE.LineSegments<THREE.BufferGeometry, Ink> {
-  const full = painted === undefined ? lineWidth(width) : -painted;
+export function inkLine(path: readonly ({ at: THREE.Vector3; normal: THREE.Vector3 } | null)[], { host, width = 'fine', taper = [0, 0], color, layer }: StrokeOptions): THREE.LineSegments<THREE.BufferGeometry, Ink> {
+  const full = lineWidth(width);
   let total = 0;
   const along = path.map((p, i) => {
     const before = path[i - 1];
@@ -188,16 +183,10 @@ export function inkLine(path: readonly ({ at: THREE.Vector3; normal: THREE.Vecto
 }
 
 /** Pen lines along the hard edges of a boxy geometry (laptop, desk, book). */
-export function creases(geometry: THREE.BufferGeometry, host: Surface, { angle = 40, width = 'thin' as LineWeight } = {}): THREE.LineSegments<THREE.BufferGeometry, Ink> {
+export function creases(geometry: THREE.BufferGeometry, host: Surface, { angle = 40, width = 'fine' as LineWeight } = {}): THREE.LineSegments<THREE.BufferGeometry, Ink> {
   const edges = new THREE.EdgesGeometry(geometry, angle);
   const count = edges.getAttribute('position').count;
-  edges.computeBoundingSphere();
-  const middle = edges.boundingSphere!.center, p = new THREE.Vector3();
-  const position = edges.getAttribute('position');
-  const normal: number[] = [];
-  // Outward from the middle is good enough to hide edges on the far side.
-  for (let i = 0; i < count; i++) { p.fromBufferAttribute(position, i).sub(middle).normalize(); normal.push(p.x, p.y, p.z); }
-  edges.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3));
+  edges.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(count * 3), 3)); // zero = no side
   edges.setAttribute('width', new THREE.Float32BufferAttribute(new Array<number>(count).fill(lineWidth(width)), 1));
   edges.userData = { widest: lineWidth(width), lines: true };
   return new THREE.LineSegments(edges as THREE.BufferGeometry, new Ink(host));

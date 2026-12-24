@@ -79,8 +79,31 @@ export interface SolidOptions {
   cell: number;
 }
 
-/** Turns a field into a smooth mesh (surface nets, then each vertex is slid onto the exact surface). */
-export function solid(field: Field, { min, max, cell }: SolidOptions): THREE.BufferGeometry {
+/**
+ * Turns a field into a smooth mesh (surface nets, then each vertex is slid onto the exact surface).
+ *
+ * A mesh made from one field is rounded everywhere, so a sharp valley inside it comes out ragged.
+ * Where a crease line should show, as between fingers, pass a list: each field becomes its own mesh
+ * and the valley is exactly where they meet. Blend every finger with the whole palm and the palm
+ * stays seamless.
+ */
+export function solid(field: Field | readonly Field[], options: SolidOptions): THREE.BufferGeometry {
+  if (typeof field === 'function') return mesh(field, options);
+  const parts = field.map((f) => mesh(f, options));
+  const g = new THREE.BufferGeometry();
+  for (const name of ['position', 'normal']) {
+    g.setAttribute(name, new THREE.Float32BufferAttribute(parts.flatMap((p) => Array.from(p.getAttribute(name).array)), 3));
+  }
+  let first = 0;
+  g.setIndex(parts.flatMap((p) => {
+    const index = Array.from(p.index!.array, (i) => i + first);
+    first += p.getAttribute('position').count;
+    return index;
+  }));
+  return g;
+}
+
+function mesh(field: Field, { min, max, cell }: SolidOptions): THREE.BufferGeometry {
   const n = [0, 1, 2].map((i) => Math.max(2, Math.ceil((max[i]! - min[i]!) / cell) + 1)) as [number, number, number];
   const [nx, ny, nz] = n;
   if (nx * ny * nz > 12e6) throw new Error(`solid(): grid ${n.join('x')} is too large; use a bigger cell or a tighter box`);

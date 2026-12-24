@@ -23,14 +23,24 @@ export interface SurfaceOptions {
   crease?: LineWeight;
   /** Line around the whole object. */
   outline?: LineWeight;
+  /**
+   * Share of this part's outline that covers the part itself: 0 to 1, default 0.35. Use 0 for thin
+   * parts such as fingers, so their own lines do not eat them.
+   */
+  inside?: number;
   /** Line colour. */
   ink?: string;
-  /** Shadow threshold for this surface: higher = more shadow, -1 = never in shadow. */
+  /** Shadow threshold for this surface: higher = more shadow, -1 = never in shadow, 1 = always. */
   shadowAt?: number;
-  /** false: other parts drop no shadow on it. */
-  receives?: boolean;
-  /** false: it drops no shadow on others. */
+  /**
+   * true: drops a short shadow on nearby parts of *other* regions: sleeve on arm, hair on forehead,
+   * hem on trousers. Default false, because shadows from everything make a drawing look dirty.
+   * The mesh must be closed, not a single sheet. Only the first caster the light meets counts, so
+   * parts hidden inside clothes should not cast.
+   */
   casts?: boolean;
+  /** false: takes no such shadow. */
+  receives?: boolean;
   /** Below 1: a see-through tint with no lines of its own. */
   opacity?: number;
   /** For flat shapes laid on a surface: 1, 2, 3... Higher layers cover lower ones. */
@@ -44,6 +54,7 @@ export interface LineInfo {
   edge: number;
   fold: number;
   crease: number;
+  inside: number;
   ink: string;
 }
 
@@ -68,14 +79,15 @@ export function shadeOf(hex: string): string {
 export const frameUniforms = {
   uLight: { value: new THREE.Vector3(0, 0, 1) },
   uShadowMap: { value: null as THREE.Texture | null },
+  uShadowRegions: { value: null as THREE.Texture | null },
   uShadowMatrix: { value: new THREE.Matrix4() },
-  uShadowOn: { value: 0 },
-  uPxPerRef: { value: 1 },
-  uViewportH: { value: 1 },
+  uShadowReach: { value: 0 },
 };
 
 /** How far one decal layer is lifted towards the camera, in metres. */
-const LAYER_LIFT = 0.0012;
+const LAYER_LIFT = 0.0005;
+/** Pen lines need more: they are one pixel wide and must clear a slanting surface. */
+const INK_LIFT = 0.0025;
 
 /** Flat colour with one hard shadow step. */
 export class Surface extends THREE.RawShaderMaterial {
@@ -94,10 +106,11 @@ export class Surface extends THREE.RawShaderMaterial {
         uColor: { value: hexToRgb(options.color) },
         uShade: { value: hexToRgb(options.shade ?? shadeOf(options.color)) },
         uShadowAt: { value: options.shadowAt ?? STYLE.shadowAt },
-        uReceives: { value: options.receives === false || options.shadowAt === -1 ? 0 : 1 },
+        uReceives: { value: 0 },
         uOpacity: { value: opacity },
         uLift: { value: (options.layer ?? 0) * LAYER_LIFT },
         uRow: { value: 0 },
+        uRegion: { value: 0 },
       },
     });
     if (opacity < 1) {
@@ -108,19 +121,54 @@ export class Surface extends THREE.RawShaderMaterial {
       this.blendSrc = THREE.OneFactor;
       this.blendDst = THREE.OneMinusSrcAlphaFactor;
     }
+    // What a mesh without these attributes gets; see `lineScale` and `paintShadow`.
+    Object.assign(this.defaultAttributeValues, { lineScale: [1], shadowMask: [0] });
     this.options = options;
     this.line = {
       region: options.region ?? options.color.toLowerCase(),
-      outline: lineWidth(options.outline ?? 'outline'),
+      outline: lineWidth(options.outline ?? 'heavy'),
       edge: lineWidth(options.edge ?? 'medium'),
       fold: lineWidth(options.fold ?? 'heavy'),
       crease: lineWidth(options.crease ?? 'none'),
+      inside: options.inside ?? STYLE.outlineInside,
       ink: options.ink ?? STYLE.ink,
     };
   }
 }
 
 export const surface = (options: SurfaceOptions): Surface => new Surface(options);
+
+/**
+ * A designed shadow: a flat shape on `host` that is always in its shadow colour. It merges with the
+ * light's own shadow, so there is still only one hard step. Use with `projector.shape()`.
+ */
+export const shadowPatch = (host: Surface, layer = 1): Surface => {
+  const { color, shade, region } = host.options;
+  return new Surface({ ...host.options, color: shade ?? shadeOf(color), region: region ?? color.toLowerCase(), shadowAt: -1, casts: false, layer });
+};
+
+function perVertex(geometry: THREE.BufferGeometry, name: string, value: (at: THREE.Vector3, normal: THREE.Vector3) => number): THREE.BufferGeometry {
+  const position = geometry.getAttribute('position'), normal = geometry.getAttribute('normal');
+  const p = new THREE.Vector3(), n = new THREE.Vector3();
+  geometry.setAttribute(name, new THREE.Float32BufferAttribute(
+    Array.from({ length: position.count }, (_, i) => value(p.fromBufferAttribute(position, i), n.fromBufferAttribute(normal, i))), 1));
+  return geometry;
+}
+
+/**
+ * Makes the lines around parts of a mesh thicker or thinner: 1 = normal, 1.5 under a jaw, 0 at the
+ * tip of a lock of hair so the outline runs out to a point. Range 0 to 2.
+ */
+export const lineScale = (geometry: THREE.BufferGeometry, scale: (at: THREE.Vector3, normal: THREE.Vector3) => number): THREE.BufferGeometry =>
+  perVertex(geometry, 'lineScale', scale);
+
+/**
+ * Areas that are always in shadow, decided per vertex: above 0.5 = shadow. Return a value that
+ * changes gradually across the border, or the edge will follow the triangles. For a crisp designed
+ * shape use `shadowPatch` instead.
+ */
+export const paintShadow = (geometry: THREE.BufferGeometry, amount: (at: THREE.Vector3, normal: THREE.Vector3) => number): THREE.BufferGeometry =>
+  perVertex(geometry, 'shadowMask', amount);
 
 /** Pen line lying on a surface. Used by `stroke()` and `creases()`; width is per vertex. */
 export class Ink extends THREE.RawShaderMaterial {
@@ -134,7 +182,7 @@ export class Ink extends THREE.RawShaderMaterial {
       uniforms: {
         ...frameUniforms,
         uColor: { value: hexToRgb(color) },
-        uLift: { value: 0.0015 + layer * LAYER_LIFT },
+        uLift: { value: INK_LIFT + layer * LAYER_LIFT },
         uRow: { value: 0 },
       },
     });
@@ -143,6 +191,6 @@ export class Ink extends THREE.RawShaderMaterial {
 }
 
 /** Marks `root` as one drawn object: it gets one outline, whatever its parts are. */
-export function markObject(root: THREE.Object3D, name: string, priority: number): void {
-  root.userData.drawnObject = { name, priority };
+export function markObject(root: THREE.Object3D, name: string, backdrop = false): void {
+  root.userData.drawnObject = { name, backdrop };
 }

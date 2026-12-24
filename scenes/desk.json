@@ -1,6 +1,6 @@
 {
   "mascot": "placeholder",
-  "pose": { "name": "stand", "joints": { "spine": { "forward": 14 }, "shoulderL": { "forward": 35 }, "shoulderR": { "forward": 35 }, "elbowL": { "bend": 45 }, "elbowR": { "bend": 45 }, "head": { "forward": 12 } } },
+  "pose": { "name": "stand", "joints": { "spine": [14, 0, 0], "shoulderL": [-35, 0, 9], "shoulderR": [-35, 0, -9], "elbowL": [-45, 0, 0], "elbowR": [-45, 0, 0], "head": [12, 0, 0] } },
   "face": "grin",
   "hands": { "L": "open", "R": "thumbsUp" },
   "props": [

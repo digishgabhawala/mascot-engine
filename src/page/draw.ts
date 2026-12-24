@@ -1,4 +1,4 @@
-import { MascotRenderer, buildStage, parseScene, type SceneInput } from '../engine/index.ts';
+import { MascotRenderer, buildStage, parseScene, type Quality, type SceneInput } from '../engine/index.ts';
 
 export interface Drawn { canvas: HTMLCanvasElement; buildMs: number; drawMs: number }
 
@@ -6,14 +6,14 @@ let renderer: MascotRenderer | undefined;
 export const getRenderer = (): MascotRenderer => (renderer ??= new MascotRenderer());
 
 /** Scene in, picture out. The returned canvas is a copy, so the next drawing does not change it. */
-export function drawScene(input: unknown, supersample?: number): Drawn {
+export function drawScene(input: unknown, quality?: Quality): Drawn {
   const spec = parseScene(input);
   const engine = getRenderer();
   const start = performance.now();
   const stage = buildStage(spec);
   const built = performance.now();
   try {
-    engine.render(stage, supersample);
+    engine.render(stage, quality);
     engine.readPixels(); // waits until the picture is really finished, so the time is honest
   } finally { stage.dispose(); }
   const done = performance.now();
@@ -47,11 +47,11 @@ export function magnify(source: HTMLCanvasElement, [x, y, w, h]: [number, number
 export interface Cell { label: string; scene: SceneInput }
 
 /** Many scenes on one labelled sheet. Each is drawn at its shown size, so line widths are as in a real picture of that size. */
-export function drawSheet(cells: Cell[], { columns, cell, title }: { columns?: number; cell: number; title?: string }, supersample?: number) {
+export function drawSheet(cells: Cell[], { columns, cell, title }: { columns?: number; cell: number; title?: string }, quality?: Quality) {
   const pictures = cells.map(({ label, scene }) => {
     const [w, h] = scene.size ?? [1080, 1080];
     const k = cell / h;
-    return { label, ...drawScene({ ...scene, size: [Math.round(w * k), Math.round(h * k)] }, supersample) };
+    return { label, ...drawScene({ ...scene, size: [Math.round(w * k), Math.round(h * k)] }, quality) };
   });
   const cols = columns ?? Math.ceil(Math.sqrt(pictures.length));
   const rows = Math.ceil(pictures.length / cols);
@@ -88,14 +88,14 @@ function contentBox(canvas: HTMLCanvasElement): [number, number, number, number]
  * Render, reference and a 50% overlay, all the same height. With `fit`, both are first cropped to
  * their figure, so proportions can be compared even when the framing differs. Needs plain backgrounds.
  */
-export async function drawCompare(scene: SceneInput, reference: string, { height, fit }: { height: number; fit: boolean }, supersample?: number) {
+export async function drawCompare(scene: SceneInput, reference: string, { height, fit }: { height: number; fit: boolean }, quality?: Quality) {
   const image = new Image();
   image.src = reference;
   await image.decode();
   const [refCanvas, refCtx] = blank(image.width, image.height);
   refCtx.drawImage(image, 0, 0);
   const [w, h] = scene.size ?? (fit ? [1080, 1080] : [image.width, image.height]);
-  const drawn = drawScene({ ...scene, size: [Math.round((w * height) / h), height] }, supersample);
+  const drawn = drawScene({ ...scene, size: [Math.round((w * height) / h), height] }, quality);
 
   const scaled = (source: HTMLCanvasElement) => {
     const [x, y, bw, bh] = fit ? contentBox(source) : [0, 0, source.width, source.height] as const;

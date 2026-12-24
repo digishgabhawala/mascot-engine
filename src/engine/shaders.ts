@@ -1,5 +1,6 @@
 /**
- * How a picture is made. Every step runs at `supersample` times the final size.
+ * How a picture is made. Steps 1 to 4 run a few times with sub-pixel shifts, larger than the
+ * final size (see QUALITY in style.ts), and the results are averaged.
  *
  *  1. surfaces  -> flat colour, plus a "row" number per pixel saying which surface it is.
  *                  Pen strokes are 1-pixel lines in the same pass that also store a width.
@@ -7,12 +8,12 @@
  *  3. spread    -> jump flooding: every pixel learns which line start covers it best.
  *  4. finish    -> pixels inside a line's half-width become ink; average down to final size.
  *
- * Widths are therefore exact in screen pixels, ends and corners are always round,
+ * Widths are therefore the same all over the picture, ends and corners are always round,
  * and a line can only exist where step 2 found a visible edge.
  */
 
-/** Largest half-width that fits in the 8-bit channel, in reference pixels. */
-export const MAX_HALF_WIDTH = 24;
+/** Largest half-width that fits in the 8-bit channel, in metres on the mascot. */
+export const MAX_HALF_WIDTH = 0.03;
 
 const HEAD = /* glsl */ `
 precision highp float;
@@ -23,12 +24,18 @@ precision highp sampler2D;
 export const SURFACE_VERT = /* glsl */ `${HEAD}
 in vec3 position;
 in vec3 normal;
+in float lineScale;
+in float shadowMask;
 uniform mat4 modelViewMatrix, projectionMatrix;
 uniform mat3 normalMatrix;
 uniform float uLift;
 out vec3 vNormal;
 out vec3 vView;
+out float vLineScale;
+out float vShadowMask;
 void main() {
+  vLineScale = lineScale;
+  vShadowMask = shadowMask;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   vNormal = normalMatrix * normal;
   vView = mv.xyz;
@@ -43,17 +50,20 @@ void main() {
 export const SURFACE_FRAG = /* glsl */ `${HEAD}
 in vec3 vNormal;
 in vec3 vView;
+in float vLineScale;
+in float vShadowMask;
 uniform vec3 uColor, uShade, uLight;
-uniform float uShadowAt, uReceives, uOpacity, uRow;
-uniform float uShadowOn;
-uniform sampler2D uShadowMap;
+uniform float uShadowAt, uReceives, uOpacity, uRow, uRegion;
+uniform float uShadowReach; // share of the shadow map's depth; 0 = shadows off
+uniform sampler2D uShadowMap, uShadowRegions;
 uniform mat4 uShadowMatrix;
 layout(location = 0) out vec4 outColor;
 layout(location = 1) out vec4 outId;
 
 // Four taps blended by position, then cut at one half: a hard but not blocky edge.
 bool inCastShadow(vec3 n) {
-  vec3 s = (uShadowMatrix * vec4(vView + n * 0.006, 1.0)).xyz;
+  // A tiny lift for parts that touch. No more is needed: a region never shades itself.
+  vec3 s = (uShadowMatrix * vec4(vView + (n + uLight) * 0.001, 1.0)).xyz;
   if (any(lessThan(s, vec3(0.0))) || any(greaterThan(s, vec3(1.0)))) return false;
   vec2 size = vec2(textureSize(uShadowMap, 0));
   float sum = 0.0, total = 0.0;
@@ -61,8 +71,11 @@ bool inCastShadow(vec3 n) {
     vec2 base = floor(s.xy * size - 0.5);
     vec2 f = s.xy * size - 0.5 - base;
     float w = max(0.0, 2.0 - abs(float(x) - f.x)) * max(0.0, 2.0 - abs(float(y) - f.y));
-    float d = texelFetch(uShadowMap, ivec2(base) + ivec2(x, y), 0).r;
-    sum += w * step(d, s.z);
+    ivec2 tap = ivec2(base) + ivec2(x, y);
+    float d = texelFetch(uShadowMap, tap, 0).r;
+    vec4 from = texelFetch(uShadowRegions, tap, 0);
+    bool other = abs(from.r * 255.0 + from.g * 65280.0 - uRegion) > 0.5; // a region never shades itself
+    sum += other && d < s.z && s.z - d < uShadowReach ? w : 0.0;
     total += w;
   }
   return sum > 0.5 * total;
@@ -72,8 +85,8 @@ void main() {
   vec3 n = normalize(vNormal);
   bool shade = !gl_FrontFacing;           // the inside of a sleeve is always in shadow
   if (uShadowAt <= -1.0) shade = false;
-  else if (!shade) shade = dot(n, uLight) < uShadowAt;
-  if (!shade && uShadowOn > 0.5 && uReceives > 0.5) shade = inCastShadow(n);
+  else if (!shade) shade = vShadowMask > 0.5 || dot(n, uLight) < uShadowAt;
+  if (!shade && uShadowReach > 0.0 && uReceives > 0.5) shade = inCastShadow(n);
   vec3 c = shade ? uShade : uColor;
   if (uOpacity < 1.0) {
     outColor = vec4(c * uOpacity, uOpacity);
@@ -81,27 +94,27 @@ void main() {
     return;
   }
   outColor = vec4(c, 1.0);
-  outId = vec4(mod(uRow, 256.0) / 255.0, floor(uRow / 256.0) / 255.0, 0.0, 0.0);
+  outId = vec4(mod(uRow, 256.0) / 255.0, floor(uRow / 256.0) / 255.0, clamp(vLineScale * 0.5, 0.0, 1.0), 0.0);
 }`;
 
-/** `width` attribute: above zero = screen pixels at reference size; below zero = metres on the model. */
+/** `width` attribute: full width of the pen line in metres on the mascot. */
 export const INK_VERT = /* glsl */ `${HEAD}
 in vec3 position;
 in vec3 normal;
 in float width;
 uniform mat4 modelViewMatrix, projectionMatrix;
 uniform mat3 normalMatrix;
-uniform float uLift, uPxPerRef, uViewportH;
+uniform float uLift;
 out float vHalf;
 out float vFacing;
 void main() {
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
-  vFacing = dot(normalize(normalMatrix * normal), -normalize(mv.xyz));
+  // A zero normal means "no side": the line shows wherever nothing stands in front of it.
+  vFacing = dot(normal, normal) < 1e-6 ? 1.0 : dot(normalize(normalMatrix * normal), -normalize(mv.xyz));
   gl_Position = projectionMatrix * mv;
   vec4 near = projectionMatrix * vec4(mv.xyz * (1.0 - uLift / length(mv.xyz)), 1.0);
   gl_Position.z = near.z / near.w * gl_Position.w;
-  vHalf = width >= 0.0 ? width * 0.5
-    : -width * 0.5 * projectionMatrix[1][1] * uViewportH * 0.5 / gl_Position.w / uPxPerRef;
+  vHalf = width * 0.5;
 }`;
 
 export const INK_FRAG = /* glsl */ `${HEAD}
@@ -112,10 +125,10 @@ uniform float uRow;
 layout(location = 0) out vec4 outColor;
 layout(location = 1) out vec4 outId;
 void main() {
-  if (vFacing < 0.0 || vHalf <= 0.01) discard;
+  if (vFacing < 0.0 || vHalf <= 0.00002) discard;
   outColor = vec4(uColor, 1.0);
-  outId = vec4(mod(uRow, 256.0) / 255.0, floor(uRow / 256.0) / 255.0, 0.0,
-    max(1.0, floor(min(vHalf / ${MAX_HALF_WIDTH.toFixed(1)}, 1.0) * 255.0 + 0.5)) / 255.0);
+  outId = vec4(mod(uRow, 256.0) / 255.0, floor(uRow / 256.0) / 255.0, 0.5,
+    max(1.0, floor(min(vHalf / ${MAX_HALF_WIDTH}, 1.0) * 255.0 + 0.5)) / 255.0);
 }`;
 
 export const SHADOW_VERT = /* glsl */ `${HEAD}
@@ -124,14 +137,15 @@ uniform mat4 modelViewMatrix, projectionMatrix;
 void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 
 export const SHADOW_FRAG = /* glsl */ `${HEAD}
+uniform float uRegion;
 out vec4 outColor;
-void main() { outColor = vec4(1.0); }`;
+void main() { outColor = vec4(mod(uRegion, 256.0) / 255.0, floor(uRegion / 256.0) / 255.0, 0.0, 1.0); }`;
 
 export const SCREEN_VERT = /* glsl */ `${HEAD}
 in vec3 position;
 void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
-/** Table layout, one row per surface: (object, region, priority, -), (outline, edge, fold, crease), (ink rgb, -). */
+/** Table layout, one row per surface: (object, region, inside, -), (outline, edge, fold, crease), (ink rgb, -). */
 const TABLE = /* glsl */ `
 uniform sampler2D uTable;
 int rowOf(vec4 id) { return int(id.r * 255.0 + 0.5) + int(id.g * 255.0 + 0.5) * 256; }
@@ -139,13 +153,16 @@ int rowOf(vec4 id) { return int(id.r * 255.0 + 0.5) + int(id.g * 255.0 + 0.5) * 
 
 export const EDGE_FRAG = /* glsl */ `${HEAD}${TABLE}
 uniform sampler2D uId, uDepth;
-uniform float uNear, uFar, uFoldStart, uFoldFull, uCreaseStart, uCreaseFull, uPixelAngle;
-layout(location = 0) out vec4 outEdge; // row low, row high, half-width, kind (1 outline, 2 inner)
+uniform float uNear, uFar, uFoldStart, uFoldFull, uCreaseStart, uCreaseFull, uPixelAngle, uTouch;
+layout(location = 0) out vec4 outEdge; // row on the other side (low, high), half-width, kind: 0 = no line, 1 = centred, else see outlineKind
 
 ivec2 size;
 vec4 idAt(ivec2 p) { return texelFetch(uId, clamp(p, ivec2(0), size - 1), 0); }
 float rawAt(ivec2 p) { return texelFetch(uDepth, clamp(p, ivec2(0), size - 1), 0).r; }
 float metres(float d) { return uNear * uFar / (uFar - d * (uFar - uNear)); }
+
+// Share of the line that lies inside the shape it belongs to, kept clear of 0 and 1.
+float outlineKind(float inside) { return 0.1 + 0.8 * inside; }
 
 void main() {
   size = textureSize(uId, 0);
@@ -153,40 +170,48 @@ void main() {
   vec4 id = idAt(p);
   int row = rowOf(id);
   vec4 who = texelFetch(uTable, ivec2(0, row), 0);
-  vec4 widths = texelFetch(uTable, ivec2(1, row), 0);
+  vec4 widths = texelFetch(uTable, ivec2(1, row), 0) * id.b * 2.0;
   float d = rawAt(p);
   float z = metres(d);
 
-  float best = id.a * ${MAX_HALF_WIDTH.toFixed(1)} * 2.0;
-  float kind = best > 0.0 ? 2.0 : 0.0;
+  float best = id.a * ${MAX_HALF_WIDTH} * 2.0;
+  float kind = best > 0.0 ? 1.0 : 0.0;
+  vec2 beyond = id.rg;
 
   for (int i = 0; i < 4; i++) {
     ivec2 o = i == 0 ? ivec2(1, 0) : i == 1 ? ivec2(-1, 0) : i == 2 ? ivec2(0, 1) : ivec2(0, -1);
     ivec2 q = p + o;
     if (q.x < 0 || q.y < 0 || q.x >= size.x || q.y >= size.y) continue;
-    int rowQ = rowOf(idAt(q));
+    vec4 idQ = idAt(q);
+    int rowQ = rowOf(idQ);
     vec4 whoQ = texelFetch(uTable, ivec2(0, rowQ), 0);
+    vec4 widthsQ = texelFetch(uTable, ivec2(1, rowQ), 0) * idQ.b * 2.0;
     float dq = rawAt(q);
     float jump = metres(dq) - z;
 
     if (whoQ.x != who.x) {
-      // Two objects. The nearer one owns the outline; where they touch, priority decides,
-      // so the owner does not flicker from pixel to pixel along a contact line.
-      bool mine = abs(jump) > 0.04 ? jump > 0.0 : who.z > whoQ.z;
-      if (mine && widths.x > 0.0) {
-        best = max(best, widths.x);
-        kind = 1.0;
+      // Two objects. The nearer one owns the outline. Where they touch, ownership may change from
+      // pixel to pixel, so there the line is centred and both sides give the same result.
+      if (jump < 0.0) continue;
+      float apart = smoothstep(0.0, uTouch, jump);
+      float w = apart < 1.0 ? max(widths.x, widthsQ.x) : widths.x;
+      if (w > 0.0 && (w >= best || kind == 1.0)) {
+        best = max(best, w);
+        kind = outlineKind(mix(0.5, who.z, apart));
+        beyond = idQ.rg;
       }
       continue;
     }
-    if (widths.w > 0.0 && i % 2 == 0 && whoQ.y == who.y && abs(jump) < uFoldStart
-        && rowOf(idAt(p - o)) == row && rowOf(idAt(q + o)) == rowQ) {
+    float crease = max(widths.w, widthsQ.w);
+    bool plain = id.a == 0.0 && idQ.a == 0.0;
+    if (crease > 0.0 && plain && i % 2 == 0 && whoQ.y == who.y && abs(jump) < uFoldStart
+        && idAt(p - o) == id && idAt(q + o) == idQ) {
       // The surface runs away from us, then turns back: a valley. How sharp is it?
       float across = z * uPixelAngle;
       float down = atan(z - metres(rawAt(p - o)), across);
       float rise = atan(metres(dq) - metres(rawAt(q + o)), across);
-      float w = widths.w * smoothstep(uCreaseStart, uCreaseFull, down + rise);
-      if (w > best) { best = w; if (kind == 0.0) kind = 2.0; }
+      float w = crease * smoothstep(uCreaseStart, uCreaseFull, down + rise);
+      if (w > max(best, 0.001)) { best = w; kind = 1.0; }
     }
     if (jump < 0.0) continue;
 
@@ -195,35 +220,51 @@ void main() {
     float slope = max(0.0, max(d - rawAt(p - o), rawAt(q + o) - dq));
     float step_ = metres(max(d, dq - slope)) - z;
     float w = step_ > uFoldStart ? widths.z * smoothstep(uFoldStart, uFoldFull, step_) : 0.0;
-    if (whoQ.y != who.y) w = max(w, max(widths.y, texelFetch(uTable, ivec2(1, rowQ), 0).y));
+    // A small step is still a crease, so the line does not break while a gap opens up.
+    // Flat shapes and strokes are lifted by a millimetre or two; that is not a step.
+    if (whoQ.y == who.y) w = max(w, plain ? crease * smoothstep(0.003, 0.007, step_) : 0.0);
+    else w = max(w, max(widths.y, widthsQ.y));
     if (w > best) {
       best = w;
-      if (kind == 0.0) kind = 2.0;
+      beyond = idQ.rg;
+      // A part standing clear of what is behind it keeps its own size, like a whole object.
+      kind = outlineKind(mix(0.5, who.z, smoothstep(0.0, uTouch, step_)));
     }
   }
   if (best <= 0.0) { outEdge = vec4(0.0); return; }
-  outEdge = vec4(id.rg, min(best * 0.5 / ${MAX_HALF_WIDTH.toFixed(1)}, 1.0), kind / 255.0);
+  outEdge = vec4(beyond, min(best * 0.5 / ${MAX_HALF_WIDTH}, 1.0), kind);
 }`;
 
 /** Signed distance from pixel p to the edge of the line that starts at s. Below zero = inked. */
 const COVER = /* glsl */ `${TABLE}
 uniform sampler2D uId, uDepth, uEdge;
-uniform float uNear, uFar, uPxPerRef, uInside;
+uniform float uNear, uFar, uPxPerMetre;
 const uint NONE = 65535u;
+struct Pixel { ivec2 at; int row; float object; float z; };
 float metres(float d) { return uNear * uFar / (uFar - d * (uFar - uNear)); }
-float cover(ivec2 p, ivec2 s, float object, float z) {
+float objectOf(int row) { return texelFetch(uTable, ivec2(0, row), 0).x; }
+Pixel pixelAt(ivec2 p) {
+  int row = rowOf(texelFetch(uId, p, 0));
+  return Pixel(p, row, objectOf(row), metres(texelFetch(uDepth, p, 0).r));
+}
+float cover(Pixel p, ivec2 s) {
   vec4 e = texelFetch(uEdge, s, 0);
-  float half_ = e.b * ${MAX_HALF_WIDTH.toFixed(1)} * uPxPerRef;
-  if (e.a * 255.0 < 1.5) {
-    float owner = texelFetch(uTable, ivec2(0, rowOf(e)), 0).x;
-    if (owner == object) half_ = half_ * 2.0 * uInside - 0.5;
-    else {
-      // Never draw over something that stands in front of the line's owner.
-      if (z < metres(texelFetch(uDepth, s, 0).r) - 0.04) return 1e6;
-      half_ = half_ * 2.0 * (1.0 - uInside) + 0.5;
-    }
+  float half_ = e.b * ${MAX_HALF_WIDTH} * uPxPerMetre;
+  vec4 from = texelFetch(uId, s, 0);
+  int owner = rowOf(from);
+  float z = metres(texelFetch(uDepth, s, 0).r);
+  // A line may spill onto the surface it borders, and onto anything further away, but never
+  // onto a third surface that stands in front of it.
+  if (p.row != owner && p.row != rowOf(e) && p.z < z - (from.a > 0.0 ? 0.0 : 0.003)) return 1e6;
+  if (e.a < 0.99) {
+    float inside = (e.a - 0.1) / 0.8;
+    // Which side of the line are we on? Between objects that is plain; within one, the owner's
+    // surface comes towards us from its edge and the other side lies further back.
+    bool outline = objectOf(rowOf(e)) != objectOf(owner);
+    bool own = objectOf(owner) == p.object && (outline || p.z < z + 0.01);
+    half_ = own ? half_ * 2.0 * inside - 0.5 : half_ * 2.0 * (1.0 - inside) + 0.5;
   }
-  return distance(vec2(p), vec2(s)) - half_;
+  return distance(vec2(p.at), vec2(s)) - half_;
 }
 `;
 
@@ -244,8 +285,7 @@ layout(location = 0) out uvec2 outSeed;
 void main() {
   ivec2 size = textureSize(uSeeds, 0);
   ivec2 p = ivec2(gl_FragCoord.xy);
-  float object = texelFetch(uTable, ivec2(0, rowOf(texelFetch(uId, p, 0))), 0).x;
-  float z = metres(texelFetch(uDepth, p, 0).r);
+  Pixel here = pixelAt(p);
   uvec2 best = uvec2(NONE);
   float bestCover = 1e5;
   for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
@@ -253,7 +293,7 @@ void main() {
     if (q.x < 0 || q.y < 0 || q.x >= size.x || q.y >= size.y) continue;
     uvec2 s = texelFetch(uSeeds, q, 0).rg;
     if (s.x == NONE || s == best) continue;
-    float c = cover(p, ivec2(s), object, z);
+    float c = cover(here, ivec2(s));
     if (c < bestCover) { bestCover = c; best = s; }
   }
   outSeed = best;
@@ -263,9 +303,9 @@ export const FINISH_FRAG = /* glsl */ `${HEAD}
 precision highp usampler2D;
 ${COVER}
 uniform usampler2D uSeeds;
-uniform sampler2D uColorMap;
+uniform sampler2D uColorMap, uSum;
 uniform vec3 uBackground;
-uniform int uSS;
+uniform int uSS, uCount;
 layout(location = 0) out vec4 outColor;
 void main() {
   ivec2 corner = ivec2(gl_FragCoord.xy) * uSS;
@@ -276,12 +316,18 @@ void main() {
     vec3 rgb = c.rgb + uBackground * (1.0 - c.a);
     uvec2 s = texelFetch(uSeeds, p, 0).rg;
     if (s.x != NONE) {
-      float object = texelFetch(uTable, ivec2(0, rowOf(texelFetch(uId, p, 0))), 0).x;
-      float a = clamp(0.5 - cover(p, ivec2(s), object, metres(texelFetch(uDepth, p, 0).r)), 0.0, 1.0);
-      int row = rowOf(texelFetch(uEdge, ivec2(s), 0));
+      float a = clamp(0.5 - cover(pixelAt(p), ivec2(s)), 0.0, 1.0);
+      int row = rowOf(texelFetch(uId, ivec2(s), 0));
       rgb = mix(rgb, texelFetch(uTable, ivec2(2, row), 0).rgb, a);
     }
     sum += rgb;
   }
-  outColor = vec4(sum / float(uSS * uSS), 1.0);
+  vec3 before = uCount == 0 ? vec3(0.0) : texelFetch(uSum, ivec2(gl_FragCoord.xy), 0).rgb;
+  outColor = vec4(before + sum / float(uSS * uSS), 1.0);
 }`;
+
+export const AVERAGE_FRAG = /* glsl */ `${HEAD}
+uniform sampler2D uSum;
+uniform int uCount;
+layout(location = 0) out vec4 outColor;
+void main() { outColor = vec4(texelFetch(uSum, ivec2(gl_FragCoord.xy), 0).rgb / float(uCount), 1.0); }`;

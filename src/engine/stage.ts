@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { ellipse } from '../shapes/solids.ts';
-import { overrideJoints } from './pose.ts';
+import { reach, type Reacher } from './reach.ts';
 import type { PoseSource } from './define.ts';
 import { pick, registry } from './registry.ts';
 import type { Stage } from './renderer.ts';
-import { ANGLES, type SceneSpec } from './scene.ts';
+import { VIEWS, type SceneSpec } from './scene.ts';
 import { markObject, surface } from './surface.ts';
-import type { Character, FaceState, Pose, Side } from './types.ts';
+import type { Character, FaceState, Pose, Side, ViewAngles } from './types.ts';
 
 export interface BuiltStage extends Stage {
   character: Character;
@@ -19,7 +19,7 @@ export interface BuiltStage extends Stage {
 export function buildStage(spec: SceneSpec): BuiltStage {
   const def = pick('mascot', registry.characters, spec.mascot);
   const character = def.create();
-  markObject(character.root, spec.mascot, 3);
+  markObject(character.root, spec.mascot);
 
   const poseAt = resolvePose(spec, def.poses);
   const face = resolveFace(spec, def.faces);
@@ -31,25 +31,49 @@ export function buildStage(spec: SceneSpec): BuiltStage {
   const scene = new THREE.Scene();
   scene.add(holder);
 
+  let camera: THREE.PerspectiveCamera | undefined;
+  const headTurn = spec.headTurn ?? (typeof spec.camera.angle === 'string' ? VIEWS[spec.camera.angle].headTurn : 0);
+
   const setTime = (t: number): void => {
     const pose = poseAt(t);
+    const [hx, hy, hz] = pose.joints.head ?? [0, 0, 0];
+    pose.joints = { ...pose.joints, head: [hx, hy + headTurn, hz] };
     character.root.position.set(0, 0, 0);
     character.setPose(pose);
     character.setFace(face);
     for (const side of ['L', 'R'] as Side[]) character.setHand(side, spec.hands[side] ?? pose.hands?.[side] ?? 'relaxed');
-    if (pose.ground ?? true) {
-      character.root.updateWorldMatrix(true, true);
-      character.root.position.y = spec.position[1] - lowest(character.root, held);
+    character.root.updateWorldMatrix(true, true);
+    const box = new THREE.Box3();
+    eachPoint(character.root, held, (p) => box.expandByPoint(p));
+    if (pose.ground ?? true) character.root.position.y = spec.position[1] - box.min.y;
+
+    const targets = Object.entries(spec.reach) as [Reacher, [number, number, number]][];
+    if (targets.length) {
+      for (const [who, target] of targets) {
+        const { joints, missing } = reach(character, who, new THREE.Vector3(...target));
+        pose.joints = { ...pose.joints, ...joints };
+        if (missing > 0.02) console.warn(`${who} is ${Math.round(missing * 100)} cm short of its target; move the prop closer or bend the body`);
+      }
+      character.setPose(pose);
+    }
+    if (camera && character.setView) character.setView(viewFrom(camera, character));
+    if (shadow) {
+      const low = new THREE.Box3(); // only what is near the floor
+      eachPoint(character.root, held, (p) => { if (p.y < box.min.y + 0.25) low.expandByPoint(p); });
+      const middle = low.getCenter(new THREE.Vector3()), size = low.getSize(new THREE.Vector3());
+      shadow.position.set(middle.x, spec.position[1] + 0.002, middle.z);
+      shadow.scale.set(size.x / 2 + 0.14, 1, size.z / 2 + 0.1);
     }
   };
 
   const held = new Set<THREE.Object3D>();
+  let shadow: THREE.Object3D | undefined;
   const loose: THREE.Object3D[] = [];
   spec.props.forEach((p, i) => {
     const prop = pick('prop', registry.props, p.id).create();
     // The wrapper carries the placing, so a prop may move its own root freely.
     const place = new THREE.Group();
-    markObject(place, `${p.id} ${i + 1}`, 2);
+    markObject(place, `${p.id} ${i + 1}`);
     place.position.set(...(p.position ?? [0, 0, 0]));
     place.rotation.set(...((p.rotation ?? [0, 0, 0]).map((d) => (d * Math.PI) / 180) as [number, number, number]));
     place.scale.setScalar(p.scale ?? 1);
@@ -75,20 +99,24 @@ export function buildStage(spec: SceneSpec): BuiltStage {
   if (spec.backdrop) {
     const backdrop = pick('backdrop', registry.backdrops, spec.backdrop);
     const place = backdrop.create();
-    markObject(place, backdrop.id, 1);
+    markObject(place, backdrop.id, true);
+    // The set always stands behind the mascot as the camera sees it, whatever the angle.
+    place.position.set(...spec.position);
+    place.rotation.y = cameraYaw(spec);
     scene.add(place);
     background = spec.background ?? backdrop.background ?? background;
-    if (backdrop.groundShadow) scene.add(groundShadow(backdrop.groundShadow, spec.position));
+    if (backdrop.groundShadow) scene.add(shadow = groundShadow(backdrop.groundShadow));
   }
 
   // The camera is set once, from the first moment, so it stays still while the mascot moves.
   setTime(0);
   scene.updateMatrixWorld(true);
-  const camera = aimCamera(spec, character, loose);
+  const { camera: aimed, focus } = aimCamera(spec, character, loose);
+  camera = aimed;
   setTime(spec.t);
 
   return {
-    scene, camera, character, background, width: spec.size[0], height: spec.size[1], lineScale: spec.lines, setTime,
+    scene, camera, focus, character, background, width: spec.size[0], height: spec.size[1], lineScale: spec.lines, setTime,
     dispose() {
       scene.traverse((n) => {
         const mesh = n as THREE.Mesh;
@@ -101,14 +129,15 @@ export function buildStage(spec: SceneSpec): BuiltStage {
 
 export function resolvePose(spec: SceneSpec, own: Record<string, PoseSource> = {}): (t: number) => Pose {
   const named = (name: string): PoseSource => own[name] ?? pick('pose', withOwn(registry.poses, own), name).pose;
-  const at = (source: PoseSource, t: number) => (typeof source === 'function' ? source(t) : source);
+  const at = (source: PoseSource, t: number): Pose => ({ ...(typeof source === 'function' ? source(t) : source) });
   const { pose } = spec;
   if (typeof pose === 'string') { const source = named(pose); return (t) => at(source, t); }
   const base: PoseSource = pose.name === undefined ? { joints: {} } : named(pose.name);
   return (t) => {
     const b = at(base, t);
     return {
-      ...b, joints: overrideJoints(b.joints, pose.joints ?? {}),
+      ...b, joints: { ...b.joints, ...pose.joints },
+      handTwist: { ...b.handTwist, ...pose.handTwist }, forearmStretch: { ...b.forearmStretch, ...pose.forearmStretch },
       ...(pose.offset ? { offset: pose.offset } : {}), ...(pose.ground === undefined ? {} : { ground: pose.ground }),
     };
   };
@@ -120,9 +149,9 @@ export function resolveFace(spec: SceneSpec, own: Record<string, FaceState> = {}
   if (typeof face === 'string') return named(face);
   const base = named(face.name ?? 'neutral');
   return {
-    brows: { L: { ...base.brows.L, ...face.brows?.L }, R: { ...base.brows.R, ...face.brows?.R } },
-    eyes: face.eyes ?? base.eyes, gaze: face.gaze ?? base.gaze,
-    lids: { ...base.lids, ...face.lids }, mouth: face.mouth ?? base.mouth,
+    browL: { ...base.browL, ...face.browL }, browR: { ...base.browR, ...face.browR },
+    lidL: face.lidL ?? base.lidL, lidR: face.lidR ?? base.lidR,
+    gaze: face.gaze ?? base.gaze, mouth: { ...base.mouth, ...face.mouth },
   };
 }
 
@@ -141,16 +170,26 @@ function eachPoint(root: THREE.Object3D, skip: ReadonlySet<THREE.Object3D>, visi
   walk(root);
 }
 
-function lowest(root: THREE.Object3D, skip: ReadonlySet<THREE.Object3D>): number {
-  let y = Infinity;
-  eachPoint(root, skip, (p) => { y = Math.min(y, p.y); });
-  return Number.isFinite(y) ? y : 0;
+function cameraYaw({ camera: { angle }, turn }: SceneSpec): number {
+  return (((typeof angle === 'number' ? angle : VIEWS[angle].yaw) + turn) * Math.PI) / 180;
 }
 
-function aimCamera(spec: SceneSpec, character: Character, loose: THREE.Object3D[]): THREE.PerspectiveCamera {
-  const { angle, framing, pitch, zoom, shift, lens } = spec.camera;
+function viewFrom(camera: THREE.Camera, character: Character): ViewAngles {
+  character.root.updateWorldMatrix(true, true);
+  const seenBy = (joint: THREE.Object3D) => joint.worldToLocal(camera.position.clone());
+  const body = seenBy(character.root), head = seenBy(character.joints.head);
+  const degrees = 180 / Math.PI;
+  return {
+    body: Math.atan2(body.x, body.z) * degrees, head: Math.atan2(head.x, head.z) * degrees,
+    pitch: Math.atan2(head.y, Math.hypot(head.x, head.z)) * degrees,
+  };
+}
+
+/** `focus` is the distance to the mascot, which sets the scale of the lines. */
+function aimCamera(spec: SceneSpec, character: Character, loose: THREE.Object3D[]): { camera: THREE.PerspectiveCamera; focus: number } {
+  const { framing, pitch, zoom, shift, lens } = spec.camera;
   const [width, height] = spec.size;
-  const yaw = ((typeof angle === 'number' ? angle : ANGLES[angle]) + spec.turn) * Math.PI / 180;
+  const yaw = cameraYaw(spec);
   const tilt = (pitch * Math.PI) / 180;
   const back = new THREE.Vector3(Math.sin(yaw) * Math.cos(tilt), Math.sin(tilt), Math.cos(yaw) * Math.cos(tilt));
   const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
@@ -191,14 +230,14 @@ function aimCamera(spec: SceneSpec, character: Character, loose: THREE.Object3D[
   camera.position.copy(target).addScaledVector(back, distance);
   camera.up.copy(up);
   camera.lookAt(target);
-  return camera;
+  camera.updateMatrixWorld(true);
+  return { camera, focus: distance };
 }
 
-function groundShadow(color: string, [x, y, z]: readonly [number, number, number]): THREE.Object3D {
-  const g = new THREE.ShapeGeometry(ellipse(0.42, 0.26), 48);
-  g.rotateX(-Math.PI / 2);
+/** A flat oval of radius 1; `setTime` stretches it to the feet, or to hands and knees. */
+function groundShadow(color: string): THREE.Object3D {
+  const g = new THREE.ShapeGeometry(ellipse(1), 64).rotateX(-Math.PI / 2);
   const mesh = new THREE.Mesh(g, surface({ color, shadowAt: -1, outline: 'none', layer: 1 }));
-  mesh.position.set(x, y + 0.002, z);
-  markObject(mesh, 'ground shadow', 1);
+  markObject(mesh, 'ground shadow', true);
   return mesh;
 }

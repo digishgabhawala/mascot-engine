@@ -1,7 +1,7 @@
 /** What a mascot, pose, prop or backdrop file may import. */
 export * from './types.ts';
 export * from './define.ts';
-export { applyPose, blendFaces, blendPoses, jointRotation } from './pose.ts';
+export { applyPose, blendFaces, blendPoses, mirrorPose, readPoses } from './pose.ts';
 export { createRig, type RigPlan } from './rig.ts';
-export { LINE, STYLE, type LineName, type LineWeight } from './style.ts';
-export { Ink, Surface, shadeOf, surface, type SurfaceOptions } from './surface.ts';
+export { LINE, QUALITY, STYLE, type LineName, type LineWeight, type Quality } from './style.ts';
+export { Ink, Surface, lineScale, paintShadow, shadeOf, shadowPatch, surface, type SurfaceOptions } from './surface.ts';

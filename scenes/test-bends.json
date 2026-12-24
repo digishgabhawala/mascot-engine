@@ -1,0 +1,9 @@
+{
+  "mascot": "placeholder",
+  "pose": { "joints": {
+    "shoulderL": [0, 0, 80], "elbowL": [-145, 0, 0], "shoulderR": [-60, 0, -30], "elbowR": [-100, 60, 0],
+    "spine": [0, 0, -18], "chest": [0, 20, 0], "hipL": [-100, 0, 10], "kneeL": [140, 0, 0]
+  } },
+  "face": "grin",
+  "hands": { "L": "fist", "R": "point" }
+}

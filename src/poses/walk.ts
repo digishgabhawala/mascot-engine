@@ -6,12 +6,12 @@ export default definePose('walk', (t) => {
   const c = Math.cos(t * 2 * Math.PI);
   return {
     joints: {
-      hips: { turn: 6 * s }, chest: { turn: -10 * s, forward: 3 },
-      hipL: { forward: 24 * -s + 4 }, hipR: { forward: 24 * s + 4 },
-      kneeL: { bend: 12 + 26 * Math.max(0, -c) }, kneeR: { bend: 12 + 26 * Math.max(0, c) },
-      ankleL: { bend: -8 * s }, ankleR: { bend: 8 * s },
-      shoulderL: { forward: 28 * s, out: 8 }, shoulderR: { forward: -28 * s, out: 8 },
-      elbowL: { bend: 24 + 12 * s }, elbowR: { bend: 24 - 12 * s },
+      hips: [0, 6 * s, 0], chest: [3, -10 * s, 0],
+      hipL: [24 * s - 4, 0, 0], hipR: [-24 * s - 4, 0, 0],
+      kneeL: [12 + 26 * Math.max(0, -c), 0, 0], kneeR: [12 + 26 * Math.max(0, c), 0, 0],
+      ankleL: [8 * s, 0, 0], ankleR: [-8 * s, 0, 0],
+      shoulderL: [-28 * s, 0, 8], shoulderR: [28 * s, 0, -8],
+      elbowL: [-24 - 12 * s, 0, 0], elbowR: [-24 + 12 * s, 0, 0],
     },
   };
 });

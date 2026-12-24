@@ -1,7 +1,7 @@
 {
   "mascot": "placeholder",
   "pose": "hold",
-  "face": { "name": "smile", "gaze": [-0.4, -0.3] },
+  "face": { "name": "smile", "gaze": [-0.003, -0.002] },
   "props": [{ "id": "mug", "hand": "R" }],
   "backdrop": "room",
   "camera": { "angle": "three-quarter", "framing": "waist" }

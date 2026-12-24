@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, extname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { SceneInput } from '../src/engine/scene.ts';
+import type { Quality } from '../src/engine/style.ts';
 import type { Result } from '../src/page/headless.ts';
 import type { Cell } from '../src/page/draw.ts';
 import { openEngine, type Engine } from './browser.ts';
@@ -20,7 +21,7 @@ Options for all
   --set <key=value>    change the scene, repeatable: --set camera.angle=side --set pose=walk --set t=0.25
   --crop x,y,w,h       keep only this part of the finished picture
   --zoom <n>           enlarge every pixel n times, to inspect lines
-  --ss <n>             supersampling: 1 fast draft, 3 normal, 4 finer
+  --quality <name>     draft (fast), normal, or fine (slow, smoothest lines)
 
 turnaround   --pose <name>  --face <name>  --height <px> (900)  --angles front,side,...
 sheet        --columns <n>  --cell <px> (420)
@@ -30,7 +31,7 @@ const { values: o, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     out: { type: 'string', short: 'o' }, cpu: { type: 'boolean' }, gpu: { type: 'boolean' }, set: { type: 'string', multiple: true },
-    crop: { type: 'string' }, zoom: { type: 'string' }, ss: { type: 'string' }, pose: { type: 'string' }, face: { type: 'string' },
+    crop: { type: 'string' }, zoom: { type: 'string' }, quality: { type: 'string' }, pose: { type: 'string' }, face: { type: 'string' },
     height: { type: 'string' }, angles: { type: 'string' }, columns: { type: 'string' }, cell: { type: 'string' }, fit: { type: 'boolean' },
     mascot: { type: 'string' }, poses: { type: 'string' }, faces: { type: 'string' }, hands: { type: 'string' }, help: { type: 'boolean', short: 'h' },
   },
@@ -90,13 +91,14 @@ async function main(): Promise<void> {
     zoom: number('zoom', o.zoom, 1),
   };
   if (look.crop && (look.crop.length !== 4 || look.crop.some((n) => !Number.isFinite(n)))) throw new Error('--crop needs x,y,w,h');
-  const ss = o.ss === undefined ? undefined : number('ss', o.ss, 3);
+  const quality = (o.quality ?? 'normal') as Quality;
+  if (!['draft', 'normal', 'fine'].includes(quality)) throw new Error(`--quality must be draft, normal or fine, got "${quality}"`);
   const nameOf = (file: string) => basename(file, extname(file));
 
   if (command === 'render') {
     const file = need('a scene file', args[0]);
     const scene = await readScene(file);
-    await save(nameOf(file), ({ page }) => page.evaluate(([s, l, n]) => window.mascot.render(s, l, n), [scene, look, ss] as const));
+    await save(nameOf(file), ({ page }) => page.evaluate(([s, l, n]) => window.mascot.render(s, l, n), [scene, look, quality] as const));
   } else if (command === 'turnaround') {
     const mascot = need('a mascot id', args[0]);
     const height = number('height', o.height, 900);
@@ -108,7 +110,7 @@ async function main(): Promise<void> {
       }),
     }));
     await save(`${mascot}-turnaround`, ({ page }) => page.evaluate(([c, opt, l, n]) => window.mascot.sheet(c, opt, l, n),
-      [cells, { columns: cells.length, cell: height, title: `${mascot}: ${o.pose ?? 'stand'}` }, look, ss] as const));
+      [cells, { columns: cells.length, cell: height, title: `${mascot}: ${o.pose ?? 'stand'}` }, look, quality] as const));
   } else if (command === 'sheet') {
     const files = await Promise.all(args.map(async (f) => ({ label: nameOf(f), scene: await readScene(f) })));
     await save(o.mascot ? `${o.mascot}-sheet` : 'sheet', async ({ page }) => {
@@ -125,7 +127,7 @@ async function main(): Promise<void> {
       }
       if (!cells.length) throw new Error('sheet needs scene files, or --mascot with --poses, --faces or --hands');
       const options = { cell: number('cell', o.cell, 420), ...(o.columns ? { columns: number('columns', o.columns, 1) } : {}) };
-      return page.evaluate(([c, opt, l, n]) => window.mascot.sheet(c, opt, l, n), [cells, options, look, ss] as const);
+      return page.evaluate(([c, opt, l, n]) => window.mascot.sheet(c, opt, l, n), [cells, options, look, quality] as const);
     });
   } else if (command === 'compare') {
     const scene = await readScene(need('a scene file', args[0]));
@@ -133,7 +135,7 @@ async function main(): Promise<void> {
     const type = extname(image).slice(1).toLowerCase().replace('jpg', 'jpeg');
     const data = `data:image/${type};base64,${(await readFile(image)).toString('base64')}`;
     await save(`${nameOf(args[0]!)}-vs-${nameOf(image)}`, ({ page }) => page.evaluate(([s, d, opt, l, n]) => window.mascot.compare(s, d, opt, l, n),
-      [scene, data, { height: number('height', o.height, 900), fit: o.fit ?? false }, look, ss] as const));
+      [scene, data, { height: number('height', o.height, 900), fit: o.fit ?? false }, look, quality] as const));
   } else throw new Error(`Unknown command "${command}".\n\n${HELP}`);
 }
 

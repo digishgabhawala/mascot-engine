@@ -10,7 +10,7 @@ export default defineProp({
     const wood = surface({ color: '#c08a55', shade: '#99683a', region: 'wood', edge: 'medium', fold: 'medium' });
     const top = new THREE.Mesh(roundedBox(1.3, 0.04, 0.62, 0.006), wood);
     top.position.y = 0.72;
-    const lines = creases(new THREE.BoxGeometry(1.3, 0.04, 0.62), wood, { width: 'thin' });
+    const lines = creases(new THREE.BoxGeometry(1.3, 0.04, 0.62), wood, { width: 'fine' });
     lines.position.copy(top.position);
     root.add(top, lines);
     const metal = surface({ color: '#5d6672', shade: '#434b56', region: 'legs', edge: 'medium' });

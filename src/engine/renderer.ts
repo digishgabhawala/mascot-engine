@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import {
-  EDGE_FRAG, FINISH_FRAG, MAX_HALF_WIDTH, SCREEN_VERT, SEED_FRAG, SHADOW_FRAG, SHADOW_VERT, SPREAD_FRAG,
+  AVERAGE_FRAG, EDGE_FRAG, FINISH_FRAG, MAX_HALF_WIDTH, SCREEN_VERT, SEED_FRAG, SHADOW_FRAG, SHADOW_VERT, SPREAD_FRAG,
 } from './shaders.ts';
-import { STYLE } from './style.ts';
+import { QUALITY, STYLE, type Quality } from './style.ts';
 import { Ink, Surface, frameUniforms, hexToRgb, type LineInfo } from './surface.ts';
 
 /** Everything needed for one picture. Built by `buildStage`, or by hand in a test. */
@@ -12,14 +12,16 @@ export interface Stage {
   width: number;
   height: number;
   background: string;
-  /** Multiplies every pixel line width. */
+  /** Distance from the camera to the mascot: line widths, given in metres, are measured there. */
+  focus: number;
+  /** Multiplies every line width. */
   lineScale?: number;
 }
 
 export interface DrawnObject {
   name: string;
-  /** Who owns the outline where two objects touch: mascot 3, prop 2, backdrop 1. */
-  priority: number;
+  /** Backdrops take no shadows from the figures in front of them. */
+  backdrop: boolean;
 }
 
 const SHADOW_SIZE = 2048;
@@ -30,9 +32,9 @@ export class MascotRenderer {
   private readonly screen: THREE.Mesh<THREE.BufferGeometry, THREE.RawShaderMaterial>;
   private readonly screenScene = new THREE.Scene();
   private readonly screenCamera = new THREE.Camera();
-  private readonly passes: Record<'edge' | 'seed' | 'spread' | 'finish', THREE.RawShaderMaterial>;
+  private readonly passes: Record<'edge' | 'seed' | 'spread' | 'finish' | 'average', THREE.RawShaderMaterial>;
   private readonly shadowMaterial: THREE.RawShaderMaterial;
-  private targets?: { key: string; surfaces: THREE.WebGLRenderTarget; edge: THREE.WebGLRenderTarget; seeds: THREE.WebGLRenderTarget[] };
+  private targets?: { key: string; surfaces: THREE.WebGLRenderTarget; edge: THREE.WebGLRenderTarget; seeds: THREE.WebGLRenderTarget[]; sums: THREE.WebGLRenderTarget[] };
   private shadowTarget?: THREE.WebGLRenderTarget;
 
   constructor(canvas?: HTMLCanvasElement) {
@@ -52,18 +54,21 @@ export class MascotRenderer {
     const shared = {
       uId: { value: null }, uDepth: { value: null }, uEdge: { value: null }, uTable: { value: null },
       uSeeds: { value: null }, uColorMap: { value: null }, uNear: { value: 0.1 }, uFar: { value: 50 },
-      uPxPerRef: { value: 1 }, uInside: { value: STYLE.outlineInside }, uStep: { value: 1 }, uSS: { value: 1 },
-      uFoldStart: { value: STYLE.foldStart }, uFoldFull: { value: STYLE.foldFull }, uPixelAngle: { value: 1 },
+      uPxPerMetre: { value: 1 }, uStep: { value: 1 }, uSS: { value: 1 },
+      uFoldStart: { value: STYLE.foldStart }, uFoldFull: { value: STYLE.foldFull }, uPixelAngle: { value: 1 }, uTouch: { value: 0.03 },
       uCreaseStart: { value: (STYLE.creaseStart * Math.PI) / 180 }, uCreaseFull: { value: (STYLE.creaseFull * Math.PI) / 180 },
-      uBackground: { value: new THREE.Vector3(1, 1, 1) },
+      uBackground: { value: new THREE.Vector3(1, 1, 1) }, uSum: { value: null }, uCount: { value: 1 },
     };
     const pass = (fragmentShader: string) => new THREE.RawShaderMaterial({
       glslVersion: THREE.GLSL3, vertexShader: SCREEN_VERT, fragmentShader, uniforms: shared,
       depthTest: false, depthWrite: false,
     });
-    this.passes = { edge: pass(EDGE_FRAG), seed: pass(SEED_FRAG), spread: pass(SPREAD_FRAG), finish: pass(FINISH_FRAG) };
+    this.passes = { edge: pass(EDGE_FRAG), seed: pass(SEED_FRAG), spread: pass(SPREAD_FRAG), finish: pass(FINISH_FRAG), average: pass(AVERAGE_FRAG) };
+    // Back sides: what counts is where the light would leave a sleeve or a jaw, as the distance from
+    // there to the shaded part decides whether the shadow is short enough to draw.
     this.shadowMaterial = new THREE.RawShaderMaterial({
-      glslVersion: THREE.GLSL3, vertexShader: SHADOW_VERT, fragmentShader: SHADOW_FRAG, side: THREE.DoubleSide,
+      glslVersion: THREE.GLSL3, vertexShader: SHADOW_VERT, fragmentShader: SHADOW_FRAG, side: THREE.BackSide,
+      uniforms: { uRegion: { value: 0 } },
     });
 
     const triangle = new THREE.BufferGeometry();
@@ -80,13 +85,14 @@ export class MascotRenderer {
     return String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
   }
 
-  render(stage: Stage, supersample = STYLE.supersample): void {
+  render(stage: Stage, quality: Quality = 'normal'): void {
     const { scene, camera, width, height } = stage;
-    const limit = this.gl.capabilities.maxTextureSize;
-    const ss = Math.max(1, Math.min(supersample, Math.floor(limit / Math.max(width, height))));
+    const ss = Math.max(1, Math.min(QUALITY[quality].scale, Math.floor(this.gl.capabilities.maxTextureSize / Math.max(width, height))));
+    const shifts = shiftPattern(QUALITY[quality].shifts);
     const w = width * ss;
     const h = height * ss;
-    const pxPerRef = (Math.min(width, height) / 1024) * ss * (stage.lineScale ?? 1);
+    const pixelAngle = (2 * Math.tan((camera.fov * Math.PI) / 360)) / h;
+    const pxPerMetre = (stage.lineScale ?? 1) / (pixelAngle * stage.focus);
 
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
@@ -94,16 +100,9 @@ export class MascotRenderer {
     camera.updateMatrixWorld(true);
 
     const { table, widest } = this.assignRows(scene);
-    const { surfaces, edge, seeds } = this.targetsFor(w, h);
-    frameUniforms.uPxPerRef.value = pxPerRef;
-    frameUniforms.uViewportH.value = h;
-    this.aimLight(camera);
+    const { surfaces, edge, seeds, sums } = this.targetsFor(w, h, width, height);
+    this.aimLight();
     this.drawShadowMap(scene, camera);
-
-    this.gl.setRenderTarget(surfaces);
-    this.gl.setClearColor(0x000000, 0);
-    this.gl.clear();
-    this.gl.render(scene, camera);
 
     const u = this.passes.edge.uniforms;
     u.uId!.value = surfaces.textures[1];
@@ -113,28 +112,46 @@ export class MascotRenderer {
     u.uTable!.value = table;
     u.uNear!.value = camera.near;
     u.uFar!.value = camera.far;
-    u.uPxPerRef!.value = pxPerRef;
+    u.uPxPerMetre!.value = pxPerMetre;
     u.uSS!.value = ss;
-    u.uPixelAngle!.value = (2 * Math.tan((camera.fov * Math.PI) / 360)) / h;
+    u.uPixelAngle!.value = pixelAngle;
     (u.uBackground!.value as THREE.Vector3).copy(hexToRgb(stage.background));
 
-    this.runPass('edge', edge);
-    this.runPass('seed', seeds[0]!);
     // Steps halve down to 1, then one extra pass at 1 mends the few pixels flooding gets wrong.
-    const reach = Math.max(2, Math.ceil(Math.min(widest * Math.max(0.5, 1 - STYLE.outlineInside), MAX_HALF_WIDTH * 2) * pxPerRef) + 1);
-    let from = 0;
+    const reach = Math.max(2, Math.ceil(Math.min(widest * 2, MAX_HALF_WIDTH * 2) * pxPerMetre) + 1);
     const steps: number[] = [];
     for (let s = 2 ** (Math.ceil(Math.log2(reach)) - 1); s >= 1; s /= 2) steps.push(s);
     steps.push(1);
-    for (const s of steps) {
+
+    this.gl.setClearColor(0x000000, 0);
+    const straight = camera.projectionMatrix.clone();
+    shifts.forEach(([dx, dy], i) => {
+      camera.projectionMatrix.copy(straight);
+      camera.projectionMatrix.elements[8]! += (2 * dx) / w;
+      camera.projectionMatrix.elements[9]! += (2 * dy) / h;
+      this.gl.setRenderTarget(surfaces);
+      this.gl.clear();
+      this.gl.render(scene, camera);
+      this.runPass('edge', edge);
+      this.runPass('seed', seeds[0]!);
+      let from = 0;
+      for (const s of steps) {
+        u.uSeeds!.value = seeds[from]!.texture;
+        u.uStep!.value = s;
+        this.runPass('spread', seeds[1 - from]!);
+        from = 1 - from;
+      }
       u.uSeeds!.value = seeds[from]!.texture;
-      u.uStep!.value = s;
-      this.runPass('spread', seeds[1 - from]!);
-      from = 1 - from;
-    }
-    u.uSeeds!.value = seeds[from]!.texture;
+      u.uSum!.value = sums[i % 2]!.texture;
+      u.uCount!.value = i;
+      this.runPass('finish', sums[1 - (i % 2)]!);
+    });
+    camera.projectionMatrix.copy(straight);
+
     if (this.canvas.width !== width || this.canvas.height !== height) this.gl.setSize(width, height, false);
-    this.runPass('finish', null);
+    u.uSum!.value = sums[shifts.length % 2]!.texture;
+    u.uCount!.value = shifts.length;
+    this.runPass('average', null);
     table.dispose();
   }
 
@@ -151,9 +168,7 @@ export class MascotRenderer {
   }
 
   dispose(): void {
-    this.targets?.surfaces.dispose();
-    this.targets?.edge.dispose();
-    this.targets?.seeds.forEach((t) => t.dispose());
+    this.dropTargets();
     this.shadowTarget?.dispose();
     this.gl.dispose();
   }
@@ -165,12 +180,18 @@ export class MascotRenderer {
     this.gl.render(this.screenScene, this.screenCamera);
   }
 
-  private targetsFor(w: number, h: number): NonNullable<MascotRenderer['targets']> {
-    const key = `${w}x${h}`;
+  private dropTargets(): void {
+    if (!this.targets) return;
+    const { surfaces, edge, seeds, sums } = this.targets;
+    surfaces.depthTexture?.dispose();
+    [surfaces, edge, ...seeds, ...sums].forEach((t) => t.dispose());
+    delete this.targets;
+  }
+
+  private targetsFor(w: number, h: number, width: number, height: number): NonNullable<MascotRenderer['targets']> {
+    const key = `${w}x${h}x${width}`;
     if (this.targets?.key === key) return this.targets;
-    this.targets?.surfaces.dispose();
-    this.targets?.edge.dispose();
-    this.targets?.seeds.forEach((t) => t.dispose());
+    this.dropTargets();
     const plain = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false } as const;
     const surfaces = new THREE.WebGLRenderTarget(w, h, {
       ...plain, count: 2, depthTexture: new THREE.DepthTexture(w, h, THREE.FloatType),
@@ -179,7 +200,9 @@ export class MascotRenderer {
     const seed = () => new THREE.WebGLRenderTarget(w, h, {
       ...flat, format: THREE.RGIntegerFormat, type: THREE.UnsignedShortType, internalFormat: 'RG16UI',
     });
-    this.targets = { key, surfaces, edge: new THREE.WebGLRenderTarget(w, h, flat), seeds: [seed(), seed()] };
+    // Full floats: half floats round the sum and shift colours by a step or two.
+    const sum = () => new THREE.WebGLRenderTarget(width, height, { ...flat, type: THREE.FloatType });
+    this.targets = { key, surfaces, edge: new THREE.WebGLRenderTarget(w, h, flat), seeds: [seed(), seed()], sums: [sum(), sum()] };
     return this.targets;
   }
 
@@ -201,24 +224,27 @@ export class MascotRenderer {
         if (!regions.has(line.region)) regions.set(line.region, regions.size + 1);
         const object = objects.get(owner)!;
         const info = owner.userData.drawnObject as DrawnObject | undefined;
-        const key = [object, line.region, line.outline, line.edge, line.fold, line.crease, line.ink].join('|');
+        const key = [object, line.region, line.outline, line.edge, line.fold, line.crease, line.inside, line.ink].join('|');
         let row = rows.get(key);
         if (row === undefined) {
           row = rows.size + 1;
           rows.set(key, row);
           const ink = hexToRgb(line.ink);
-          data.push(object, regions.get(line.region)!, (info?.priority ?? 2) + object * 1e-3, 0);
+          data.push(object, regions.get(line.region)!, line.inside, 0);
           data.push(line.outline, line.edge, line.fold, line.crease, ink.x, ink.y, ink.z, 0);
         }
-        const width = (node as THREE.Mesh).geometry.userData.widest as number | undefined;
-        // Widths given in metres depend on distance; assume the largest that can be stored.
-        widest = Math.max(widest, line.outline, line.edge, line.fold, line.crease, width === undefined ? 0 : width < 0 ? MAX_HALF_WIDTH * 2 : width);
-        const receives = info?.priority === 1 || material.uniforms.uReceives === undefined
-          ? 0 : (material as Surface).options.receives === false ? 0 : 1;
-        node.onBeforeRender = () => {
-          material.uniforms.uRow!.value = row;
-          if (material.uniforms.uReceives) material.uniforms.uReceives.value = receives;
-          material.uniformsNeedUpdate = true;
+        const { geometry } = node as THREE.Mesh;
+        widest = Math.max(widest, line.outline, line.edge, line.fold, line.crease, (geometry.userData.widest as number | undefined) ?? 0);
+        const receives = material instanceof Surface && !info?.backdrop
+          && material.options.receives !== false && material.options.shadowAt !== -1 ? 1 : 0;
+        const region = regions.get(line.region)!;
+        // `used` is this mesh's own material, or the shadow material while the shadow map is drawn.
+        node.onBeforeRender = (_gl, _scene, _camera, _geometry, used) => {
+          const { uniforms } = used as THREE.RawShaderMaterial;
+          if (uniforms.uRow) uniforms.uRow.value = row;
+          if (uniforms.uRegion) uniforms.uRegion.value = region;
+          if (uniforms.uReceives) uniforms.uReceives.value = receives;
+          (used as THREE.RawShaderMaterial).uniformsNeedUpdate = true;
         };
       } else if (material) {
         throw new Error(`"${node.name || node.type}" must use surface() or an ink line; other materials have no place in the look`);
@@ -233,37 +259,30 @@ export class MascotRenderer {
     return { table, widest };
   }
 
-  /** The light turns with the camera around the vertical axis, so every angle is shaded alike. */
-  private aimLight(camera: THREE.Camera): void {
-    const forward = camera.getWorldDirection(new THREE.Vector3()).setY(0).normalize();
-    const yaw = Math.atan2(-forward.x, -forward.z);
-    frameUniforms.uLight.value.set(...STYLE.light).normalize()
-      .applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw)
-      .transformDirection(camera.matrixWorldInverse);
+  private aimLight(): void {
+    const above = THREE.MathUtils.degToRad(STYLE.lightAbove), left = THREE.MathUtils.degToRad(STYLE.lightLeft);
+    frameUniforms.uLight.value.set(-Math.sin(left) * Math.cos(above), Math.sin(above), Math.cos(left) * Math.cos(above));
   }
 
-  /** Lets the chin shade the neck and a sleeve shade the arm, in the same single shadow colour. */
+  /** Lets a sleeve shade the arm and the chin shade the neck, in the same single shadow colour. */
   private drawShadowMap(scene: THREE.Scene, camera: THREE.Camera): void {
     const casters: THREE.Object3D[] = [];
-    const hidden: THREE.Object3D[] = [];
     const box = new THREE.Box3();
     const visit = (node: THREE.Object3D): void => {
       if (!node.visible) return;
       const material = (node as THREE.Mesh).material;
       if (material) {
-        const casts = material instanceof Surface && material.options.casts !== false && !material.options.layer
-          && !material.transparent && !isBackdrop(node);
-        if (casts) {
+        if (material instanceof Surface && material.options.casts) {
           casters.push(node);
           const g = (node as THREE.Mesh).geometry;
           if (!g.boundingBox) g.computeBoundingBox();
           box.union(g.boundingBox!.clone().applyMatrix4(node.matrixWorld));
-        } else hidden.push(node);
+        }
       }
       node.children.forEach(visit);
     };
     visit(scene);
-    frameUniforms.uShadowOn.value = 0;
+    frameUniforms.uShadowReach.value = 0;
     if (!casters.length) return;
 
     this.shadowTarget ??= new THREE.WebGLRenderTarget(SHADOW_SIZE, SHADOW_SIZE, {
@@ -294,14 +313,16 @@ export class MascotRenderer {
       .makeScale(0.5, 0.5, 0.5).setPosition(0.5, 0.5, 0.5)
       .multiply(light.projectionMatrix).multiply(light.matrixWorldInverse).multiply(camera.matrixWorld);
     frameUniforms.uShadowMap.value = this.shadowTarget.depthTexture;
-    frameUniforms.uShadowOn.value = 1;
+    frameUniforms.uShadowRegions.value = this.shadowTarget.texture;
+    frameUniforms.uShadowReach.value = STYLE.shadowReach / (light.far - light.near);
   }
 }
 
-function isBackdrop(node: THREE.Object3D | null): boolean {
-  for (let n = node; n; n = n.parent) {
-    const info = n.userData.drawnObject as DrawnObject | undefined;
-    if (info) return info.priority === 1;
-  }
-  return false;
+/** Sub-pixel shifts, spread so that no two share a row or a column. They add up to zero. */
+function shiftPattern(count: number): [number, number][] {
+  const hop = count >= 8 ? 3 : 2;
+  return Array.from({ length: count }, (_, i) => {
+    const column = count === 4 ? [1, 3, 0, 2][i]! : (i * hop) % count;
+    return [(i + 0.5) / count - 0.5, (column + 0.5) / count - 0.5];
+  });
 }

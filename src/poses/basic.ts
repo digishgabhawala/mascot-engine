@@ -1,34 +1,35 @@
 import { definePose, type Pose } from '../engine/kit.ts';
 
+// Plain poses for trying out a mascot. Angles are [x, y, z] degrees; see "Joint angles" in the README.
 const arms = (out: number, bend: number): Pose['joints'] => ({
-  shoulderL: { out }, shoulderR: { out }, elbowL: { bend }, elbowR: { bend },
+  shoulderL: [0, 0, out], shoulderR: [0, 0, -out], elbowL: [-bend, 0, 0], elbowR: [-bend, 0, 0],
 });
 
 export default [
   definePose('rest', { joints: {} }),
-  definePose('stand', { joints: { ...arms(9, 10), hipL: { out: 3 }, hipR: { out: 3 } } }),
+  definePose('stand', { joints: { ...arms(9, 10), hipL: [0, 0, 3], hipR: [0, 0, -3] } }),
   definePose('t-pose', { joints: arms(90, 0), hands: { L: 'open', R: 'open' } }),
   definePose('point', {
-    joints: { shoulderR: { forward: 78, out: 25 }, elbowR: { bend: 6 }, shoulderL: { out: 9 }, elbowL: { bend: 10 }, chest: { turn: 10 } },
+    joints: { ...arms(9, 10), shoulderR: [-80, 0, -25], elbowR: [-6, 0, 0], chest: [0, 10, 0] },
     hands: { R: 'point' },
   }),
   definePose('hold', {
-    joints: { shoulderR: { forward: 22, out: 12, twist: 15 }, elbowR: { bend: 95 }, shoulderL: { out: 9 }, elbowL: { bend: 10 } },
+    joints: { ...arms(9, 10), shoulderR: [-15, 12, -10], elbowR: [-75, 0, 0] },
     hands: { R: 'grip' },
   }),
   definePose('sit', {
     joints: {
-      hipL: { forward: 88, out: 6 }, hipR: { forward: 88, out: 6 }, kneeL: { bend: 88 }, kneeR: { bend: 88 },
-      shoulderL: { forward: 25, out: 6 }, shoulderR: { forward: 25, out: 6 }, elbowL: { bend: 60 }, elbowR: { bend: 60 },
+      hipL: [-88, 0, 6], hipR: [-88, 0, -6], kneeL: [88, 0, 0], kneeR: [88, 0, 0],
+      shoulderL: [-25, 0, 6], shoulderR: [-25, 0, -6], elbowL: [-60, 0, 0], elbowR: [-60, 0, 0],
     },
   }),
   definePose('crawl', {
     joints: {
-      hips: { forward: 78 }, neck: { forward: -30 }, head: { forward: -35 },
-      shoulderL: { forward: 95, out: 4 }, shoulderR: { forward: 68, out: 4 }, elbowL: { bend: 8 }, elbowR: { bend: 20 },
-      wristL: { bend: -75 }, wristR: { bend: -75 },
-      hipL: { forward: 62 }, hipR: { forward: 95 }, kneeL: { bend: 78 }, kneeR: { bend: 100 }, ankleL: { bend: -55 }, ankleR: { bend: -55 },
+      hips: [78, 0, 0], neck: [-30, 0, 0], head: [-35, 0, 0],
+      shoulderL: [-95, 0, 4], shoulderR: [-68, 0, -4], elbowL: [-8, 0, 0], elbowR: [-20, 0, 0],
+      wristL: [-75, 0, 0], wristR: [-75, 0, 0],
+      hipL: [-62, 0, 0], hipR: [-95, 0, 0], kneeL: [78, 0, 0], kneeR: [100, 0, 0], ankleL: [55, 0, 0], ankleR: [55, 0, 0],
     },
-    hands: { L: 'open', R: 'open' },
+    hands: { L: 'open', R: 'open' }, handTwist: { L: -85, R: 85 },
   }),
 ];

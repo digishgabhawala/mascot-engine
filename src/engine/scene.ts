@@ -1,22 +1,33 @@
 import { z } from 'zod';
-import { HAND_SHAPES, JOINT_FIELDS, JOINT_NAMES, MOUTH_SHAPES, type JointAngles, type JointName } from './types.ts';
+import { REACHERS } from './reach.ts';
+import { HAND_SHAPES, JOINT_NAMES } from './types.ts';
 
 const finite = z.number();
 const vec3 = z.tuple([finite, finite, finite]);
 const colour = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'must be a colour like "#3fa45b"');
-const angle = finite.min(-360).max(360).optional();
 
-const jointsSchema = z.strictObject(Object.fromEntries(JOINT_NAMES.map((name) => [
-  name, z.strictObject(Object.fromEntries(JOINT_FIELDS[name].map((f) => [f, angle]))).optional(),
-])) as unknown as Record<JointName, z.ZodOptional<z.ZodType<JointAngles, JointAngles>>>);
-
+const jointsSchema = z.partialRecord(z.enum(JOINT_NAMES), vec3);
 const handShape = z.enum(HAND_SHAPES);
-const brow = z.strictObject({ raise: finite.min(-1).max(1).optional(), tilt: finite.min(-1).max(1).optional() });
-const lid = finite.min(0).max(1);
+const bySide = <T extends z.ZodType>(value: T) => z.strictObject({ L: value.optional(), R: value.optional() });
+const brow = z.strictObject({ raise: finite.min(-0.05).max(0.05).optional(), tilt: finite.min(-60).max(60).optional() });
+const lid = finite.min(0).max(2).optional();
+const share = finite.min(-0.2).max(0.2).optional();
 
-export const ANGLES = {
-  front: 0, 'three-quarter': 40, side: 90, back: 180,
-  'three-quarter-right': -40, 'side-right': -90, 'three-quarter-back': 140,
+/**
+ * Named camera sides: how far the camera goes round towards the mascot's own left, and how much the
+ * head then turns back to meet it. A true profile hides the face, so 'side' is the cheat that
+ * cartoonists use; 'profile' is the real thing.
+ */
+export const VIEWS = {
+  front: { yaw: 0, headTurn: 0 },
+  'three-quarter': { yaw: 45, headTurn: 0 },
+  side: { yaw: 70, headTurn: 15 },
+  profile: { yaw: 90, headTurn: 0 },
+  back: { yaw: 180, headTurn: 0 },
+  'three-quarter-right': { yaw: -45, headTurn: 0 },
+  'side-right': { yaw: -70, headTurn: -15 },
+  'profile-right': { yaw: -90, headTurn: 0 },
+  'three-quarter-back': { yaw: 135, headTurn: 0 },
 } as const;
 export const FRAMINGS = ['full', 'waist', 'closeup', 'all'] as const;
 
@@ -25,18 +36,23 @@ export const sceneSchema = z.strictObject({
   mascot: z.string(),
   /** A pose name, or a name with joint angles changed, or joint angles alone (from the rest pose). */
   pose: z.union([z.string(), z.strictObject({
-    name: z.string().optional(), joints: jointsSchema.optional(), offset: vec3.optional(), ground: z.boolean().optional(),
+    name: z.string().optional(), joints: jointsSchema.optional(), handTwist: bySide(finite).optional(),
+    forearmStretch: bySide(finite.min(0.8).max(1.3)).optional(), offset: vec3.optional(), ground: z.boolean().optional(),
   })]).default('stand'),
+  /** Turns the head further, in degrees towards the mascot's own left. Default: what the camera's named angle asks for. */
+  headTurn: finite.optional(),
+  /**
+   * Puts a palm or a sole at a point in the scene, whatever the pose says: [x, y, z] in metres,
+   * the same space as prop positions. The pose still decides which way the elbow points.
+   */
+  reach: z.strictObject(Object.fromEntries(REACHERS.map((r) => [r, vec3.optional()])) as Record<(typeof REACHERS)[number], z.ZodOptional<typeof vec3>>).default({}),
   /** A face name, or a name with parts changed. */
   face: z.union([z.string(), z.strictObject({
-    name: z.string().optional(),
-    brows: z.strictObject({ L: brow.optional(), R: brow.optional() }).optional(),
-    eyes: finite.min(0.3).max(2).optional(),
-    gaze: z.tuple([finite.min(-1).max(1), finite.min(-1).max(1)]).optional(),
-    lids: z.strictObject({ L: lid.optional(), R: lid.optional() }).optional(),
-    mouth: z.enum(MOUTH_SHAPES).optional(),
+    name: z.string().optional(), browL: brow.optional(), browR: brow.optional(), lidL: lid, lidR: lid,
+    gaze: z.tuple([finite.min(-0.05).max(0.05), finite.min(-0.05).max(0.05)]).optional(),
+    mouth: z.strictObject({ kind: z.enum(['line', 'open']).optional(), width: share, curve: share, open: share }).optional(),
   })]).default('neutral'),
-  hands: z.strictObject({ L: handShape.optional(), R: handShape.optional() }).default({}),
+  hands: bySide(handShape).default({}),
   /** Where the mascot stands and which way they face: degrees towards their own left. */
   position: vec3.default([0, 0, 0]),
   turn: finite.default(0),
@@ -52,15 +68,15 @@ export const sceneSchema = z.strictObject({
   backdrop: z.string().optional(),
   camera: z.strictObject({
     /** Side the camera looks from. A number is degrees towards the mascot's left. */
-    angle: z.union([z.enum(Object.keys(ANGLES) as [keyof typeof ANGLES]), finite]).default('front'),
+    angle: z.union([z.enum(Object.keys(VIEWS) as [keyof typeof VIEWS]), finite]).default('front'),
     framing: z.enum(FRAMINGS).default('full'),
     /** Degrees the camera is raised, looking down. */
-    pitch: finite.min(-60).max(80).default(4),
+    pitch: finite.min(-60).max(80).default(12),
     /** 1.2 = everything 20% larger. */
     zoom: finite.positive().default(1),
     /** Slides the picture: [right, up] as a share of its size. */
     shift: z.tuple([finite, finite]).default([0, 0]),
-    /** Lens angle in degrees. Small = flatter, more like a drawing. */
+    /** Field of view in degrees. Small = flatter, more like a drawing; above 25 the figure starts to bulge. */
     lens: finite.min(5).max(90).default(18),
   }).prefault({}),
   size: z.tuple([z.int().min(16).max(4096), z.int().min(16).max(4096)]).default([1080, 1080]),
