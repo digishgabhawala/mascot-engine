@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { defineProp, z } from '../engine/kit.ts';
-import { ACCENT, DESIGNS, Sketch, drawing } from '../drawings/index.ts';
+import { ACCENT, DESIGNS, Sketch, livingDrawing } from '../drawings/index.ts';
 import { extrude } from '../shapes/index.ts';
 import { TONE, footShadow, marker, plate, solidOf } from './parts/looks.ts';
 
@@ -13,8 +13,11 @@ export default defineProp({
     design: z.enum(DESIGNS).default('terminal'),
     paper: z.enum(['light', 'dark']).default('dark'),
     body: z.enum(['steel', 'pale', 'slate', 'coral', 'blue']).default('steel'),
+    /** How far the screen has drawn itself: 0 = blank, 1 = finished, 2 = wiped off again. */
+    drawn: z.number().min(0).max(2).default(1),
   }),
-  create({ open, design, paper, body }, seed) {
+  moving: ['open', 'drawn'],
+  create({ open, design, paper, body, drawn }, seed) {
     const root = new THREE.Group(), w = 0.42, d = 0.29, base = 0.017, lid = 0.011, rim = 0.016;
     const shell = solidOf(body, 'laptop', { outline: 0.0125 }), top = solidOf(body, 'lid', { outline: 0.0125 });
     const flat = extrude(plate(w, d, 0.022), base, 0.004).rotateX(-Math.PI / 2).translate(0, base / 2, 0);
@@ -46,10 +49,13 @@ export default defineProp({
     outside.position.set(0, d - 0.008, -lid - 0.0006 + (open < 5 ? lid + 0.001 : 0));
     outside.rotation.set(Math.PI, 0, 0);
     hinge.add(outside);
+    let show = (_share: number): void => {};
     if (open > 5) {
-      const picture = drawing(design, { width: w - rim * 2, height: d - rim * 2 - 0.006, seed, paper });
+      const { root: picture, show: showScreen } = livingDrawing(design, { width: w - rim * 2, height: d - rim * 2 - 0.006, seed, paper });
       picture.position.set(0, d / 2 - 0.002, 0.0006);
       hinge.add(picture);
+      show = showScreen;
+      if (drawn !== 1) show(drawn);
     }
     root.add(hinge, footShadow(plate(w + 0.035, d + 0.035, 0.03), [0.004, 0.006]));
     // Carried closed by its front edge, it hangs down from the fist.
@@ -58,7 +64,9 @@ export default defineProp({
     grip.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, -1)));
     root.add(grip);
     return {
-      root, grip, top: open < 5 ? base + lid + 0.003 : undefined,
+      root, grip,
+      change(now: { open: number; drawn: number }) { hinge.rotation.x = ((90 - now.open) * Math.PI) / 180; show(now.drawn); },
+      top: open < 5 ? base + lid + 0.003 : undefined,
       contacts: {
         keys: { at: marker(root, [0, base, 0], [-90, 0]), area: [0.12, 0.05] },
         lid: { at: marker(hinge, [0, d - 0.006, 0]), area: [0.16, 0] },

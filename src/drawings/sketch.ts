@@ -2,20 +2,37 @@ import * as THREE from 'three';
 import { surface } from '../engine/kit.ts';
 
 export type P2 = readonly [number, number];
+type Way = 'right' | 'up' | 'down';
+/** Part of a drawing that appears by itself: when, which way, and from where to where. */
+interface Piece { from: number; to: number; way: Way; low: number; high: number }
+const along = (way: Way, x: number, y: number) => (way === 'right' ? x : way === 'up' ? y : -y);
 
 /**
  * A flat drawing without outlines: what is on a screen, a board or a note. Metres, origin in the
  * middle, x to the right, y up, facing +Z. Shapes of one colour and layer become one mesh.
  */
 export class Sketch {
-  private readonly parts = new Map<string, { color: string; layer: number; position: number[] }>();
+  private readonly parts = new Map<string, { color: string; layer: number; position: number[]; piece: number[] }>();
+  private readonly pieces: Piece[] = [];
+  private piece = -1;
+  private readonly meshes: { mesh: THREE.Mesh; all: Float32Array; piece: number[] }[] = [];
+
+  /**
+   * For drawings that draw themselves: what is added from here on grows `way` while the drawing goes
+   * from `from` to `to` (0 = blank, 1 = finished). Call it without numbers for what is always there.
+   */
+  appear(from?: number, to = 1, way: Way = 'right'): this {
+    this.piece = from === undefined ? -1 : this.pieces.push({ from, to, way, low: Infinity, high: -Infinity }) - 1;
+    return this;
+  }
 
   /** `layer`: higher covers lower. */
   poly(points: readonly P2[], color: string, layer = 1): this {
     const flat = points.map(([x, y]) => new THREE.Vector2(x, y));
     if (THREE.ShapeUtils.area(flat) < 0) flat.reverse();
-    const out = this.part(color, layer);
-    for (const t of THREE.ShapeUtils.triangulateShape(flat, [])) for (const i of t) out.push(flat[i]!.x, flat[i]!.y, 0);
+    const out = this.part(color, layer), piece = this.pieces[this.piece];
+    for (const t of THREE.ShapeUtils.triangulateShape(flat, [])) { for (const i of t) out.position.push(flat[i]!.x, flat[i]!.y, 0); out.piece.push(this.piece); }
+    if (piece) for (const { x, y } of flat) { const d = along(piece.way, x, y); piece.low = Math.min(piece.low, d); piece.high = Math.max(piece.high, d); }
     return this;
   }
 
@@ -57,20 +74,52 @@ export class Sketch {
   /** `region` joins the drawing with the sheet it lies on, so no line appears between them. */
   build(region = 'drawing'): THREE.Group {
     const root = new THREE.Group();
-    for (const { color, layer, position } of this.parts.values()) {
+    for (const { color, layer, position, piece } of this.parts.values()) {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
       g.setAttribute('normal', new THREE.Float32BufferAttribute(position.map((_, i) => (i % 3 === 2 ? 1 : 0)), 3));
-      root.add(new THREE.Mesh(g, surface({ color, region, layer, shadowAt: -1, edge: 'none', fold: 'none', outline: 'none' })));
+      const mesh = new THREE.Mesh(g, surface({ color, region, layer, shadowAt: -1, edge: 'none', fold: 'none', outline: 'none' }));
+      if (piece.some((p) => p >= 0)) this.meshes.push({ mesh, all: Float32Array.from(position), piece });
+      root.add(mesh);
     }
     return root;
   }
 
-  private part(color: string, layer: number): number[] {
+  /** After `build`: shows the drawing half done. 0 = blank, 1 = finished, and on to 2 = wiped off again from where it began. */
+  show(share: number): void {
+    const cuts = this.pieces.map(({ from, to, low, high }) => {
+      const wiping = share > 1, k = Math.max(0, Math.min(1, ((wiping ? share - 1 : share) - from) / (to - from)));
+      return { at: low + (high - low) * k, wiping, whole: k >= 1, none: k <= 0 };
+    });
+    for (const { mesh, all, piece } of this.meshes) {
+      const out: number[] = [];
+      piece.forEach((p, t) => {
+        const corners = [0, 3, 6].map((c): P2 => [all[t * 9 + c]!, all[t * 9 + c + 1]!]), cut = cuts[p];
+        if (!cut || (cut.wiping ? cut.none : cut.whole)) { for (const [x, y] of corners) out.push(x, y, 0); return; }
+        if (cut.wiping ? cut.whole : cut.none) return;
+        // The corners on the visible side of the cut, and the points where it crosses the edges.
+        const { way } = this.pieces[p]!, seen: P2[] = [], depth = corners.map(([x, y]) => (cut.at - along(way, x, y)) * (cut.wiping ? -1 : 1));
+        corners.forEach((a, i) => {
+          const j = (i + 1) % 3, b = corners[j]!, da = depth[i]!, db = depth[j]!;
+          if (da >= 0) seen.push(a);
+          if (da >= 0 !== db >= 0) { const w = da / (da - db); seen.push([a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w]); }
+        });
+        for (let i = 2; i < seen.length; i++) for (const [x, y] of [seen[0]!, seen[i - 1]!, seen[i]!]) out.push(x, y, 0);
+      });
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(out, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(out.map((_, i) => (i % 3 === 2 ? 1 : 0)), 3));
+      mesh.geometry.dispose();
+      mesh.geometry = g;
+      mesh.visible = out.length > 0;
+    }
+  }
+
+  private part(color: string, layer: number): { position: number[]; piece: number[] } {
     const key = `${color}/${layer}`;
     let found = this.parts.get(key);
-    if (!found) this.parts.set(key, found = { color, layer, position: [] });
-    return found.position;
+    if (!found) this.parts.set(key, found = { color, layer, position: [], piece: [] });
+    return found;
   }
 }
 

@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { defineProp, z } from '../engine/kit.ts';
-import { ACCENT, DESIGNS, Sketch, drawing } from '../drawings/index.ts';
+import { ACCENT, DESIGNS, Sketch, livingDrawing, ripple } from '../drawings/index.ts';
 import { Chance, extrude } from '../shapes/index.ts';
 import { marker, plate, slab, solidOf } from './parts/looks.ts';
+import { screenMoves, screenOptions } from './parts/screen.ts';
 import { rollingStand } from './parts/stand.ts';
 
 /** Whiteboard facing +Z, on a rolling stand or as a framed panel. Its middle is above the origin. */
@@ -20,16 +21,22 @@ export default defineProp({
     frame: z.enum(['steel', 'slate', 'oak', 'birch']).default('steel'),
     /** A little less bright, for rooms in the evening. */
     dim: z.boolean().default(false),
+    ...screenOptions,
   }),
-  create({ design, width: w, height: h, bottom, stand, wiped, frame, dim }, seed) {
+  moving: screenMoves,
+  create({ design, width: w, height: h, bottom, stand, wiped, frame, dim, drawn, pulse, pulseAt }, seed) {
     const root = new THREE.Group(), rim = 0.032, board = new THREE.Group();
     board.position.y = bottom + h / 2;
     const edge = solidOf(frame, 'board frame');
     board.add(new THREE.Mesh(extrude(plate(w, h, 0.03), 0.034, 0.006), edge));
     const iw = w - rim * 2, ih = h - rim * 2, sheet = dim ? '#ebe6f0' : '#fbfcfd';
-    const picture = drawing(design, { width: iw, height: ih, seed, sheet });
+    const { root: picture, show } = livingDrawing(design, { width: iw, height: ih, seed, sheet });
     picture.position.z = 0.0178;
     board.add(picture);
+    const touched = ripple(ACCENT.coral, 0.065);
+    picture.add(touched.root);
+    const change = (now: { drawn: number; pulse: number; pulseAt: readonly [number, number] }) => { show(now.drawn); touched.show(now.pulse, now.pulseAt); };
+    if (drawn !== 1 || pulse > 0) change({ drawn, pulse, pulseAt });
     // One soft gleam, and the marks a wiper leaves.
     const over = new Sketch(), chance = new Chance(seed, 'wiped');
     if (wiped > 0) {
@@ -55,6 +62,6 @@ export default defineProp({
     board.add(slab([0.11, 0.04, 0.045], [w * 0.13, -h / 2 + 0.036, 0.042], solidOf('dark', 'wiper', { edge: 0.005 }), { lines: false }));
     root.add(board);
     if (stand) root.add(rollingStand(w, bottom, bottom + h));
-    return { root, contacts: { surface: { at: marker(board, [0, 0, 0.018]), area: [iw / 2 - 0.05, ih / 2 - 0.05] } } };
+    return { root, change, contacts: { surface: { at: marker(board, [0, 0, 0.018]), area: [iw / 2 - 0.05, ih / 2 - 0.05] } } };
   },
 });

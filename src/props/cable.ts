@@ -20,9 +20,12 @@ export default defineProp({
     color: z.enum(['pale', 'yellow', 'coral', 'blue', 'slate']).default('pale'),
     /** Colour of the second cable in the tangle. */
     second: z.enum(['pale', 'yellow', 'coral', 'blue', 'slate']).default('coral'),
+    /** How hard the pile is pulled at: 0 = it lies there, 1 = its loops rise and draw together. */
+    pull: z.number().min(-0.2).max(1.2).default(0),
   }),
-  create({ state, color, second }, seed) {
-    const root = new THREE.Group(), chance = new Chance(seed, 'cable');
+  moving: ['pull'],
+  create({ state, color, second, pull }, seed) {
+    const root = new THREE.Group(), pile = new THREE.Group(), chance = new Chance(seed, 'cable');
     let count = 0;
     // Every length of cable is a region of its own, so there is a line wherever two cross.
     const rubber = (c: keyof typeof COLOURS) => solidOf(COLOURS[c], `cable ${count++}`, { shadowAt: 0.05, inside: 0.25, outline: SMALL, edge: 0.006, fold: 0.006 });
@@ -37,9 +40,9 @@ export default defineProp({
           const a = (k / 14) * Math.PI * 2, far = 1 + 0.09 * Math.sin(2 * a + uneven), u = Math.cos(a) * wide * far, v = Math.sin(a) * deep * far;
           return [x + u * Math.cos(turn) - v * Math.sin(turn), R + lift + wave * (1 + Math.sin(3 * a + uneven)), z + u * Math.sin(turn) + v * Math.cos(turn)];
         });
-        root.add(new THREE.Mesh(tube(points, R, { closed: true, segments: 150, sides: 12 }), rubber(i % 2 ? second : color)));
+        pile.add(new THREE.Mesh(tube(points, R, { closed: true, segments: 150, sides: 12 }), rubber(i % 2 ? second : color)));
       }
-      root.add(footShadow([0.215, 0.165], [0.008, 0.008]));
+      root.add(pile, footShadow([0.215, 0.165], [0.008, 0.008]));
     }
 
     const plugAt = (curve: THREE.Curve<THREE.Vector3>, end: 0 | 1): THREE.Group => {
@@ -59,8 +62,16 @@ export default defineProp({
     };
     const spread = chance.between(-0.03, 0.03);
 
+    // Every loop gives a little more than the one below it.
+    const change = (now: { pull: number }) => pile.children.forEach((loop, i) => {
+      const k = now.pull * (0.4 + 0.2 * i);
+      loop.scale.set(1 - 0.05 * k, 1 + 0.45 * k, 1 - 0.05 * k);
+      loop.rotation.y = 0.05 * k * (i % 2 ? -1 : 1);
+    });
+    if (pull) change({ pull });
+
     return {
-      root,
+      root, change,
       follow({ L, R: right }: { L: HandAt; R: HandAt }) {
         held.traverse((n) => (n as THREE.Mesh).geometry?.dispose());
         held.clear();
