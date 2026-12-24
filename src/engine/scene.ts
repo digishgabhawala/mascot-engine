@@ -68,7 +68,9 @@ export const sceneSchema = z.strictObject({
   backdrop: z.string().optional(),
   camera: z.strictObject({
     /** Side the camera looks from. A number is degrees towards the mascot's left. */
-    angle: z.union([z.enum(Object.keys(VIEWS) as [keyof typeof VIEWS]), finite]).default('front'),
+    angle: z.union([z.enum(Object.keys(VIEWS) as [keyof typeof VIEWS]), finite], {
+      error: `must be degrees or one of: ${Object.keys(VIEWS).join(', ')}`,
+    }).default('front'),
     framing: z.enum(FRAMINGS).default('full'),
     /** Degrees the camera is raised, looking down. */
     pitch: finite.min(-60).max(80).default(12),

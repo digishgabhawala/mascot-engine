@@ -23,7 +23,8 @@ Options for all
   --zoom <n>           enlarge every pixel n times, to inspect lines
   --quality <name>     draft (fast), normal, or fine (slow, smoothest lines)
 
-turnaround   --pose <name>  --face <name>  --height <px> (900)  --angles front,side,...
+turnaround   --pose <name>  --face <name>  --height <px> (900)
+             --angles front,side,...  names, degrees, or body/head degrees such as 70/55
 sheet        --columns <n>  --cell <px> (420)
 compare      --height <px> (900)  --fit   crop both to their figure first (plain backgrounds only)`;
 
@@ -61,6 +62,14 @@ function change(scene: SceneInput): SceneInput {
     node[keys.at(-1)!] = value;
   }
   return scene;
+}
+
+/** 'side', '45', or '70/55': the body seen from 70 degrees and the head from 55. */
+function viewOf(text: string): Pick<SceneInput, 'camera' | 'headTurn'> {
+  const [body, head] = text.split('/').map(Number) as [number, number | undefined];
+  if (Number.isNaN(body)) return { camera: { angle: text as 'front' } };
+  if (head !== undefined && !Number.isFinite(head)) throw new Error(`--angles: "${text}" should look like 70/55`);
+  return { camera: { angle: body }, ...(head === undefined ? {} : { headTurn: body - head }) };
 }
 
 async function readScene(file: string): Promise<SceneInput> {
@@ -105,8 +114,7 @@ async function main(): Promise<void> {
     const cells: Cell[] = (o.angles ?? 'front,three-quarter,side,back').split(',').map((a) => ({
       label: a,
       scene: change({
-        mascot, pose: o.pose ?? 'stand', face: o.face ?? 'neutral', size: [Math.round(height * 0.62), height],
-        camera: { angle: (Number.isFinite(Number(a)) ? Number(a) : a) as 'front' },
+        mascot, pose: o.pose ?? 'stand', face: o.face ?? 'neutral', size: [Math.round(height * 0.62), height], ...viewOf(a),
       }),
     }));
     await save(`${mascot}-turnaround`, ({ page }) => page.evaluate(([c, opt, l, n]) => window.mascot.sheet(c, opt, l, n),
