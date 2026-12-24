@@ -14,6 +14,8 @@
 
 /** Largest half-width that fits in the 8-bit channel, in metres on the mascot. */
 export const MAX_HALF_WIDTH = 0.03;
+/** Over what distance along a line its width is evened out, in metres on the mascot. */
+const EVEN_REACH = 0.012;
 
 const HEAD = /* glsl */ `
 precision highp float;
@@ -233,6 +235,36 @@ void main() {
   }
   if (best <= 0.0) { outEdge = vec4(0.0); return; }
   outEdge = vec4(beyond, min(best * 0.5 / ${MAX_HALF_WIDTH}, 1.0), kind);
+}`;
+
+/**
+ * Evens out the width along each line. Widths come from depths, pixel by pixel, and can jump where
+ * a gap opens quickly; a pen swells and thins gradually. Ink strokes keep the width they were given.
+ */
+export const EVEN_FRAG = /* glsl */ `${HEAD}
+uniform sampler2D uId, uEdge;
+uniform float uPxPerMetre;
+layout(location = 0) out vec4 outEdge;
+void main() {
+  ivec2 size = textureSize(uEdge, 0);
+  ivec2 p = ivec2(gl_FragCoord.xy);
+  vec4 e = texelFetch(uEdge, p, 0);
+  outEdge = e;
+  if (e.a == 0.0 || e.a > 0.99) return;
+  vec2 owner = texelFetch(uId, p, 0).rg;
+  int r = clamp(int(${EVEN_REACH} * uPxPerMetre + 0.5), 1, 24);
+  vec2 sum = vec2(0.0);
+  float total = 0.0;
+  for (int y = -r; y <= r; y++) for (int x = -r; x <= r; x++) {
+    float w = 1.0 - length(vec2(x, y)) / float(r + 1);
+    ivec2 q = p + ivec2(x, y);
+    if (w <= 0.0 || q.x < 0 || q.y < 0 || q.x >= size.x || q.y >= size.y) continue;
+    vec4 o = texelFetch(uEdge, q, 0);
+    if (o.a == 0.0 || o.a > 0.99 || texelFetch(uId, q, 0).rg != owner) continue;
+    sum += o.ba * w;
+    total += w;
+  }
+  outEdge.ba = sum / total;
 }`;
 
 /** Signed distance from pixel p to the edge of the line that starts at s. Below zero = inked. */

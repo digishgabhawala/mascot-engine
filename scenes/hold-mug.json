@@ -4,5 +4,5 @@
   "face": { "name": "smile", "gaze": [-0.003, -0.002] },
   "props": [{ "id": "mug", "hand": "R" }],
   "backdrop": "room",
-  "camera": { "angle": "three-quarter", "framing": "waist" }
+  "camera": { "angle": "three-quarter", "framing": "waist", "zoom": 0.85, "shift": [0.06, 0] }
 }
