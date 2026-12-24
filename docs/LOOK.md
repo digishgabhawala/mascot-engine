@@ -5,7 +5,8 @@ How a picture is made, why it is done this way, and how to get clean lines. All 
 ## Rules
 - Flat colour. A colour in the code is the same colour in the PNG, except on smoothed edge pixels.
 - One hard shadow step: each surface has `color` and `shade`, nothing between.
-- Black lines whose width belongs to the mascot, not to the screen: 0.009 of its height for silhouettes and hems (`heavy`), 0.004 for face lines (`medium`), 0.0024 for seams and fingers (`fine`). A close-up has thicker lines in pixels, as in the references. Within one picture a width is the same everywhere.
+- Black lines whose width belongs to the mascot, not to the screen: 0.009 of its height for silhouettes and hems (`heavy`), 0.004 for face lines (`medium`), 0.0024 for seams and fingers (`fine`). A close-up has thicker lines in pixels, but they grow more slowly than the figure: full width for a full figure, about 72% of it for head and shoulders (`STYLE.closeUp`). Only the framing decides, so within one picture a width is the same everywhere.
+- Outlines swell on the side away from the light and thin on the lit side, by 16% (`STYLE.lineSwell`).
 
 ## How lines are made
 Lines are found in the finished picture, not modelled.

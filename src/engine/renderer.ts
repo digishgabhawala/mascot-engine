@@ -26,6 +26,10 @@ export interface DrawnObject {
 
 const SHADOW_SIZE = 2048;
 
+/** Lines grow more slowly than the figure; see STYLE.closeUp. The framing decides, so a width never changes within a picture. */
+export const closeUpScale = (metresShown: number): number =>
+  Math.min(1, (metresShown / STYLE.closeUp.fullFrom) ** STYLE.closeUp.power);
+
 export class MascotRenderer {
   readonly canvas: HTMLCanvasElement;
   private readonly gl: THREE.WebGLRenderer;
@@ -57,6 +61,7 @@ export class MascotRenderer {
       uPxPerMetre: { value: 1 }, uStep: { value: 1 }, uSS: { value: 1 },
       uFoldStart: { value: STYLE.foldStart }, uFoldFull: { value: STYLE.foldFull }, uPixelAngle: { value: 1 }, uTouch: { value: 0.03 },
       uCreaseStart: { value: (STYLE.creaseStart * Math.PI) / 180 }, uCreaseFull: { value: (STYLE.creaseFull * Math.PI) / 180 },
+      uAwayFromLight: { value: new THREE.Vector2() }, uSwell: { value: STYLE.lineSwell },
       uBackground: { value: new THREE.Vector3(1, 1, 1) }, uSum: { value: null }, uCount: { value: 1 },
     };
     const pass = (fragmentShader: string) => new THREE.RawShaderMaterial({
@@ -92,7 +97,8 @@ export class MascotRenderer {
     const w = width * ss;
     const h = height * ss;
     const pixelAngle = (2 * Math.tan((camera.fov * Math.PI) / 360)) / h;
-    const pxPerMetre = (stage.lineScale ?? 1) / (pixelAngle * stage.focus);
+    const shown = pixelAngle * h * stage.focus; // height of the picture in metres at the mascot
+    const pxPerMetre = ((stage.lineScale ?? 1) * closeUpScale(shown)) / (pixelAngle * stage.focus);
 
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
@@ -105,6 +111,8 @@ export class MascotRenderer {
     this.drawShadowMap(scene, camera);
 
     const u = this.passes.edge.uniforms;
+    const { x: lightX, y: lightY } = frameUniforms.uLight.value;
+    (u.uAwayFromLight!.value as THREE.Vector2).set(-lightX, -lightY).normalize();
     u.uId!.value = surfaces.textures[1];
     u.uDepth!.value = surfaces.depthTexture;
     u.uColorMap!.value = surfaces.textures[0];

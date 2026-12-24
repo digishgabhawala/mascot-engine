@@ -155,7 +155,8 @@ int rowOf(vec4 id) { return int(id.r * 255.0 + 0.5) + int(id.g * 255.0 + 0.5) * 
 
 export const EDGE_FRAG = /* glsl */ `${HEAD}${TABLE}
 uniform sampler2D uId, uDepth;
-uniform float uNear, uFar, uFoldStart, uFoldFull, uCreaseStart, uCreaseFull, uPixelAngle, uTouch;
+uniform float uNear, uFar, uFoldStart, uFoldFull, uCreaseStart, uCreaseFull, uPixelAngle, uTouch, uSwell;
+uniform vec2 uAwayFromLight;
 layout(location = 0) out vec4 outEdge; // row on the other side (low, high), half-width, kind: 0 = no line, 1 = centred, else see outlineKind
 
 ivec2 size;
@@ -190,13 +191,14 @@ void main() {
     vec4 widthsQ = texelFetch(uTable, ivec2(1, rowQ), 0) * idQ.b * 2.0;
     float dq = rawAt(q);
     float jump = metres(dq) - z;
+    float swell = 1.0 + uSwell * dot(vec2(o), uAwayFromLight);
 
     if (whoQ.x != who.x) {
       // Two objects. The nearer one owns the outline. Where they touch, ownership may change from
       // pixel to pixel, so there the line is centred and both sides give the same result.
       if (jump < 0.0) continue;
       float apart = smoothstep(0.0, uTouch, jump);
-      float w = apart < 1.0 ? max(widths.x, widthsQ.x) : widths.x;
+      float w = (apart < 1.0 ? max(widths.x, widthsQ.x) : widths.x) * mix(1.0, swell, apart);
       if (w > 0.0 && (w >= best || kind == 1.0)) {
         best = max(best, w);
         kind = outlineKind(mix(0.5, who.z, apart));
@@ -221,7 +223,7 @@ void main() {
     // slope from both sides tells a real step from a surface that is merely steep.
     float slope = max(0.0, max(d - rawAt(p - o), rawAt(q + o) - dq));
     float step_ = metres(max(d, dq - slope)) - z;
-    float w = step_ > uFoldStart ? widths.z * smoothstep(uFoldStart, uFoldFull, step_) : 0.0;
+    float w = step_ > uFoldStart ? widths.z * swell * smoothstep(uFoldStart, uFoldFull, step_) : 0.0;
     // A small step is still a crease, so the line does not break while a gap opens up.
     // Flat shapes and strokes are lifted by a millimetre or two; that is not a step.
     if (whoQ.y == who.y) w = max(w, plain ? crease * smoothstep(0.003, 0.007, step_) : 0.0);
