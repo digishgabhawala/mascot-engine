@@ -2,6 +2,7 @@ import { MascotRenderer, buildStage, parseScene, type BuiltStage } from '../engi
 
 /** `npm run dev`: pick a scene file and move through time. */
 const scenes = import.meta.glob<unknown>('../../scenes/*.json', { eager: true, import: 'default' });
+const nameOf = (path: string) => path.split('/').pop()!.replace('.json', '');
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const select = byId<HTMLSelectElement>('scene'), time = byId<HTMLInputElement>('time');
 const error = byId('error'), note = byId('note');
@@ -26,12 +27,12 @@ const load = guard(() => {
   stage = undefined;
   stage = buildStage(spec);
   time.value = String(spec.t);
-  history.replaceState(null, '', `#${select.value.split('/').pop()}`);
+  history.replaceState(null, '', `#${nameOf(select.value)}`);
   draw();
 });
 
-for (const path of Object.keys(scenes)) select.add(new Option(path.split('/').pop()!.replace('.json', ''), path));
-const wanted = Object.keys(scenes).find((p) => p.endsWith(`/${location.hash.slice(1)}`));
+for (const path of Object.keys(scenes)) select.add(new Option(nameOf(path), path));
+const wanted = Object.keys(scenes).find((p) => nameOf(p) === location.hash.slice(1));
 if (wanted) select.value = wanted;
 select.addEventListener('change', load);
 time.addEventListener('input', draw);
