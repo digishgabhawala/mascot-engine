@@ -15,6 +15,12 @@ const SIGNS: ((r: number) => THREE.Shape)[] = [
   (r) => shapeOf(Array.from({ length: 10 }, (_, i) => { const a = (90 + i * 36) * RAD, k = i % 2 ? r * 0.56 : r * 1.25; return [Math.cos(a) * k, Math.sin(a) * k] as const; })),
 ];
 
+/** Seven colours in which warm and cool take turns, so that no two reds lie on each other. */
+const turnsOf = (chance: Chance): Tone[] => {
+  const [a, b, c] = chance.shuffle(['coral', 'red', 'terracotta'] as Tone[]), [d, e, f] = chance.shuffle(['blue', 'cream', 'steel'] as Tone[]);
+  return [a!, d!, 'yellow', e!, b!, f!, c!];
+};
+
 /** Wooden toy blocks: a tower that can sway, or a small pyramid. The top one can be lifted off, to be put on by hand. */
 export default defineProp({
   id: 'blocks',
@@ -33,7 +39,7 @@ export default defineProp({
   }),
   moving: ['sway', 'lift'],
   create({ build, count, size: a, wobble, sway, lift }, seed) {
-    const root = new THREE.Group(), chance = new Chance(seed, 'blocks'), tones = chance.shuffle(['coral', 'blue', 'yellow', 'cream', 'terracotta', 'steel', 'red'] as Tone[]), signs = chance.shuffle(SIGNS.map((_, i) => i));
+    const root = new THREE.Group(), chance = new Chance(seed, 'blocks'), tones = turnsOf(chance), signs = chance.shuffle(SIGNS.map((_, i) => i));
     const line = a > 0.2 ? 0.0145 : 0.0115, solid = roundedBox(a, a, a, a * 0.075);
     const block = (i: number): THREE.Group => {
       const tone = tones[i % tones.length]!, [light] = TONE[tone], look = solidOf(tone, `block ${i}`, { outline: line, edge: 0.0065, fold: 0.0065 }), g = group(mesh(solid, look));
