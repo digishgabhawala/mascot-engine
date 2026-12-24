@@ -1,0 +1,8 @@
+{
+  "mascot": "dev",
+  "pose": "point",
+  "face": "sceptical",
+  "headTurn": 28,
+  "camera": {"angle": 68, "framing": "all"},
+  "size": [1024, 1024]
+}
