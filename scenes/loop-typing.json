@@ -1,13 +1,14 @@
 {
   "mascot": "dev",
   "pose": "typing",
-  "face": {"name": "focused", "gaze": [-0.003, -0.004]},
+  "face": {"name": "focused", "gaze": [-0.004, -0.0065]},
   "props": [
     {"id": "chair", "meet": "seat", "options": {"color": "coral", "seat": 0.31}},
     {"id": "desk", "position": [0.05, 0, 0.62], "options": {"height": 0.61, "width": 1.4}},
-    {"id": "laptop", "on": "desk", "position": [-0.05, 0, -0.16], "rotation": [0, 180, 0], "options": {"design": "terminal"}},
+    {"id": "laptop", "on": "desk", "position": [-0.05, 0, -0.15], "rotation": [0, 180, 0], "options": {"design": "terminal"}},
     {"id": "mug", "on": "desk", "position": [0.45, 0, 0.02], "rotation": [0, 60, 0], "options": {"color": "cream", "steam": false}}
   ],
+  "reach": {"handL": [0.093, 0.674, 0.451], "handR": [-0.084, 0.676, 0.438]},
   "backdrop": {"id": "homeDesk", "options": {"light": "evening", "cupboard": false, "wall": "blush"}},
   "seed": 4,
   "camera": {"angle": 38, "framing": "waist", "pitch": 10, "zoom": 0.86, "shift": [0.12, 0.045]},

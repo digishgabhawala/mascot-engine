@@ -117,7 +117,9 @@ function bentOver(joints: Record<JointName, THREE.Object3D>): number {
 
 function lineAt(at: THREE.Vector3): number {
   const [x, y, z] = shares(at), s = Math.abs(x);
-  return 1 - 0.7 * ease(z, -0.005, -0.025) * ease(s, 0.128, 0.118) * ease(s, 0.075, 0.090) * ease(y, 0.530, 0.550) * ease(y, 0.640, 0.620);
+  // In front of the armpit the fold grows out of the thin armhole seam, like one stroke of a pen.
+  const start = 1 - 0.72 * ease(z, 0.000, 0.016) * ease(y, 0.588, 0.618) * ease(s, 0.080, 0.092);
+  return start - 0.7 * ease(z, -0.005, -0.025) * ease(s, 0.128, 0.118) * ease(s, 0.075, 0.090) * ease(y, 0.530, 0.550) * ease(y, 0.640, 0.620);
 }
 
 /** The mesh rounds off the edge of the hem in steps. This puts the edge exactly on its curve, lit like the cloth above it. */

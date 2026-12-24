@@ -84,6 +84,12 @@ export interface Character {
   root: THREE.Object3D;
   joints: Record<JointName, THREE.Object3D>;
   setPose(pose: Pose): void;
+  /**
+   * Optional. For a mascot whose joints also move, not only turn, such as a shoulder that rises with
+   * its arm: puts those joints where the present angles want them. The engine asks for it while it
+   * bends a limb towards something. `setPose` must include it.
+   */
+  followJoints?(): void;
   setFace(face: FaceState): void;
   setHand(side: Side, shape: HandShape): void;
   /**

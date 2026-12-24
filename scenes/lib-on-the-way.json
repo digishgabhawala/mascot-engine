@@ -2,7 +2,7 @@
   "mascot": "dev",
   "pose": "carry",
   "face": "smile",
-  "props": [{"id": "laptop", "options": {"open": 0}, "position": [0.166, 0.8, 0.055], "rotation": [0, 0, -90]}],
+  "props": [{"id": "laptop", "hand": "L", "options": {"open": 0}, "position": [0.002, 0.072, -0.087], "rotation": [118, 0, -6]}],
   "backdrop": {"id": "office", "seed": 5, "options": {"middle": "desk", "foreground": "left"}},
   "camera": {"angle": 38, "framing": "full", "pitch": 9, "zoom": 0.92, "shift": [0.08, -0.01]}
 }

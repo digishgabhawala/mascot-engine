@@ -364,7 +364,7 @@ bool inTrim(ivec2 p, int row, float width) {
     float zq = metres(texelFetch(uDepth, q, 0).r), jump = zq - z;
     if (rowQ != row && texelFetch(uTable, ivec2(0, rowQ), 0).xy != who) return jump > uTrimClear;
     if (jump < -0.012) return false;                                      // something in front keeps the light off
-    if (jump > uTrimClear && jump > 3.0 * max(fall, 0.004)) return true;  // a step, not merely a steep surface
+    if (jump > 2.0 * uTrimClear && jump > 3.0 * max(fall, 0.004)) return true; // a real step, whose line has its full width; not merely a steep surface
     fall = jump;
     z = zq;
   }

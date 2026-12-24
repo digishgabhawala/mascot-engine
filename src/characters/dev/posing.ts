@@ -57,14 +57,13 @@ const RAD = Math.PI / 180, SIDES = ['L', 'R'] as const;
 const vec = (v: readonly number[]) => new THREE.Vector3(v[0], v[1], v[2]);
 const ANKLE = (JOINT.hip[1] - BONE.thigh - BONE.shin) * H, BALL = 0.052 * H;
 
-/** The skeleton has no collar bone, so a raised or reaching arm takes its shoulder along here. Call it right after posing. */
+/** The skeleton has no collar bone, so a raised or reaching arm takes its shoulder along here. Depends on the angles of the shoulders only. */
 export function moveShoulders(joints: Record<JointName, THREE.Object3D>): void {
   for (const side of SIDES) {
     const joint = joints[`shoulder${side}`], arm = new THREE.Vector3(0, -1, 0).applyQuaternion(joint.quaternion);
     const up = ease(arm.y, -0.45, 1), k = side === 'L' ? 1 : -1;
-    joint.position.x -= 0.016 * H * up * k + 0.010 * H * ease(-arm.x * k, 0.05, 0.8) * k;
-    joint.position.y += 0.030 * H * up;
-    joint.position.z += 0.012 * H * ease(arm.z, 0.3, 1);
+    const [x, y, z] = JOINT.shoulder, [cx, cy, cz] = JOINT.chest;
+    joint.position.set(x * k - cx - (0.016 * up + 0.010 * ease(-arm.x * k, 0.05, 0.8)) * k, y - cy + 0.030 * up, z - cz + 0.012 * ease(arm.z, 0.3, 1)).multiplyScalar(H);
   }
 }
 
