@@ -42,7 +42,7 @@ export const DEV_POSES: Record<string, Pose> = {
     hips: [2, -6, -4], spine: [0, 8, 5], chest: [-1, 8, 4], head: [2, 12, -5], shift: [-0.030, 0.030], bend: 7,
     feet: { R: { at: [-0.075, 0.110], out: 16 }, L: { at: [0.095, -0.120], out: 20, heel: 26 } },
     hands: {
-      L: { shape: 'grip', at: [0.030, -0.405, 0.125], elbow: [0.75, -0.3, -1], fingers: [-0.18, -0.80, 0.55], palm: [-1, 0, -0.15] },
+      L: { shape: 'grip', at: [0.035, -0.400, 0.135], elbow: [0.8, -0.3, -1], fingers: [-0.10, -0.85, 0.45], palm: [-1, 0, 0.05] },
       R: { at: [-0.120, -0.450, 0.110], elbow: [-1, 0, -0.8], fingers: [0.15, -1, 0.35], palm: [0.9, 0, -0.8] },
     },
   }),
@@ -79,7 +79,7 @@ export const DEV_POSES: Record<string, Pose> = {
     feet: { L: { at: [0.060, 0.020], out: 22, heel: 24 }, R: { at: [-0.200, 0.170, -0.150], out: 30, heel: 48, knee: [-0.7, 0, 1] } },
     hands: {
       L: { shape: 'open', at: [0.300, 0.340, 0.060], elbow: [0.6, -1, -0.4], fingers: [0.55, 1, 0.10], palm: [-0.2, 0.1, 1] },
-      R: { shape: 'open', at: [-0.340, 0.270, 0.080], elbow: [-0.5, -1, -0.4], fingers: [-0.80, 0.85, 0.10], palm: [0.2, 0.1, 1] },
+      R: { shape: 'open', at: [-0.390, 0.200, 0.090], elbow: [-0.4, -1, -0.4], fingers: [-0.75, 0.90, 0.10], palm: [0.3, 0.2, 1] },
     },
   }),
   /** One hand at his chin, that elbow resting on the other forearm. */
@@ -87,8 +87,8 @@ export const DEV_POSES: Record<string, Pose> = {
     hips: [0, 6, -5], spine: [-2, 2, 6], chest: [4, 2, 4], head: [-4, 14, -9], shift: [-0.045, 0], bend: 4,
     feet: { R: { at: [-0.080, 0], out: 22 }, L: { at: [0.120, 0.060], out: 34 } },
     hands: {
-      R: { shape: 'fist', from: 'floor', at: [-0.055, 1.085, 0.215], elbow: [-0.5, -1, 0.1], fingers: [0.25, 1, -0.20], palm: [0.5, 0.1, -1] },
-      L: { from: 'floor', at: [-0.085, 0.870, 0.215], elbow: [1, -0.6, 0], fingers: [-1, 0.10, 0.05], palm: [-0.1, 0.3, -1] },
+      R: { shape: 'fist', from: 'floor', at: [-0.030, 1.180, 0.245], elbow: [-0.5, -1, 0.1], fingers: [0.20, 1, -0.10], palm: [0.6, 0.1, -1] },
+      L: { from: 'floor', at: [-0.085, 0.915, 0.240], elbow: [1, -0.6, 0], fingers: [-1, 0.10, 0.05], palm: [-0.1, 0.3, -1] },
     },
   }),
   /** On hands and feet, not knees: back arched, head up, one foot ahead of the other. */
@@ -105,8 +105,8 @@ export const DEV_POSES: Record<string, Pose> = {
     hips: [16, 0, 0], spine: [16, 0, 2], chest: [14, 3, 3], head: [30, 4, -5], height: 0.390, shift: [0, -0.040],
     feet: { L: { at: [0.150, 0.300], out: 20 }, R: { at: [-0.130, 0.200], out: 14, heel: 18 } },
     hands: {
-      L: { from: 'floor', at: [0.150, 0.900, 0.400], elbow: [0.4, -1, 0.1], fingers: [-0.10, 1, -0.10], palm: [-1, 0, -0.2], stretch: 1.12 },
-      R: { from: 'floor', at: [-0.150, 0.885, 0.400], elbow: [-0.4, -1, 0.1], fingers: [0.10, 1, -0.10], palm: [1, 0, -0.2], stretch: 1.12 },
+      L: { from: 'floor', at: [0.160, 0.905, 0.455], elbow: [0.4, -1, 0.1], fingers: [-0.22, 1, -0.02], palm: [-1, -0.2, -0.35], stretch: 1.12 },
+      R: { from: 'floor', at: [-0.165, 0.890, 0.430], elbow: [-0.4, -1, 0.1], fingers: [0.22, 1, -0.02], palm: [1, -0.2, -0.35], stretch: 1.12 },
     },
   }),
 };

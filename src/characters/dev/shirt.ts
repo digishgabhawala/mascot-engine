@@ -55,7 +55,7 @@ function onArm([x, y]: P3): { down: number; across: number } {
   return { down: dx * sin - dy * cos, across: dx * cos + dy * sin };
 }
 
-export function buildShirt(joints: Record<JointName, THREE.Object3D>): Garment {
+export function buildShirt(joints: Record<JointName, THREE.Object3D>): { update(): void } {
   const cloth = seat(solid(field(), { min: [-0.262, 0.365, -0.09], max: [0.262, 0.732, 0.095], cell: 0.0041 }), JOINT.hips);
   hemStraight(cloth);
   const hinges: Hinge[] = [];
@@ -81,18 +81,38 @@ export function buildShirt(joints: Record<JointName, THREE.Object3D>): Garment {
   // Always in shade: the inner side of the sleeves, and his sides below a slanted edge.
   const flank = through([[60, 0.36], [69.9, 0.36], [70, 0.566], [78, 0.548], [90, 0.512], [104, 0.488], [114, 0.492], [120, 0.470], [127, 0.430], [134, 0.36]]);
   const position = cloth.getAttribute('position'), normal = cloth.getAttribute('normal'), p = new THREE.Vector3();
-  perVertex(cloth, 'shadowMask', (i) => {
+  const sleeves: number[] = [], sides: number[] = [], bellies: number[] = [];
+  for (let i = 0; i < position.count; i++) {
     const at = shares(p.fromBufferAttribute(position, i)), s = Math.sign(at[0]) || 1, { down } = onArm(at);
     const inner = -normal.getX(i) * s * Math.cos(SPREAD * RAD) - normal.getY(i) * Math.sin(SPREAD * RAD);
-    const side = (flank(Math.abs(Math.atan2(at[0], at[2] - 0.006) / RAD)) - at[1]) * 50;
-    return 0.5 + Math.max(Math.min((inner - 0.50) * 2, (down - 0.045) * 30), side - 40 * ease(Math.abs(at[0]), 0.108, 0.114));
-  });
+    const around = Math.abs(Math.atan2(at[0], at[2] - 0.006) / RAD), side = (flank(around) - at[1]) * 50;
+    sleeves.push(Math.min((inner - 0.50) * 2, (down - 0.045) * 30));
+    sides.push(side - 40 * ease(Math.abs(at[0]), 0.108, 0.114));
+    bellies.push(Math.min(sides[i]!, (86 - around) * 0.1));
+  }
+  perVertex(cloth, 'shadowMask', () => 0);
+  const mask = cloth.getAttribute('shadowMask') as THREE.BufferAttribute;
+  let last = NaN;
+  // Bent far over, his sides turn up into the light and only the belly stays dark.
+  const shadeSides = () => {
+    const over = bentOver(joints);
+    if (over === last) return;
+    last = over;
+    for (let i = 0; i < position.count; i++) mask.setX(i, 0.5 + Math.max(sleeves[i]!, sides[i]! + (bellies[i]! - sides[i]!) * over));
+    mask.needsUpdate = true;
+  };
   // Behind the armpit the back and the sleeve run side by side: one of the two lines is enough.
   lineScale(cloth, lineAt);
   shirt.add(new THREE.Mesh(cloth, green));
   drawSeams(shirt, cloth, green);
   drawFolds(shirt, joints, cloth, green);
-  return shirt;
+  return { update: () => { shadeSides(); shirt.update(); } };
+}
+
+/** How far he bends over: 0 = upright, 1 = on all fours. */
+function bentOver(joints: Record<JointName, THREE.Object3D>): number {
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(joints.chest.quaternion).applyQuaternion(joints.spine.quaternion).applyQuaternion(joints.hips.quaternion);
+  return ease(up.y, 0.80, 0.35);
 }
 
 function lineAt(at: THREE.Vector3): number {
@@ -138,7 +158,7 @@ function drawSeams(shirt: Garment, cloth: THREE.BufferGeometry, host: Surface): 
   seam(([x, y, z]) => Math.min(...rim.map(([a, b, c]) => Math.hypot(x - a, y - b, z - c))) - 0.0135 - 0.0045 * ease(z, -0.01, 0.035), ([, y]) => y > 0.63);
   // Stitches above the sleeve hem, and the armhole.
   seam((p) => { const { down, across } = onArm(p); return down - (cuffAt(across) - 0.0125); }, (p) => onArm(p).down > 0.05 && p[1] > 0.5);
-  for (const s of [1, -1]) seam(([x, y, z]) => x * s - 0.1085 - (y - 0.605) * 0.25 + 0.05 * Math.abs(z + 0.02) ** 1.4, ([x, y]) => x * s > 0.02 && y > 0.602);
+  for (const s of [1, -1]) seam(([x, y, z]) => x * s - 0.1085 - (y - 0.605) * 0.25 + 0.05 * Math.abs(z + 0.02) ** 1.4, ([x, y]) => x * s > 0.02 && y > 0.580);
 }
 
 /** Smooth curve through points, for the outline of a fold. */
@@ -174,7 +194,11 @@ function drawFolds(shirt: Garment, joints: Record<JointName, THREE.Object3D>, cl
   ], lit);
   for (const side of ['L', 'R'] as const) pulledFolds(shirt, joints, side, front, back, shadowPatch(host, 3));
   // Behind: two slanted wedges from the sides.
-  for (const m of [-1, 1]) lay(back, -1, curved([[m * 0.0920, 0.500], [m * 0.070, 0.462], [m * 0.018, 0.436], [m * 0.055, 0.436], [m * 0.0920, 0.452]]), fold);
+  for (const m of [-1, 1]) {
+    const mesh = back.shape(shape(curved([[m * 0.0920, 0.500], [m * 0.070, 0.462], [m * 0.018, 0.436], [m * 0.055, 0.436], [m * 0.0920, 0.452]])), fold);
+    facingOnly(mesh.geometry, -1);
+    shirt.addFold(mesh, [mesh.geometry, mesh.geometry], () => 1 - bentOver(joints));
+  }
 }
 
 /** Folds that the pose pulls into the cloth, each as [path from its root, half width]. For his left side, as seen from the front. */
