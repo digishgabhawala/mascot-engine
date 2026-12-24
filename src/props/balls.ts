@@ -76,7 +76,7 @@ export default defineProp({
 
     const hands = { L: new THREE.Vector3(0.24, 0.02, 0), R: new THREE.Vector3(-0.24, 0.02, 0) }, now = { round, slip };
     // Of each half round, a ball lies in the hand for this share, and flies for the rest.
-    const HELD = 0.36, lie = r + 0.016;
+    const HELD = 0.36, lie = r + 0.030;
     const place = (): void => {
       balls.forEach(({ g, turning }, i) => {
         const at = wrap(now.round + i / count + 0.31, 1), half = at < 0.5 ? 0 : 1, u = wrap(at, 0.5) * 2, from = half ? hands.L : hands.R, to = half ? hands.R : hands.L, middle = (from.x + to.x) / 2, inner = 0.16;

@@ -1,10 +1,10 @@
 {
   "mascot": "dev",
-  "pose": { "name": "hold", "joints": { "spine": [6, 0, 0], "head": [10, 0, 0], "shoulderR": [-46, 6, -4], "elbowR": [-44, 0, 0] } },
+  "pose": { "name": "hold", "joints": { "spine": [9, 0, 0], "head": [10, 0, 0], "shoulderR": [-34, 6, -4], "elbowR": [-66, 0, 0] } },
   "face": { "name": "focused", "gaze": [-0.002, -0.003] },
   "headTurn": -20,
   "props": [
-    { "id": "desk", "position": [0.06, 0, 0.645], "options": { "wood": "birch", "width": 1.4, "depth": 0.9 } },
+    { "id": "desk", "position": [0.06, 0, 0.63], "options": { "wood": "birch", "width": 1.4, "depth": 0.9 } },
     { "id": "gear", "on": "desk", "rotation": [0, -76, 0], "meet": { "to": "handR", "at": "crank" }, "options": { "wheels": 3, "wood": "walnut" } }
   ],
   "backdrop": { "id": "studio", "options": { "mood": "sky", "shape": "arch" } },
