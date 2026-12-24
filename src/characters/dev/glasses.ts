@@ -34,7 +34,7 @@ export function lensPlate(side: Side): THREE.BufferGeometry {
 export function buildGlasses(): THREE.Group {
   const root = new THREE.Group();
   // Black already, so no line is added around it: the frame keeps its drawn weight.
-  const black = surface({ color: PALETTE.black, shade: PALETTE.black, region: 'glasses', edge: 'none', fold: 'none', outline: 'none', shadowAt: -1 });
+  const black = surface({ color: PALETTE.black, shade: PALETTE.black, region: 'glasses', edge: 'none', fold: 'none', outline: 'none', shadowAt: -1, drops: 0.0075 });
   const gleam = surface({ color: PALETTE.white, region: 'glasses', edge: 'none', fold: 'none', outline: 'none', shadowAt: -1 });
   const add = (g: THREE.BufferGeometry, s = black) => root.add(new THREE.Mesh(seat(g, JOINT.head), s));
   for (const side of ['L', 'R'] as const) {

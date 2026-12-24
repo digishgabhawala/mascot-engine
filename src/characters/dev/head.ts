@@ -16,9 +16,9 @@ const SKULL: Slice[] = [
   { y: 0.8158, w: 0.0682, front: 0.0962, back: -0.028, n: 2.6 },
   { y: 0.8366, w: 0.070, front: 0.0955, back: -0.050, n: 2.6 },
   { y: 0.8746, w: 0.0735, front: 0.0965, back: -0.062, n: 2.5 },
-  { y: 0.9185, w: 0.071, front: 0.094, back: -0.060, n: 2.3 },
-  { y: 0.9514, w: 0.056, front: 0.072, back: -0.045, n: 2.1 },
-  { y: 0.9682, w: 0.030, front: 0.038, back: -0.020, n: 2 },
+  { y: 0.9185, w: 0.071, front: 0.093, back: -0.060, n: 2.3 },
+  { y: 0.9400, w: 0.056, front: 0.072, back: -0.045, n: 2.1 },
+  { y: 0.9520, w: 0.030, front: 0.038, back: -0.020, n: 2 },
 ];
 
 const skin = (region: string, edge: 'none' | 'heavy', shadowAt: number) =>

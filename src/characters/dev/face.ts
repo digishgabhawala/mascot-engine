@@ -64,16 +64,7 @@ export class Face {
   /** Drawn shadows that belong to the front of the face. */
   private shades(): void {
     const turned = Math.abs(this.view.head);
-    const arc = (cx: number, cy: number, rx: number, ry: number, from: number, to: number): P2[] => Array.from({ length: 25 }, (_, i) => {
-      const a = ((from + ((to - from) * i) / 24) * Math.PI) / 180;
-      return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
-    });
     if (turned > 22) return;
-    const slip = Math.sin((this.view.head * Math.PI) / 180) * -0.012; // the frame stands off the face
-    for (const m of [-1, 1]) {
-      const cx = LENS.x * m * 0.995 + slip, rx = LENS.rx + 0.002, ry = LENS.ry + 0.002;
-      this.patch([...arc(cx, LENS.y, rx, ry, 195, 345), ...arc(cx, LENS.y - 0.0042, rx, ry, 345, 195)], PALETTE.skinShade, 1);
-    }
     // A sliver of shade down the cheek on the light side; the other side gets it from the light.
     const cheek = [[-0.0660, 0.8180], [-0.0652, 0.8050], [-0.0622, 0.7900], [-0.0570, 0.7770], [-0.0505, 0.7650], [-0.0430, 0.7560]] as const;
     if (this.view.head > -8) this.patch([...cheek.map(([x, v]): P2 => [x * 0.955, v]), ...cheek.map(([x, v], i): P2 => [x * 0.955 + 0.0072 * Math.sin((Math.PI * i) / 5) ** 0.7, v + 0.001]).reverse().slice(1, -1)], PALETTE.skinShade, 1);
