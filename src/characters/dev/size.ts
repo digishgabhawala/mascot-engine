@@ -43,5 +43,5 @@ export const PALETTE = {
   trousers: '#5c5b5b', trousersShade: '#454344', trousersLight: '#7d7b7b',
   shoe: '#474648', shoeShade: '#383738', shoeLight: '#6b696c',
   sole: '#444444', soleShade: '#343334',
-  black: '#010101', white: '#fefefe', lens: '#fcca98', iris: '#453c33', tongue: '#ce4345',
+  black: '#010101', frameLight: '#8c8782', white: '#fefefe', lens: '#fcca98', iris: '#43352b', lid: '#eba877', tongue: '#ce4345',
 } as const;

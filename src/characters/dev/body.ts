@@ -55,7 +55,7 @@ export function buildBody(joints: Joints): Body {
   // Two soft strokes down to the collar bones.
   const throat = new SurfaceProjector(neck.rest);
   for (const m of [-1, 1]) {
-    const stroke = curved([[m * 0.0270, 0.7230], [m * 0.0215, 0.7100], [m * 0.0165, 0.6900], [m * 0.0205, 0.7010], [m * 0.0270, 0.7130]]);
+    const stroke = curved([[m * 0.0300, 0.7420], [m * 0.0232, 0.7180], [m * 0.0160, 0.6880], [m * 0.0215, 0.7030], [m * 0.0300, 0.7240]]);
     neck.attach(throat.shape(new THREE.Shape(stroke.map(([x, y]) => new THREE.Vector2(x * H, (y - root) * H))), shadowPatch(neck.mesh.material)));
   }
 

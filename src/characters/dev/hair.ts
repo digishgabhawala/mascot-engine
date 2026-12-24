@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { surface, type Surface } from '../../engine/kit.ts';
 import { inkLine } from '../../shapes/index.ts';
-import { gridMesh, onSection, perVertex, sections, strip, through, type OnForm, type P3 } from './form.ts';
+import { ease, gridMesh, onSection, perVertex, sections, strip, through, type OnForm, type P3 } from './form.ts';
 import { H, JOINT, PALETTE, fromFront, seat } from './size.ts';
 
 /**
@@ -38,10 +38,10 @@ const TOP = 0.9715;
 
 /** Lower edge of the hair: degrees round the head (0 = front, + = his left), height as seen. */
 const EDGE: readonly (readonly [number, number])[] = [
-  [-180, 0.7410], [-172, 0.7530], [-164, 0.7500], [-152, 0.7740], [-138, 0.7820], [-122, 0.7980], [-108, 0.8380], [-96, 0.8560],
-  [-90, 0.8440], [-86, 0.8210], [-82, 0.8220], [-77, 0.8460], [-72, 0.8650], [-65, 0.8780], [-57, 0.8840], [-49, 0.8870], [-36, 0.8890], [-24, 0.8930], [-13, 0.9040],
+  [-180, 0.7410], [-172, 0.7530], [-164, 0.7500], [-152, 0.7740], [-138, 0.7820], [-122, 0.7980], [-108, 0.8300], [-99, 0.8420],
+  [-92, 0.8390], [-86, 0.8210], [-82, 0.8220], [-77, 0.8460], [-72, 0.8650], [-65, 0.8780], [-57, 0.8840], [-49, 0.8870], [-36, 0.8890], [-24, 0.8930], [-13, 0.9040],
   [-6, 0.9080], [1, 0.9080], [8, 0.9160], [18, 0.9185], [28, 0.9190], [36, 0.9170], [43, 0.9120], [50, 0.9030], [57, 0.8930], [65, 0.8810], [72, 0.8660],
-  [77, 0.8460], [82, 0.8220], [86, 0.8210], [90, 0.8440], [96, 0.8560], [108, 0.8380], [122, 0.7980], [136, 0.7820], [148, 0.7760], [160, 0.7520], [168, 0.7560], [180, 0.7410],
+  [77, 0.8460], [82, 0.8220], [86, 0.8210], [92, 0.8390], [99, 0.8420], [108, 0.8300], [122, 0.7980], [136, 0.7820], [148, 0.7760], [160, 0.7520], [168, 0.7560], [180, 0.7410],
 ];
 const edgeAt = (degrees: number): number => {
   const d = ((degrees + 540) % 360) - 180;
@@ -111,7 +111,7 @@ const LOCKS: readonly Lock[] = [
     front: [[0.040, 0.926, 0.082], [0.0495, 0.948, 0.086], [0.0525, 0.969, 0.078], [0.0445, 0.988, 0.064], [0.0265, 1.0050, 0.046]],
     side: [[-0.032, 0.936, 0.045], [-0.026, 0.958, 0.035], [-0.020, 0.975, 0.020], [-0.012, 0.988, 0.010], [-0.002, 1.001, 0.000]],
     right: [[0.000, 0.940, 0.040], [0.003, 0.962, 0.030], [0.012, 0.978, 0.015], [0.024, 0.990, 0.005], [0.0395, 1.007, 0.000]],
-    width: [0.040, 0.040], narrow: 0.30, over: 0.036, under: -1, shaded: 0.30, rim: [0.02, 0.86, 0.0052], streaks: [[0.12, 0.16, 0.70, 0.0046]],
+    width: [0.040, 0.040], narrow: 0.30, over: 0.056, under: -1, shaded: 0.30, rim: [0.02, 0.86, 0.0052], streaks: [[0.12, 0.16, 0.70, 0.0046]],
   },
   { // the little one beside it
     front: [[0.062, 0.934, 0.030], [0.0725, 0.953, 0.020], [0.0770, 0.968, 0.012], [0.0735, 0.9830, 0.006]],
@@ -315,7 +315,7 @@ class Stroke {
       const pen = (a: number, b: number, v: number, thick: number, taper: readonly [number, number]) =>
         this.root.add(inkLine(Array.from({ length: 29 }, (_, i) => metres(on(a + ((b - a) * i) / 28, v))), { host: this.host, width: thick * H * (1 - flat), taper, layer: 16 }));
       pen(from, to, 0.93 * under, w, [0.25, 0.45]);
-      pen(0.55, 0.985, -0.93 * under, w * 0.8, [0.5, 0.5]); // sets the tip off where it lies over other hair
+      pen(0.55, 0.985, -0.93 * under, w * 0.8 * ease(-sin, 0.1, 0.5), [0.5, 0.5]); // sets the tip off where it lies over other hair
     }
   }
 }

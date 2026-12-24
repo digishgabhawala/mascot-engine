@@ -6,7 +6,7 @@ import { DEV_FACES } from './dev-faces.ts';
 import { DEV_POSES } from './dev-poses.ts';
 import { Face } from './face.ts';
 import type { OnForm } from './form.ts';
-import { buildGlasses } from './glasses.ts';
+import { Glasses } from './glasses.ts';
 import { buildHair } from './hair.ts';
 import { GRIP, handShape } from './hands.ts';
 import { buildHead } from './head.ts';
@@ -15,10 +15,10 @@ import { H, HEAD_SCALE, PLAN, PALETTE } from './size.ts';
 function create(): Character {
   const { root, joints } = createRig(PLAN);
   const { parts } = buildBody(joints);
-  const head = buildHead(), face = new Face(head.mesh), hair = buildHair();
+  const head = buildHead(), glasses = new Glasses(), face = new Face(head.mesh, glasses.lens), hair = buildHair();
   const top = new THREE.Group();
   top.scale.set(...HEAD_SCALE);
-  top.add(head.mesh, ...head.ears, face.root, face.plates, buildGlasses(), hair.root);
+  top.add(head.mesh, ...head.ears, face.root, glasses.root, hair.root);
   joints.head.add(top);
 
   const skin = surface({ color: PALETTE.skin, shade: PALETTE.skinShade, light: PALETTE.skinLight, region: 'skin', edge: 'heavy', inside: 0.2, shadowAt: -0.12 });
@@ -35,7 +35,7 @@ function create(): Character {
     id: 'dev', root, joints, grips,
     setPose(pose) { applyPose(joints, pose); moveShoulders(joints); parts.forEach((p) => p.update()); },
     setFace: (state) => face.set(state),
-    setView: (view) => { face.look(view); hair.look(view.head); },
+    setView: (view) => { glasses.look(view.head); face.look(view); hair.look(view.head); },
     setHand(side, shape) {
       const { geometry, lines } = handShape(shape), hand = hands[side];
       if (side === 'R' && !right.has(shape)) right.set(shape, mirrored(geometry));

@@ -6,16 +6,16 @@ import { H, JOINT, PALETTE, seat } from './size.ts';
 
 /** A soft wedge: cheeks almost straight, then round into a broad flat chin. Behind y = 0.79 the jaw sweeps up to the ear. */
 const SKULL: Slice[] = [
-  { y: 0.7360, w: 0.0200, front: 0.0835, back: 0.052, n: 2.8 },
-  { y: 0.7405, w: 0.0290, front: 0.0890, back: 0.043, n: 2.7 },
-  { y: 0.7500, w: 0.0400, front: 0.0920, back: 0.029, n: 2.5 },
-  { y: 0.7620, w: 0.0505, front: 0.0935, back: 0.016, n: 2.45 },
-  { y: 0.7750, w: 0.0590, front: 0.0945, back: 0.006, n: 2.45 },
-  { y: 0.7884, w: 0.0642, front: 0.0955, back: 0.000, n: 2.5 },
-  { y: 0.8004, w: 0.0668, front: 0.0960, back: -0.008, n: 2.55 },
-  { y: 0.8158, w: 0.0682, front: 0.0962, back: -0.028, n: 2.6 },
-  { y: 0.8366, w: 0.070, front: 0.0955, back: -0.050, n: 2.6 },
-  { y: 0.8746, w: 0.0735, front: 0.0965, back: -0.062, n: 2.5 },
+  { y: 0.7360, w: 0.0230, front: 0.0835, back: 0.052, n: 2.8 },
+  { y: 0.7405, w: 0.0325, front: 0.0890, back: 0.043, n: 2.7 },
+  { y: 0.7500, w: 0.0440, front: 0.0920, back: 0.029, n: 2.5 },
+  { y: 0.7620, w: 0.0545, front: 0.0935, back: 0.016, n: 2.45 },
+  { y: 0.7750, w: 0.0625, front: 0.0945, back: 0.006, n: 2.45 },
+  { y: 0.7884, w: 0.0680, front: 0.0955, back: 0.000, n: 2.5 },
+  { y: 0.8004, w: 0.0706, front: 0.0960, back: -0.008, n: 2.55 },
+  { y: 0.8158, w: 0.0718, front: 0.0962, back: -0.028, n: 2.6 },
+  { y: 0.8366, w: 0.0725, front: 0.0955, back: -0.050, n: 2.6 },
+  { y: 0.8746, w: 0.0740, front: 0.0965, back: -0.062, n: 2.5 },
   { y: 0.9185, w: 0.071, front: 0.093, back: -0.060, n: 2.3 },
   { y: 0.9400, w: 0.056, front: 0.072, back: -0.045, n: 2.1 },
   { y: 0.9520, w: 0.030, front: 0.038, back: -0.020, n: 2 },
@@ -26,14 +26,18 @@ const skin = (region: string, edge: 'none' | 'heavy', shadowAt: number) =>
 
 export interface Head { mesh: THREE.Mesh<THREE.BufferGeometry, ReturnType<typeof surface>>; ears: THREE.Object3D[] }
 
+/** The chin line is the heaviest in the drawing. Shades drawn on the cheek need it too, where they touch the outline. */
+export function heavyJaw(geometry: THREE.BufferGeometry): void {
+  const low = (0.785 - JOINT.head[1]) * H;
+  lineScale(geometry, (at, n) => 1 + 0.45 * Math.max(0, -n.y) * Math.max(0, Math.min(1, (low - at.y) / 0.03)));
+}
+
 export function buildHead(): Head {
   const nose = blend(0.006,
     chain([[0, 0.8640, 0.0905], [0, 0.8390, 0.0985], [0, 0.8200, 0.1055]], [0.0045, 0.0055, 0.0088], 0.006),
     egg([0.0088, 0.8155, 0.0985], [0.0062, 0.0062, 0.0075]), egg([-0.0088, 0.8155, 0.0985], [0.0062, 0.0062, 0.0075]));
   const shape = seat(solid(blend(0.007, loft(SKULL, 0.016), nose), { min: [-0.085, 0.725, -0.075], max: [0.085, 0.985, 0.125], cell: 0.0032 }), JOINT.head);
-  const low = (0.785 - JOINT.head[1]) * H;
-  // The chin line is the heaviest in the drawing.
-  lineScale(shape, (at, n) => 1 + 0.45 * Math.max(0, -n.y) * Math.max(0, Math.min(1, (low - at.y) / 0.03)));
+  heavyJaw(shape);
   // The nose takes no shade from the light; the patch under it is drawn (see face.ts).
   const position = shape.getAttribute('position'), normal = shape.getAttribute('normal'), n = new THREE.Vector3();
   for (let i = 0; i < position.count; i++) {
@@ -44,7 +48,7 @@ export function buildHead(): Head {
     normal.setXYZ(i, n.x, n.y, n.z);
   }
   // No line of its own: whatever touches the face (hair, ear, neck) brings the line it needs.
-  const mesh = new THREE.Mesh(shape, surface({ color: PALETTE.skin, shade: PALETTE.skinShade, light: PALETTE.skinLight, region: 'head', edge: 'none', fold: 'medium', shadowAt: 0.12 }));
+  const mesh = new THREE.Mesh(shape, surface({ color: PALETTE.skin, shade: PALETTE.skinShade, light: PALETTE.skinLight, region: 'head', edge: 'none', fold: 'medium', shadowAt: 0.12, drops: 0.024 }));
 
   // Ears stand out at 45 degrees, so they show both from the front and from the side.
   const plate = blend(0.014, egg([0, 0.006, -0.001], [0.0075, 0.0225, 0.0215]), egg([0, -0.0145, 0.004], [0.0065, 0.0135, 0.013]));
