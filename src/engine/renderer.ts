@@ -25,6 +25,8 @@ export interface DrawnObject {
 }
 
 const SHADOW_SIZE = 2048;
+/** See TABLE in shaders.ts. */
+const TABLE_COLUMNS = 5;
 
 /** Lines grow more slowly than the figure; see STYLE.closeUp. The framing decides, so a width never changes within a picture. */
 export const closeUpScale = (metresShown: number): number =>
@@ -62,6 +64,7 @@ export class MascotRenderer {
       uFoldStart: { value: STYLE.foldStart }, uFoldFull: { value: STYLE.foldFull }, uPixelAngle: { value: 1 }, uTouch: { value: 0.03 },
       uCreaseStart: { value: (STYLE.creaseStart * Math.PI) / 180 }, uCreaseFull: { value: (STYLE.creaseFull * Math.PI) / 180 },
       uAwayFromLight: { value: new THREE.Vector2() }, uSwell: { value: STYLE.lineSwell },
+      uTrimFrom: { value: new THREE.Vector2(STYLE.trimFrom[0], STYLE.trimFrom[1]).normalize() }, uTrimClear: { value: STYLE.trimClear },
       uBackground: { value: new THREE.Vector3(1, 1, 1) }, uSum: { value: null }, uCount: { value: 1 },
     };
     const pass = (fragmentShader: string) => new THREE.RawShaderMaterial({
@@ -221,7 +224,7 @@ export class MascotRenderer {
     const rows = new Map<string, number>();
     const regions = new Map<string, number>();
     const objects = new Map<THREE.Object3D, number>();
-    const data: number[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; // row 0 = empty background
+    const data: number[] = Array<number>(TABLE_COLUMNS * 4).fill(0); // row 0 = empty background
     let widest = 0;
 
     const visit = (node: THREE.Object3D, owner: THREE.Object3D): void => {
@@ -234,7 +237,7 @@ export class MascotRenderer {
         if (!regions.has(line.region)) regions.set(line.region, regions.size + 1);
         const object = objects.get(owner)!;
         const info = owner.userData.drawnObject as DrawnObject | undefined;
-        const key = [object, line.region, line.outline, line.edge, line.fold, line.crease, line.inside, line.ink].join('|');
+        const key = [object, line.region, line.outline, line.edge, line.fold, line.crease, line.inside, line.ink, line.trim?.lit, line.trim?.light, line.trim?.width].join('|');
         let row = rows.get(key);
         if (row === undefined) {
           row = rows.size + 1;
@@ -242,6 +245,8 @@ export class MascotRenderer {
           const ink = hexToRgb(line.ink);
           data.push(object, regions.get(line.region)!, line.inside, 0);
           data.push(line.outline, line.edge, line.fold, line.crease, ink.x, ink.y, ink.z, 0);
+          const { lit, light, width } = line.trim ?? { lit: '#000000', light: '#000000', width: 0 };
+          data.push(...hexToRgb(lit).toArray(), width, ...hexToRgb(light).toArray(), 0);
         }
         const { geometry } = node as THREE.Mesh;
         widest = Math.max(widest, line.outline, line.edge, line.fold, line.crease, (geometry.userData.widest as number | undefined) ?? 0);
@@ -264,7 +269,7 @@ export class MascotRenderer {
     visit(scene, scene);
     if (rows.size >= 65535) throw new Error('Too many different surfaces in one scene');
 
-    const table = new THREE.DataTexture(new Float32Array(data), 3, data.length / 12, THREE.RGBAFormat, THREE.FloatType);
+    const table = new THREE.DataTexture(new Float32Array(data), TABLE_COLUMNS, data.length / (TABLE_COLUMNS * 4), THREE.RGBAFormat, THREE.FloatType);
     table.needsUpdate = true;
     return { table, widest };
   }

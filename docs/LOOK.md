@@ -4,7 +4,7 @@ How a picture is made, why it is done this way, and how to get clean lines. All 
 
 ## Rules
 - Flat colour. A colour in the code is the same colour in the PNG, except on smoothed edge pixels.
-- One hard shadow step: each surface has `color` and `shade`, nothing between.
+- One hard shadow step: each surface has `color` and `shade`, nothing between. A surface may add `light`: a thin trim on the edges that face the light.
 - Black lines whose width belongs to the mascot, not to the screen: 0.009 of its height for silhouettes and hems (`heavy`), 0.004 for face lines (`medium`), 0.0024 for seams and fingers (`fine`). A close-up has thicker lines in pixels, but they grow more slowly than the figure: full width for a full figure, about 72% of it for head and shoulders (`STYLE.closeUp`). Only the framing decides, so within one picture a width is the same everywhere.
 - Outlines swell on the side away from the light and thin on the lit side, by 16% (`STYLE.lineSwell`).
 
@@ -47,6 +47,10 @@ Every `surface()` belongs to a **region**, by default its colour. Surfaces of on
 - `casts: true` lets a part shade nearby parts of other regions: sleeve on arm, jaw on neck.
 - `paintShadow(geometry, fn)` makes an area always shadow, for example a band under a hem. Let `fn` change gradually through 0.5, or the edge follows the triangles.
 - `shadowPatch(host)` with `projector.shape()` is a shadow with a drawn outline, for example a cloth fold.
+
+## Light trim
+- `light: '#ffdfb0'` on a surface draws a strip of that colour along the edges towards the top left (`STYLE.trimFrom`), wherever something well behind the shape begins. It keeps one width (`lightWidth`, default `STYLE.trimWidth`) and runs out to points where the edge turns away. Part of it lies under the outline.
+- It is found in the picture, like the lines, so it needs no modelling. It never covers shadow, pen strokes or anything lying on the surface.
 
 ## Getting clean results
 - Look at full size, then at `--zoom 4` on every join. Small sheets hide faults.

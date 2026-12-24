@@ -8,6 +8,13 @@ export interface SurfaceOptions {
   /** Shadow colour. Default: a darker version of `color`. Give your own for a palette match. */
   shade?: string;
   /**
+   * Light trim: a thin strip of this colour along the edges that face the light, where nothing
+   * stands beyond them. One more flat tone with a hard edge. Default: none.
+   */
+  light?: string;
+  /** How far the trim reaches in from the edge, in metres; part of that lies under the outline. */
+  lightWidth?: number;
+  /**
    * Surfaces of one object with the same region join with no line between them.
    * Default: the colour, so same-coloured parts join. Name it to split or join by hand.
    */
@@ -56,6 +63,8 @@ export interface LineInfo {
   crease: number;
   inside: number;
   ink: string;
+  /** Light trim: drawn on pixels of colour `lit`. Absent = none. */
+  trim?: { lit: string; light: string; width: number };
 }
 
 export function hexToRgb(hex: string): THREE.Vector3 {
@@ -132,6 +141,7 @@ export class Surface extends THREE.RawShaderMaterial {
       crease: lineWidth(options.crease ?? 'none'),
       inside: options.inside ?? STYLE.outlineInside,
       ink: options.ink ?? STYLE.ink,
+      ...(options.light ? { trim: { lit: options.color, light: options.light, width: options.lightWidth ?? STYLE.trimWidth } } : {}),
     };
   }
 }

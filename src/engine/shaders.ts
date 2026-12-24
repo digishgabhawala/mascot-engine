@@ -147,7 +147,7 @@ export const SCREEN_VERT = /* glsl */ `${HEAD}
 in vec3 position;
 void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
-/** Table layout, one row per surface: (object, region, inside, -), (outline, edge, fold, crease), (ink rgb, -). */
+/** Table layout, one row per surface: (object, region, inside, -), (outline, edge, fold, crease), (ink rgb, -), (lit rgb, trim width), (trim rgb, -). */
 const TABLE = /* glsl */ `
 uniform sampler2D uTable;
 int rowOf(vec4 id) { return int(id.r * 255.0 + 0.5) + int(id.g * 255.0 + 0.5) * 256; }
@@ -340,13 +340,41 @@ uniform usampler2D uSeeds;
 uniform sampler2D uColorMap, uSum;
 uniform vec3 uBackground;
 uniform int uSS, uCount;
+uniform vec2 uTrimFrom;
+uniform float uTrimClear;
 layout(location = 0) out vec4 outColor;
+
+// Light trim: this pixel shows its lit colour, and a short walk towards the light leaves the shape
+// for something well behind it. So the strip has one width, and runs out to points at its ends.
+bool inTrim(ivec2 p, int row, vec3 shown) {
+  vec4 lit = texelFetch(uTable, ivec2(3, row), 0);
+  if (lit.w <= 0.0 || any(greaterThan(abs(shown - lit.rgb), vec3(0.006)))) return false;
+  ivec2 size = textureSize(uId, 0);
+  vec2 who = texelFetch(uTable, ivec2(0, row), 0).xy;
+  float far = lit.w * uPxPerMetre, z = metres(texelFetch(uDepth, p, 0).r), fall = 0.0;
+  int steps = clamp(int(far / 1.5) + 1, 1, 32);
+  for (int i = 1; i <= steps; i++) {
+    ivec2 q = p + ivec2(floor(uTrimFrom * far * float(i) / float(steps) + 0.5));
+    if (q.x < 0 || q.y < 0 || q.x >= size.x || q.y >= size.y) return false;
+    int rowQ = rowOf(texelFetch(uId, q, 0));
+    float zq = metres(texelFetch(uDepth, q, 0).r), jump = zq - z;
+    if (rowQ != row && texelFetch(uTable, ivec2(0, rowQ), 0).xy != who) return jump > uTrimClear;
+    if (jump < -0.012) return false;                                      // something in front keeps the light off
+    if (jump > uTrimClear && jump > 3.0 * max(fall, 0.004)) return true;  // a step, not merely a steep surface
+    fall = jump;
+    z = zq;
+  }
+  return false;
+}
+
 void main() {
   ivec2 corner = ivec2(gl_FragCoord.xy) * uSS;
   vec3 sum = vec3(0.0);
   for (int y = 0; y < uSS; y++) for (int x = 0; x < uSS; x++) {
     ivec2 p = corner + ivec2(x, y);
     vec4 c = texelFetch(uColorMap, p, 0);
+    int own = rowOf(texelFetch(uId, p, 0));
+    if (own > 0 && inTrim(p, own, c.rgb)) c.rgb = texelFetch(uTable, ivec2(4, own), 0).rgb;
     vec3 rgb = c.rgb + uBackground * (1.0 - c.a);
     uvec2 s = texelFetch(uSeeds, p, 0).rg;
     if (s.x != NONE) {

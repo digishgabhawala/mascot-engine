@@ -27,6 +27,11 @@ export const STYLE = {
   closeUp: { fullFrom: 1.9, power: 0.35 },
   /** Outlines are this share heavier on the side away from the light and this share lighter on the lit side. */
   lineSwell: 0.16,
+  /** Light trim: where it comes from in the picture (right, up), and how far (metres) it reaches in from the edge. */
+  trimFrom: [-0.6, 0.8],
+  trimWidth: 0.0125,
+  /** The trim is drawn only where whatever lies beyond the edge is this far (metres) behind. */
+  trimClear: 0.02,
   /**
    * Share of an outline drawn inside the shape it belongs to. Some must be, or the line would pinch
    * where two shapes nearly touch. Thin parts can set their own `inside`.
