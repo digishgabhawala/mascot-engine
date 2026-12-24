@@ -76,8 +76,9 @@ export class Glasses {
     const turned = ease(Math.abs(yaw), 38, 92) * (1 - ease(Math.abs(yaw), 110, 170));
     for (const side of ['L', 'R'] as const) {
       const m = side === 'L' ? 1 : -1, near = m * yaw > 0;
-      this.hinge[side].rotation.y = m * turned * (near ? 27 : -33) * radians;
-      this.hinge[side].position.copy(this.pivot(side)).x += near ? m * 0.024 * H * turned : 0; // clear of the cheek
+      this.hinge[side].rotation.y = m * turned * (near ? 40 : -33) * radians;
+      this.hinge[side].position.copy(this.pivot(side));
+      if (near) this.hinge[side].position.add(new THREE.Vector3(m * 0.030, 0, -0.006).multiplyScalar(H * turned)); // clear of the cheek and the nose
       this.hinge[side].updateMatrix();
       const at = onLens(side, m * (LENS.rx - 0.001), 0.0085, -0.003).sub(new THREE.Vector3(...JOINT.head)).multiplyScalar(H)
         .sub(this.pivot(side)).applyMatrix4(this.hinge[side].matrix).divideScalar(H).add(new THREE.Vector3(...JOINT.head));

@@ -45,7 +45,7 @@ function create(): Character {
     id: 'dev', root, joints, grips,
     setPose(pose) { applyPose(joints, pose); moveShoulders(joints); parts.forEach((p) => p.update()); },
     setFace: (state) => face.set(state),
-    setView: (view) => { glasses.look(view.head); face.look(view); hair.look(view.head, view.pitch); },
+    setView: (view) => { head.look(view.head); glasses.look(view.head); face.look(view); hair.look(view.head, view.pitch); },
     setHand(side, shape) {
       const key = `${side} ${shape}`;
       if (!ready.has(key)) ready.set(key, buildHand(side, shape));

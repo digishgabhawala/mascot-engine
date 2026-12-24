@@ -3,7 +3,7 @@ import { surface, type FaceState, type Side, type Surface, type ViewAngles } fro
 import { SurfaceProjector } from '../../shapes/index.ts';
 import { ease, perVertex, ribbon, through } from './form.ts';
 import { LENS, lensPlate, type Glasses } from './glasses.ts';
-import { heavyJaw } from './head.ts';
+import { heavyJaw, longerNose } from './head.ts';
 import { H, JOINT, PALETTE, fromFront, seat } from './size.ts';
 
 type P2 = readonly [number, number];
@@ -50,7 +50,9 @@ export class Face {
   private stroke(points: readonly P2[], width: number, taper: P2 = [0, 0], layer = 8, side?: Side): void {
     if (width < 0.0004) return;
     const on = side ? this.glass[side] : this.on, into = side ? this.eyes[side] : this.root;
-    into.add(on.stroke(points.map(([x, y]) => [(x + this.slide) * H, (y - JOINT.head[1]) * H] as const), { host: this.line, width: width * H, taper, layer }));
+    const mesh = on.stroke(points.map(([x, y]) => [(x + this.slide) * H, (y - JOINT.head[1]) * H] as const), { host: this.line, width: width * H, taper, layer });
+    if (!side) longerNose(mesh.geometry, this.view.head);
+    into.add(mesh);
   }
 
   private patch(points: readonly P2[], color: string, layer: number, side?: Side): void {
@@ -58,7 +60,7 @@ export class Face {
     const s = surface({ color, region: side ? 'glasses' : 'head', edge: 'none', fold: 'none', shadowAt: -1, receives: false, layer });
     const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2((x + this.slide) * H, (y - JOINT.head[1]) * H)));
     const mesh = (side ? this.glass[side] : this.on).shape(shape, s);
-    if (!side) heavyJaw(mesh.geometry);
+    if (!side) { heavyJaw(mesh.geometry); longerNose(mesh.geometry, this.view.head); }
     (side ? this.eyes[side] : this.root).add(mesh);
   }
 
@@ -244,7 +246,9 @@ export class Face {
     const y = (seen: number) => fromFront(seen, 0.105);
     const fade = ease(turned, 28, 42); // the shape's own edge has taken over from here
     const slide = Math.sin((head * Math.PI) / 180) * 0.003;
-    const half = (side: 1 | -1, reach: number): P2[] => steps(16).map((s): P2 => {
+    const half = (side: 1 | -1, reach: number): P2[] => steps(16).map((share): P2 => {
+      // The wing towards the viewer opens out as the head turns: its line then stops at the end of the base.
+      const s = share * (1 - 0.48 * ease(side * head, 22, 42));
       // Along the base, round the wing, and up the side.
       const a = s * Math.PI * 0.5 * 1.25, base = Math.min(1, s / 0.55), rise = Math.max(0, (s - 0.45) / 0.55);
       return [slide * (1 - rise) + side * (0.0122 * Math.sin(Math.min(Math.PI / 2, a * 1.1)) + 0.0026 * Math.sin(Math.PI * rise) - 0.0030 * rise * reach), y(0.7888 + 0.0058 * base ** 3 + 0.0200 * reach * rise ** 1.15)];
