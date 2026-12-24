@@ -111,7 +111,7 @@ export function drawPaths(input: SceneInput, { every, cell, from = 0, to = Infin
 const jointAt = (stage: BuiltStage, joint: JointName) => stage.character.joints[joint].getWorldPosition(new THREE.Vector3());
 
 /** Sends every picture as raw pixels (RGBA, top row first) to `url`, in order: a video encoder can take them as they are. */
-export async function sendFilm(input: SceneInput, url: string, options: { fps: number; size?: number }, quality?: Quality) {
+export async function sendFilm(input: SceneInput, url: string, options: { fps: number; size?: number }, quality: Quality = 'film') {
   const film = openFilm(input, options, quality), start = performance.now();
   let moveMs = 0, sending: Promise<unknown> = Promise.resolve();
   try {

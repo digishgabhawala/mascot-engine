@@ -28,9 +28,9 @@ test('a moving scene gives the same picture for the same time, and the end is th
 });
 
 test.skipIf(!hasFfmpeg)('a loop becomes a film that plays everywhere, and a GIF of the same length', async () => {
-  const film = async (kind: 'mp4' | 'gif', fps: number) => {
+  const film = async (kind: 'mp4' | 'gif', fps: number, hold = 1) => {
     const file = join(folder, `wave.${kind}`);
-    const r = await encode(engine, { kind, fps, width: 160, height: 160, file }, (url) => engine.page.evaluate(([s, u, o]) => window.mascot.film(s, u, o, 'draft'), [waving, url, { fps, size: 160 }] as const));
+    const r = await encode(engine, { kind, fps, hold, width: 160, height: 160, file }, (url) => engine.page.evaluate(([s, u, o]) => window.mascot.film(s, u, o, 'draft'), [waving, url, { fps: fps / hold, size: 160 }] as const));
     const told = JSON.parse(execFileSync(probe, ['-v', 'error', '-count_frames', '-show_streams', '-show_format', '-of', 'json', file]).toString()) as { streams: Record<string, string>[]; format: { duration: string } };
     return { r, stream: told.streams[0]!, streams: told.streams.length, seconds: Number(told.format.duration), file };
   };
@@ -41,6 +41,10 @@ test.skipIf(!hasFfmpeg)('a loop becomes a film that plays everywhere, and a GIF 
   expect(mp4.seconds).toBeCloseTo(3.5, 2);
   const bytes = readFileSync(mp4.file);
   expect(bytes.indexOf('moov'), 'can start before it is loaded').toBeLessThan(bytes.indexOf('mdat'));
+  const twos = await film('mp4', 24, 2);
+  expect(twos.r.count, '12 drawings a second').toBe(42);
+  expect(twos.stream).toMatchObject({ r_frame_rate: '24/1', nb_read_frames: '84' });
+  expect(twos.seconds).toBeCloseTo(3.5, 2);
   const gif = await film('gif', 20);
   expect(gif.stream).toMatchObject({ codec_name: 'gif', nb_read_frames: '70' });
   expect(gif.seconds).toBeCloseTo(3.5, 2);

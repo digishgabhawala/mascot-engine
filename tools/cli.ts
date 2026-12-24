@@ -27,7 +27,7 @@ Options for all
   --set <key=value>    change the scene, repeatable: --set camera.angle=side --set pose=walk --set t=0.25
   --crop x,y,w,h       keep only this part of the finished picture
   --zoom <n>           enlarge every pixel n times, to inspect lines
-  --quality <name>     draft (fast), normal, or fine (slow, smoothest lines)
+  --quality <name>     draft (fast), film (what loops use), normal, or fine (slow, smoothest lines)
 
 turnaround   --pose <name>  --face <name>  --height <px> (900)
              --angles front,side,...  names, degrees, or body/head degrees such as 70/55
@@ -36,6 +36,7 @@ props        --angles 0,35,90  --cell <px> (420)  --with '{"control":"dial"}'  o
              A name may carry options itself: 'controlBox{"control":"dial"}'
 compare      --height <px> (900)  --fit   crop both to their figure first (plain backgrounds only)
 loop         --gif   also a GIF, --gif-size <px> (540)   --fps <n> (24)   --strip   also a strip, next to it
+             --twos   12 drawings a second, each shown twice, as in many cartoons: half the time
 strip        --every <n> (3)  --cell <px> (260)  --columns <n> (8)  --from <s>  --to <s>
              --paths   pictures laid over each other, with the paths and speeds of head and hands
 slides       -o <folder> (out/<name>)`;
@@ -47,7 +48,7 @@ const { values: o, positionals } = parseArgs({
     crop: { type: 'string' }, zoom: { type: 'string' }, quality: { type: 'string' }, pose: { type: 'string' }, face: { type: 'string' },
     height: { type: 'string' }, angles: { type: 'string' }, columns: { type: 'string' }, cell: { type: 'string' }, fit: { type: 'boolean' },
     with: { type: 'string' }, title: { type: 'string' },
-    gif: { type: 'boolean' }, 'gif-size': { type: 'string' }, fps: { type: 'string' }, strip: { type: 'boolean' }, every: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, paths: { type: 'boolean' },
+    gif: { type: 'boolean' }, 'gif-size': { type: 'string' }, fps: { type: 'string' }, strip: { type: 'boolean' }, twos: { type: 'boolean' }, every: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, paths: { type: 'boolean' },
     mascot: { type: 'string' }, poses: { type: 'string' }, faces: { type: 'string' }, hands: { type: 'string' }, help: { type: 'boolean', short: 'h' },
   },
 });
@@ -123,8 +124,8 @@ async function main(): Promise<void> {
     zoom: number('zoom', o.zoom, 1),
   };
   if (look.crop && (look.crop.length !== 4 || look.crop.some((n) => !Number.isFinite(n)))) throw new Error('--crop needs x,y,w,h');
-  const quality = (o.quality ?? 'normal') as Quality;
-  if (!['draft', 'normal', 'fine'].includes(quality)) throw new Error(`--quality must be draft, normal or fine, got "${quality}"`);
+  const quality = (o.quality ?? (command === 'loop' ? 'film' : 'normal')) as Quality;
+  if (!['draft', 'film', 'normal', 'fine'].includes(quality)) throw new Error(`--quality must be draft, film, normal or fine, got "${quality}"`);
   const nameOf = (file: string) => basename(file, extname(file));
 
   if (command === 'render') {
@@ -190,14 +191,14 @@ async function main(): Promise<void> {
     const [w, h] = scene.size ?? [1080, 1080], even = (n: number) => Math.round(n) - (Math.round(n) % 2);
     await mkdir(dirname(out), { recursive: true });
     await withEngine(async (engine) => {
-      const film = async (kind: 'mp4' | 'gif', fps: number, height: number, to: string) => {
+      const film = async (kind: 'mp4' | 'gif', fps: number, height: number, to: string, hold = 1) => {
         const start = performance.now();
-        const r = await encode(engine, { kind, fps, width: even((w * height) / h), height: even(height), file: to },
-          (url) => engine.page.evaluate(([s, u, opt, n]) => window.mascot.film(s, u, opt, n), [scene, url, { fps, size: height }, quality] as const));
-        console.log(`${to}  ${r.width}x${r.height}, ${r.count} pictures, ${((await stat(to)).size / 1e6).toFixed(2)} MB`);
+        const r = await encode(engine, { kind, fps, hold, width: even((w * height) / h), height: even(height), file: to },
+          (url) => engine.page.evaluate(([s, u, opt, n]) => window.mascot.film(s, u, opt, n), [scene, url, { fps: fps / hold, size: height }, quality] as const));
+        console.log(`${to}  ${r.width}x${r.height}, ${r.count * hold} pictures${hold > 1 ? ` from ${r.count} drawings` : ''}, ${((await stat(to)).size / 1e6).toFixed(2)} MB`);
         console.log(`build ${ms(r.buildMs)}, all pictures ${ms(r.drawMs)} (${(r.drawMs / r.count).toFixed(0)} ms each, ${(r.moveMs / r.count).toFixed(0)} of them moving the figure), total ${ms(performance.now() - start)}  [${mode()}: ${engine.driver}]`);
       };
-      await film('mp4', number('fps', o.fps, 24), h, `${base}.mp4`);
+      await film('mp4', number('fps', o.fps, 24), h, `${base}.mp4`, o.twos ? 2 : 1);
       // A GIF counts time in hundredths of a second, so 20 pictures a second keeps the length exact.
       if (o.gif) await film('gif', 20, number('gif-size', o['gif-size'], 540), `${base}.gif`);
       if (o.strip) {
