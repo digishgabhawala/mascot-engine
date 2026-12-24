@@ -99,14 +99,14 @@ export class Glasses {
       const at = placed(m * (LENS.rx - 0.001), 0.0085, -0.003);
       inner[side] = placed(-m * (LENS.rx - 0.0005), 0.008, 0);
       // The far one goes behind its lens, and does so sooner when seen from above, where it would stand clear of the brow.
-      const shown = 1 - ease(-m * yaw, 30 - 16 * above, 48 - 22 * above);
+      const shown = 1 - ease(-m * yaw, 30 - 16 * above, 48 - 22 * above), tuck = 0.80 + 0.20 * shown;
       this.bar[side].visible = shown > 0.05;
       const lit = ease(m * yaw, 10, 26);
       this.glint[side].visible = lit > 0.02;
       this.bar[side].geometry.dispose();
       this.glint[side].geometry.dispose();
       // From the lens to the top of the ear, where it slips under the hair.
-      const arm = [[at.x, at.y, at.z], [m * 0.0790, 0.8560, Math.min(0.074, at.z - 0.012)], [m * 0.0850, 0.8550, 0.040], [m * 0.0845, 0.8540, 0.014], [m * 0.0790, 0.8525, -0.002]] as const;
+      const arm = [[at.x, at.y, at.z], [m * 0.0790 * tuck, 0.8560, Math.min(0.074, at.z - 0.012)], [m * 0.0850 * tuck, 0.8550, 0.040], [m * 0.0845 * tuck, 0.8540, 0.014], [m * 0.0790 * tuck, 0.8525, -0.002]] as const;
       this.bar[side].geometry = seat(tube(arm, 0.0045 * Math.max(0.05, shown), { sides: 12 }), JOINT.head);
       const top = arm.map(([x, y, z], k) => {
         const a = arm[Math.max(0, k - 1)]!, b = arm[Math.min(4, k + 1)]!, l = Math.hypot(b[0] - a[0], b[2] - a[2]);

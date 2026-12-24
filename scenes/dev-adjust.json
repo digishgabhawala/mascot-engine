@@ -1,0 +1,12 @@
+{
+  "mascot": "dev",
+  "pose": "adjust",
+  "face": "focused",
+  "headTurn": -14,
+  "props": [
+    {"id": "desk", "position": [0.08, 0, 0.55], "options": {"wood": "birch", "width": 1.1}},
+    {"id": "controlBox", "on": "desk", "rotation": [0, -30, 0], "meet": {"to": "handR", "at": "lever"}, "options": {"value": 0.8, "color": "yellow"}}
+  ],
+  "camera": {"angle": -38, "pitch": 11, "framing": "all"},
+  "size": [1080, 1080]
+}
