@@ -127,7 +127,7 @@ export function buildBody(joints: Joints): Body {
     // A strip of shade on the inner side with a nick at the elbow, and a band under the sleeve.
     const armR = through([[0, 0.025], [0.11, 0.0255], [0.164, 0.024], [0.198, 0.0258], [0.26, 0.019], [0.3, 0.014]]);
     paintShadow(bare.mesh.geometry, (at) => {
-      const down = -at.y / H, strip = (inner(at.x, armR(down)) - 0.66 + 0.55 * Math.max(0, 1 - Math.abs(down - 0.150) / 0.008) - 6 * Math.max(0, down - 0.26)) * 4;
+      const down = -at.y / H, strip = (inner(at.x, armR(down)) - 0.66 + 0.55 * Math.max(0, 1 - Math.abs(down - 0.150) / 0.008) - 0.75 * ease(down, 0.205, 0.285)) * 4;
       return 0.5 + Math.max(strip, (0.1020 - down) * 60);
     });
     limbs.push(trouser, bare);

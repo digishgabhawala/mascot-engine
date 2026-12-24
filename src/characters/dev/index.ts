@@ -21,27 +21,35 @@ function create(): Character {
   top.add(head.mesh, ...head.ears, face.root, glasses.root, hair.root);
   joints.head.add(top);
 
-  const skin = surface({ color: PALETTE.skin, shade: PALETTE.skinShade, light: PALETTE.skinLight, region: 'skin', edge: 'heavy', inside: 0.2, shadowAt: -0.12 });
-  const hands: Record<Side, THREE.Mesh> = { L: new THREE.Mesh(undefined, skin), R: new THREE.Mesh(undefined, skin) };
+  const skin = { color: PALETTE.skin, shade: PALETTE.skinShade, light: PALETTE.skinLight, region: 'skin', edge: 'heavy', fold: 0.0042 * H, inside: 0.2, shadowAt: -0.12 } as const;
+  const palm = surface(skin), digit = Array.from({ length: 5 }, (_, i) => surface({ ...skin, part: `digit ${i + 1}`, seam: 0.0042 * H }));
+  const hands: Record<Side, THREE.Group> = { L: new THREE.Group(), R: new THREE.Group() };
   const grips: Record<Side, THREE.Object3D> = { L: new THREE.Group(), R: new THREE.Group() };
   for (const side of ['L', 'R'] as const) {
     joints[`wrist${side}`].add(hands[side], grips[side]);
     grips[side].position.set(GRIP[0] * H * (side === 'L' ? 1 : -1), GRIP[1] * H, GRIP[2] * H);
     grips[side].rotation.x = Math.PI / 2;
   }
-  const right = new Map<HandShape, THREE.BufferGeometry>();
-  const mirror = ({ at, normal }: OnForm): OnForm => ({ at: at.clone().setX(-at.x), normal: normal.clone().setX(-normal.x) });
+  // One set of meshes per side and shape, made when first asked for.
+  const ready = new Map<string, THREE.Group>();
+  const buildHand = (side: Side, shape: HandShape): THREE.Group => {
+    const group = new THREE.Group(), form = handShape(shape), left = side === 'L';
+    const own = (g: THREE.BufferGeometry) => (left ? g : mirrored(g));
+    group.add(new THREE.Mesh(own(form.palm), palm), ...form.digits.map((g, i) => new THREE.Mesh(own(g), digit[i]!)));
+    const mirror = ({ at, normal }: OnForm): OnForm => ({ at: at.clone().setX(-at.x), normal: normal.clone().setX(-normal.x) });
+    for (const m of form.marks) group.add(inkLine(left ? m : m.map(mirror), { host: palm, width: 0.0030 * H, taper: [0.45, 0.45] }));
+    return group;
+  };
   return {
     id: 'dev', root, joints, grips,
     setPose(pose) { applyPose(joints, pose); moveShoulders(joints); parts.forEach((p) => p.update()); },
     setFace: (state) => face.set(state),
     setView: (view) => { glasses.look(view.head); face.look(view); hair.look(view.head); },
     setHand(side, shape) {
-      const { geometry, lines } = handShape(shape), hand = hands[side];
-      if (side === 'R' && !right.has(shape)) right.set(shape, mirrored(geometry));
-      hand.geometry = side === 'L' ? geometry : right.get(shape)!;
-      hand.clear();
-      for (const l of lines) hand.add(inkLine(side === 'L' ? l : l.map(mirror), { host: skin, width: 0.0034 * H, taper: [0.4, 0.05] }));
+      const key = `${side} ${shape}`;
+      if (!ready.has(key)) ready.set(key, buildHand(side, shape));
+      hands[side].clear();
+      hands[side].add(ready.get(key)!);
     },
   };
 }
