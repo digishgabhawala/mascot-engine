@@ -97,7 +97,10 @@ export class PlaceSet {
 
   /** Leaves that lean into a lower corner, close to the camera: one plain dark shape and a few lighter ones. */
   leaves(side: 'left' | 'right', colors: readonly [string, string, string]): void {
-    const z = 0.9, { left, right, bottom, top } = this.view.frame(z), s = side === 'left' ? 1 : -1, size = (top - bottom) * 0.34, x0 = side === 'left' ? left : right;
+    // Near enough to the camera that the corner of the picture is above the floor there.
+    let z = 0.9;
+    while (z < 3 && this.view.frame(z).bottom < 0.16) z += 0.1;
+    const { left, right, bottom, top } = this.view.frame(z), s = side === 'left' ? 1 : -1, size = (top - bottom) * 0.34, x0 = side === 'left' ? left : right;
     ([[4, 0.86, 0], [22, 1.08, 1], [44, 1.0, 0], [66, 0.84, 2], [88, 0.66, 1]] as const).forEach(([lean, long, tone], i) => {
       const l = size * long, w = l * 0.17, leaf = new THREE.Shape();
       leaf.moveTo(0, 0).bezierCurveTo(w * 1.5, l * 0.30, w * 1.15, l * 0.72, 0, l).bezierCurveTo(-w * 1.15, l * 0.72, -w * 1.5, l * 0.30, 0, 0);

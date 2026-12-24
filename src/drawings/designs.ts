@@ -75,7 +75,7 @@ const DRAW: Record<Design, (sheet: Sheet) => void> = {
 
   /** Steps from left to right, then a branch. Each box carries a plain shape. */
   flow({ s, w, h, u, paper, chance }) {
-    const bw = w * 0.205, bh = h * 0.30, xs = [-w * 0.355, -w * 0.055, w * 0.345] as const, bend = h * 0.235;
+    const bw = w * 0.178, bh = Math.min(h * 0.29, bw * 1.05), xs = [-w * 0.375, -w * 0.07, w * 0.365] as const, bend = h * 0.22;
     const colours = chance.shuffle([ACCENT.blue, ACCENT.teal, ACCENT.yellow, ACCENT.violet]), signs = chance.shuffle([0, 1, 2, 3]);
     const boxes: P2[] = [[xs[0], 0], [xs[1], 0], [xs[2], bend], [xs[2], -bend]];
     boxes.forEach(([x, y], i) => {

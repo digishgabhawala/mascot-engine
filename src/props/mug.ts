@@ -19,7 +19,7 @@ export default defineProp({
     if (steam) {
       const wisp = surface({ color: '#ffffff', opacity: 0.75, shadowAt: -1, outline: 'none' });
       for (const [x, y, k] of [[-0.024, 0.150, 1], [0.020, 0.164, 1]] as const) {
-        root.add(new THREE.Mesh(tube([[x, y, 0], [x + 0.014 * k, y + 0.026, 0], [x - 0.010 * k, y + 0.058, 0], [x + 0.008 * k, y + 0.090, 0]], (t) => 0.0055 * Math.sin(Math.PI * (0.12 + 0.86 * t))), wisp));
+        root.add(new THREE.Mesh(tube([[x, y, 0], [x + 0.014 * k, y + 0.026, 0], [x - 0.010 * k, y + 0.058, 0], [x + 0.008 * k, y + 0.090, 0]], (t) => 0.0052 * Math.sin(Math.PI * (0.03 + 0.94 * t)) + 0.0004), wisp));
       }
     }
     root.add(footShadow([0.072, 0.066], [0.006, 0.006]));

@@ -43,13 +43,15 @@ export default defineProp({
       const cx = (i % across) - (across - 1) / 2, cy = Math.floor(i / across) - (down - 1) / 2;
       return {
         x: (cx * (w - 0.14)) / across + chance.between(-0.022, 0.022), y: (cy * (h - 0.10)) / down + chance.between(-0.018, 0.018),
-        order: chance.next(),
+        cx, cy,
+        // Threads run between notes that touch corners, so those come first and no thread crosses a note on its way.
+        order: chance.next() + (content === 'threads' && ((i % across) + Math.floor(i / across)) % 2 ? 1 : 0),
       };
     }).filter(({ x, y }) => !free || Math.hypot(x - free[0], y - free[1]) > free[2] + size * 0.6);
     const chosen = cells.sort((a, b) => a.order - b.order).slice(0, count);
     const colours = chance.shuffle(NOTES), designs = chance.shuffle(['line', 'bars', 'nodes', 'bars', 'falling'] as const);
-    const pins: [number, number][] = [];
-    chosen.forEach(({ x, y }, i) => {
+    const pins: { x: number; y: number; cx: number; cy: number }[] = [];
+    chosen.forEach(({ x, y, cx, cy }, i) => {
       const note = new THREE.Group(), [color, shade] = big ? [PAPER.light.card, '#cfd8e2'] : colours[i % colours.length]!;
       note.position.set(x, y, 0.020);
       note.rotation.z = (chance.between(-6, 6) * Math.PI) / 180;
@@ -72,27 +74,23 @@ export default defineProp({
         else if (kind === 2) ink.arrow([[-0.050, -0.032], [0.052, 0.024]], 0.014, dark, 1, 0.036);
         else ink.box(-0.036, -0.022, 0.024, 0.036, dark).box(0, -0.011, 0.024, 0.058, dark).box(0.036, 0, 0.024, 0.080, dark);
         const marks = ink.build(`note ${i}`);
-        marks.position.z = 0.010;
+        // Threads leave the pin to both sides; what is below it stays free.
+        marks.position.set(0, content === 'threads' ? -0.034 : 0, content === 'threads' ? 0.026 : 0.010);
+        if (content === 'threads') marks.scale.setScalar(0.72);
         note.add(marks);
       }
       panel.add(note);
-      pins.push([x, y + tall / 2 - 0.024]);
+      pins.push({ x, y: y + tall / 2 - 0.024, cx, cy });
     });
     const red = solidOf(['#e2503f', '#ad352a'], 'pins', { edge: 0.005, inside: 0.1 });
-    for (const [x, y] of pins) panel.add(new THREE.Mesh(new THREE.SphereGeometry(0.015, 20, 14).translate(x, y, 0.034), red));
-    if (content === 'threads' && pins.length > 2) {
-      // A thread from pin to pin, always on to the nearest one not yet visited, so it hardly crosses itself.
-      const left = [...pins].sort((a, b) => a[0] - b[0]), path = [left.shift()!];
-      while (left.length) {
-        const [x, y] = path.at(-1)!;
-        left.sort((a, b) => Math.hypot(a[0] - x, a[1] - y) - Math.hypot(b[0] - x, b[1] - y));
-        path.push(left.shift()!);
-      }
+    for (const { x, y } of pins) panel.add(new THREE.Mesh(new THREE.SphereGeometry(0.015, 20, 14).translate(x, y, 0.034), red));
+    if (content === 'threads') {
       const thread = surface({ color: ACCENT.coral, region: 'thread', edge: 'none', fold: 'none', outline: 'none', shadowAt: -1 });
-      path.slice(1).forEach((b, i) => {
-        const a = path[i]!, sag = Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.05;
-        panel.add(new THREE.Mesh(tube([[a[0], a[1], 0.040], [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - sag, 0.044], [b[0], b[1], 0.040]], 0.0052, { segments: 12, sides: 6 }), thread));
-      });
+      pins.forEach((a, i) => pins.slice(i + 1).forEach((b) => {
+        if (Math.abs(a.cx - b.cx) !== 1 || Math.abs(a.cy - b.cy) !== 1) return;
+        const sag = Math.hypot(b.x - a.x, b.y - a.y) * 0.05;
+        panel.add(new THREE.Mesh(tube([[a.x, a.y, 0.040], [(a.x + b.x) / 2, (a.y + b.y) / 2 - sag, 0.044], [b.x, b.y, 0.040]], 0.0055, { segments: 12, sides: 6 }), thread));
+      }));
     }
     if (stand) root.add(rollingStand(w, bottom, bottom + h));
     return { root, contacts: { surface: { at: marker(panel, [0, 0, 0.022]), area: [w / 2 - 0.09, h / 2 - 0.08] } } };

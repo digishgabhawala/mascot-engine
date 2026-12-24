@@ -32,14 +32,17 @@ export class Sketch {
     return this.poly(points.map(([px, py]) => [x + px * Math.cos(a) - py * Math.sin(a), y + px * Math.sin(a) + py * Math.cos(a)]), color, layer);
   }
 
-  /** Thick line with round ends and corners. */
-  line(points: readonly P2[], width: number, color: string, layer = 1): this {
+  /** Thick line with round ends and corners. `smooth`: the points follow a curve, so the sides are drawn in one run. */
+  line(points: readonly P2[], width: number, color: string, layer = 1, smooth = points.length > 16): this {
+    const way = (i: number, k: number): P2 => {
+      const [ax, ay] = points[Math.max(0, i)]!, [bx, by] = points[Math.min(points.length - 1, k)]!, long = Math.hypot(bx - ax, by - ay) || 1;
+      return [((ay - by) / long) * width / 2, ((bx - ax) / long) * width / 2];
+    };
     points.forEach(([x, y], i) => {
-      const end = i === 0 || i === points.length - 1, before = points[i - 1];
-      if (end || points.length < 24) this.disc(x, y, width / 2, color, layer);
-      if (!before) return;
-      const [bx, by] = before, long = Math.hypot(x - bx, y - by) || 1, nx = ((by - y) / long) * width / 2, ny = ((x - bx) / long) * width / 2;
-      this.poly([[bx - nx, by - ny], [x - nx, y - ny], [x + nx, y + ny], [bx + nx, by + ny]], color, layer);
+      if (!smooth || i === 0 || i === points.length - 1) this.disc(x, y, width / 2, color, layer);
+      if (!i) return;
+      const [bx, by] = points[i - 1]!, [px, py] = smooth ? way(i - 2, i) : way(i - 1, i), [nx, ny] = smooth ? way(i - 1, i + 1) : [px, py];
+      this.poly([[bx - px, by - py], [x - nx, y - ny], [x + nx, y + ny], [bx + px, by + py]], color, layer);
     });
     return this;
   }

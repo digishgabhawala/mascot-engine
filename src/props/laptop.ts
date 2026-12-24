@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { defineProp, z } from '../engine/kit.ts';
-import { DESIGNS, Sketch, drawing } from '../drawings/index.ts';
+import { ACCENT, DESIGNS, Sketch, drawing } from '../drawings/index.ts';
 import { extrude } from '../shapes/index.ts';
-import { footShadow, marker, plate, solidOf } from './parts/looks.ts';
+import { TONE, footShadow, marker, plate, solidOf } from './parts/looks.ts';
 
 /** Laptop with its keys towards +Z: whoever uses it faces -Z. Its middle is at the origin. */
 export default defineProp({
@@ -38,14 +38,27 @@ export default defineProp({
     hinge.position.set(0, base + 0.002, -d / 2 + 0.008);
     hinge.rotation.x = ((90 - open) * Math.PI) / 180;
     hinge.add(new THREE.Mesh(extrude(plate(w, d, 0.022), lid, 0.004).translate(0, d / 2 - 0.004, -lid / 2 + (open < 5 ? lid + 0.001 : 0)), top));
+    // Two plain stickers and the line of the hinge tell a closed or turned lid from a sheet of card.
+    const stickers = new Sketch().disc(-0.135, 0.075, 0.026, ACCENT.yellow).box(-0.080, 0.068, 0.040, 0.040, body === 'coral' ? ACCENT.blue : ACCENT.coral, { round: 0.008, turn: 12 })
+      .box(0, d - 0.030, w - 0.10, 0.006, TONE[body][1]).build('lid');
+    const outside = new THREE.Group();
+    outside.add(stickers);
+    outside.position.set(0, d - 0.008, -lid - 0.0006 + (open < 5 ? lid + 0.001 : 0));
+    outside.rotation.set(Math.PI, 0, 0);
+    hinge.add(outside);
     if (open > 5) {
       const picture = drawing(design, { width: w - rim * 2, height: d - rim * 2 - 0.006, seed, paper });
       picture.position.set(0, d / 2 - 0.002, 0.0006);
       hinge.add(picture);
     }
     root.add(hinge, footShadow(plate(w + 0.035, d + 0.035, 0.03), [0.004, 0.006]));
+    // Carried closed by its front edge, it hangs down from the fist.
+    const grip = new THREE.Object3D();
+    grip.position.set(0, base * 0.8, d / 2 - 0.022);
+    grip.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, -1)));
+    root.add(grip);
     return {
-      root, top: open < 5 ? base + lid + 0.003 : undefined,
+      root, grip, top: open < 5 ? base + lid + 0.003 : undefined,
       contacts: {
         keys: { at: marker(root, [0, base, 0], [-90, 0]), area: [0.12, 0.05] },
         lid: { at: marker(hinge, [0, d - 0.006, 0]), area: [0.16, 0] },

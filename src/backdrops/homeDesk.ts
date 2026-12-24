@@ -6,6 +6,8 @@ import { PlaceSet, placeOptions } from './parts/set.ts';
 
 /** Muted walls, warm and cool. No greens, because of his shirt. */
 const WALLS = { cream: '#f6e8d2', blush: '#f4dad2', sand: '#edd9ba', sky: '#d6e5f1', lilac: '#e2ddf0', mist: '#e2e8ee' } as const;
+/** What each wall turns towards when the light goes: plum for warm walls, blue for cool ones. */
+const NIGHTS = { cream: '#5c4d78', blush: '#6b4a78', sand: '#5f4c70', sky: '#38568a', lilac: '#4b4f8c', mist: '#41587f' } as const;
 
 /** Room at home: one window, a shelf, a low cupboard, a lamp and a rug. In the evening the lamp lights the wall behind Dev. */
 export default defineBackdrop({
@@ -20,9 +22,9 @@ export default defineBackdrop({
     shelf: z.boolean().default(true),
   }),
   create({ light, foreground, wall, window: opening, cupboard, shelf }, { seed, view }) {
-    const day = light === 'day', back = -1.9, tone = WALLS[wall ?? (['cream', 'blush', 'sky', 'lilac', 'sand'] as const)[Math.abs(seed) % 5]!];
-    const NIGHT = '#4b4f86', dusk = (color: string, amount = 0.70) => (day ? color : mix(color, NIGHT, amount));
-    const base = dusk(tone), ink = day ? mix(tone, '#6b5a55', 0.55) : '#353861';
+    const day = light === 'day', back = -1.9, name = wall ?? (['cream', 'blush', 'sky', 'lilac', 'sand'] as const)[Math.abs(seed) % 5]!, tone = WALLS[name], NIGHT = NIGHTS[name];
+    const dusk = (color: string, amount = 0.70) => (day ? color : mix(color, NIGHT, amount));
+    const base = dusk(tone), ink = day ? mix(tone, '#6b5a55', 0.55) : mix(NIGHT, '#1a1c3c', 0.42);
     const set = new PlaceSet(view, seed, { towards: base, amount: day ? 0.42 : 0.56, ink, line: 0.0055 }, 'home'), { chance } = set;
     const head = view.head(back), f = view.frame(back), wide = f.right - f.left, tall = f.top - f.bottom;
     const trim = dusk(mix(tone, '#ffffff', 0.55), 0.62), floor = dusk('#ddb98f', 0.66), plank = dusk('#d0a97d', 0.68);
@@ -55,9 +57,11 @@ export default defineBackdrop({
       if (day) {
         for (const [dx, dy, cw] of [[-0.12, 0.70, 0.42], [0.18, 0.52, 0.34]] as const) { const [cx, w2] = clip(x + dx * w, cw); set.box(w2, 0.085, '#f8fcff', [cx, low + h * dy, glass + 0.002], 0.042); }
       } else {
-        set.disc(0.085, '#ffe9bd', [x + w * 0.20, low + h * 0.76, glass + 0.002]);
-        set.disc(0.072, '#3a4075', [x + w * 0.20 + 0.036, low + h * 0.76 + 0.018, glass + 0.003]);
-        for (const [dx, dy] of [[-0.32, 0.86], [-0.10, 0.70], [0.38, 0.55], [-0.38, 0.58]] as const) set.disc(0.0085, '#e9e4ff', [x + dx * w, low + h * dy, glass + 0.002]);
+        // The moon stays clear of the bars and of the top of the picture.
+        const my = Math.min(low + h * 0.81, f.top - 0.17), high = my > low + h * 0.62 + 0.11 ? my : low + h * 0.62 - 0.12;
+        set.disc(0.085, '#ffe9bd', [x + w * 0.23, high, glass + 0.002]);
+        set.disc(0.072, '#3a4075', [x + w * 0.23 + 0.036, high + 0.018, glass + 0.003]);
+        for (const [dx, dy] of [[-0.32, 0.88], [-0.12, 0.74], [-0.38, 0.52], [0.40, 0.92]] as const) set.disc(0.0085, '#e9e4ff', [x + dx * w, low + h * dy, glass + 0.002]);
       }
       // Roofs of the houses across the street.
       const roof = day ? '#b9cfe0' : '#2d3263', house = day ? '#c9dbe8' : '#343a6c';
@@ -79,8 +83,9 @@ export default defineBackdrop({
     // Shelf with books on the other side of his head.
     const other = -side as 1 | -1, edge = other > 0 ? f.right : f.left, start = head.x + other * head.r * 1.62, space = Math.abs(edge - start);
     const wood = dusk('#c99a6b', 0.58), books = [['#d9745c', '#c9604a'], ['#5d8fc4', '#4a79ac'], ['#e8b85a', '#d3a144'], ['#8f7fc4', '#7a6aae'], ['#f0e6d8', '#dccfbd']].map((p) => p.map((c) => mix(c, base, day ? 0.34 : 0.56)));
-    if (shelf && space > 0.22) {
-      const w = Math.max(0.55, Math.min(0.85, space - 0.07 * wide)), x = start + other * w / 2, y = Math.min(head.y + head.r * 0.55, f.top - tall * 0.24), zed = back + 0.03;
+    const w = Math.min(0.85, space - 0.06 * wide);
+    if (shelf && w > 0.34) {
+      const x = start + other * w / 2, y = Math.min(head.y + head.r * 0.55, f.top - tall * 0.24), zed = back + 0.03;
       let bx = x - other * w * 0.44;
       const end = x + other * w * 0.40, order = chance.shuffle([0, 1, 2, 3, 4, 0, 1, 2]);
       for (const [i, b] of order.entries()) {
@@ -122,14 +127,16 @@ export default defineBackdrop({
         bulb.scale.y = 0.6;
       }
       // Red toolbox beside it.
-      const tx = lx - side * 0.37, red = mix('#d9584a', base, day ? 0.32 : 0.50), deep = mix('#b2433a', base, day ? 0.32 : 0.50);
+      const tx = lx - side * 0.37, clear = Math.abs(tx - view.head(zed).x) > 0.13 + 0.50, red = mix('#d9584a', base, day ? 0.32 : 0.50), deep = mix('#b2433a', base, day ? 0.32 : 0.50);
+      if (clear) {
       set.box(0.10, 0.045, deep, [tx, h + 0.150, zl - 0.004], 0.015);
       set.box(0.062, 0.024, base, [tx, h + 0.146, zl - 0.003], 0.008);
       set.box(0.25, 0.115, red, [tx, h + 0.0585, zl - 0.002], 0.012);
       set.box(0.25, 0.014, deep, [tx, h + 0.078, zl - 0.001]);
       for (const s of [-0.06, 0.06]) set.box(0.024, 0.032, mix('#f0e6d8', base, 0.3), [tx + s, h + 0.078, zl]);
+      }
     }
     if (foreground !== 'none') set.leaves(foreground, day ? ['#86a9a0', '#9dbcb0', '#719489'] : ['#383c68', '#464b79', '#2f335a']);
-    return { root: set.root, background: base, groundShadow: day ? mix(tone, '#7a5648', 0.55) : '#3c3e69' };
+    return { root: set.root, background: base, groundShadow: day ? mix(tone, '#7a5648', 0.55) : mix(NIGHT, '#1a1c3c', 0.25) };
   },
 });

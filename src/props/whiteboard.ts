@@ -18,13 +18,15 @@ export default defineProp({
     /** Share of the drawing already wiped off, from the right. */
     wiped: z.number().min(0).max(0.8).default(0),
     frame: z.enum(['steel', 'slate', 'oak', 'birch']).default('steel'),
+    /** A little less bright, for rooms in the evening. */
+    dim: z.boolean().default(false),
   }),
-  create({ design, width: w, height: h, bottom, stand, wiped, frame }, seed) {
+  create({ design, width: w, height: h, bottom, stand, wiped, frame, dim }, seed) {
     const root = new THREE.Group(), rim = 0.032, board = new THREE.Group();
     board.position.y = bottom + h / 2;
     const edge = solidOf(frame, 'board frame');
     board.add(new THREE.Mesh(extrude(plate(w, h, 0.03), 0.034, 0.006), edge));
-    const iw = w - rim * 2, ih = h - rim * 2, sheet = '#fbfcfd';
+    const iw = w - rim * 2, ih = h - rim * 2, sheet = dim ? '#ebe6f0' : '#fbfcfd';
     const picture = drawing(design, { width: iw, height: ih, seed, sheet });
     picture.position.z = 0.0178;
     board.add(picture);
