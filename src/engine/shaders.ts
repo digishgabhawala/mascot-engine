@@ -279,12 +279,12 @@ const COVER = /* glsl */ `${TABLE}
 uniform sampler2D uId, uDepth, uEdge;
 uniform float uNear, uFar, uPxPerMetre;
 const uint NONE = 65535u;
-struct Pixel { ivec2 at; int row; float object; float z; };
+struct Pixel { ivec2 at; int row; vec3 who; float z; }; // who: object, region, part
 float metres(float d) { return uNear * uFar / (uFar - d * (uFar - uNear)); }
-float objectOf(int row) { return texelFetch(uTable, ivec2(0, row), 0).x; }
+vec3 whoIs(int row) { return texelFetch(uTable, ivec2(0, row), 0).xyw; }
 Pixel pixelAt(ivec2 p) {
   int row = rowOf(texelFetch(uId, p, 0));
-  return Pixel(p, row, objectOf(row), metres(texelFetch(uDepth, p, 0).r));
+  return Pixel(p, row, whoIs(row), metres(texelFetch(uDepth, p, 0).r));
 }
 float cover(Pixel p, ivec2 s) {
   vec4 e = texelFetch(uEdge, s, 0);
@@ -293,14 +293,15 @@ float cover(Pixel p, ivec2 s) {
   int owner = rowOf(from);
   float z = metres(texelFetch(uDepth, s, 0).r);
   // A line may spill onto the surface it borders, and onto anything further away, but never
-  // onto a third surface that stands in front of it.
-  if (p.row != owner && p.row != rowOf(e) && p.z < z - (from.a > 0.0 ? 0.0 : 0.003)) return 1e6;
+  // onto a third surface that stands in front of it. A flat shape and what it lies on are one surface.
+  if (p.row != owner && p.row != rowOf(e) && p.z < z - (from.a > 0.0 ? 0.0 : 0.003) && (from.a > 0.0 || whoIs(owner) != p.who)) return 1e6;
   if (e.a < 0.99) {
     float inside = (e.a - 0.1) / 0.8;
     // Which side of the line are we on? Between objects that is plain; within one, the owner's
     // surface comes towards us from its edge and the other side lies further back.
-    bool outline = objectOf(rowOf(e)) != objectOf(owner);
-    bool own = objectOf(owner) == p.object && (outline || p.z < z + 0.01);
+    float object = whoIs(owner).x;
+    bool outline = whoIs(rowOf(e)).x != object;
+    bool own = object == p.who.x && (outline || p.z < z + 0.01);
     half_ = own ? half_ * 2.0 * inside - 0.5 : half_ * 2.0 * (1.0 - inside) + 0.5;
   }
   return distance(vec2(p.at), vec2(s)) - half_;
