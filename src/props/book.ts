@@ -181,8 +181,9 @@ export default defineProp({
 
     const shade = footShadow(plate(w * 2 + 0.045, d + 0.035, 0.03), [0.004, 0.008]);
     root.add(shade);
-    // Carried in one hand it lies on the palm, the fingers under its back.
-    const grip = put(new THREE.Object3D(), [0, -0.006, 0.03], [90, 0, 0]);
+    // In one hand: held at the lower end of the spine, the thumb in the fold, the fingers behind the cover. The pages face him.
+    const grip = put(new THREE.Object3D(), [0, -0.004, d / 2 - 0.022]);
+    grip.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, -1, 0)));
     body.add(grip);
     return {
       root, grip, contacts,

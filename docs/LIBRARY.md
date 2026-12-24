@@ -172,6 +172,21 @@ Sizes were estimated from the pictures against his 0.50 m head, then adjusted so
 | **`balls`** | too much at once | one in each hand, one in the air | move along a fixed arc | three of 0.10 | 1 | 0 |
 | **`mug`** | background only: a lived-in desk | on the desk | steam; colour from the seed | 0.15 high; real mugs are 0.10 | 0 | 7 |
 
+**Built in the second batch.** Sizes are as built. *Pose* is what his arms must do; until the named pose exists, copy the joints from the example scene. How to add another: [`NEW-PROP.md`](NEW-PROP.md).
+
+| Prop | Size (m) | Options that move | Other options | Pose, and how it is held | Example |
+|---|---|---|---|---|---|
+| `book` | 0.46 × 0.34 open, with its shadow | `turn` a page, `drawn` a sketch | `state` open, closed, notebook; `held`; `pile`; `pen`; `color` | `read`: both fists on the lower outer edges, 0.3 to 0.4 apart, with `held`. One fist: lower end of the spine. `write`: seated, R meets `pen` | `lib-read`, `lib-sketch` |
+| `scales` | 0.57 wide, 0.48 high | `tip` | `left`, `right`: what lies in the pans; `metal`, `wood` | `adjust`: a finger meets `inLeft`, `inRight` or the rim `left`, `right`. One fist round the column | `lib-weigh` |
+| `dominoes` | 0.14 high, 8 in 0.57 | `fall`, `raised` | `count`, `row`, `color` | `adjust`: a finger meets `first`, `piece` or `last` | `lib-domino` |
+| `gear` | loose 0.10 to 0.42; train 0.67 × 0.38 | `turn` | `wheels`, `size`, `color`, `wood` | loose: one fist on the lower rim, or `tinker`. Train: R meets `crank`, and he stands at its left end with the front towards the camera | `lib-gears`, `loop-gears` |
+| `blocks` | 0.12 each, tower 0.60; one of 0.26 | `sway`, `lift` | `build`, `count`, `size`, `wobble` | tower: a finger meets `left`, `right` or `top`. `holdUp`: one big block, R under it, L beside it | `lib-stack`, `lib-idea` |
+| `net` | 0.98 long, hoop 0.36 | `fall`, `swing` | `held`, `upper`, `pieces`, `caught`, `color` | `swingNet`: fists 0.3 to 0.45 apart, the upper one out to the side, or the hoop hides his face | `lib-catch` |
+| `balls` | 0.10 each | `round`, `slip`; they go round by themselves in a moving scene | `state`, `count`, `height`, `size` | `juggle`: both palms up, 0.4 to 0.6 apart. `height` 0.86 clears his head | `lib-juggle`, `loop-juggle` |
+| `armchair` | 0.90 wide, 1.02 high, seat 0.31 | none | `color`, `blanket`, `wood` | `sit`, leaning back 9°, hands on the arms by `reach` | `lib-rest` |
+| `compass` | 0.18 across; up to 0.60 as a sign | `needle` | `state` leaning, held; `size`, `color` | one fist on the lower rim, elbow bent 100° | `lib-direction` |
+| `pipe` | 1.19 wide, 1.01 high | `leak`, `patch`, `flow`, `valve` | `height`, `color` | both palms on `top`, by `reach`; a fist on `valve` | `lib-leak` |
+
 **Real sizes do not fit him.**
 - His legs are short and his hands are big: a fist is 0.12 m high. Handheld props are about 1.5 times real size.
 - **Seated:** seat top 0.31 m (a real chair is about 0.45), desk top 0.61 m (real: about 0.74).
@@ -207,6 +222,8 @@ Each place has three lights: `day`, `lamp` and `night`. 9 of the 37 scenes ask f
 | **`meetingRoom`** | teams, hiring, mentoring, community, shown without people | round table, four empty chairs, hanging lamp, laptop with `avatars` | glass wall, two of the chairs | table edge and one chair back | 1 |
 | **`bridge`** | risk, no safe path yet | sagging plank bridge with rope, dark gap, far edge with one lit window | dark rock and the lit window | near edge planks, never above his hands | 1 |
 
+- `studio` as built has no wall or floor line, but large calm colour shapes: five `shape`s in six `mood`s. The lightest shape always lies behind his head. The seed picks both when the scene does not.
+- `meetingRoom` as built has an oval table with four chairs, two lamps, a wall screen and a glass wall. With a desk of his own in the scene, set `table: false`.
 - Desk, chair, lamp, plant and toolbox belong to the place. The model does not pick them.
 - **`cafe` is in task T7 but no past scene uses it.** I would leave it out until a post needs it.
 - `bridge` serves one scene, but `crawl` is a proof pose and means nothing on a flat floor.

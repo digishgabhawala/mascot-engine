@@ -1,0 +1,13 @@
+{
+  "mascot": "dev",
+  "pose": { "name": "hold", "joints": { "shoulderR": [-40, 26, -4], "elbowR": [-70, 0, 0], "shoulderL": [-50, -10, 6], "elbowL": [-70, 0, 0], "head": [4, 0, 0] } },
+  "hands": { "L": "open", "R": "grip" },
+  "reach": { "handR": [-0.05, 0.84, 0.34], "handL": [0.115, 0.98, 0.34] },
+  "face": "bigSmile",
+  "props": [
+    { "id": "blocks", "hand": "R", "options": { "count": 1, "size": 0.26 } }
+  ],
+  "backdrop": { "id": "studio", "options": { "mood": "lilac", "shape": "sweep" } },
+  "seed": 12,
+  "camera": { "angle": 14, "framing": "waist", "pitch": 6, "zoom": 0.92 }
+}

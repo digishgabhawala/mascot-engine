@@ -115,9 +115,10 @@ Only `mascot` is required. Mistakes are listed with their place, and an unknown 
 
 - A prop that meets a hand slides along the ground, or along the prop it stands on, and never leaves it. The hand then moves the rest of the way. A warning says so when the arm is too short.
 - `rotation` is kept while a prop is brought to the hand, so turn it first.
+- Some props are held in both hands: `book` and `net` with `held: true`, `balls` with `state: "juggled"`. Leave out `hand` and `position`; they go where his fists are.
 - `npm run props -- <id>` shows what a prop looks like from several sides. Its options are at the top of its file.
 
-**Places.** `office` and `homeDesk` both take `light` (`day`, `evening`) and `foreground` (`left`, `right`, `none`). `office` also takes `middle` and `clock`; `homeDesk` takes `wall`, `window`, `sillPlant`, `cupboard` and `shelf`. They arrange themselves around the mascot's head for every camera.
+**Places.** `office`, `homeDesk`, `meetingRoom` and `studio` all take `light` (`day`, `evening`) and `foreground` (`left`, `right`, `none`). `office` also takes `middle` and `clock`; `homeDesk` takes `wall`, `window`, `sillPlant`, `cupboard` and `shelf`; `meetingRoom` takes `wall`, `screen`, `table` and `lamps`. `studio` has no room, only colour shapes: `mood` (`sand`, `coral`, `sky`, `lilac`, `butter`, `mist`) and `shape` (`sun`, `arch`, `hills`, `sweep`, `pebble`). They arrange themselves around the mascot's head for every camera.
 
 **Screens, boards and notes** show a drawing from `src/drawings`: `line`, `falling`, `bars`, `nodes`, `flow`, `notes`, `terminal` or `off`. The same design and seed always give the same picture.
 
@@ -171,6 +172,15 @@ A **track** is a list of changes: `{ "at": 1.5, "to": ..., "take": 0.5, "ease": 
 | `cable` | `pull` |
 | `mug` | `heat`: how much steam rises. Steam moves by itself |
 | `confetti` | falls by itself |
+| `book` | `turn` 0 to 1: a page. `drawn`: the sketch in a `notebook` |
+| `scales` | `tip` -1 to 1: which side is heavier |
+| `dominoes` | `fall` 0 to 1; `raised`: how many stand again |
+| `gear` | `turn` in rounds. A whole round loops, also for a train |
+| `blocks` | `sway` -1 to 1; `lift`: the top block, in metres |
+| `net` | `fall` in rounds, `swing` -1 to 1 |
+| `balls` | juggled, they go round by themselves. `slip` 0 to 1: one goes wrong |
+| `compass` | `needle` in degrees |
+| `pipe` | `leak`, `patch` 0 to 1; `flow` and `valve` in rounds |
 
 Feet stay on the floor and hands stay on what they touch: they are fixed to that spot after everything else has moved, and only a move may lift them.
 
@@ -253,6 +263,8 @@ A pose that does not move is just the object, without `(t) =>`. Faces work the s
 The engine sets the lowest point of the body on the floor. For sitting or jumping, use `ground: false` and `offset: [x, y, z]`.
 
 ### A prop: `src/props/<id>.ts`
+
+[`docs/NEW-PROP.md`](docs/NEW-PROP.md) is the recipe for one that looks finished, with a checklist. This is the shortest one that works:
 
 ```ts
 import * as THREE from 'three';
