@@ -1,7 +1,7 @@
 /**
  * The look, in one place. Line widths are metres on the mascot, so lines grow with the figure in a
- * close-up, as in the references. Within one picture a width is the same everywhere: it is
- * measured at the mascot's distance and does not thin out for things further away.
+ * close-up, though not quite as fast (see `closeUp`). Within one picture a width is the same
+ * everywhere: it is measured at the mascot's distance and does not thin out for things further away.
  */
 export const LINE = {
   /** 0.009 of a 1.75 m mascot: silhouettes, hems, limbs over the body. */
@@ -19,6 +19,19 @@ export const lineWidth = (w: LineWeight): number => (typeof w === 'number' ? w :
 
 export const STYLE = {
   ink: '#000000',
+  /**
+   * An illustrator does not enlarge the pen together with the figure. Where the picture shows less
+   * than `fullFrom` metres of height, widths are multiplied by (height / fullFrom) ^ power: 1 for a
+   * full figure, about 0.72 for head and shoulders.
+   */
+  closeUp: { fullFrom: 1.9, power: 0.35 },
+  /** Outlines are this share heavier on the side away from the light and this share lighter on the lit side. */
+  lineSwell: 0.16,
+  /** Light trim: where it comes from in the picture (right, up), and how far (metres) it reaches in from the edge. */
+  trimFrom: [-0.6, 0.8],
+  trimWidth: 0.0125,
+  /** The trim is drawn only where whatever lies beyond the edge is this far (metres) behind. */
+  trimClear: 0.02,
   /**
    * Share of an outline drawn inside the shape it belongs to. Some must be, or the line would pinch
    * where two shapes nearly touch. Thin parts can set their own `inside`.

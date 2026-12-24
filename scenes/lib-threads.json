@@ -1,70 +1,9 @@
 {
   "mascot": "dev",
-  "pose": {
-    "name": "point",
-    "joints": {
-      "shoulderL": [
-        -104,
-        0,
-        0
-      ],
-      "head": [
-        -4,
-        0,
-        0
-      ]
-    }
-  },
-  "face": {
-    "name": "focused",
-    "gaze": [
-      0.002,
-      0.002
-    ]
-  },
-  "headTurn": 22,
-  "props": [
-    {
-      "id": "noteWall",
-      "rotation": [
-        0,
-        128,
-        0
-      ],
-      "meet": {
-        "to": "fingerL",
-        "at": "surface",
-        "spot": [
-          0.72,
-          0
-        ]
-      },
-      "options": {
-        "content": "threads",
-        "count": 6,
-        "width": 1.3,
-        "height": 1.0
-      }
-    }
-  ],
-  "backdrop": {
-    "id": "office",
-    "seed": 2,
-    "options": {
-      "light": "evening",
-      "middle": "none",
-      "foreground": "right"
-    }
-  },
+  "pose": "think",
+  "face": {"name": "thoughtful"},
+  "props": [{"id": "noteWall", "position": [-0.72, 0, 0.1], "rotation": [0, 18, 0], "options": {"content": "threads", "count": 6, "width": 1.3, "height": 1.0}}],
+  "backdrop": {"id": "office", "seed": 2, "options": {"light": "evening", "middle": "none", "foreground": "right"}},
   "seed": 4,
-  "camera": {
-    "angle": 68,
-    "framing": "waist",
-    "pitch": 8,
-    "zoom": 0.68,
-    "shift": [
-      0.27,
-      -0.02
-    ]
-  }
+  "camera": {"angle": 0, "framing": "waist", "pitch": 8, "zoom": 0.72, "shift": [0.24, -0.02]}
 }

@@ -1,14 +1,7 @@
 {
   "mascot": "dev",
-  "pose": "standSide",
+  "pose": "stand",
   "face": "smile",
-  "camera": {
-    "angle": 82,
-    "pitch": 3
-  },
-  "headTurn": 20,
-  "size": [
-    1024,
-    1024
-  ]
+  "camera": {"angle": 90, "pitch": 8},
+  "size": [1080, 1080]
 }

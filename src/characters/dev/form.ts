@@ -64,10 +64,19 @@ export function through(points: readonly (readonly [number, number])[]): (x: num
   };
 }
 
-/** A level slice of a body: height, half width, front and back, and how square it is (2 = ellipse). */
-export interface Slice { y: number; w: number; front: number; back: number; n?: number }
+/** A level slice of a body: height, half width, front and back, its middle, and how square it is (2 = ellipse). */
+export interface Slice { y: number; w: number; front: number; back: number; x?: number; n?: number }
 
-export interface Sections { w: (y: number) => number; front: (y: number) => number; back: (y: number) => number; n: (y: number) => number; low: number; high: number }
+export interface Sections { w: (y: number) => number; x: (y: number) => number; front: (y: number) => number; back: (y: number) => number; n: (y: number) => number; low: number; high: number }
+/** The same curve read from a table: a field asks for it hundreds of thousands of times. */
+function tabled(f: (x: number) => number, low: number, high: number, n = 512): (x: number) => number {
+  const t = Float64Array.from({ length: n + 1 }, (_, i) => f(low + ((high - low) * i) / n));
+  return (x) => {
+    const u = Math.max(0, Math.min(n, ((x - low) / (high - low)) * n)), i = Math.min(n - 1, Math.floor(u));
+    return t[i]! + (t[i + 1]! - t[i]!) * (u - i);
+  };
+}
+
 /** `soft`: evens out the numbers over this height, so the light does not show every slice. */
 export function sections(slices: readonly Slice[], soft = 0): Sections {
   const s = [...slices].sort((a, b) => a.y - b.y);
@@ -83,7 +92,7 @@ export function sections(slices: readonly Slice[], soft = 0): Sections {
     });
     return through(even);
   };
-  return { w: pick((x) => x.w), front: pick((x) => x.front), back: pick((x) => x.back), n: pick((x) => x.n ?? 2), low: s[0]!.y, high: s.at(-1)!.y };
+  return { w: pick((x) => x.w), x: pick((x) => x.x ?? 0), front: pick((x) => x.front), back: pick((x) => x.back), n: pick((x) => x.n ?? 2), low: s[0]!.y, high: s.at(-1)!.y };
 }
 
 /** Point of a slice at an angle in degrees: 0 = front, 90 = his left, 180 = back. */
@@ -92,17 +101,19 @@ export function onSection(s: Sections, y: number, degrees: number): THREE.Vector
   const sin = Math.sin(a), cos = Math.cos(a);
   const front = s.front(y), back = s.back(y);
   return new THREE.Vector3(
-    Math.sign(sin) * Math.abs(sin) ** e * s.w(y), y, (front + back) / 2 + (Math.sign(cos) * Math.abs(cos) ** e * (front - back)) / 2);
+    s.x(y) + Math.sign(sin) * Math.abs(sin) ** e * s.w(y), y, (front + back) / 2 + (Math.sign(cos) * Math.abs(cos) ** e * (front - back)) / 2);
 }
 
 /** The same body as a field, so that a nose or a shoulder can be blended into it. */
 export function loft(slices: readonly Slice[], soft = 0): Field {
-  const s = sections(slices, soft);
+  const exact = sections(slices, soft), { low, high } = exact;
+  const table = (f: (y: number) => number) => tabled(f, low, high);
+  const s = { low, high, w: table(exact.w), x: table(exact.x), front: table(exact.front), back: table(exact.back), n: table(exact.n) };
   return (x, y, z) => {
     const h = Math.max(s.low, Math.min(s.high, y));
     const w = s.w(h), front = s.front(h), back = s.back(h), n = s.n(h);
     const d = (front - back) / 2, c = (front + back) / 2;
-    const u = Math.abs(x) / w, v = Math.abs(z - c) / d;
+    const u = Math.abs(x - s.x(h)) / w, v = Math.abs(z - c) / d;
     const r = Math.max(1e-6, (u ** n + v ** n) ** (1 / n));
     const slope = Math.hypot((u / r) ** (n - 1) / w, (v / r) ** (n - 1) / d);
     const side = (r - 1) / slope;
@@ -167,17 +178,17 @@ export function perVertex(geometry: THREE.BufferGeometry, name: 'lineScale' | 's
   geometry.setAttribute(name, new THREE.Float32BufferAttribute(Array.from({ length: geometry.getAttribute('position').count }, (_, i) => value(i)), 1));
 }
 
-/** A thin flat strip lying on a form: a light streak in the hair. */
-export function strip(on: (s: number, side: number) => OnForm, steps = 24): THREE.BufferGeometry {
-  const position: number[] = [], normal: number[] = [], index: number[] = [];
-  for (let i = 0; i <= steps; i++) for (const side of [-1, 1]) {
-    const { at, normal: n } = on(i / steps, side);
+/** A thin flat strip lying on a form: a light streak in the hair, a fold. A wide one needs more `lanes` to follow a round surface. */
+export function strip(on: (s: number, side: number) => OnForm, steps = 24, lanes = 1): THREE.BufferGeometry {
+  const position: number[] = [], normal: number[] = [], index: number[] = [], row = lanes + 1;
+  for (let i = 0; i <= steps; i++) for (let j = 0; j <= lanes; j++) {
+    const { at, normal: n } = on(i / steps, (2 * j) / lanes - 1);
     position.push(at.x, at.y, at.z);
     normal.push(n.x, n.y, n.z);
   }
   const p = (k: number) => new THREE.Vector3().fromArray(position, k * 3), q = (k: number) => new THREE.Vector3().fromArray(normal, k * 3);
-  for (let i = 0; i < steps; i++) {
-    const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+  for (let i = 0; i < steps; i++) for (let j = 0; j < lanes; j++) {
+    const a = i * row + j, b = a + 1, c = a + row, d = c + 1;
     for (const [e, f, g] of [[a, b, c], [b, d, c]] as const) {
       const face = p(f).sub(p(e)).cross(p(g).sub(p(e)));
       if (face.dot(q(e)) >= 0) index.push(e, f, g); else index.push(e, g, f);
@@ -189,3 +200,53 @@ export function strip(on: (s: number, side: number) => OnForm, steps = 24): THRE
   g.setIndex(index);
   return g;
 }
+
+/**
+ * Seams: the lines on a mesh where `side` changes sign, as unbroken, evened-out paths. A cut through
+ * the cloth itself runs right round a sleeve, which a drawing from one side cannot.
+ */
+export function contour(geometry: THREE.BufferGeometry, side: (p: THREE.Vector3) => number, even = 4): OnForm[][] {
+  const position = geometry.getAttribute('position') as THREE.BufferAttribute, normal = geometry.getAttribute('normal') as THREE.BufferAttribute;
+  const index = geometry.index!.array, p = new THREE.Vector3();
+  const value = Float64Array.from({ length: position.count }, (_, i) => side(p.fromBufferAttribute(position, i)));
+  const next = new Map<string, string[]>(), edges = new Map<string, readonly [number, number]>();
+  for (let t = 0; t < index.length; t += 3) {
+    const crossed: string[] = [];
+    for (const [i, j] of [[0, 1], [1, 2], [2, 0]] as const) {
+      const a = Math.min(index[t + i]!, index[t + j]!), b = Math.max(index[t + i]!, index[t + j]!);
+      if (value[a]! > 0 !== value[b]! > 0) { const key = `${a},${b}`; edges.set(key, [a, b]); crossed.push(key); }
+    }
+    if (crossed.length !== 2) continue;
+    const [a, b] = crossed as [string, string];
+    next.set(a, [...(next.get(a) ?? []), b]);
+    next.set(b, [...(next.get(b) ?? []), a]);
+  }
+  const point = (key: string): OnForm => {
+    const [a, b] = edges.get(key)!, w = value[a]! / (value[a]! - value[b]!);
+    const mix = (from: THREE.BufferAttribute) => new THREE.Vector3().fromBufferAttribute(from, a).lerp(p.fromBufferAttribute(from, b), w);
+    return { at: mix(position), normal: mix(normal).normalize() };
+  };
+  const paths: OnForm[][] = [], done = new Set<string>();
+  const walk = (start: string): void => {
+    const keys: string[] = [];
+    for (let key: string | undefined = start; key; key = next.get(key)!.find((k) => !done.has(k))) { done.add(key); keys.push(key); }
+    const closed = keys.length > 2 && next.get(keys.at(-1)!)!.includes(start);
+    if (keys.length < 4) return;
+    let path = keys.map(point);
+    // The cut zigzags from triangle to triangle; a needle does not.
+    for (let round = 0; round < even; round++) path = path.map((here, i) => {
+      const n = path.length, a = path[closed ? (i + n - 1) % n : i - 1], b = path[closed ? (i + 1) % n : i + 1];
+      return a && b ? { at: here.at.clone().multiplyScalar(2).add(a.at).add(b.at).divideScalar(4), normal: here.normal } : here;
+    });
+    paths.push(closed ? [...path, path[0]!] : path);
+  };
+  for (const [key, to] of next) if (to.length === 1 && !done.has(key)) walk(key);
+  for (const key of next.keys()) if (!done.has(key)) walk(key);
+  return paths;
+}
+
+/** 0 up to `from`, 1 from `to` on, with soft ends. Works both ways round. */
+export const ease = (x: number, from: number, to: number): number => {
+  const t = Math.max(0, Math.min(1, (x - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+};

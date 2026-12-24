@@ -1,10 +1,11 @@
 {
   "mascot": "dev",
   "pose": "holdCable",
-  "face": "bigSmile",
-  "headTurn": 22,
-  "props": [{"id": "desk", "options": {"height": 0.74}, "position": [0, 0, 0.56]}, {"id": "dev-cable"}],
-  "reach": {"handR": [-0.075, 1.045, 0.475], "handL": [0.12, 0.93, 0.43]},
+  "face": "laugh",
+  "props": [
+    {"id": "desk", "options": {"height": 0.74}, "position": [0, 0, 0.56]},
+    {"id": "cable", "on": "desk", "position": [0.02, 0, -0.02], "options": {"second": "yellow"}}
+  ],
   "camera": {"angle": 62, "framing": "waist", "pitch": 14, "zoom": 0.72, "shift": [0.16, 0.12]},
-  "size": [1024, 1024]
+  "size": [1080, 1080]
 }

@@ -4,8 +4,9 @@ How a picture is made, why it is done this way, and how to get clean lines. All 
 
 ## Rules
 - Flat colour. A colour in the code is the same colour in the PNG, except on smoothed edge pixels.
-- One hard shadow step: each surface has `color` and `shade`, nothing between.
-- Black lines whose width belongs to the mascot, not to the screen: 0.009 of its height for silhouettes and hems (`heavy`), 0.004 for face lines (`medium`), 0.0024 for seams and fingers (`fine`). A close-up has thicker lines in pixels, as in the references. Within one picture a width is the same everywhere.
+- One hard shadow step: each surface has `color` and `shade`, nothing between. A surface may add `light`: a thin trim on the edges that face the light.
+- Black lines whose width belongs to the mascot, not to the screen: 0.009 of its height for silhouettes and hems (`heavy`), 0.004 for face lines (`medium`), 0.0024 for seams and fingers (`fine`). A close-up has thicker lines in pixels, but they grow more slowly than the figure: full width for a full figure, about 72% of it for head and shoulders (`STYLE.closeUp`). Only the framing decides, so within one picture a width is the same everywhere.
+- Outlines swell on the side away from the light and thin on the lit side, by 16% (`STYLE.lineSwell`).
 
 ## How lines are made
 Lines are found in the finished picture, not modelled.
@@ -40,14 +41,20 @@ Every `surface()` belongs to a **region**, by default its colour. Surfaces of on
 | `inside` | Share of the line that covers the part itself. Use about 0.1 for thin parts | 0.35 |
 
 - A line between two parts of one region starts when they are 1.2 cm apart in depth and is full at 3.5 cm.
+- Fingers: give each its own `part` and a `seam` weight. Where two parts of a region meet there is a line whatever the depth, and `lineScale` thins only that line, so it can fade out at the knuckle while the outline stays whole.
 - To force a line, give the part its own `region`. To force one at a fixed place, draw a `stroke`.
 - `lineScale(geometry, fn)` changes widths per vertex: 0 at the tip of a lock of hair makes the outline run out to a point, 1.5 makes a heavier jaw line.
 
 ## Choosing shadows
 - The light is fixed to the camera, 35° above it and 15° to the left of the picture. The limit is `shadowAt` (0.4): higher means more shadow, -1 none, 1 always.
 - `casts: true` lets a part shade nearby parts of other regions: sleeve on arm, jaw on neck.
+- `drops: 0.017` gives a thin even shadow, that many metres wide, on parts of other regions just behind: a fringe on a forehead, glasses on a cheek, a sleeve on an arm. It is found in the picture, so its edge stays crisp in a close-up where a cast shadow shows steps. Prefer it for anything that lies close.
 - `paintShadow(geometry, fn)` makes an area always shadow, for example a band under a hem. Let `fn` change gradually through 0.5, or the edge follows the triangles.
 - `shadowPatch(host)` with `projector.shape()` is a shadow with a drawn outline, for example a cloth fold.
+
+## Light trim
+- `light: '#ffdfb0'` on a surface draws a strip of that colour along the edges towards the top left (`STYLE.trimFrom`), wherever something well behind the shape begins. It keeps one width (`lightWidth`, default `STYLE.trimWidth`) and runs out to points where the edge turns away. Part of it lies under the outline.
+- It is found in the picture, like the lines, so it needs no modelling. It never covers shadow, pen strokes or anything lying on the surface.
 
 ## Getting clean results
 - Look at full size, then at `--zoom 4` on every join. Small sheets hide faults.

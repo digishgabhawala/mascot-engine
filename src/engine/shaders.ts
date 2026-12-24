@@ -147,7 +147,7 @@ export const SCREEN_VERT = /* glsl */ `${HEAD}
 in vec3 position;
 void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
-/** Table layout, one row per surface: (object, region, inside, -), (outline, edge, fold, crease), (ink rgb, -). */
+/** Table layout, one row per surface: (object, region, inside, part), (outline, edge, fold, crease), (ink rgb, seam), (lit rgb, trim width), (trim rgb, drop width), (shade rgb, takes drops). */
 const TABLE = /* glsl */ `
 uniform sampler2D uTable;
 int rowOf(vec4 id) { return int(id.r * 255.0 + 0.5) + int(id.g * 255.0 + 0.5) * 256; }
@@ -155,7 +155,8 @@ int rowOf(vec4 id) { return int(id.r * 255.0 + 0.5) + int(id.g * 255.0 + 0.5) * 
 
 export const EDGE_FRAG = /* glsl */ `${HEAD}${TABLE}
 uniform sampler2D uId, uDepth;
-uniform float uNear, uFar, uFoldStart, uFoldFull, uCreaseStart, uCreaseFull, uPixelAngle, uTouch;
+uniform float uNear, uFar, uFoldStart, uFoldFull, uCreaseStart, uCreaseFull, uPixelAngle, uTouch, uSwell;
+uniform vec2 uAwayFromLight;
 layout(location = 0) out vec4 outEdge; // row on the other side (low, high), half-width, kind: 0 = no line, 1 = centred, else see outlineKind
 
 ivec2 size;
@@ -172,7 +173,9 @@ void main() {
   vec4 id = idAt(p);
   int row = rowOf(id);
   vec4 who = texelFetch(uTable, ivec2(0, row), 0);
-  vec4 widths = texelFetch(uTable, ivec2(1, row), 0) * id.b * 2.0;
+  float seam = texelFetch(uTable, ivec2(2, row), 0).w;
+  vec4 widths = texelFetch(uTable, ivec2(1, row), 0) * (seam > 0.0 ? 1.0 : id.b * 2.0);
+  seam *= id.b * 2.0;
   float d = rawAt(p);
   float z = metres(d);
 
@@ -187,16 +190,19 @@ void main() {
     vec4 idQ = idAt(q);
     int rowQ = rowOf(idQ);
     vec4 whoQ = texelFetch(uTable, ivec2(0, rowQ), 0);
-    vec4 widthsQ = texelFetch(uTable, ivec2(1, rowQ), 0) * idQ.b * 2.0;
+    float seamQ = texelFetch(uTable, ivec2(2, rowQ), 0).w;
+    vec4 widthsQ = texelFetch(uTable, ivec2(1, rowQ), 0) * (seamQ > 0.0 ? 1.0 : idQ.b * 2.0);
+    seamQ *= idQ.b * 2.0;
     float dq = rawAt(q);
     float jump = metres(dq) - z;
+    float swell = 1.0 + uSwell * dot(vec2(o), uAwayFromLight);
 
     if (whoQ.x != who.x) {
       // Two objects. The nearer one owns the outline. Where they touch, ownership may change from
       // pixel to pixel, so there the line is centred and both sides give the same result.
       if (jump < 0.0) continue;
       float apart = smoothstep(0.0, uTouch, jump);
-      float w = apart < 1.0 ? max(widths.x, widthsQ.x) : widths.x;
+      float w = (apart < 1.0 ? max(widths.x, widthsQ.x) : widths.x) * mix(1.0, swell, apart);
       if (w > 0.0 && (w >= best || kind == 1.0)) {
         best = max(best, w);
         kind = outlineKind(mix(0.5, who.z, apart));
@@ -221,10 +227,11 @@ void main() {
     // slope from both sides tells a real step from a surface that is merely steep.
     float slope = max(0.0, max(d - rawAt(p - o), rawAt(q + o) - dq));
     float step_ = metres(max(d, dq - slope)) - z;
-    float w = step_ > uFoldStart ? widths.z * smoothstep(uFoldStart, uFoldFull, step_) : 0.0;
+    float w = step_ > uFoldStart ? widths.z * swell * smoothstep(uFoldStart, uFoldFull, step_) : 0.0;
     // A small step is still a crease, so the line does not break while a gap opens up.
     // Flat shapes and strokes are lifted by a millimetre or two; that is not a step.
-    if (whoQ.y == who.y) w = max(w, plain ? crease * smoothstep(0.003, 0.007, step_) : 0.0);
+    if (whoQ.y == who.y && whoQ.w != who.w) w = max(w, max(seam, seamQ));
+    else if (whoQ.y == who.y) w = max(w, plain ? crease * smoothstep(0.003, 0.007, step_) : 0.0);
     else w = max(w, max(widths.y, widthsQ.y));
     if (w > best) {
       best = w;
@@ -272,12 +279,12 @@ const COVER = /* glsl */ `${TABLE}
 uniform sampler2D uId, uDepth, uEdge;
 uniform float uNear, uFar, uPxPerMetre;
 const uint NONE = 65535u;
-struct Pixel { ivec2 at; int row; float object; float z; };
+struct Pixel { ivec2 at; int row; vec3 who; float z; }; // who: object, region, part
 float metres(float d) { return uNear * uFar / (uFar - d * (uFar - uNear)); }
-float objectOf(int row) { return texelFetch(uTable, ivec2(0, row), 0).x; }
+vec3 whoIs(int row) { return texelFetch(uTable, ivec2(0, row), 0).xyw; }
 Pixel pixelAt(ivec2 p) {
   int row = rowOf(texelFetch(uId, p, 0));
-  return Pixel(p, row, objectOf(row), metres(texelFetch(uDepth, p, 0).r));
+  return Pixel(p, row, whoIs(row), metres(texelFetch(uDepth, p, 0).r));
 }
 float cover(Pixel p, ivec2 s) {
   vec4 e = texelFetch(uEdge, s, 0);
@@ -286,14 +293,15 @@ float cover(Pixel p, ivec2 s) {
   int owner = rowOf(from);
   float z = metres(texelFetch(uDepth, s, 0).r);
   // A line may spill onto the surface it borders, and onto anything further away, but never
-  // onto a third surface that stands in front of it.
-  if (p.row != owner && p.row != rowOf(e) && p.z < z - (from.a > 0.0 ? 0.0 : 0.003)) return 1e6;
+  // onto a third surface that stands in front of it. A flat shape and what it lies on are one surface.
+  if (p.row != owner && p.row != rowOf(e) && p.z < z - (from.a > 0.0 ? 0.0 : 0.003) && (from.a > 0.0 || whoIs(owner) != p.who)) return 1e6;
   if (e.a < 0.99) {
     float inside = (e.a - 0.1) / 0.8;
     // Which side of the line are we on? Between objects that is plain; within one, the owner's
     // surface comes towards us from its edge and the other side lies further back.
-    bool outline = objectOf(rowOf(e)) != objectOf(owner);
-    bool own = objectOf(owner) == p.object && (outline || p.z < z + 0.01);
+    float object = whoIs(owner).x;
+    bool outline = whoIs(rowOf(e)).x != object;
+    bool own = object == p.who.x && (outline || p.z < z + 0.01);
     half_ = own ? half_ * 2.0 * inside - 0.5 : half_ * 2.0 * (1.0 - inside) + 0.5;
   }
   return distance(vec2(p.at), vec2(s)) - half_;
@@ -338,13 +346,64 @@ uniform usampler2D uSeeds;
 uniform sampler2D uColorMap, uSum;
 uniform vec3 uBackground;
 uniform int uSS, uCount;
+uniform vec2 uTrimFrom, uAwayFromLight;
+uniform float uTrimClear, uLongestDrop;
 layout(location = 0) out vec4 outColor;
+
+// Light trim: this pixel shows its lit colour, and a short walk towards the light leaves the shape
+// for something well behind it. So the strip has one width, and runs out to points at its ends.
+bool inTrim(ivec2 p, int row, float width) {
+  ivec2 size = textureSize(uId, 0);
+  vec2 who = texelFetch(uTable, ivec2(0, row), 0).xy;
+  float far = width * uPxPerMetre, z = metres(texelFetch(uDepth, p, 0).r), fall = 0.0;
+  int steps = clamp(int(far / 1.5) + 1, 1, 32);
+  for (int i = 1; i <= steps; i++) {
+    ivec2 q = p + ivec2(floor(uTrimFrom * far * float(i) / float(steps) + 0.5));
+    if (q.x < 0 || q.y < 0 || q.x >= size.x || q.y >= size.y) return false;
+    int rowQ = rowOf(texelFetch(uId, q, 0));
+    float zq = metres(texelFetch(uDepth, q, 0).r), jump = zq - z;
+    if (rowQ != row && texelFetch(uTable, ivec2(0, rowQ), 0).xy != who) return jump > uTrimClear;
+    if (jump < -0.012) return false;                                      // something in front keeps the light off
+    if (jump > 2.0 * uTrimClear && jump > 3.0 * max(fall, 0.004)) return true; // a real step, whose line has its full width; not merely a steep surface
+    fall = jump;
+    z = zq;
+  }
+  return false;
+}
+
+// Dropped shadow: on the way towards the light there is a part of another region just in front.
+bool inDrop(ivec2 p, int row) {
+  ivec2 size = textureSize(uId, 0);
+  vec2 who = texelFetch(uTable, ivec2(0, row), 0).xy;
+  float far = uLongestDrop * uPxPerMetre, z = metres(texelFetch(uDepth, p, 0).r);
+  int steps = clamp(int(far / 1.5) + 1, 1, 40);
+  for (int i = 1; i <= steps; i++) {
+    float on = far * float(i) / float(steps);
+    ivec2 q = p + ivec2(floor(-uAwayFromLight * on + 0.5));
+    if (q.x < 0 || q.y < 0 || q.x >= size.x || q.y >= size.y) return false;
+    int rowQ = rowOf(texelFetch(uId, q, 0));
+    if (rowQ == row) continue;
+    vec2 whoQ = texelFetch(uTable, ivec2(0, rowQ), 0).xy;
+    if (whoQ.x != who.x || whoQ.y == who.y) continue;
+    float apart = z - metres(texelFetch(uDepth, q, 0).r);
+    if (apart > -0.004 && apart < 0.12 && on <= texelFetch(uTable, ivec2(4, rowQ), 0).w * uPxPerMetre) return true;
+  }
+  return false;
+}
+
 void main() {
   ivec2 corner = ivec2(gl_FragCoord.xy) * uSS;
   vec3 sum = vec3(0.0);
   for (int y = 0; y < uSS; y++) for (int x = 0; x < uSS; x++) {
     ivec2 p = corner + ivec2(x, y);
     vec4 c = texelFetch(uColorMap, p, 0);
+    int own = rowOf(texelFetch(uId, p, 0));
+    vec4 lit = texelFetch(uTable, ivec2(3, own), 0);
+    if (own > 0 && all(lessThan(abs(c.rgb - lit.rgb), vec3(0.006)))) {
+      vec4 shade = texelFetch(uTable, ivec2(5, own), 0);
+      if (shade.a > 0.5 && uLongestDrop > 0.0 && inDrop(p, own)) c.rgb = shade.rgb;
+      else if (lit.w > 0.0 && inTrim(p, own, lit.w)) c.rgb = texelFetch(uTable, ivec2(4, own), 0).rgb;
+    }
     vec3 rgb = c.rgb + uBackground * (1.0 - c.a);
     uvec2 s = texelFetch(uSeeds, p, 0).rg;
     if (s.x != NONE) {

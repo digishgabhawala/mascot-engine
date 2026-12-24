@@ -2,5 +2,6 @@
   "mascot": "dev",
   "pose": "stand",
   "face": "smile",
-  "size": [1024, 1024]
+  "camera": {"pitch": 8},
+  "size": [1080, 1080]
 }

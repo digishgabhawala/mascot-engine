@@ -1,0 +1,7 @@
+{
+  "mascot": "dev",
+  "pose": "think",
+  "face": "thoughtful",
+  "camera": {"angle": 42, "pitch": 8, "framing": "all"},
+  "size": [1080, 1080]
+}

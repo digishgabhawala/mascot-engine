@@ -268,6 +268,7 @@ export function buildStage(spec: SceneSpec): BuiltStage {
       scene.updateMatrixWorld(true);
       character.root.position.set(0, self ? groundOf(now.pose) : now.ground, 0);
       applyPose(character.joints, now.pose);
+      character.followJoints?.();
       character.root.updateWorldMatrix(true, true);
       if (!self) {
         character.root.position.y -= soft + contacts.sink(now.limbs);

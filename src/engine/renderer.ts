@@ -28,6 +28,12 @@ export interface DrawnObject {
 
 const SHADOW_SIZE = 2048;
 const NOWHERE = new Uint32Array(4).fill(65535);
+/** See TABLE in shaders.ts. */
+const TABLE_COLUMNS = 6;
+
+/** Lines grow more slowly than the figure; see STYLE.closeUp. The framing decides, so a width never changes within a picture. */
+export const closeUpScale = (metresShown: number): number =>
+  Math.min(1, (metresShown / STYLE.closeUp.fullFrom) ** STYLE.closeUp.power);
 
 export class MascotRenderer {
   readonly canvas: HTMLCanvasElement | OffscreenCanvas;
@@ -40,7 +46,7 @@ export class MascotRenderer {
   private readonly areas = new Tiles();
   private readonly changes = new Changes();
   /** What the canvas holds, when the next picture may build on it. */
-  private shown?: { stage: Stage; key: string; reach: number };
+  private shown?: { stage: Stage; key: string; reach: number; longestDrop: number };
   private readonly screenScene = new THREE.Scene();
   private readonly screenCamera = new THREE.Camera();
   private readonly passes: Record<'edge' | 'even' | 'mark' | 'seed' | 'spread' | 'finish' | 'average', THREE.RawShaderMaterial>;
@@ -68,6 +74,8 @@ export class MascotRenderer {
       uPxPerMetre: { value: 1 }, uStep: { value: 1 }, uSS: { value: 1 },
       uFoldStart: { value: STYLE.foldStart }, uFoldFull: { value: STYLE.foldFull }, uPixelAngle: { value: 1 }, uTouch: { value: 0.03 },
       uCreaseStart: { value: (STYLE.creaseStart * Math.PI) / 180 }, uCreaseFull: { value: (STYLE.creaseFull * Math.PI) / 180 },
+      uAwayFromLight: { value: new THREE.Vector2() }, uSwell: { value: STYLE.lineSwell },
+      uTrimFrom: { value: new THREE.Vector2(STYLE.trimFrom[0], STYLE.trimFrom[1]).normalize() }, uTrimClear: { value: STYLE.trimClear }, uLongestDrop: { value: 0 },
       uBackground: { value: new THREE.Vector3(1, 1, 1) }, uSum: { value: null }, uCount: { value: 1 },
     };
     const pass = (fragmentShader: string) => new THREE.RawShaderMaterial({
@@ -106,7 +114,8 @@ export class MascotRenderer {
     const w = width * ss;
     const h = height * ss;
     const pixelAngle = (2 * Math.tan((camera.fov * Math.PI) / 360)) / h;
-    const pxPerMetre = (stage.lineScale ?? 1) / (pixelAngle * stage.focus);
+    const shown = pixelAngle * h * stage.focus; // height of the picture in metres at the mascot
+    const pxPerMetre = ((stage.lineScale ?? 1) * closeUpScale(shown)) / (pixelAngle * stage.focus);
 
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
@@ -121,15 +130,18 @@ export class MascotRenderer {
       changed = this.changes.look(scene, camera, w, h)?.filter(([l, b, r, t]) => l < Math.min(r, w) && b < Math.min(t, h));
       if (changed && !changed.length) return false;
     }
-    const before = changed && !this.everywhere && this.shown;
+    const { table, widest, longestDrop, widestTrim } = this.assignRows(scene);
+    // Dropped shadows are looked for as far as the longest one goes, so another length may change any of them.
+    const before = changed && !this.everywhere && this.shown?.longestDrop === longestDrop && this.shown;
     delete this.shown;
 
-    const { table, widest } = this.assignRows(scene);
     const targets = this.targetsFor(w, h, width, height);
     const { surfaces } = targets;
     this.drawShadowMap(scene, camera);
 
     const u = this.passes.edge.uniforms;
+    const { x: lightX, y: lightY } = frameUniforms.uLight.value;
+    (u.uAwayFromLight!.value as THREE.Vector2).set(-lightX, -lightY).normalize();
     u.uId!.value = surfaces.textures[1];
     u.uDepth!.value = surfaces.depthTexture;
     u.uColorMap!.value = surfaces.textures[0];
@@ -139,6 +151,7 @@ export class MascotRenderer {
     u.uPxPerMetre!.value = pxPerMetre;
     u.uSS!.value = ss;
     u.uPixelAngle!.value = pixelAngle;
+    u.uLongestDrop!.value = longestDrop;
     (u.uBackground!.value as THREE.Vector3).copy(hexToRgb(stage.background));
 
     // Steps halve down to 1, then one extra pass at 1 mends the few pixels flooding gets wrong.
@@ -148,10 +161,10 @@ export class MascotRenderer {
     steps.push(1);
 
     if (this.canvas.width !== width || this.canvas.height !== height) this.gl.setSize(width, height, false);
-    let longest = this.layDown(stage, targets, shifts, steps, before && changed ? { boxes: changed, reach: before.reach } : undefined);
+    let longest = this.layDown(stage, targets, shifts, steps, before && changed ? { boxes: changed, reach: before.reach, look: Math.ceil(Math.max(longestDrop, widestTrim) * pxPerMetre) + 1 } : undefined);
     // A line got wider than any before, so it may show further out than was drawn: draw it all.
     if (longest === undefined) longest = this.layDown(stage, targets, shifts, steps)!;
-    if (film) this.shown = { stage, key, reach: longest };
+    if (film) this.shown = { stage, key, reach: longest, longestDrop };
     table.dispose();
     return true;
   }
@@ -161,9 +174,9 @@ export class MascotRenderer {
    * picture on the canvas. Returns how far the longest-reaching line goes, or nothing when that is
    * further than `only.reach`, in which case the canvas is unchanged.
    */
-  private layDown({ scene, camera }: Stage, { surfaces, edges, seeds, sums, marks }: NonNullable<MascotRenderer['targets']>, shifts: readonly [number, number][], steps: readonly number[], only?: { boxes: readonly Box[]; reach: number }): number | undefined {
+  private layDown({ scene, camera }: Stage, { surfaces, edges, seeds, sums, marks }: NonNullable<MascotRenderer['targets']>, shifts: readonly [number, number][], steps: readonly number[], only?: { boxes: readonly Box[]; reach: number; look: number }): number | undefined {
     const u = this.passes.edge.uniforms, { width: w, height: h } = surfaces, grid = new Grid(w, h);
-    const area = only && this.areaOf(grid, only.boxes, only.reach, steps, w, h);
+    const area = only && this.areaOf(grid, only.boxes, only.reach, only.look, steps, w, h);
     const [ALL, EVEN, SHOWN] = area ? [0, 1, 2] : [];
     let longest = only?.reach ?? 0;
     const hidden = area ? this.hideOutside(scene, area.frame) : [];
@@ -220,15 +233,16 @@ export class MascotRenderer {
   /**
    * What must be drawn when only `boxes` changed. A change shows as far away as a line starting near
    * it reaches; to draw that, the lines around must be known, and for those the surfaces around them.
+   * `look`: how far a pixel looks towards the light for its light trim and for a dropped shadow.
    */
-  private areaOf(grid: Grid, boxes: readonly Box[], reach: number, steps: readonly number[], w: number, h: number) {
+  private areaOf(grid: Grid, boxes: readonly Box[], reach: number, look: number, steps: readonly number[], w: number, h: number) {
     const touched = new Uint8Array(grid.size);
     for (const [l, b, r, t] of boxes) {
       for (let y = Math.floor(b / TILE); y * TILE < t; y++) touched.fill(1, y * grid.across + Math.floor(l / TILE), y * grid.across + Math.min(grid.across, Math.ceil(r / TILE)));
     }
     // Widths are evened out over up to 24 pixels, and an edge looks two pixels around itself. One more tile, as a pixel of the finished picture can lie across two tiles.
-    const EVENED = 24, shown = grid.within(touched, reach + EVENED + 2 + TILE);
-    const even = grid.within(shown, steps.reduce((a, b) => a + b, 0)), all = grid.within(even, EVENED + 2);
+    const EVENED = 24, shown = grid.within(touched, Math.max(reach + EVENED + 2, look) + TILE);
+    const even = grid.within(shown, Math.max(look, steps.reduce((a, b) => a + b, 0))), all = grid.within(even, EVENED + 2);
     const runs = [all, even, shown].map((on) => grid.runs(on));
     this.areas.set(runs, w, h);
     const frame: Box = [
@@ -320,12 +334,12 @@ export class MascotRenderer {
   }
 
   /** Gives every surface a row in the lookup table and tells each mesh its row. */
-  private assignRows(scene: THREE.Scene): { table: THREE.DataTexture; widest: number } {
+  private assignRows(scene: THREE.Scene): { table: THREE.DataTexture; widest: number; longestDrop: number; widestTrim: number } {
     const rows = new Map<string, number>();
     const regions = new Map<string, number>();
     const objects = new Map<THREE.Object3D, number>();
-    const data: number[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; // row 0 = empty background
-    let widest = 0;
+    const data: number[] = Array<number>(TABLE_COLUMNS * 4).fill(0); // row 0 = empty background
+    let widest = 0, longestDrop = 0, widestTrim = 0;
 
     const visit = (node: THREE.Object3D, owner: THREE.Object3D): void => {
       if (!node.visible) return;
@@ -337,17 +351,22 @@ export class MascotRenderer {
         if (!regions.has(line.region)) regions.set(line.region, regions.size + 1);
         const object = objects.get(owner)!;
         const info = owner.userData.drawnObject as DrawnObject | undefined;
-        const key = [object, line.region, line.outline, line.edge, line.fold, line.crease, line.inside, line.ink].join('|');
+        if (!regions.has(`part ${line.part}`)) regions.set(`part ${line.part}`, regions.size + 1);
+        const key = [object, line.region, line.part, line.seam, line.outline, line.edge, line.fold, line.crease, line.inside, line.ink, ...Object.values(line.tone)].join('|');
         let row = rows.get(key);
         if (row === undefined) {
           row = rows.size + 1;
           rows.set(key, row);
           const ink = hexToRgb(line.ink);
-          data.push(object, regions.get(line.region)!, line.inside, 0);
-          data.push(line.outline, line.edge, line.fold, line.crease, ink.x, ink.y, ink.z, 0);
+          data.push(object, regions.get(line.region)!, line.inside, regions.get(`part ${line.part}`)!);
+          data.push(line.outline, line.edge, line.fold, line.crease, ink.x, ink.y, ink.z, line.seam);
+          const { lit, light, shade, trim, drops, receives } = line.tone;
+          data.push(...hexToRgb(lit).toArray(), trim, ...hexToRgb(light).toArray(), drops, ...hexToRgb(shade).toArray(), receives ? 1 : 0);
+          longestDrop = Math.max(longestDrop, drops);
+          widestTrim = Math.max(widestTrim, trim);
         }
         const { geometry } = node as THREE.Mesh;
-        widest = Math.max(widest, line.outline, line.edge, line.fold, line.crease, (geometry.userData.widest as number | undefined) ?? 0);
+        widest = Math.max(widest, line.outline, line.edge, line.fold, line.crease, line.seam, (geometry.userData.widest as number | undefined) ?? 0);
         const receives = material instanceof Surface && !info?.backdrop
           && material.options.receives !== false && material.options.shadowAt !== -1 ? 1 : 0;
         const region = regions.get(line.region)!;
@@ -367,9 +386,9 @@ export class MascotRenderer {
     visit(scene, scene);
     if (rows.size >= 65535) throw new Error('Too many different surfaces in one scene');
 
-    const table = new THREE.DataTexture(new Float32Array(data), 3, data.length / 12, THREE.RGBAFormat, THREE.FloatType);
+    const table = new THREE.DataTexture(new Float32Array(data), TABLE_COLUMNS, data.length / (TABLE_COLUMNS * 4), THREE.RGBAFormat, THREE.FloatType);
     table.needsUpdate = true;
-    return { table, widest };
+    return { table, widest, longestDrop, widestTrim };
   }
 
   private aimLight(): void {

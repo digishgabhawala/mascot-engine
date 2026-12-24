@@ -1,0 +1,11 @@
+{
+  "mascot": "dev",
+  "pose": "headInHands",
+  "face": "tired",
+  "props": [
+    {"id": "chair", "options": {"seat": 0.31, "color": "slate"}, "position": [0, 0, -0.05]},
+    {"id": "desk", "options": {"height": 0.61, "width": 1.1}, "position": [0, 0, 0.57]}
+  ],
+  "camera": {"angle": 38, "pitch": 10, "framing": "all"},
+  "size": [1080, 1080]
+}

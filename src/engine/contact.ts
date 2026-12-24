@@ -91,7 +91,15 @@ export class Contacts {
       const now = frameOf(this.character.joints[names[2]]);
       let goal = hold > 0 ? mixFrames(now, this.goal(who, put), hold) : now;
       if (sip) goal = this.drink(who, goal, sip);
-      const done = fasten(this.character.joints, who, goal, arm ? pose.handTwist?.[side] : 0);
+      let done = fasten(this.character.joints, who, goal, arm ? pose.handTwist?.[side] : 0);
+      // A shoulder that goes along with its arm takes the hand off its place again, less each time.
+      for (let round = 0; arm && this.character.followJoints && round < 8; round++) {
+        this.character.followJoints();
+        this.character.root.updateWorldMatrix(true, true);
+        const off = this.character.joints[names[2]].getWorldPosition(new THREE.Vector3()).distanceTo(new THREE.Vector3().setFromMatrixPosition(goal));
+        if (off < done.missing + 1e-4) break;
+        done = fasten(this.character.joints, who, goal, pose.handTwist?.[side]);
+      }
       Object.assign(joints, done.joints);
       missing[who] = done.missing;
     }

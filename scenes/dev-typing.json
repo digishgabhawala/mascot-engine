@@ -1,0 +1,12 @@
+{
+  "mascot": "dev",
+  "pose": "typing",
+  "face": {"name": "smile", "gaze": [-0.002, -0.004]},
+  "props": [
+    {"id": "chair", "options": {"seat": 0.31, "color": "slate"}, "position": [0, 0, -0.03]},
+    {"id": "desk", "options": {"height": 0.61, "width": 1.1}, "position": [0, 0, 0.54]},
+    {"id": "laptop", "on": "desk", "position": [0, 0, -0.09], "rotation": [0, 180, 0]}
+  ],
+  "camera": {"angle": 50, "pitch": 14, "framing": "all"},
+  "size": [1080, 1080]
+}

@@ -1,0 +1,7 @@
+{
+  "mascot": "dev",
+  "pose": "wave",
+  "face": "bigSmile",
+  "camera": {"pitch": 6, "framing": "all"},
+  "size": [1080, 1080]
+}

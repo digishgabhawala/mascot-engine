@@ -8,6 +8,13 @@ export interface SurfaceOptions {
   /** Shadow colour. Default: a darker version of `color`. Give your own for a palette match. */
   shade?: string;
   /**
+   * Light trim: a thin strip of this colour along the edges that face the light, where nothing
+   * stands beyond them. One more flat tone with a hard edge. Default: none.
+   */
+  light?: string;
+  /** How far the trim reaches in from the edge, in metres; part of that lies under the outline. */
+  lightWidth?: number;
+  /**
    * Surfaces of one object with the same region join with no line between them.
    * Default: the colour, so same-coloured parts join. Name it to split or join by hand.
    */
@@ -21,6 +28,14 @@ export interface SurfaceOptions {
    * It thins out where the corner opens up. Default: none, so joins stay clean.
    */
   crease?: LineWeight;
+  /**
+   * Fingers of one hand: parts of one region that are told apart. Where this part meets another
+   * part of its region there is a line of `seam` weight, whatever the depth between them.
+   * `lineScale` then thins only the seam, so it can fade out at the knuckle while the outline
+   * keeps its width.
+   */
+  part?: string;
+  seam?: LineWeight;
   /** Line around the whole object. */
   outline?: LineWeight;
   /**
@@ -39,7 +54,14 @@ export interface SurfaceOptions {
    * parts hidden inside clothes should not cast.
    */
   casts?: boolean;
-  /** false: takes no such shadow. */
+  /**
+   * Drops a thin even shadow, this many metres wide, on parts of other regions of the same object
+   * that lie just behind: a fringe on a forehead, glasses on a cheek, a sleeve on an arm. It is
+   * measured in the picture, so its edge stays crisp in a close-up. Part of it lies under the line
+   * between the two.
+   */
+  drops?: number;
+  /** false: takes neither kind of shadow. */
   receives?: boolean;
   /** Below 1: a see-through tint with no lines of its own. */
   opacity?: number;
@@ -50,12 +72,16 @@ export interface SurfaceOptions {
 /** What the renderer needs to know about lines. One row of its lookup table. */
 export interface LineInfo {
   region: string;
+  part: string;
+  seam: number;
   outline: number;
   edge: number;
   fold: number;
   crease: number;
   inside: number;
   ink: string;
+  /** What the light trim and dropped shadows need: they recolour pixels that show `lit`. */
+  tone: { lit: string; shade: string; light: string; trim: number; drops: number; receives: boolean };
 }
 
 export function hexToRgb(hex: string): THREE.Vector3 {
@@ -126,12 +152,19 @@ export class Surface extends THREE.RawShaderMaterial {
     this.options = options;
     this.line = {
       region: options.region ?? options.color.toLowerCase(),
+      part: options.part ?? '',
+      seam: lineWidth(options.seam ?? 'none'),
       outline: lineWidth(options.outline ?? 'heavy'),
       edge: lineWidth(options.edge ?? 'medium'),
       fold: lineWidth(options.fold ?? 'heavy'),
       crease: lineWidth(options.crease ?? 'none'),
       inside: options.inside ?? STYLE.outlineInside,
       ink: options.ink ?? STYLE.ink,
+      tone: {
+        lit: options.color, shade: options.shade ?? shadeOf(options.color), light: options.light ?? options.color,
+        trim: options.light ? options.lightWidth ?? STYLE.trimWidth : 0,
+        drops: options.drops ?? 0, receives: options.receives !== false && options.shadowAt !== -1 && !options.layer,
+      },
     };
   }
 }

@@ -1,0 +1,8 @@
+{
+  "mascot": "dev",
+  "pose": "holdMug",
+  "face": "smile",
+  "props": [{"id": "mug", "hand": "R", "options": {"color": "yellow", "steam": true}}],
+  "camera": {"angle": -12, "pitch": 6, "framing": "all"},
+  "size": [1080, 1080]
+}

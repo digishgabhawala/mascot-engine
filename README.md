@@ -409,6 +409,7 @@ export default defineCharacter({ id: 'blob', create });
 - `setView(view)` is optional. It is called after posing with the camera's direction as seen by body and head, so a mascot can move the nose line to the far side. It must depend on `view` only.
 - `lips: [x, y, z]` in the space of the head is optional: where a cup meets the mouth. Without it the engine finds the front of the face above the chin.
 - `setPose` must set every joint, not only those in the pose. `applyPose` does this.
+- `followJoints()` is optional, for joints that also move: Dev's shoulder rises with his arm. The engine calls it while it bends an arm towards something, so that the hand still arrives exactly.
 - To show the difference between two versions of one mascot, give them two folders and two ids.
 
 ## Shape helpers
