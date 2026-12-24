@@ -22,7 +22,7 @@ function create(): Character {
   top.add(head.mesh, ...head.ears, face.root, glasses.root, hair.root);
   joints.head.add(top);
 
-  const skin = { color: PALETTE.skin, shade: PALETTE.skinShade, light: PALETTE.skinLight, region: 'skin', edge: 'heavy', fold: 0.0042 * H, inside: 0.2, shadowAt: -0.12, receives: false } as const;
+  const skin = { color: PALETTE.skin, shade: PALETTE.skinShade, light: PALETTE.skinLight, region: 'skin', edge: 'heavy', fold: 0.0042 * H, inside: 0.2, shadowAt: 0.10, receives: false } as const;
   const palm = surface(skin), digit = Array.from({ length: 5 }, (_, i) => surface({ ...skin, part: `digit ${i + 1}`, seam: 0.0042 * H }));
   const hands: Record<Side, THREE.Group> = { L: new THREE.Group(), R: new THREE.Group() };
   const grips: Record<Side, THREE.Object3D> = { L: new THREE.Group(), R: new THREE.Group() };
@@ -45,7 +45,7 @@ function create(): Character {
     id: 'dev', root, joints, grips,
     setPose(pose) { applyPose(joints, pose); moveShoulders(joints); parts.forEach((p) => p.update()); },
     setFace: (state) => face.set(state),
-    setView: (view) => { glasses.look(view.head); face.look(view); hair.look(view.head); },
+    setView: (view) => { glasses.look(view.head); face.look(view); hair.look(view.head, view.pitch); },
     setHand(side, shape) {
       const key = `${side} ${shape}`;
       if (!ready.has(key)) ready.set(key, buildHand(side, shape));

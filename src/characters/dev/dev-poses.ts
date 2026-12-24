@@ -33,7 +33,7 @@ export const DEV_POSES: Record<string, Pose> = {
     hips: [-2, -8, 4], spine: [-6, 6, -6], chest: [-6, 12, -8], head: [-6, -6, 6], shift: [0.040, 0.010], bend: 8,
     feet: { L: { at: [0.100, 0.050], out: 28 }, R: { at: [-0.150, -0.030], out: 36, heel: 16 } },
     hands: {
-      R: { shape: 'fist', at: [-0.170, 0.150, 0.130], elbow: [-0.8, -0.8, 0.3], fingers: [0.05, 1, 0.05], palm: [0.6, 0, -1] },
+      R: { shape: 'fist', at: [-0.170, 0.150, 0.130], elbow: [-0.8, -0.8, 0.3], fingers: [0.12, 1, 0.05], palm: [1, 0, 0.45] },
       L: { shape: 'fist', at: [0.080, -0.270, 0.170], elbow: [0.8, -0.2, -1], fingers: [-0.5, 0.2, 1], palm: [-1, 0, -0.4] },
     },
   }),

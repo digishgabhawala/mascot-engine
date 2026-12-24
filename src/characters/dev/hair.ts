@@ -143,12 +143,12 @@ const LOCKS: readonly Lock[] = [
     width: [0.026, 0.036], over: 0.002, under: 1, shaded: 0.40, rim: [0.10, 0.90, 0.0040], streaks: [[-0.10, 0.25, 0.72, 0.0036]],
   },
   { // the same two flicks on his right, hidden from the front by the sweep
-    front: [[-0.030, 0.925, 0.010], [-0.052, 0.928, -0.020], [-0.067, 0.918, -0.045], [-0.076, 0.900, -0.062], [-0.080, 0.876, -0.074]],
+    front: [[-0.024, 0.905, 0.005], [-0.040, 0.903, -0.020], [-0.052, 0.893, -0.040], [-0.060, 0.878, -0.054], [-0.064, 0.860, -0.064]],
     side: [[-0.030, 0.925, -0.070], [-0.052, 0.928, -0.066], [-0.071, 0.920, -0.058], [-0.085, 0.904, -0.050], [-0.0950, 0.881, -0.040]],
     width: [0.040, 0.042], over: 0.010, under: -1, shaded: 0.36, rim: [0.08, 0.90, 0.0046], streaks: [[-0.10, 0.22, 0.74, 0.0044]],
   },
   {
-    front: [[-0.028, 0.936, 0.010], [-0.048, 0.945, -0.018], [-0.063, 0.945, -0.042], [-0.074, 0.936, -0.060], [-0.081, 0.921, -0.072]],
+    front: [[-0.022, 0.915, 0.005], [-0.036, 0.918, -0.018], [-0.048, 0.914, -0.038], [-0.057, 0.904, -0.052], [-0.063, 0.890, -0.062]],
     side: [[-0.028, 0.936, -0.060], [-0.046, 0.947, -0.056], [-0.064, 0.950, -0.048], [-0.081, 0.943, -0.040], [-0.0965, 0.9305, -0.030]],
     width: [0.034, 0.034], over: 0.016, under: -1, shaded: 0.32, rim: [0.08, 0.88, 0.0046], streaks: [[-0.05, 0.24, 0.74, 0.0042]],
   },
@@ -165,8 +165,8 @@ const STEPS = 36, ROUND = 10;
 
 export interface Hair {
   root: THREE.Group;
-  /** Lays the locks as they look from this angle, in degrees round the head. */
-  look(yaw: number): void;
+  /** Lays the locks as they look from this angle, in degrees round the head and above it. */
+  look(yaw: number, pitch: number): void;
 }
 
 export function buildHair(): Hair {
@@ -186,6 +186,8 @@ export function buildHair(): Hair {
     const p = onSection(CAP, Math.max(edge, Math.min(TOP - 0.02, y)), d), to = new THREE.Vector3(0, 0, 0.01).sub(p).setY(0).normalize();
     return p.addScaledVector(to, k).setY(y);
   }, { loop: true });
+  const pole = cap.getAttribute('normal'); // all of the top row is one point
+  for (let i = pole.count - turns.length; i < pole.count; i++) pole.setXYZ(i, 0, 1, 0);
   // The lower part at the back and round the ears is in shadow, with a zigzag edge.
   const position = cap.getAttribute('position');
   perVertex(cap, 'shadowMask', (i) => {
@@ -204,13 +206,15 @@ export function buildHair(): Hair {
 
   const strokes = LOCKS.map((lock) => new Stroke(lock, plain, light));
   root.add(...strokes.map((s) => s.root));
-  let seen = Infinity;
-  const look = (yaw: number): void => {
-    if (yaw === seen) return;
-    seen = yaw;
-    strokes.forEach((s) => s.look((yaw * Math.PI) / 180));
+  let seen = '';
+  const look = (yaw: number, pitch: number): void => {
+    // Small nods change nothing; seen from well above, the strokes lie down on the crown.
+    const above = pitch > 20 ? Math.min(60, pitch) - 8.5 : 11.5, key = `${yaw} ${above}`;
+    if (key === seen) return;
+    seen = key;
+    strokes.forEach((s) => s.look((yaw * Math.PI) / 180, (above * Math.PI) / 180));
   };
-  look(0);
+  look(0, 0);
   return { root, look };
 }
 
@@ -253,13 +257,13 @@ class Stroke {
     this.root.add(mesh);
   }
 
-  look(turn: number): void {
+  look(turn: number, above: number): void {
     const { lock, shape } = this, { front, side, width, narrow = 0.45, root: atRoot = 0.55, over, under, shaded = 0.35, rim, streaks = [], right = side } = lock;
     const sin = Math.sin(turn), cos = Math.cos(turn);
     const k = sin ** 2, other = sin < 0 ? right : side;
     // Between the side and the back the sweep turns end-on; there it lies down behind the crown.
     const behind = Math.max(0, -cos), flat = Math.sin(Math.PI * behind) ** 2, low = 0.05 * flat;
-    const viewer = new THREE.Vector3(sin * 0.98, 0.2, cos * 0.98).normalize();
+    const viewer = new THREE.Vector3(sin * Math.cos(above), Math.sin(above), cos * Math.cos(above));
     const curve = new THREE.CatmullRomCurve3(front.map(([x0, seen0, z0], i) => {
       const [z1, seen1, x1] = other[i]!;
       const x = x0 + (x1 - x0) * k, z = z0 + (z1 - z0) * k, near = x * sin + z * cos;
