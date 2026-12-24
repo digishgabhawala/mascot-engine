@@ -39,6 +39,7 @@ Every `surface()` belongs to a **region**, by default its colour. Surfaces of on
 | `inside` | Share of the line that covers the part itself. Use about 0.1 for thin parts | 0.35 |
 
 - A line between two parts of one region starts when they are 1.2 cm apart in depth and is full at 3.5 cm.
+- Fingers: give each its own `part` and a `seam` weight. Where two parts of a region meet there is a line whatever the depth, and `lineScale` thins only that line, so it can fade out at the knuckle while the outline stays whole.
 - To force a line, give the part its own `region`. To force one at a fixed place, draw a `stroke`.
 - `lineScale(geometry, fn)` changes widths per vertex: 0 at the tip of a lock of hair makes the outline run out to a point, 1.5 makes a heavier jaw line.
 

@@ -28,6 +28,14 @@ export interface SurfaceOptions {
    * It thins out where the corner opens up. Default: none, so joins stay clean.
    */
   crease?: LineWeight;
+  /**
+   * Fingers of one hand: parts of one region that are told apart. Where this part meets another
+   * part of its region there is a line of `seam` weight, whatever the depth between them.
+   * `lineScale` then thins only the seam, so it can fade out at the knuckle while the outline
+   * keeps its width.
+   */
+  part?: string;
+  seam?: LineWeight;
   /** Line around the whole object. */
   outline?: LineWeight;
   /**
@@ -64,6 +72,8 @@ export interface SurfaceOptions {
 /** What the renderer needs to know about lines. One row of its lookup table. */
 export interface LineInfo {
   region: string;
+  part: string;
+  seam: number;
   outline: number;
   edge: number;
   fold: number;
@@ -142,6 +152,8 @@ export class Surface extends THREE.RawShaderMaterial {
     this.options = options;
     this.line = {
       region: options.region ?? options.color.toLowerCase(),
+      part: options.part ?? '',
+      seam: lineWidth(options.seam ?? 'none'),
       outline: lineWidth(options.outline ?? 'heavy'),
       edge: lineWidth(options.edge ?? 'medium'),
       fold: lineWidth(options.fold ?? 'heavy'),

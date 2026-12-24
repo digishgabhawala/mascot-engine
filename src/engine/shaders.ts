@@ -147,7 +147,7 @@ export const SCREEN_VERT = /* glsl */ `${HEAD}
 in vec3 position;
 void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
-/** Table layout, one row per surface: (object, region, inside, -), (outline, edge, fold, crease), (ink rgb, -), (lit rgb, trim width), (trim rgb, drop width), (shade rgb, takes drops). */
+/** Table layout, one row per surface: (object, region, inside, part), (outline, edge, fold, crease), (ink rgb, seam), (lit rgb, trim width), (trim rgb, drop width), (shade rgb, takes drops). */
 const TABLE = /* glsl */ `
 uniform sampler2D uTable;
 int rowOf(vec4 id) { return int(id.r * 255.0 + 0.5) + int(id.g * 255.0 + 0.5) * 256; }
@@ -173,7 +173,9 @@ void main() {
   vec4 id = idAt(p);
   int row = rowOf(id);
   vec4 who = texelFetch(uTable, ivec2(0, row), 0);
-  vec4 widths = texelFetch(uTable, ivec2(1, row), 0) * id.b * 2.0;
+  float seam = texelFetch(uTable, ivec2(2, row), 0).w;
+  vec4 widths = texelFetch(uTable, ivec2(1, row), 0) * (seam > 0.0 ? 1.0 : id.b * 2.0);
+  seam *= id.b * 2.0;
   float d = rawAt(p);
   float z = metres(d);
 
@@ -188,7 +190,9 @@ void main() {
     vec4 idQ = idAt(q);
     int rowQ = rowOf(idQ);
     vec4 whoQ = texelFetch(uTable, ivec2(0, rowQ), 0);
-    vec4 widthsQ = texelFetch(uTable, ivec2(1, rowQ), 0) * idQ.b * 2.0;
+    float seamQ = texelFetch(uTable, ivec2(2, rowQ), 0).w;
+    vec4 widthsQ = texelFetch(uTable, ivec2(1, rowQ), 0) * (seamQ > 0.0 ? 1.0 : idQ.b * 2.0);
+    seamQ *= idQ.b * 2.0;
     float dq = rawAt(q);
     float jump = metres(dq) - z;
     float swell = 1.0 + uSwell * dot(vec2(o), uAwayFromLight);
@@ -226,7 +230,8 @@ void main() {
     float w = step_ > uFoldStart ? widths.z * swell * smoothstep(uFoldStart, uFoldFull, step_) : 0.0;
     // A small step is still a crease, so the line does not break while a gap opens up.
     // Flat shapes and strokes are lifted by a millimetre or two; that is not a step.
-    if (whoQ.y == who.y) w = max(w, plain ? crease * smoothstep(0.003, 0.007, step_) : 0.0);
+    if (whoQ.y == who.y && whoQ.w != who.w) w = max(w, max(seam, seamQ));
+    else if (whoQ.y == who.y) w = max(w, plain ? crease * smoothstep(0.003, 0.007, step_) : 0.0);
     else w = max(w, max(widths.y, widthsQ.y));
     if (w > best) {
       best = w;

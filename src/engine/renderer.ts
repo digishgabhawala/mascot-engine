@@ -238,20 +238,21 @@ export class MascotRenderer {
         if (!regions.has(line.region)) regions.set(line.region, regions.size + 1);
         const object = objects.get(owner)!;
         const info = owner.userData.drawnObject as DrawnObject | undefined;
-        const key = [object, line.region, line.outline, line.edge, line.fold, line.crease, line.inside, line.ink, ...Object.values(line.tone)].join('|');
+        if (!regions.has(`part ${line.part}`)) regions.set(`part ${line.part}`, regions.size + 1);
+        const key = [object, line.region, line.part, line.seam, line.outline, line.edge, line.fold, line.crease, line.inside, line.ink, ...Object.values(line.tone)].join('|');
         let row = rows.get(key);
         if (row === undefined) {
           row = rows.size + 1;
           rows.set(key, row);
           const ink = hexToRgb(line.ink);
-          data.push(object, regions.get(line.region)!, line.inside, 0);
-          data.push(line.outline, line.edge, line.fold, line.crease, ink.x, ink.y, ink.z, 0);
+          data.push(object, regions.get(line.region)!, line.inside, regions.get(`part ${line.part}`)!);
+          data.push(line.outline, line.edge, line.fold, line.crease, ink.x, ink.y, ink.z, line.seam);
           const { lit, light, shade, trim, drops, receives } = line.tone;
           data.push(...hexToRgb(lit).toArray(), trim, ...hexToRgb(light).toArray(), drops, ...hexToRgb(shade).toArray(), receives ? 1 : 0);
           longestDrop = Math.max(longestDrop, drops);
         }
         const { geometry } = node as THREE.Mesh;
-        widest = Math.max(widest, line.outline, line.edge, line.fold, line.crease, (geometry.userData.widest as number | undefined) ?? 0);
+        widest = Math.max(widest, line.outline, line.edge, line.fold, line.crease, line.seam, (geometry.userData.widest as number | undefined) ?? 0);
         const receives = material instanceof Surface && !info?.backdrop
           && material.options.receives !== false && material.options.shadowAt !== -1 ? 1 : 0;
         const region = regions.get(line.region)!;
