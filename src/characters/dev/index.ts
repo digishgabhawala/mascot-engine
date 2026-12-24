@@ -21,7 +21,7 @@ function create(): Character {
   top.add(head.mesh, ...head.ears, face.root, glasses.root, hair.root);
   joints.head.add(top);
 
-  const skin = { color: PALETTE.skin, shade: PALETTE.skinShade, light: PALETTE.skinLight, region: 'skin', edge: 'heavy', fold: 0.0042 * H, inside: 0.2, shadowAt: -0.12 } as const;
+  const skin = { color: PALETTE.skin, shade: PALETTE.skinShade, light: PALETTE.skinLight, region: 'skin', edge: 'heavy', fold: 0.0042 * H, inside: 0.2, shadowAt: -0.12, receives: false } as const;
   const palm = surface(skin), digit = Array.from({ length: 5 }, (_, i) => surface({ ...skin, part: `digit ${i + 1}`, seam: 0.0042 * H }));
   const hands: Record<Side, THREE.Group> = { L: new THREE.Group(), R: new THREE.Group() };
   const grips: Record<Side, THREE.Object3D> = { L: new THREE.Group(), R: new THREE.Group() };

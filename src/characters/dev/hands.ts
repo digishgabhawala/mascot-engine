@@ -42,25 +42,25 @@ const FIST: Grip['curl'] = [[66, 104, 60], [68, 105, 60], [72, 104, 60], [77, 10
 const SHAPES: Record<HandShape, Grip> = {
   // Loose, not limp: each finger curls a little more than the one before, and the tips drift together.
   relaxed: {
-    curl: [[6, 16, 12], [13, 22, 15], [19, 27, 17], [25, 31, 19]], lean: [-3, 1, 5, 9], sweep: 2.5, parting: [0.42, 0.72],
+    curl: [[6, 16, 12], [13, 22, 15], [19, 27, 17], [25, 31, 19]], lean: [-3, 1, 5, 9], sweep: 2.5, parting: [0.50, 0.74],
     thumb: [[-0.001, -0.010, 0.0125], [-0.0050, -0.026, 0.0275], [-0.0100, -0.042, 0.0330], [-0.0150, -0.056, 0.0315]],
   },
   // Offering: fingers fanned, tips bent back a touch at the first and curling in towards the little one.
   open: {
-    curl: [[-2, 4, 3], [3, 7, 5], [8, 10, 7], [14, 14, 10]], lean: [14, 4, -6, -18], long: [1.08, 1.08, 1.08, 1.14], parting: [0.40, 0.58],
+    curl: [[-2, 4, 3], [3, 7, 5], [8, 10, 7], [14, 14, 10]], lean: [14, 4, -6, -18], long: [1.08, 1.08, 1.08, 1.14], parting: [0.48, 0.62],
     thumb: [[-0.001, -0.008, 0.0115], [-0.003, -0.020, 0.0300], [-0.004, -0.029, 0.0450], [-0.001, -0.037, 0.0565]],
   },
   fist: {
-    curl: FIST, lean: [0, 0, 0, 0], closed: true, knuckles: [0, 1],
+    curl: FIST, lean: [0, 0, 0, 0], closed: true, knuckles: [1],
     thumb: [[-0.004, -0.012, 0.0165], [-0.0180, -0.0300, 0.0275], [-0.0330, -0.0480, 0.0195], [-0.0360, -0.0560, 0.0040]],
   },
   // The first finger slim and a little raised; the others fold in steps, looser than in a fist.
   point: {
-    curl: [[-5, 4, 3], [50, 106, 58], [58, 104, 58], [66, 101, 56]], lean: [2, 0, 0, 0], long: [1.42, 1, 1, 1], thick: [1.02, 1, 1, 1], closed: true, knuckles: [0],
+    curl: [[-5, 4, 3], [50, 106, 58], [58, 104, 58], [66, 101, 56]], lean: [2, 0, 0, 0], long: [1.42, 1, 1, 1], thick: [1.02, 1, 1, 1], closed: true, knuckles: [1],
     thumb: [[-0.004, -0.012, 0.0165], [-0.0170, -0.0300, 0.0275], [-0.0290, -0.0480, 0.0225], [-0.0320, -0.0620, 0.0120]],
   },
   grip: {
-    curl: [[54, 78, 48], [57, 80, 50], [61, 82, 50], [66, 83, 50]], lean: [0, 0, 0, 0], closed: true, knuckles: [0, 1],
+    curl: [[54, 78, 48], [57, 80, 50], [61, 82, 50], [66, 83, 50]], lean: [0, 0, 0, 0], closed: true, knuckles: [1],
     thumb: [[-0.004, -0.010, 0.0165], [-0.0200, -0.0230, 0.0300], [-0.0350, -0.0370, 0.0285], [-0.0410, -0.0480, 0.0205]],
   },
   thumbsUp: {
@@ -73,7 +73,7 @@ const WIDER = 1.10;
 function fingerPath(f: Finger, i: number, grip: Grip): P3[] {
   const rad = Math.PI / 180, long = grip.long?.[i] ?? 1, z = f.z * (grip.closed ? WIDER : 1);
   let at: P3 = [grip.closed ? 0.0064 : 0.0015, f.y, z];
-  const points: P3[] = [[grip.closed ? 0.0052 : 0.001, -0.022, z * 0.84], at];
+  const points: P3[] = [[grip.closed ? 0.0036 : 0.001, -0.022, z * 0.70], at];
   let bend = 0;
   grip.curl[i]!.forEach((a, k) => {
     bend += a * rad;
@@ -165,8 +165,8 @@ export function handShape(shape: HandShape): HandForm {
   if (known) return known;
   const grip = SHAPES[shape], base = palm(!!grip.closed), parting = grip.parting ?? [0.24, 0.56];
   const digits = [
-    ...FINGERS.map((f, i) => { const r = f.r * (grip.closed ? 1.05 : 1) * (grip.thick?.[i] ?? 1); return digit(fingerPath(f, i, grip), [r, r * 1.03, r, r * 0.95, r * 0.86], parting); }),
-    digit(grip.thumb, grip.thumbR ?? [0.0108, 0.0101, 0.0096, 0.0084], [0.30, 0.60]),
+    ...FINGERS.map((f, i) => { const r = f.r * (grip.closed ? 1.05 : 1) * (grip.thick?.[i] ?? 1); return digit(fingerPath(f, i, grip), [r * 0.55, r * 1.03, r, r * 0.95, r * 0.86], parting); }),
+    digit(grip.thumb, grip.thumbR ?? [0.0082, 0.0104, 0.0096, 0.0084], [0.30, 0.60]),
   ];
   const body = solid(base, { min: [-0.045, -0.075, -0.045], max: [0.03, 0.022, 0.045], cell: 0.0018 });
   const whole = blend(0.020, base, ...digits.map((d) => d.field));
