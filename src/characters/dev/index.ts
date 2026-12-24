@@ -21,7 +21,7 @@ function create(): Character {
   top.add(head.mesh, ...head.ears, face.root, face.plates, buildGlasses(), hair.root);
   joints.head.add(top);
 
-  const skin = surface({ color: PALETTE.skin, shade: PALETTE.skinShade, region: 'skin', edge: 'heavy', inside: 0.2, shadowAt: -0.12 });
+  const skin = surface({ color: PALETTE.skin, shade: PALETTE.skinShade, light: PALETTE.skinLight, region: 'skin', edge: 'heavy', inside: 0.2, shadowAt: -0.12 });
   const hands: Record<Side, THREE.Mesh> = { L: new THREE.Mesh(undefined, skin), R: new THREE.Mesh(undefined, skin) };
   const grips: Record<Side, THREE.Object3D> = { L: new THREE.Group(), R: new THREE.Group() };
   for (const side of ['L', 'R'] as const) {

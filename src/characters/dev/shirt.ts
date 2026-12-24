@@ -75,7 +75,7 @@ export function buildShirt(joints: Record<JointName, THREE.Object3D>): Garment {
     joint: joints[name], pivot: metres(JOINT[name]), weight: (p) => ease(shares(p)[1], JOINT[name][1] - soft, JOINT[name][1] + soft),
   });
   const shirt = new Garment(joints.hips, [...hinges, bend('chest', 0.055), bend('spine', 0.045)]);
-  const green = surface({ color: PALETTE.shirt, shade: PALETTE.shirtShade, region: 'shirt', edge: 'none', fold: 'heavy', casts: true, shadowAt: 0.1 });
+  const green = surface({ color: PALETTE.shirt, shade: PALETTE.shirtShade, light: PALETTE.shirtLight, region: 'shirt', edge: 'none', fold: 'heavy', casts: true, shadowAt: 0.1 });
 
   // Always in shade: the inner side of the sleeves, and his sides below a slanted edge.
   const flank = through([[60, 0.36], [69.9, 0.36], [70, 0.566], [78, 0.548], [90, 0.512], [104, 0.488], [114, 0.492], [120, 0.470], [127, 0.430], [134, 0.36]]);

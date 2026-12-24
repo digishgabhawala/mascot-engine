@@ -142,7 +142,7 @@ export interface Hair {
 
 export function buildHair(): Hair {
   const root = new THREE.Group();
-  const look = { color: PALETTE.hair, shade: PALETTE.hairShade, region: 'hair', edge: 0.0125, shadowAt: -0.99, inside: 0.4 } as const;
+  const look = { color: PALETTE.hair, shade: PALETTE.hairShade, light: PALETTE.hairLight, region: 'hair', edge: 0.0125, shadowAt: -0.99, inside: 0.4 } as const;
   const body = surface({ ...look, fold: 0.0085 }), quiet = surface({ ...look, fold: 'none' });
   const over = surface({ ...look, fold: 0.0085, casts: true }), shell = surface({ ...look, fold: 'none', casts: true });
   const light = surface({ color: PALETTE.hairLight, region: 'hair', edge: 'none', fold: 'none', shadowAt: -1, receives: false, layer: 2 });

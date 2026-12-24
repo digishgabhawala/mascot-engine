@@ -22,7 +22,7 @@ const SKULL: Slice[] = [
 ];
 
 const skin = (region: string, edge: 'none' | 'heavy', shadowAt: number) =>
-  surface({ color: PALETTE.skin, shade: PALETTE.skinShade, region, edge, fold: 'none', shadowAt });
+  surface({ color: PALETTE.skin, shade: PALETTE.skinShade, light: PALETTE.skinLight, region, edge, fold: 'none', shadowAt });
 
 export interface Head { mesh: THREE.Mesh<THREE.BufferGeometry, ReturnType<typeof surface>>; ears: THREE.Object3D[] }
 
@@ -44,7 +44,7 @@ export function buildHead(): Head {
     normal.setXYZ(i, n.x, n.y, n.z);
   }
   // No line of its own: whatever touches the face (hair, ear, neck) brings the line it needs.
-  const mesh = new THREE.Mesh(shape, surface({ color: PALETTE.skin, shade: PALETTE.skinShade, region: 'head', edge: 'none', fold: 'medium', shadowAt: 0.12 }));
+  const mesh = new THREE.Mesh(shape, surface({ color: PALETTE.skin, shade: PALETTE.skinShade, light: PALETTE.skinLight, region: 'head', edge: 'none', fold: 'medium', shadowAt: 0.12 }));
 
   // Ears stand out at 45 degrees, so they show both from the front and from the side.
   const plate = blend(0.014, egg([0, 0.006, -0.001], [0.0075, 0.0225, 0.0215]), egg([0, -0.0145, 0.004], [0.0065, 0.0135, 0.013]));

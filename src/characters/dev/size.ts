@@ -37,11 +37,11 @@ export function seat<T extends THREE.BufferGeometry>(geometry: T, joint: readonl
 }
 
 export const PALETTE = {
-  skin: '#fac28f', skinShade: '#d38663',
+  skin: '#fac28f', skinShade: '#d38663', skinLight: '#ffdfb0',
   hair: '#362d25', hairShade: '#1e1915', hairLight: '#675545',
-  shirt: '#439a59', shirtShade: '#347348',
-  trousers: '#5c5b5b', trousersShade: '#454344',
-  shoe: '#474648', shoeShade: '#383738',
+  shirt: '#439a59', shirtShade: '#347348', shirtLight: '#7cc787',
+  trousers: '#5c5b5b', trousersShade: '#454344', trousersLight: '#7d7b7b',
+  shoe: '#474648', shoeShade: '#383738', shoeLight: '#6b696c',
   sole: '#444444', soleShade: '#343334',
   black: '#010101', white: '#fefefe', lens: '#fcca98', iris: '#453c33', tongue: '#ce4345',
 } as const;
