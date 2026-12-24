@@ -5,6 +5,7 @@ Draws cartoon mascot scenes from a JSON file, entirely with code: a picture, a s
 - `docs/DESIGN.md`: goal and decisions
 - `docs/LOOK.md`: how lines and shadows work, and how to get clean ones
 - `docs/LIBRARY.md`: which poses, props and places to build
+- `docs/SPEED.md`: how long a picture or a loop takes, with and without a graphics card, and which browsers can save what
 - `src/characters/placeholder`: a plain dummy that uses every part of the engine. Read it before building a mascot.
 
 ## Start
@@ -16,7 +17,8 @@ npm ci
 npx playwright-core install chromium-headless-shell   # only if this browser is not installed yet
 npm test
 npm run typecheck
-npm run dev                                           # viewer with a time slider and a Play button
+npm run dev                                           # viewer: time slider, Play, and Save as PNG, MP4 or PDF
+npm run build                                         # the same page as plain files in dist/, for any web server
 ```
 
 ## Commands
@@ -38,7 +40,7 @@ npm run slides -- scenes/slides/tangle-to-launch.json
 | `sheet <scenes...>` | Many scenes, labelled. Or `sheet --mascot placeholder --poses all`, `--faces all`, `--hands all` |
 | `props [ids...]` | Props by themselves, all of them if none is named. `--angles 0,35,90`, `--with '{"color":"coral"}'`, or options per prop: `'controlBox{"control":"dial"}'` |
 | `compare <scene> <image>` | Render, reference and a 50% overlay at the same height. `--fit` crops both to the figure first |
-| `loop <scene>` | A moving scene as MP4: 1080 x 1080, H.264, 24 pictures a second. `--gif` adds a GIF, `--strip` a strip. Needs ffmpeg; name another one in `FFMPEG` |
+| `loop <scene>` | A moving scene as MP4: 1080 x 1080, H.264, 24 pictures a second. `--gif` adds a GIF, `--strip` a strip. `--twos` draws 12 pictures a second and shows each twice, as many cartoons do, in half the time. Needs ffmpeg; name another one in `FFMPEG` |
 | `strip <scene>` | Pictures of a moving scene side by side: `--every 3`, `--from 1 --to 2`. `--paths` lays them over each other and plots how fast head and hands move |
 | `slides <list>` | Numbered PNGs and one PDF, 1080 x 1350 |
 | `moves` | The menu of named moves, as JSON |
@@ -51,7 +53,7 @@ Useful with all of them:
 | `--cpu` | Draw in software. The default is `--gpu`; it stops with an error if there is none |
 | `--crop x,y,w,h --zoom 4` | Look closely at joins and line ends |
 | `--set key=value` | Change the scene without editing it: `--set camera.angle=side --set pose=walk --set t=0.25` |
-| `--quality draft` | Almost three times faster in software. `fine` gives the smoothest lines |
+| `--quality draft` | Draws in less than half the time without a graphics card. `fine` gives the smoothest lines. Loops use `film`, which looks like `normal` and takes half the time |
 
 Each run prints the time for building the scene, drawing it, and the whole command.
 
@@ -184,6 +186,33 @@ A mascot's drawing depends on the side it is seen from. While a scene moves, tha
 ```
 
 Each slide is a scene. It adds to `shared` or changes single fields of it. Keep place, wall colour, zoom and one or two prop colours the same, and leave the same area free for a title.
+
+## Files made in the browser
+
+The viewer's Save buttons and any app that contains the engine use one function. It draws on the user's own computer, in a worker, so nothing is uploaded and the page does not freeze.
+
+```ts
+import { makeFile } from './src/page/save.ts';
+
+const control = new AbortController();
+const file = await makeFile('mp4', scene, {
+  onProgress: (share) => { bar.value = share; }, // 0 to 1
+  signal: control.signal,                        // control.abort() cancels at once
+});
+video.src = URL.createObjectURL(file);           // a Blob
+```
+
+| Kind | Takes | Gives |
+|---|---|---|
+| `png` | a scene | the picture at its time `t` |
+| `mp4` | a scene with `motion` | H.264, 24 pictures a second. More options: `twos`, `fps`, `size` |
+| `pdf` | a slide list, or one scene | one page for each slide, without loss |
+
+- `quality` works as on the command line.
+- The promise is rejected with a message you can show: a mistake in the scene, or a browser without H.264. After `abort()` it is an `AbortError`.
+- Needs a bundler that understands `new Worker(new URL('./worker.ts', import.meta.url))`, such as Vite.
+- MP4 needs a page that comes over https or from `localhost`; browsers offer their video encoder nowhere else.
+- `docs/SPEED.md` lists the browsers that were tried.
 
 ## Joint angles
 
