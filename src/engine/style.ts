@@ -51,6 +51,8 @@ export const STYLE = {
 export const QUALITY = {
   draft: { scale: 2, shifts: 1 },
   normal: { scale: 2, shifts: 4 },
+  /** For loops: each picture is seen for a 24th of a second, and half the shifts look the same. */
+  film: { scale: 2, shifts: 2 },
   fine: { scale: 3, shifts: 8 },
 } as const;
 export type Quality = keyof typeof QUALITY;
