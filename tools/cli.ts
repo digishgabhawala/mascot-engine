@@ -19,6 +19,7 @@ const HELP = `Usage: npm run <command> -- <arguments> [options]
   loop <scene.json>                 a moving scene to an MP4 (1080 x 1080, 24 pictures a second)
   strip <scene.json>                pictures of a moving scene side by side, to judge it without watching
   slides <list.json>                a list of scenes to numbered PNGs and one PDF
+  moves                             the menu of named moves, as JSON: what each is for, what it needs, how long it takes
 
 Options for all
   -o, --out <file>     where to write (default: out/<name>.png)
@@ -215,6 +216,8 @@ async function main(): Promise<void> {
       console.log(`${folder}  ${pages.length} pages of ${pages[0]!.width}x${pages[0]!.height}, and ${name}.pdf (${((await stat(`${folder}/${name}.pdf`)).size / 1e6).toFixed(2)} MB)`);
       console.log(`total ${ms(performance.now() - start)}  [${mode()}: ${driver}]`);
     });
+  } else if (command === 'moves') {
+    await withEngine(async ({ page }) => { console.log(JSON.stringify(await page.evaluate(() => window.mascot.menu()), null, 2)); });
   } else throw new Error(`Unknown command "${command}".\n\n${HELP}`);
 }
 
