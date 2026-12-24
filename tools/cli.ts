@@ -13,6 +13,7 @@ const HELP = `Usage: npm run <command> -- <arguments> [options]
   turnaround <mascot>               front, three-quarter, side and back on one sheet
   sheet <scene.json> [more...]      many scenes on one labelled sheet
   sheet --mascot <id> --poses all   or --faces all, --hands all, or a list: --poses stand,point
+  props [id...]                     props by themselves, each from the front, three-quarter and side
   compare <scene.json> <image.png>  render, reference and 50% overlay at the same height
 
 Options for all
@@ -26,6 +27,8 @@ Options for all
 turnaround   --pose <name>  --face <name>  --height <px> (900)
              --angles front,side,...  names, degrees, or body/head degrees such as 70/55
 sheet        --columns <n>  --cell <px> (420)
+props        --angles 0,35,90  --cell <px> (420)  --with '{"control":"dial"}'  options of the prop
+             A name may carry options itself: 'controlBox{"control":"dial"}'
 compare      --height <px> (900)  --fit   crop both to their figure first (plain backgrounds only)`;
 
 const { values: o, positionals } = parseArgs({
@@ -34,6 +37,7 @@ const { values: o, positionals } = parseArgs({
     out: { type: 'string', short: 'o' }, cpu: { type: 'boolean' }, gpu: { type: 'boolean' }, set: { type: 'string', multiple: true },
     crop: { type: 'string' }, zoom: { type: 'string' }, quality: { type: 'string' }, pose: { type: 'string' }, face: { type: 'string' },
     height: { type: 'string' }, angles: { type: 'string' }, columns: { type: 'string' }, cell: { type: 'string' }, fit: { type: 'boolean' },
+    with: { type: 'string' }, title: { type: 'string' },
     mascot: { type: 'string' }, poses: { type: 'string' }, faces: { type: 'string' }, hands: { type: 'string' }, help: { type: 'boolean', short: 'h' },
   },
 });
@@ -134,7 +138,21 @@ async function main(): Promise<void> {
         }
       }
       if (!cells.length) throw new Error('sheet needs scene files, or --mascot with --poses, --faces or --hands');
-      const options = { cell: number('cell', o.cell, 420), ...(o.columns ? { columns: number('columns', o.columns, 1) } : {}) };
+      const options = { cell: number('cell', o.cell, 420), ...(o.columns ? { columns: number('columns', o.columns, 1) } : {}), ...(o.title ? { title: o.title } : {}) };
+      return page.evaluate(([c, opt, l, n]) => window.mascot.sheet(c, opt, l, n), [cells, options, look, quality] as const);
+    });
+  } else if (command === 'props') {
+    const angles = (o.angles ?? '0,35,90').split(',').map(Number);
+    if (!angles.every(Number.isFinite)) throw new Error(`--angles needs degrees, such as 0,35,90, got "${o.angles}"`);
+    const read = (text: string): Record<string, unknown> => { try { return JSON.parse(text) as Record<string, unknown>; } catch { throw new Error(`Options must be JSON, got ${text}`); } };
+    await save('props', async ({ page }) => {
+      const wanted = args.length ? args : (await page.evaluate(() => window.mascot.names())).props;
+      const cells: Cell[] = wanted.flatMap((w) => {
+        const [, id, own] = /^([^{]+)(\{.*\})?$/.exec(w)!, options = { ...(o.with ? read(o.with) : {}), ...(own ? read(own) : {}) };
+        const note = Object.values(options).map(String).join(' ');
+        return angles.map((angle) => ({ label: `${id}${note ? ` (${note})` : ''}${angles.length > 1 ? ` ${angle}°` : ''}`, prop: { id: id!, options, angle } }));
+      });
+      const options = { cell: number('cell', o.cell, 420), columns: number('columns', o.columns, angles.length), ...(o.title ? { title: o.title } : {}) };
       return page.evaluate(([c, opt, l, n]) => window.mascot.sheet(c, opt, l, n), [cells, options, look, quality] as const);
     });
   } else if (command === 'compare') {
