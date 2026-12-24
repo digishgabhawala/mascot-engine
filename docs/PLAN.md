@@ -14,6 +14,6 @@ Status: `[ ]` not started, `[~]` in progress, `[x]` done and checked.
 - [~] **T7 Props and backdrops.** Desk, laptop, mug, whiteboard, cable, net, scales; office, home desk, cafe.
 - [ ] **T8 Scene menu and checks.** Text model output to scene file; catch overlaps, floating props and cropped heads.
 - [x] **T9 Slides and loops.** Multi-page export, 3 to 5 second loops, MP4.
-- [~] **T10 No-GPU and in-browser test.** Measured times for both.
+- [x] **T10 No-GPU and in-browser test.** Measured times for both.
 - [ ] **T11 Second mascot.** Shared body, new hair, face, clothes and colours.
 - [ ] **T12 LinkedIn app integration.** Only after the gate.
