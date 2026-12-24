@@ -3,7 +3,7 @@ export class Chance {
   private state: number;
 
   constructor(seed: number, use = '') {
-    let h = 2166136261 ^ seed;
+    let h = 2166136261;
     for (const c of `${seed}/${use}`) h = Math.imul(h ^ c.codePointAt(0)!, 16777619);
     this.state = h >>> 0;
   }
