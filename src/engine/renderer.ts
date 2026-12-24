@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {
   AVERAGE_FRAG, EDGE_FRAG, EVEN_FRAG, FINISH_FRAG, MAX_HALF_WIDTH, SCREEN_VERT, SEED_FRAG, SHADOW_FRAG, SHADOW_VERT, SPREAD_FRAG,
 } from './shaders.ts';
+import { TILE, markFrag, tilesToDraw, type Run } from './near.ts';
 import { QUALITY, STYLE, type Quality } from './style.ts';
 import { Ink, Surface, frameUniforms, hexToRgb, type LineInfo } from './surface.ts';
 
@@ -25,16 +26,21 @@ export interface DrawnObject {
 }
 
 const SHADOW_SIZE = 2048;
+const NOWHERE = new Uint32Array(4).fill(65535);
 
 export class MascotRenderer {
   readonly canvas: HTMLCanvasElement;
+  /** Grows lines in every pixel, as a check on `near.ts`. The picture is the same, and takes far longer without a graphics card. */
+  everywhere = false;
   private readonly gl: THREE.WebGLRenderer;
   private readonly screen: THREE.Mesh<THREE.BufferGeometry, THREE.RawShaderMaterial>;
+  private readonly triangle = new THREE.BufferGeometry();
+  private readonly tiles = new Tiles();
   private readonly screenScene = new THREE.Scene();
   private readonly screenCamera = new THREE.Camera();
-  private readonly passes: Record<'edge' | 'even' | 'seed' | 'spread' | 'finish' | 'average', THREE.RawShaderMaterial>;
+  private readonly passes: Record<'edge' | 'even' | 'mark' | 'seed' | 'spread' | 'finish' | 'average', THREE.RawShaderMaterial>;
   private readonly shadowMaterial: THREE.RawShaderMaterial;
-  private targets?: { key: string; surfaces: THREE.WebGLRenderTarget; edges: THREE.WebGLRenderTarget[]; seeds: THREE.WebGLRenderTarget[]; sums: THREE.WebGLRenderTarget[] };
+  private targets?: { key: string; surfaces: THREE.WebGLRenderTarget; edges: THREE.WebGLRenderTarget[]; seeds: THREE.WebGLRenderTarget[]; sums: THREE.WebGLRenderTarget[]; marks: THREE.WebGLRenderTarget };
   private shadowTarget?: THREE.WebGLRenderTarget;
 
   constructor(canvas?: HTMLCanvasElement) {
@@ -63,7 +69,7 @@ export class MascotRenderer {
       glslVersion: THREE.GLSL3, vertexShader: SCREEN_VERT, fragmentShader, uniforms: shared,
       depthTest: false, depthWrite: false,
     });
-    this.passes = { edge: pass(EDGE_FRAG), even: pass(EVEN_FRAG), seed: pass(SEED_FRAG), spread: pass(SPREAD_FRAG), finish: pass(FINISH_FRAG), average: pass(AVERAGE_FRAG) };
+    this.passes = { edge: pass(EDGE_FRAG), even: pass(EVEN_FRAG), mark: pass(markFrag(MAX_HALF_WIDTH)), seed: pass(SEED_FRAG), spread: pass(SPREAD_FRAG), finish: pass(FINISH_FRAG), average: pass(AVERAGE_FRAG) };
     // Back sides: what counts is where the light would leave a sleeve or a jaw, as the distance from
     // there to the shaded part decides whether the shadow is short enough to draw.
     this.shadowMaterial = new THREE.RawShaderMaterial({
@@ -71,9 +77,8 @@ export class MascotRenderer {
       uniforms: { uRegion: { value: 0 } },
     });
 
-    const triangle = new THREE.BufferGeometry();
-    triangle.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
-    this.screen = new THREE.Mesh(triangle, this.passes.edge);
+    this.triangle.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+    this.screen = new THREE.Mesh(this.triangle, this.passes.edge);
     this.screen.frustumCulled = false;
     this.screenScene.add(this.screen);
   }
@@ -100,7 +105,7 @@ export class MascotRenderer {
     camera.updateMatrixWorld(true);
 
     const { table, widest } = this.assignRows(scene);
-    const { surfaces, edges, seeds, sums } = this.targetsFor(w, h, width, height);
+    const { surfaces, edges, seeds, sums, marks } = this.targetsFor(w, h, width, height);
     this.aimLight();
     this.drawShadowMap(scene, camera);
 
@@ -135,12 +140,18 @@ export class MascotRenderer {
       u.uEdge!.value = edges[0]!.texture;
       this.runPass('even', edges[1]!);
       u.uEdge!.value = edges[1]!.texture;
-      this.runPass('seed', seeds[0]!);
+      if (this.everywhere) this.tiles.fill(steps.length + 1);
+      else {
+        this.runPass('mark', marks);
+        this.tiles.set(tilesToDraw(this.readMarks(marks), marks.width, marks.height, steps), w, h);
+        seeds.forEach((t) => this.clearSeeds(t));
+      }
+      this.runPass('seed', seeds[0]!, 0);
       let from = 0;
-      for (const s of steps) {
+      for (const [k, s] of steps.entries()) {
         u.uSeeds!.value = seeds[from]!.texture;
         u.uStep!.value = s;
-        this.runPass('spread', seeds[1 - from]!);
+        this.runPass('spread', seeds[1 - from]!, k + 1);
         from = 1 - from;
       }
       u.uSeeds!.value = seeds[from]!.texture;
@@ -171,22 +182,38 @@ export class MascotRenderer {
 
   dispose(): void {
     this.dropTargets();
+    this.tiles.dispose();
     this.shadowTarget?.dispose();
     this.gl.dispose();
   }
 
-  private runPass(name: keyof MascotRenderer['passes'], target: THREE.WebGLRenderTarget | null): void {
+  /** Draws one step over the whole picture, or over list `where` of the tiles. */
+  private runPass(name: keyof MascotRenderer['passes'], target: THREE.WebGLRenderTarget | null, where?: number): void {
+    this.screen.geometry = where === undefined ? this.triangle : this.tiles.list(where);
     this.screen.material = this.passes[name];
     this.screen.material.uniformsNeedUpdate = true;
     this.gl.setRenderTarget(target);
     this.gl.render(this.screenScene, this.screenCamera);
   }
 
+  private readMarks({ width, height }: THREE.WebGLRenderTarget): Uint16Array {
+    const gl = this.gl.getContext(), raw = new Uint8Array(width * height * 4);
+    gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, raw);
+    return Uint16Array.from({ length: width * height }, (_, i) => raw[i * 4]! + raw[i * 4 + 1]! * 256);
+  }
+
+  /** "No line start known" everywhere. three.js has no way to say this for whole numbers. */
+  private clearSeeds(target: THREE.WebGLRenderTarget): void {
+    const gl = this.gl.getContext() as WebGL2RenderingContext;
+    this.gl.setRenderTarget(target);
+    gl.clearBufferuiv(gl.COLOR, 0, NOWHERE);
+  }
+
   private dropTargets(): void {
     if (!this.targets) return;
-    const { surfaces, edges, seeds, sums } = this.targets;
+    const { surfaces, edges, seeds, sums, marks } = this.targets;
     surfaces.depthTexture?.dispose();
-    [surfaces, ...edges, ...seeds, ...sums].forEach((t) => t.dispose());
+    [surfaces, ...edges, ...seeds, ...sums, marks].forEach((t) => t.dispose());
     delete this.targets;
   }
 
@@ -204,7 +231,8 @@ export class MascotRenderer {
     });
     // Full floats: half floats round the sum and shift colours by a step or two.
     const sum = () => new THREE.WebGLRenderTarget(width, height, { ...flat, type: THREE.FloatType });
-    this.targets = { key, surfaces, edges: [new THREE.WebGLRenderTarget(w, h, flat), new THREE.WebGLRenderTarget(w, h, flat)], seeds: [seed(), seed()], sums: [sum(), sum()] };
+    const marks = new THREE.WebGLRenderTarget(Math.ceil(w / TILE), Math.ceil(h / TILE), flat);
+    this.targets = { key, surfaces, edges: [new THREE.WebGLRenderTarget(w, h, flat), new THREE.WebGLRenderTarget(w, h, flat)], seeds: [seed(), seed()], sums: [sum(), sum()], marks };
     return this.targets;
   }
 
@@ -327,4 +355,46 @@ function shiftPattern(count: number): [number, number][] {
     const column = count === 4 ? [1, 3, 0, 2][i]! : (i * hop) % count;
     return [(i + 0.5) / count - 0.5, (column + 0.5) / count - 0.5];
   });
+}
+
+/** Lists of tiles as one buffer of triangles in screen space. */
+class Tiles {
+  private geometry = new THREE.BufferGeometry();
+  private room = 0;
+  private lists: { start: number; count: number }[] = [];
+
+  set(lists: readonly (readonly Run[])[], w: number, h: number): void {
+    const need = lists.reduce((sum, l) => sum + l.length, 0) * 18;
+    if (need > this.room) {
+      this.geometry.dispose();
+      this.geometry = new THREE.BufferGeometry();
+      this.room = need * 2;
+      this.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.room), 3).setUsage(THREE.DynamicDrawUsage));
+    }
+    const at = this.geometry.getAttribute('position') as THREE.BufferAttribute | undefined;
+    let i = 0;
+    this.lists = lists.map((list) => {
+      const start = i / 3;
+      for (const [x0, x1, y] of list) {
+        const l = (2 * TILE * x0) / w - 1, r = (2 * TILE * x1) / w - 1, b = (2 * TILE * y) / h - 1, t = (2 * TILE * (y + 1)) / h - 1;
+        for (const v of [l, b, 0, r, b, 0, r, t, 0, l, b, 0, r, t, 0, l, t, 0]) at!.array[i++] = v;
+      }
+      return { start, count: i / 3 - start };
+    });
+    if (!at || !need) return;
+    at.clearUpdateRanges();
+    at.addUpdateRange(0, need);
+    at.needsUpdate = true;
+  }
+
+  /** Every list is the whole picture. */
+  fill(lists: number): void { this.set(Array.from({ length: lists }, () => [[0, 1, 0]]), TILE, TILE); }
+
+  list(i: number): THREE.BufferGeometry {
+    const { start, count } = this.lists[i]!;
+    this.geometry.setDrawRange(start, count);
+    return this.geometry;
+  }
+
+  dispose(): void { this.geometry.dispose(); }
 }

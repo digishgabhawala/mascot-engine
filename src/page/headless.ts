@@ -24,6 +24,8 @@ const base64 = (data: Uint8Array): Promise<string> => new Promise((ok) => {
 /** What the command line may call. */
 const api = {
   driver: () => getRenderer().driver,
+  /** For checks inside the page. */
+  renderer: getRenderer,
   names: () => ({
     mascots: [...registry.characters.keys()], poses: [...registry.poses.keys()], faces: [...registry.faces.keys()],
     props: [...registry.props.keys()], backdrops: [...registry.backdrops.keys()],
