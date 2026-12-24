@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { REACHERS } from './reach.ts';
+import { MEETERS } from './meet.ts';
 import { HAND_SHAPES, JOINT_NAMES } from './types.ts';
 
 const finite = z.number();
@@ -64,8 +65,24 @@ export const sceneSchema = z.strictObject({
     /** Degrees around x, y, z. */
     rotation: vec3.optional(),
     scale: finite.positive().optional(),
+    /** Stands on an earlier prop, by its id. `position` then starts from the middle of its top and turns with it. */
+    on: z.string().optional(),
+    /**
+     * Slides the prop, without lifting it, until this place on it is at the mascot's hand, fingertip
+     * or seat. A hand then moves the rest of the way. `spot` says where on a larger area: [right, up], -1 to 1.
+     */
+    meet: z.union([z.enum(MEETERS), z.strictObject({
+      to: z.enum(MEETERS), at: z.string().optional(), spot: z.tuple([finite.min(-1).max(1), finite.min(-1).max(1)]).optional(),
+    })]).optional(),
+    /** What this kind of prop lets you choose: `options` in its file. */
+    options: z.record(z.string(), z.unknown()).default({}),
+    /** Default: the scene's seed. */
+    seed: z.int().optional(),
   })).default([]),
-  backdrop: z.string().optional(),
+  /** A name, or a name with the options its file offers. */
+  backdrop: z.union([z.string(), z.strictObject({ id: z.string(), options: z.record(z.string(), z.unknown()).default({}), seed: z.int().optional() })]).optional(),
+  /** Decides everything left to chance: drawings on screens, notes, what stands in the background. */
+  seed: z.int().default(1),
   camera: z.strictObject({
     /** Side the camera looks from. A number is degrees towards the mascot's left. */
     angle: z.union([z.enum(Object.keys(VIEWS) as [keyof typeof VIEWS]), finite], {
@@ -108,14 +125,21 @@ function flatten(issue: Issue, value: unknown): Issue[] {
   return branch ? branch.flatMap((i) => flatten({ ...i, path: [...issue.path, ...i.path] } as Issue, value)) : [issue];
 }
 
+const explain = (error: z.ZodError, input: unknown, at = ''): string[] => error.issues.flatMap((i) => flatten(i, input)).map((i) => {
+  const where = [at, pathOf(i.path)].filter(Boolean).join('.') || 'scene';
+  if (i.code === 'unrecognized_keys') return `${where}: unknown field ${i.keys.map((k) => `"${k}"`).join(', ')}`;
+  return `${where}: ${i.message.replace(/^Invalid input: /, '')}`;
+});
+const refuse = (lines: string[]): never => { throw new SceneError(`The scene is not valid:\n  ${lines.join('\n  ')}`); };
+
 /** Checks a scene and fills in defaults. Throws one error that lists every problem. */
 export function parseScene(input: unknown): SceneSpec {
   const result = sceneSchema.safeParse(input);
-  if (result.success) return result.data;
-  const lines = result.error.issues.flatMap((i) => flatten(i, input)).map((i) => {
-    const where = pathOf(i.path) || 'scene';
-    if (i.code === 'unrecognized_keys') return `${where}: unknown field ${i.keys.map((k) => `"${k}"`).join(', ')}`;
-    return `${where}: ${i.message.replace(/^Invalid input: /, '')}`;
-  });
-  throw new SceneError(`The scene is not valid:\n  ${lines.join('\n  ')}`);
+  return result.success ? result.data : refuse(explain(result.error, input));
+}
+
+/** The same for the options of one prop or backdrop; `at` is their place in the scene. */
+export function parseOptions(schema: z.ZodType, input: unknown, at: string): never {
+  const result = schema.safeParse(input);
+  return (result.success ? result.data : refuse(explain(result.error, input, at))) as never;
 }
