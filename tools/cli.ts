@@ -1,0 +1,144 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { basename, dirname, extname, resolve } from 'node:path';
+import { parseArgs } from 'node:util';
+import type { SceneInput } from '../src/engine/scene.ts';
+import type { Result } from '../src/page/headless.ts';
+import type { Cell } from '../src/page/draw.ts';
+import { openEngine, type Engine } from './browser.ts';
+
+const HELP = `Usage: npm run <command> -- <arguments> [options]
+
+  render <scene.json>               one scene to one PNG
+  turnaround <mascot>               front, three-quarter, side and back on one sheet
+  sheet <scene.json> [more...]      many scenes on one labelled sheet
+  sheet --mascot <id> --poses all   or --faces all, --hands all, or a list: --poses stand,point
+  compare <scene.json> <image.png>  render, reference and 50% overlay at the same height
+
+Options for all
+  -o, --out <file>     where to write (default: out/<name>.png)
+  --cpu                draw in software, no graphics card needed (default: --gpu)
+  --set <key=value>    change the scene, repeatable: --set camera.angle=side --set pose=walk --set t=0.25
+  --crop x,y,w,h       keep only this part of the finished picture
+  --zoom <n>           enlarge every pixel n times, to inspect lines
+  --ss <n>             supersampling: 1 fast draft, 3 normal, 4 finer
+
+turnaround   --pose <name>  --face <name>  --height <px> (900)  --angles front,side,...
+sheet        --columns <n>  --cell <px> (420)
+compare      --height <px> (900)  --fit   crop both to their figure first (plain backgrounds only)`;
+
+const { values: o, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    out: { type: 'string', short: 'o' }, cpu: { type: 'boolean' }, gpu: { type: 'boolean' }, set: { type: 'string', multiple: true },
+    crop: { type: 'string' }, zoom: { type: 'string' }, ss: { type: 'string' }, pose: { type: 'string' }, face: { type: 'string' },
+    height: { type: 'string' }, angles: { type: 'string' }, columns: { type: 'string' }, cell: { type: 'string' }, fit: { type: 'boolean' },
+    mascot: { type: 'string' }, poses: { type: 'string' }, faces: { type: 'string' }, hands: { type: 'string' }, help: { type: 'boolean', short: 'h' },
+  },
+});
+
+const number = (name: string, text: string | undefined, otherwise: number): number => {
+  if (text === undefined) return otherwise;
+  const n = Number(text);
+  if (!Number.isFinite(n) || n <= 0) throw new Error(`--${name} needs a number above zero, got "${text}"`);
+  return n;
+};
+const need = (what: string, value: string | undefined): string => {
+  if (!value) throw new Error(`Missing ${what}.\n\n${HELP}`);
+  return value;
+};
+
+/** Applies --set key=value. The value is read as JSON when it can be, else as text. */
+function change(scene: SceneInput): SceneInput {
+  for (const item of o.set ?? []) {
+    const at = item.indexOf('=');
+    if (at < 1) throw new Error(`--set needs key=value, got "${item}"`);
+    const keys = item.slice(0, at).split('.'), text = item.slice(at + 1);
+    let value: unknown = text;
+    try { value = JSON.parse(text); } catch { /* plain text */ }
+    let node = scene as unknown as Record<string, unknown>;
+    for (const k of keys.slice(0, -1)) node = (typeof node[k] === 'object' && node[k] !== null ? node[k] : (node[k] = {})) as Record<string, unknown>;
+    node[keys.at(-1)!] = value;
+  }
+  return scene;
+}
+
+async function readScene(file: string): Promise<SceneInput> {
+  const text = await readFile(file, 'utf8').catch(() => { throw new Error(`Cannot read scene file ${file}`); });
+  try { return change(JSON.parse(text) as SceneInput); } catch (e) { throw new Error(`${file} is not valid JSON: ${(e as Error).message}`); }
+}
+
+async function save(name: string, work: (engine: Engine) => Promise<Result>): Promise<void> {
+  const start = performance.now();
+  const engine = await openEngine(o.cpu ? 'cpu' : 'gpu');
+  try {
+    const ready = performance.now();
+    const r = await work(engine);
+    const file = resolve(o.out ?? `out/${name}.png`);
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, Buffer.from(r.png, 'base64'));
+    const ms = (n: number) => `${Math.round(n)} ms`;
+    console.log(`${file}  ${r.width}x${r.height}`);
+    console.log(`build ${ms(r.buildMs)}, draw ${ms(r.drawMs)}, browser start ${ms(ready - start)}, total ${ms(performance.now() - start)}  [${o.cpu ? 'CPU' : 'GPU'}: ${engine.driver}]`);
+  } finally { await engine.close(); }
+}
+
+async function main(): Promise<void> {
+  const [command, ...args] = positionals;
+  if (o.help || !command) { console.log(HELP); return; }
+  const look = {
+    ...(o.crop ? { crop: o.crop.split(',').map(Number) as [number, number, number, number] } : {}),
+    zoom: number('zoom', o.zoom, 1),
+  };
+  if (look.crop && (look.crop.length !== 4 || look.crop.some((n) => !Number.isFinite(n)))) throw new Error('--crop needs x,y,w,h');
+  const ss = o.ss === undefined ? undefined : number('ss', o.ss, 3);
+  const nameOf = (file: string) => basename(file, extname(file));
+
+  if (command === 'render') {
+    const file = need('a scene file', args[0]);
+    const scene = await readScene(file);
+    await save(nameOf(file), ({ page }) => page.evaluate(([s, l, n]) => window.mascot.render(s, l, n), [scene, look, ss] as const));
+  } else if (command === 'turnaround') {
+    const mascot = need('a mascot id', args[0]);
+    const height = number('height', o.height, 900);
+    const cells: Cell[] = (o.angles ?? 'front,three-quarter,side,back').split(',').map((a) => ({
+      label: a,
+      scene: change({
+        mascot, pose: o.pose ?? 'stand', face: o.face ?? 'neutral', size: [Math.round(height * 0.62), height],
+        camera: { angle: (Number.isFinite(Number(a)) ? Number(a) : a) as 'front' },
+      }),
+    }));
+    await save(`${mascot}-turnaround`, ({ page }) => page.evaluate(([c, opt, l, n]) => window.mascot.sheet(c, opt, l, n),
+      [cells, { columns: cells.length, cell: height, title: `${mascot}: ${o.pose ?? 'stand'}` }, look, ss] as const));
+  } else if (command === 'sheet') {
+    const files = await Promise.all(args.map(async (f) => ({ label: nameOf(f), scene: await readScene(f) })));
+    await save(o.mascot ? `${o.mascot}-sheet` : 'sheet', async ({ page }) => {
+      const cells: Cell[] = [...files];
+      if (o.mascot) {
+        const mascot = o.mascot, names = await page.evaluate(() => window.mascot.names());
+        const own = names.own[mascot];
+        const list = (text: string, all: string[]) => (text === 'all' ? [...new Set(all)] : text.split(','));
+        for (const pose of o.poses ? list(o.poses, [...names.poses, ...(own?.poses ?? [])]) : []) cells.push({ label: pose, scene: change({ mascot, pose, camera: { angle: 25 } }) });
+        for (const face of o.faces ? list(o.faces, [...names.faces, ...(own?.faces ?? [])]) : []) cells.push({ label: face, scene: change({ mascot, face, camera: { framing: 'closeup' } }) });
+        for (const h of o.hands ? list(o.hands, ['relaxed', 'fist', 'point', 'open', 'grip', 'thumbsUp']) : []) {
+          cells.push({ label: h, scene: change({ mascot, pose: 'hold', hands: { L: h as 'fist', R: h as 'fist' }, camera: { angle: -35, framing: 'waist' } }) });
+        }
+      }
+      if (!cells.length) throw new Error('sheet needs scene files, or --mascot with --poses, --faces or --hands');
+      const options = { cell: number('cell', o.cell, 420), ...(o.columns ? { columns: number('columns', o.columns, 1) } : {}) };
+      return page.evaluate(([c, opt, l, n]) => window.mascot.sheet(c, opt, l, n), [cells, options, look, ss] as const);
+    });
+  } else if (command === 'compare') {
+    const scene = await readScene(need('a scene file', args[0]));
+    const image = need('a reference image', args[1]);
+    const type = extname(image).slice(1).toLowerCase().replace('jpg', 'jpeg');
+    const data = `data:image/${type};base64,${(await readFile(image)).toString('base64')}`;
+    await save(`${nameOf(args[0]!)}-vs-${nameOf(image)}`, ({ page }) => page.evaluate(([s, d, opt, l, n]) => window.mascot.compare(s, d, opt, l, n),
+      [scene, data, { height: number('height', o.height, 900), fit: o.fit ?? false }, look, ss] as const));
+  } else throw new Error(`Unknown command "${command}".\n\n${HELP}`);
+}
+
+main().catch((e: Error) => {
+  // Errors from the page arrive with the browser's stack; only the message helps the reader.
+  console.error(e.message.replace(/^page\.evaluate: (Scene)?Error: /, '').replace(/\n\s+at .*/g, ''));
+  process.exitCode = 1;
+});

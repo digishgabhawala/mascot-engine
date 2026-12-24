@@ -1,0 +1,44 @@
+import { fileURLToPath } from 'node:url';
+import { chromium, type Page } from 'playwright-core';
+import { createServer } from 'vite';
+
+export interface Engine {
+  page: Page;
+  /** Graphics driver that really does the drawing. */
+  driver: string;
+  close(): Promise<void>;
+}
+
+const FLAGS = {
+  gpu: [`--use-angle=${process.platform === 'darwin' ? 'metal' : 'gl'}`, '--enable-gpu', '--ignore-gpu-blocklist'],
+  cpu: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu'],
+};
+
+/** Opens the engine in a hidden browser. `cpu` draws in software and needs no graphics card. */
+export async function openEngine(mode: 'gpu' | 'cpu'): Promise<Engine> {
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const server = await createServer({
+    root, logLevel: 'error', clearScreen: false,
+    server: { host: '127.0.0.1', port: 0, hmr: false, watch: null },
+  });
+  await server.listen();
+  const address = server.httpServer!.address();
+  if (!address || typeof address === 'string') throw new Error('The local page server did not start');
+  const browser = await chromium.launch({ args: FLAGS[mode] });
+  const close = async () => { await browser.close(); await server.close(); };
+  try {
+    const page = await browser.newPage();
+    const problems: string[] = [];
+    page.on('pageerror', (e) => problems.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.error(`[page] ${m.text()}`); });
+    await page.goto(`http://127.0.0.1:${address.port}/headless.html`);
+    await page.waitForFunction(() => 'mascot' in window, undefined, { timeout: 30_000 }).catch((e: Error) => {
+      throw new Error(problems.length ? problems.join('\n') : `The page did not load: ${e.message}`);
+    });
+    const driver = await page.evaluate(() => window.mascot.driver());
+    const software = /swiftshader|llvmpipe|software/i.test(driver);
+    if (mode === 'gpu' && software) throw new Error(`No GPU here (driver: ${driver}). Use --cpu`);
+    if (mode === 'cpu' && !software) throw new Error(`Expected software drawing but got ${driver}`);
+    return { page, driver, close };
+  } catch (e) { await close(); throw e; }
+}

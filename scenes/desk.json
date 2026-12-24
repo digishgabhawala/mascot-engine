@@ -1,0 +1,11 @@
+{
+  "mascot": "placeholder",
+  "pose": { "name": "stand", "joints": { "spine": { "forward": 14 }, "shoulderL": { "forward": 35 }, "shoulderR": { "forward": 35 }, "elbowL": { "bend": 45 }, "elbowR": { "bend": 45 }, "head": { "forward": 12 } } },
+  "face": "grin",
+  "hands": { "L": "open", "R": "thumbsUp" },
+  "props": [
+    { "id": "desk", "position": [0, 0, 0.55] },
+    { "id": "mug", "position": [0.35, 0.74, 0.5], "rotation": [0, -40, 0] }
+  ],
+  "camera": { "angle": 25, "framing": "all", "pitch": 12 }
+}
