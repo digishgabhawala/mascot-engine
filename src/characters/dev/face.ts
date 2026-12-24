@@ -169,12 +169,16 @@ export class Face {
     const first = 0.0140 + 0.007 * ease(-away, 55, 90), last = 0.0675 - 0.041 * ease(away, 8, 60) - 0.020 * ease(-away, 15, 60);
     const slide = slideAt(this.view.head) * ease(-away, 0, 10);
     const front = 1 - ease(Math.abs(this.view.head), 30, 70);
+    let before: readonly [number, number] | undefined;
     const path = steps(9).map((k) => {
       const x = first + (last - first) * k, u = (x - 0.040) / 0.026;
       const seen = calm(x) + raise + (x - 0.040) * slope * 0.8 + bend * Math.sin(u * Math.PI * 0.9) + arch * (1 - u * u);
       const y = fromFront(seen, 0.09), on = this.on.point((x * m + slide) * H, (y - JOINT.head[1]) * H);
       // On the face itself; a brow that sinks to the lid is drawn over the glass.
-      const z = (on ? on.position.z / H : 0.05) + 0.004;
+      // Where the forehead falls away to the temple it goes round no faster than this, also past the edge
+      // that can be seen from the front, or its tip would jump as the head turns.
+      const least = before ? before[1] - 2.0 * Math.abs(x - before[0]) : -1, z = Math.max(on ? on.position.z / H + 0.004 : -1, least);
+      before = [x, z];
       return [x * m + slide, y, Math.max(z, 0.1135 * ease(-raise, 0.004, 0.010) * front)] as const;
     });
     const wide = through([[0, 0.0112], [0.05, 0.0130], [0.30, 0.0128], [0.60, 0.0102], [0.85, 0.0054], [1, 0.0008]]);
