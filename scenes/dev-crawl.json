@@ -1,0 +1,9 @@
+{
+  "mascot": "dev",
+  "pose": "crawl",
+  "face": "focused",
+  "headTurn": 25,
+  "props": [{"id": "dev-planks", "position": [0, 0, 0.3]}],
+  "camera": {"angle": 45},
+  "size": [1024, 1024]
+}

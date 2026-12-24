@@ -11,7 +11,7 @@ export const DEV_FACES: Record<string, FaceState> = {
   smile: { ...both(0, 0), lidL: 1, lidR: 1, gaze: [0, 0], mouth: line(0.066, 0.0064) },
   bigSmile: { ...both(0.002, 0), lidL: 1.1, lidR: 1.1, gaze: [0, 0], mouth: open(0.074, 0.010, 0.020) },
   focused: { ...both(0.003, 16), lidL: 1, lidR: 1, gaze: [0, -0.003], mouth: line(0.048, 0.001) },
-  sceptical: { browR: brow(-0.018, -3), browL: brow(0.010, 30), lidR: 0.45, lidL: 0.5, gaze: [0, 0], mouth: line(0.041, -0.0075) },
+  sceptical: { browR: brow(-0.018, -3), browL: brow(0.010, 30), lidR: 0.60, lidL: 0.66, gaze: [0, -0.001], mouth: line(0.041, -0.0075) },
   surprised: { ...both(0.012, -26), lidL: 1.45, lidR: 1.45, gaze: [0, 0], mouth: open(0.038, 0, 0.037) },
-  frustrated: { browR: brow(-0.002, 14), browL: brow(0.003, 30), lidR: 0.75, lidL: 1, gaze: [0.004, 0], mouth: line(0.063, -0.012) },
+  frustrated: { browR: brow(-0.002, 14), browL: brow(0.003, 30), lidR: 0.78, lidL: 0.9, gaze: [0.003, 0], mouth: line(0.063, -0.012) },
 };

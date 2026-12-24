@@ -63,7 +63,7 @@ export function buildBody(joints: Joints): Body {
   const green = { color: PALETTE.shirt, shade: PALETTE.shirtShade, fold: 'heavy', casts: true } as const;
   const shirt = surface({ ...green, region: 'shirt', edge: 'none', shadowAt: 0.1 });
   const sleeveCloth = surface({ ...green, region: 'sleeve', edge: 'fine', shadowAt: 0.1 });
-  const skin = surface({ color: PALETTE.skin, shade: PALETTE.skinShade, region: 'skin', edge: 'heavy', crease: 'fine', inside: 0.25, shadowAt: 0.12 });
+  const skin = surface({ color: PALETTE.skin, shade: PALETTE.skinShade, region: 'skin', edge: 'heavy', inside: 0.25, shadowAt: 0.12 });
   const denim = surface({ color: PALETTE.trousers, shade: PALETTE.trousersShade, region: 'trousers', edge: 'heavy', shadowAt: 0.16 });
 
   // A plain tube carries the bending; the real shirt is laid on it and bends along.
@@ -113,17 +113,26 @@ export function buildBody(joints: Joints): Body {
   // Behind: two slanted wedges from the sides.
   for (const m of [-1, 1]) spine.attach(back.shape(shape(curved([[m * 0.0920, 0.500], [m * 0.070, 0.462], [m * 0.018, 0.436], [m * 0.055, 0.436], [m * 0.0920, 0.452]])), fold));
 
-  // Neck. It widens inside the collar, so the neckline is simply where the shirt ends.
+  // Neck. It widens inside the collar, so the neckline is simply where the shirt ends. It is rooted
+  // in the chest: when the head tips back, the wide part stays inside the shirt.
+  const root = JOINT.chest[1], up = JOINT.neck[1] - root;
   const neck = new Limb({
-    joints: [joints.neck, joints.head], surface: surface({ color: PALETTE.skin, shade: PALETTE.skinShade, region: 'skin', edge: 'heavy', shadowAt: 0.12 }),
-    rings: m([{ at: -0.040, r: [0.0480, 0.0360] }, { at: -0.010, r: [0.0480, 0.0360] }, { at: 0.010, r: [0.0445, 0.0355], shift: [0, 0.001] }, { at: 0.030, r: [0.0400, 0.0335], shift: [0, 0.004] }, { at: 0.060, r: [0.0385, 0.032], shift: [0, 0.008] }, { at: 0.095, r: [0.0385, 0.032], shift: [0, 0.009] }]),
+    joints: [joints.chest, joints.neck, joints.head], surface: surface({ color: PALETTE.skin, shade: PALETTE.skinShade, region: 'skin', edge: 'heavy', shadowAt: 0.12 }),
+    rings: m([{ at: up - 0.045, r: [0.0480, 0.0350] }, { at: up - 0.010, r: [0.0480, 0.0360] }, { at: up + 0.010, r: [0.0445, 0.0355], shift: [0, 0.001] }, { at: up + 0.030, r: [0.0400, 0.0335], shift: [0, 0.004] }, { at: up + 0.060, r: [0.0385, 0.032], shift: [0, 0.008] }, { at: up + 0.095, r: [0.0385, 0.032], shift: [0, 0.009] }]),
   });
   limbs.push(neck);
-  const jaw = (at: THREE.Vector3) => (at.y / H + JOINT.neck[1]);
+  const jaw = (at: THREE.Vector3) => at.y / H + root;
   const shadeFrom = through([[-0.03, 0.800], [0.000, 0.778], [0.020, 0.742], [0.032, 0.7180], [0.045, 0.7090]]);
   // Shade under the chin, and the heaviest line of the drawing where the chin crosses the neck.
   paintShadow(neck.mesh.geometry, (at) => 0.5 + (jaw(at) - shadeFrom(at.z / H) - Math.abs(at.x / H) * 0.15) * 60);
   lineScale(neck.mesh.geometry, (at, n) => 1 + 0.6 * Math.max(0, n.z) * Math.max(0, Math.min(1, (jaw(at) - 0.722) / 0.012)));
+
+  // Two soft strokes down to the collar bones.
+  const throat = new SurfaceProjector(neck.rest);
+  for (const m of [-1, 1]) {
+    const stroke = curved([[m * 0.0270, 0.7230], [m * 0.0215, 0.7100], [m * 0.0165, 0.6900], [m * 0.0205, 0.7010], [m * 0.0270, 0.7130]]);
+    neck.attach(throat.shape(new THREE.Shape(stroke.map(([x, y]) => new THREE.Vector2(x * H, (y - root) * H))), shadowPatch(neck.mesh.material)));
+  }
 
   // Seat of the trousers. The legs run into it.
   const seatShape = blend(0.026,

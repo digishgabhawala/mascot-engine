@@ -1,0 +1,7 @@
+{
+  "mascot": "dev",
+  "pose": "pointUp",
+  "face": "neutral",
+  "camera": {"framing": "all"},
+  "size": [1024, 1024]
+}

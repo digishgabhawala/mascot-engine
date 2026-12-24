@@ -40,7 +40,7 @@ export function buildGlasses(): THREE.Group {
   for (const side of ['L', 'R'] as const) {
     const m = side === 'L' ? 1 : -1;
     add(hoop(side, LENS.rx, LENS.ry, LENS.frame, 0.0075));
-    add(hoop(side, LENS.rx - LENS.frame / 2 - 0.0005, LENS.ry - LENS.frame / 2 - 0.0005, 0.0015, 0.001, 0.0008), gleam);
+    add(hoop(side, LENS.rx - LENS.frame / 2 - 0.0005, LENS.ry - LENS.frame / 2 - 0.0005, 0.0011, 0.001, 0.0008), gleam);
     // Bar from the lens to the top of the ear.
     const hinge = onLens(side, m * (LENS.rx + 0.001), 0.0085, -0.002);
     const bar = tube([[hinge.x, hinge.y, hinge.z], [m * 0.0790, 0.8575, 0.072], [m * 0.0865, 0.8555, 0.030], [m * 0.0870, 0.8520, -0.002]], 0.0043, { sides: 12 });

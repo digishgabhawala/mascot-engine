@@ -135,4 +135,4 @@ function groove(field: Field, a: readonly P3[], b: readonly P3[], [from, to]: re
 }
 
 /** Middle of the closed fist, where a held thing goes. */
-export const GRIP: P3 = [-0.0175, -0.0560, 0];
+export const GRIP: P3 = [-0.0150, -0.0495, 0];

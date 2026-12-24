@@ -74,6 +74,9 @@ export class Face {
       const cx = LENS.x * m * 0.995 + slip, rx = LENS.rx + 0.002, ry = LENS.ry + 0.002;
       this.patch([...arc(cx, LENS.y, rx, ry, 195, 345), ...arc(cx, LENS.y - 0.0042, rx, ry, 345, 195)], PALETTE.skinShade, 1);
     }
+    // A sliver of shade down the cheek on the light side; the other side gets it from the light.
+    const cheek = [[-0.0660, 0.8180], [-0.0652, 0.8050], [-0.0620, 0.7880], [-0.0560, 0.7710], [-0.0460, 0.7540], [-0.0360, 0.7440]] as const;
+    if (this.view.head > -8) this.patch([...cheek.map(([x, v]): P2 => [x * 0.968, v]), ...cheek.map(([x, v], i): P2 => [x + 0.0095 * Math.sin((Math.PI * i) / 5) ** 0.7, v + 0.001]).reverse().slice(1, -1)], PALETTE.skinShade, 1);
     const y = fromFront(0.7900, 0.1);
     this.patch([[-0.0115, y + 0.004], [-0.006, y + 0.0005], [0, y - 0.0004], [0.006, y + 0.001], [0.0118, y + 0.0055], [0.0085, y - 0.0012], [0.003, y - 0.0048], [-0.003, y - 0.0048], [-0.0085, y - 0.002]], PALETTE.skinShade, 1);
   }
@@ -107,7 +110,9 @@ export class Face {
       // Brown crescent in the lower half.
       const { rx, ry } = IRIS, bowl = (k: number) => (x: number) => iy - ry * k * Math.sqrt(Math.max(0, 1 - ((x - ix) / (rx * 0.8)) ** 2));
       this.patch(area(ix - rx * 0.72, ix + rx * 0.72, (x) => Math.min(bowl(0.34)(x) + 0.0004, whiteTop(x)), (x) => Math.max(bowl(0.80)(x), whiteLow(x)), 20), PALETTE.iris, 4, glass);
-      this.patch(disc(0.0030, 0.0030, -0.0041, 0.0046), PALETTE.white, 5, glass);
+      // The highlight stays clear of the lid.
+      const up = Math.min(0.0046, whiteTop(ix - 0.0041) - iy - 0.0040);
+      if (up > -0.003) this.patch(disc(0.0030, 0.0030, -0.0041, up), PALETTE.white, 5, glass);
     }
     // Upper lid: a pen arch that runs a little past the white on the outer side.
     if (wide < 0.6) {
@@ -147,7 +152,8 @@ export class Face {
     const path = xs.map((x): P3 => {
       const u = (x - 0.040) / 0.026;
       const seen = calm(x) + raise + (x - 0.040) * slope * 0.8 + bend * Math.sin(u * Math.PI * 0.9) + arch * (1 - u * u);
-      return [x * m, fromFront(seen, 0.1), depth(x)];
+      // A brow that sinks to the lid is drawn over the glass, as in `skeptical`.
+      return [x * m, fromFront(seen, 0.1), depth(x) + 0.016 * ease(-raise, 0.006, 0.014)];
     });
     const thin = 1 - 0.25 * ease(-tilt, 8, 26);
     const wide = through([[0, 0.0098], [0.05, 0.0122], [0.35, 0.0128], [0.62, 0.0112], [0.85, 0.0068], [1, 0.0026]]);
@@ -185,11 +191,11 @@ export class Face {
         this.patch([...us.map((u): P2 => [u * w * 0.62, cy + h * 0.29]), ...us.slice(1, -1).reverse().map((u): P2 => [u * w * 0.62, Math.min(cy + h * 0.29 + 0.0055 * Math.sqrt(1 - u * u), upper(u * 0.62) - 0.003)])], PALETTE.white, 3);
       } else {
         // One plain band of teeth, inside a rim of line.
-        const rim = 0.0026;
+        const rim = 0.0034;
         const teeth = us.map((u) => u * 0.955).map((u): [number, number, number] => [u * w, Math.max(lower(u) + rim, upper(u) - h * 0.72), upper(u) - rim * 0.75]).filter(([, a, b]) => b > a + 1e-4);
         this.patch([...teeth.map(([x, a]): P2 => [x, a]), ...teeth.reverse().map(([x, , b]): P2 => [x, b])], PALETTE.white, 3);
-        for (const s of [-1, 1]) this.stroke([[s * (w - 0.002), upper(s) + 0.0048], [s * (w + 0.0012), upper(s) + 0.0005], [s * (w + 0.0016), upper(s) - 0.0035]], 0.0032, [0.4, 0.4]);
-        this.stroke([[-0.011, lower(0) - 0.008], [0, lower(0) - 0.0095], [0.011, lower(0) - 0.008]], 0.0028, [0.4, 0.4]);
+        for (const s of [-1, 1]) this.stroke([[s * (w - 0.0045), upper(s) + 0.0056], [s * (w + 0.0008), upper(s) + 0.0024], [s * (w + 0.0034), upper(s) - 0.0026]], 0.0040, [0.35, 0.35]);
+        this.stroke([[-0.0105, lower(0) - 0.0072], [-0.005, lower(0) - 0.0090], [0, lower(0) - 0.0095], [0.005, lower(0) - 0.0090], [0.0105, lower(0) - 0.0072]], 0.0034, [0.4, 0.4]);
       }
     }
   }
