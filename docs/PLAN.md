@@ -1,0 +1,17 @@
+# Task list
+
+Status: `[ ]` not started, `[~]` in progress, `[x]` done and checked.
+
+- [~] **T1 Foundation.** Scene format, cartoon look, renderer, command line, placeholder figure, tests.
+- [~] **T2 Style spec.** Dev's proportions, colours, line weights and angles, measured from `refs/dev`.
+- [ ] **T3 Dev, two independent versions.** Same contract, built separately, judged side by side.
+- [ ] **T4 Pick and merge.** Keep the better one and take the best parts of the other.
+- [ ] **T5 Four proof poses.** Standing, pointing, cable, crawling, plus faces and hand shapes.
+- [ ] **GATE: Digish looks at Dev.** Nothing connects to the LinkedIn app before this.
+- [ ] **T6 Pose and face library.** About 20 poses and 10 faces.
+- [ ] **T7 Props and backdrops.** Desk, laptop, mug, whiteboard, cable, net, scales; office, home desk, cafe.
+- [ ] **T8 Scene menu and checks.** Text model output to scene file; catch overlaps, floating props and cropped heads.
+- [ ] **T9 Slides and loops.** Multi-page export, 3 to 5 second loops, MP4.
+- [ ] **T10 No-GPU and in-browser test.** Measured times for both.
+- [ ] **T11 Second mascot.** Shared body, new hair, face, clothes and colours.
+- [ ] **T12 LinkedIn app integration.** Only after the gate.
