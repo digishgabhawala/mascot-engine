@@ -42,7 +42,7 @@ function create(): Character {
     return group;
   };
   return {
-    id: 'dev', root, joints, grips,
+    id: 'dev', root, joints, grips, lips: face.lips.multiply(top.scale).toArray(),
     setPose(pose) { applyPose(joints, pose); moveShoulders(joints); parts.forEach((p) => p.update()); },
     setFace: (state) => face.set(state),
     setView: (view) => { head.look(view.head); glasses.look(view.head, view.pitch); face.look(view); hair.look(view.head, view.pitch); },

@@ -2,6 +2,7 @@
   "mascot": "dev",
   "pose": "carry",
   "face": "smile",
+  "props": [{"id": "laptop", "options": {"open": 0}, "position": [0.166, 0.8, 0.055], "rotation": [0, 0, -90]}],
   "camera": {"angle": 38, "pitch": 8, "framing": "all"},
   "size": [1080, 1080]
 }

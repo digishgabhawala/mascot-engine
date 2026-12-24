@@ -40,6 +40,9 @@ export class Face {
     this.line = head.material;
   }
 
+  /** Middle of the mouth on the face, in metres, before the head gets its scale. */
+  get lips(): THREE.Vector3 { return this.on.point(0, (MOUTH_Y - JOINT.head[1]) * H)!.position; }
+
   set(state: FaceState): void { this.state = state; this.draw(); }
   look(view: ViewAngles): void {
     if (view.head === this.view.head) return;

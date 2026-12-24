@@ -56,7 +56,7 @@ export const DEV_POSES: Record<string, Pose> = {
       R: { from: 'floor', at: [-0.105, 0.698, 0.365], elbow: [-1, -0.6, -0.4], fingers: [0.28, -0.30, 1], palm: [-0.05, -1, -0.25] },
     },
   }),
-  /** Leaning over a desk, one fist round each end of what he untangles. The fists are at `CABLE_GRIPS` of the cable. */
+  /** Leaning over a desk, one fist round each end of what he untangles. A `cable` on the desk follows the fists. */
   holdCable: pose({
     hips: [12, 10, 3], spine: [8, 4, -3], chest: [6, 6, -4], head: [10, 22, -5], shift: [0.030, -0.010], bend: 8,
     feet: { L: { at: [0.150, 0.060], out: 20 }, R: { at: [-0.110, -0.090], out: 14, heel: 14 } },
@@ -81,6 +81,15 @@ export const DEV_POSES: Record<string, Pose> = {
     hands: {
       R: { shape: 'fist', at: [-0.150, 0.440, 0.070], elbow: [-1, -0.3, 0.2], fingers: [0.10, 1, 0.05], palm: [0.3, 0, 1] },
       L: { shape: 'open', at: [0.400, 0.120, 0.120], elbow: [0.3, -1, -0.4], fingers: [0.95, 0.65, 0.15], palm: [-0.3, 0.3, 1] },
+    },
+  }),
+  /** Hello! Right hand open beside his head, elbow well out, leaning a little into it; the other arm hangs. */
+  wave: pose({
+    hips: [0, 8, 6], spine: [-2, -2, -6], chest: [-2, 2, -5], head: [0, 2, 8], shift: [0.040, 0], bend: 5,
+    feet: { L: { at: [0.070, 0], out: 26 }, R: { at: [-0.155, 0.050], out: 32, heel: 6 } },
+    hands: {
+      R: { shape: 'open', at: [-0.235, 0.120, 0.150], elbow: [-0.55, -1, -0.1], fingers: [-0.22, 1, 0.05], palm: [0.15, 0, 1] },
+      L: { at: [0.045, -0.478, 0.060], elbow: [0.5, 0, -1], fingers: [-0.14, -1, 0.20], palm: [-1, 0, -0.75] },
     },
   }),
   /** A finger at his chin, that elbow resting on the other forearm. */

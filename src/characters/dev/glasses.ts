@@ -87,7 +87,7 @@ export class Glasses {
     // Straight towards the viewer changes nothing in the picture, but keeps nose and cheek behind the glass.
     const up = pitch * radians;
     shift.addScaledVector(new THREE.Vector3(Math.sin(angle) * Math.cos(up), Math.sin(up), Math.cos(angle) * Math.cos(up)), 0.026 * ease(far, 20, 52) * front);
-    const inner = {} as Record<Side, THREE.Vector3>;
+    const inner = {} as Record<Side, THREE.Vector3>, above = ease(pitch, 14, 32);
     for (const side of ['L', 'R'] as const) {
       const m = side === 'L' ? 1 : -1, near = m * yaw > 0, hinge = this.hinge[side], middle = new THREE.Vector3(...JOINT.head);
       hinge.rotation.y = m * (near ? 40 * turn : -36 * open) * radians;
@@ -98,7 +98,8 @@ export class Glasses {
       const placed = (u: number, v: number, up: number) => onLens(side, u, v, up).sub(middle).multiplyScalar(H).sub(this.pivot(side)).applyMatrix4(hinge.matrix).divideScalar(H).add(middle);
       const at = placed(m * (LENS.rx - 0.001), 0.0085, -0.003);
       inner[side] = placed(-m * (LENS.rx - 0.0005), 0.008, 0);
-      const shown = 1 - ease(-m * yaw, 30, 48); // the far one is behind its lens by then
+      // The far one goes behind its lens, and does so sooner when seen from above, where it would stand clear of the brow.
+      const shown = 1 - ease(-m * yaw, 30 - 16 * above, 48 - 22 * above);
       this.bar[side].visible = shown > 0.05;
       const lit = ease(m * yaw, 10, 26);
       this.glint[side].visible = lit > 0.02;
@@ -107,7 +108,7 @@ export class Glasses {
       // From the lens to the top of the ear, where it slips under the hair.
       const arm = [[at.x, at.y, at.z], [m * 0.0790, 0.8560, Math.min(0.074, at.z - 0.012)], [m * 0.0850, 0.8550, 0.040], [m * 0.0845, 0.8540, 0.014], [m * 0.0790, 0.8525, -0.002]] as const;
       this.bar[side].geometry = seat(tube(arm, 0.0045 * Math.max(0.05, shown), { sides: 12 }), JOINT.head);
-const top = arm.map(([x, y, z], k) => {
+      const top = arm.map(([x, y, z], k) => {
         const a = arm[Math.max(0, k - 1)]!, b = arm[Math.min(4, k + 1)]!, l = Math.hypot(b[0] - a[0], b[2] - a[2]);
         return [x - (m * 0.0038 * (b[2] - a[2])) / l, y + 0.0024, z + (m * 0.0038 * (b[0] - a[0])) / l] as const;
       });
