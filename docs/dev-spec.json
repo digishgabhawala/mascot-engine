@@ -1,0 +1,2227 @@
+{
+ "id": "dev",
+ "version": 1,
+ "units": "fractions of total height H, hair tip to sole including the outline; multiply by 1.75 for metres",
+ "axes": "Y up, Dev faces +Z, +X is his left; origin on the ground between the feet",
+ "handTwist": "degrees about the hand's own long axis (Euler y), applied to the hand mesh inside the wrist joint; at 0 the thumb points to +Z and the palm faces the thigh",
+ "rotations": "degrees, THREE.Euler(x, y, z, 'XYZ'), in the parent joint's frame; all joint frames are parallel to the world in the rest pose",
+ "heightMetres": 1.75,
+ "sources": {
+  "front-hero": {
+   "H": 936,
+   "top": 44,
+   "bottom": 980,
+   "origin": 510.5,
+   "axis": "x",
+   "sign": 1
+  },
+  "turnaround-0": {
+   "H": 706,
+   "top": 12,
+   "bottom": 718,
+   "origin": 140,
+   "axis": "x",
+   "sign": 1
+  },
+  "point-front": {
+   "H": 934,
+   "top": 44,
+   "bottom": 978,
+   "origin": 521,
+   "axis": "x",
+   "sign": 1
+  },
+  "turnaround-1": {
+   "H": 706,
+   "top": 7,
+   "bottom": 713,
+   "origin": 104,
+   "axis": "z",
+   "sign": -1
+  },
+  "turnaround-3": {
+   "H": 706,
+   "top": 7,
+   "bottom": 713,
+   "origin": 76,
+   "axis": "z",
+   "sign": 1
+  },
+  "turnaround-2": {
+   "H": 709,
+   "top": 12,
+   "bottom": 721,
+   "origin": 136,
+   "axis": "x",
+   "sign": -1
+  },
+  "stand-side": {
+   "H": 944,
+   "top": 46,
+   "bottom": 990,
+   "origin": 506,
+   "axis": "z",
+   "sign": -1
+  }
+ },
+ "skeleton": {
+  "hips": {
+   "parent": null,
+   "position": [0, 0.363, 0]
+  },
+  "spine": {
+   "parent": "hips",
+   "position": [0, 0.427, 0]
+  },
+  "chest": {
+   "parent": "spine",
+   "position": [0, 0.534, 0]
+  },
+  "neck": {
+   "parent": "chest",
+   "position": [0, 0.7, -0.005]
+  },
+  "head": {
+   "parent": "neck",
+   "position": [0, 0.76, -0.005]
+  },
+  "shoulderL": {
+   "parent": "chest",
+   "position": [0.1265, 0.65, -0.022]
+  },
+  "elbowL": {
+   "parent": "shoulderL",
+   "position": [0.1265, 0.484, -0.022]
+  },
+  "wristL": {
+   "parent": "elbowL",
+   "position": [0.1265, 0.354, -0.022]
+  },
+  "tipL": {
+   "parent": "wristL",
+   "position": [0.1265, 0.255, -0.022]
+  },
+  "hipL": {
+   "parent": "hips",
+   "position": [0.054, 0.347, 0]
+  },
+  "kneeL": {
+   "parent": "hipL",
+   "position": [0.054, 0.206, 0]
+  },
+  "ankleL": {
+   "parent": "kneeL",
+   "position": [0.054, 0.059, 0]
+  },
+  "toeL": {
+   "parent": "ankleL",
+   "position": [0.054, 0.012, 0.095]
+  },
+  "heelL": {
+   "parent": "ankleL",
+   "position": [0.054, 0.005, -0.034]
+  },
+  "shoulderR": {
+   "parent": "chest",
+   "position": [-0.1265, 0.65, -0.022]
+  },
+  "elbowR": {
+   "parent": "shoulderR",
+   "position": [-0.1265, 0.484, -0.022]
+  },
+  "wristR": {
+   "parent": "elbowR",
+   "position": [-0.1265, 0.354, -0.022]
+  },
+  "tipR": {
+   "parent": "wristR",
+   "position": [-0.1265, 0.255, -0.022]
+  },
+  "hipR": {
+   "parent": "hips",
+   "position": [-0.054, 0.347, 0]
+  },
+  "kneeR": {
+   "parent": "hipR",
+   "position": [-0.054, 0.206, 0]
+  },
+  "ankleR": {
+   "parent": "kneeR",
+   "position": [-0.054, 0.059, 0]
+  },
+  "toeR": {
+   "parent": "ankleR",
+   "position": [-0.054, 0.012, 0.095]
+  },
+  "heelR": {
+   "parent": "ankleR",
+   "position": [-0.054, 0.005, -0.034]
+  }
+ },
+ "boneLengths": {
+  "upperArm": 0.166,
+  "forearm": 0.13,
+  "hand": 0.099,
+  "thigh": 0.141,
+  "shin": 0.147,
+  "foot": 0.129,
+  "shoulderWidth": 0.253,
+  "hipWidth": 0.108
+ },
+ "landmarks": {
+  "front": {
+   "source": "front-hero",
+   "points": {
+    "hairTop": {
+     "y": 1.0,
+     "x": 0.0262,
+     "px": [535, 44],
+     "note": "outer; tip of the cowlick"
+    },
+    "hairCrown": {
+     "y": 0.9968,
+     "x": -0.0112,
+     "px": [500, 47],
+     "note": "outer; top of the hair mass"
+    },
+    "hairline": {
+     "y": 0.9177,
+     "x": 0.0304,
+     "px": [539, 121],
+     "note": "top of the bare forehead"
+    },
+    "browCentre": {
+     "y": 0.8675,
+     "x": 0.0425,
+     "px": [547, 168],
+     "note": "middle of the brow bar"
+    },
+    "glassesCentre": {
+     "y": 0.8339,
+     "x": 0.0393,
+     "px": [544, 199.5],
+     "note": "lens centre; the side value is the near lens as drawn, but build the lens plane at z = 0.106"
+    },
+    "eyeCentre": {
+     "y": 0.8355,
+     "x": 0.035,
+     "px": [540, 198],
+     "note": "centre of the white"
+    },
+    "earTop": {
+     "y": 0.8472,
+     "x": 0.0884,
+     "px": [590, 187]
+    },
+    "earBottom": {
+     "y": 0.7949,
+     "x": 0.0756,
+     "px": [578, 236]
+    },
+    "earOuter": {
+     "y": 0.828,
+     "x": 0.1039,
+     "px": [604.5, 205],
+     "note": "outer"
+    },
+    "noseBottom": {
+     "y": 0.7885,
+     "x": -0.0002,
+     "px": [507, 242],
+     "note": "outer edge of the nose line"
+    },
+    "mouthCentre": {
+     "y": 0.7724,
+     "x": 0.0019,
+     "px": [509, 257],
+     "note": "smile line"
+    },
+    "chin": {
+     "y": 0.7254,
+     "x": 0.0019,
+     "px": [509, 301],
+     "note": "skin edge"
+    },
+    "chinOuter": {
+     "y": 0.7115,
+     "x": 0.0019,
+     "px": [509, 314],
+     "note": "outer; thick chin line"
+    },
+    "neckSide": {
+     "y": 0.7137,
+     "x": 0.0347,
+     "px": [543, 312]
+    },
+    "collarFront": {
+     "y": 0.6752,
+     "x": -0.0005,
+     "px": [510, 348],
+     "note": "skin edge; the black neckline is 7 px below"
+    },
+    "shoulderSeamTop": {
+     "y": 0.6731,
+     "x": 0.1309,
+     "px": [633, 350],
+     "note": "corner of the silhouette"
+    },
+    "shoulderJoint": {
+     "y": 0.6496,
+     "x": 0.1266,
+     "px": [629, 372],
+     "note": "inferred, for the rig"
+    },
+    "armpit": {
+     "y": 0.5876,
+     "x": 0.1052,
+     "px": [609, 430],
+     "note": "where sleeve and body lines meet"
+    },
+    "sleeveEndOuter": {
+     "y": 0.5694,
+     "x": 0.1672,
+     "px": [667, 447]
+    },
+    "sleeveEndInner": {
+     "y": 0.5449,
+     "x": 0.1127,
+     "px": [616, 470]
+    },
+    "elbow": {
+     "y": 0.4904,
+     "x": 0.1458,
+     "px": [647, 521],
+     "note": "level of the crease marks"
+    },
+    "wrist": {
+     "y": 0.3697,
+     "x": 0.1565,
+     "px": [657, 634],
+     "note": "narrowest point"
+    },
+    "thumbTip": {
+     "y": 0.3077,
+     "x": 0.1266,
+     "px": [629, 692]
+    },
+    "fingertips": {
+     "y": 0.2799,
+     "x": 0.1341,
+     "px": [636, 718]
+    },
+    "fingertipsOuter": {
+     "y": 0.2703,
+     "x": 0.1341,
+     "px": [636, 727],
+     "note": "outer"
+    },
+    "hemSide": {
+     "y": 0.3921,
+     "x": 0.0978,
+     "px": [602, 613]
+    },
+    "hemCentre": {
+     "y": 0.3745,
+     "x": 0.0,
+     "px": [510.5, 629.5]
+    },
+    "crotch": {
+     "y": 0.3237,
+     "x": 0.0,
+     "px": [510.5, 677],
+     "note": "fold line; the gap opens at y 685"
+    },
+    "hipJoint": {
+     "y": 0.3472,
+     "x": 0.054,
+     "px": [561, 655],
+     "note": "inferred, for the rig"
+    },
+    "knee": {
+     "y": 0.2062,
+     "x": 0.0593,
+     "px": [566, 787],
+     "note": "inferred: midway between hip and ankle; trousers show no knee"
+    },
+    "trouserCuff": {
+     "y": 0.063,
+     "x": 0.0529,
+     "px": [560, 921],
+     "note": "bottom edge"
+    },
+    "ankle": {
+     "y": 0.0588,
+     "x": 0.0582,
+     "px": [565, 925],
+     "note": "inferred, for the rig"
+    },
+    "shoeToeOuter": {
+     "y": 0.016,
+     "x": 0.1469,
+     "px": [648, 965],
+     "note": "outer"
+    },
+    "shoeHeelInner": {
+     "y": 0.0427,
+     "x": 0.0272,
+     "px": [536, 940],
+     "note": "outer"
+    },
+    "sole": {
+     "y": 0.0,
+     "x": 0.1063,
+     "px": [610, 980],
+     "note": "outer"
+    }
+   }
+  },
+  "side": {
+   "source": "turnaround-1",
+   "points": {
+    "hairTop": {
+     "y": 1.0,
+     "z": 0.034,
+     "px": [80, 7],
+     "note": "outer; cowlick"
+    },
+    "browFront": {
+     "y": 0.8711,
+     "z": 0.0977,
+     "px": [35, 98],
+     "note": "face plane"
+    },
+    "glassesCentre": {
+     "y": 0.8414,
+     "z": 0.0779,
+     "px": [49, 119],
+     "note": "near lens as drawn; build the lens plane at z = 0.106"
+    },
+    "noseTip": {
+     "y": 0.8074,
+     "z": 0.1147,
+     "px": [23, 143]
+    },
+    "noseBase": {
+     "y": 0.7946,
+     "z": 0.102,
+     "px": [32, 152],
+     "note": "under the nose"
+    },
+    "upperLip": {
+     "y": 0.7833,
+     "z": 0.0963,
+     "px": [36, 160]
+    },
+    "mouthCorner": {
+     "y": 0.7819,
+     "z": 0.0652,
+     "px": [58, 161]
+    },
+    "chinFront": {
+     "y": 0.7479,
+     "z": 0.0907,
+     "px": [40, 185]
+    },
+    "chin": {
+     "y": 0.7323,
+     "z": 0.0722,
+     "px": [53, 196]
+    },
+    "chinOuter": {
+     "y": 0.7238,
+     "z": 0.0722,
+     "px": [53, 202],
+     "note": "outer"
+    },
+    "jawCorner": {
+     "y": 0.7975,
+     "z": -0.0014,
+     "px": [105, 150],
+     "note": "jaw line starts at the ear lobe"
+    },
+    "earTop": {
+     "y": 0.8527,
+     "z": -0.0184,
+     "px": [117, 111]
+    },
+    "earBottom": {
+     "y": 0.7989,
+     "z": -0.0042,
+     "px": [107, 149]
+    },
+    "earFront": {
+     "y": 0.8258,
+     "z": -0.0014,
+     "px": [105, 130]
+    },
+    "earBack": {
+     "y": 0.8343,
+     "z": -0.0326,
+     "px": [127, 124]
+    },
+    "hairBack": {
+     "y": 0.8598,
+     "z": -0.0793,
+     "px": [160, 106]
+    },
+    "napeTip": {
+     "y": 0.7465,
+     "z": -0.0425,
+     "px": [134, 186],
+     "note": "outer"
+    },
+    "neckFront": {
+     "y": 0.7252,
+     "z": 0.0382,
+     "px": [77, 201]
+    },
+    "neckBack": {
+     "y": 0.7252,
+     "z": -0.0241,
+     "px": [121, 201]
+    },
+    "collarFront": {
+     "y": 0.6898,
+     "z": 0.0326,
+     "px": [81, 226]
+    },
+    "collarBack": {
+     "y": 0.7167,
+     "z": -0.0354,
+     "px": [129, 207]
+    },
+    "shoulderSeamTop": {
+     "y": 0.6827,
+     "z": -0.0227,
+     "px": [120, 231]
+    },
+    "chestFront": {
+     "y": 0.5822,
+     "z": 0.0722,
+     "px": [53, 302]
+    },
+    "back": {
+     "y": 0.602,
+     "z": -0.0694,
+     "px": [153, 288]
+    },
+    "sleeveEndFront": {
+     "y": 0.5666,
+     "z": 0.0156,
+     "px": [93, 313]
+    },
+    "sleeveEndBack": {
+     "y": 0.5694,
+     "z": -0.0623,
+     "px": [148, 311]
+    },
+    "elbow": {
+     "y": 0.4972,
+     "z": -0.0255,
+     "px": [122, 362],
+     "note": "crease level"
+    },
+    "wrist": {
+     "y": 0.3782,
+     "z": -0.0014,
+     "px": [105, 446],
+     "note": "narrowest point"
+    },
+    "fingertipsOuter": {
+     "y": 0.2805,
+     "z": 0.0085,
+     "px": [98, 515],
+     "note": "outer"
+    },
+    "hemFront": {
+     "y": 0.3938,
+     "z": 0.0737,
+     "px": [52, 435]
+    },
+    "hemBack": {
+     "y": 0.398,
+     "z": -0.0609,
+     "px": [147, 432]
+    },
+    "knee": {
+     "y": 0.2054,
+     "z": -0.0042,
+     "px": [107, 568],
+     "note": "inferred"
+    },
+    "trouserCuff": {
+     "y": 0.051,
+     "z": -0.0113,
+     "px": [112, 677]
+    },
+    "ankle": {
+     "y": 0.0822,
+     "z": -0.0113,
+     "px": [112, 655],
+     "note": "inferred"
+    },
+    "shoeToe": {
+     "y": 0.0269,
+     "z": 0.0864,
+     "px": [43, 694],
+     "note": "near shoe, outer"
+    },
+    "shoeHeel": {
+     "y": 0.0326,
+     "z": -0.0439,
+     "px": [135, 690],
+     "note": "outer"
+    },
+    "sole": {
+     "y": 0.0,
+     "z": 0.0198,
+     "px": [90, 713],
+     "note": "outer"
+    }
+   }
+  },
+  "back": {
+   "source": "turnaround-2",
+   "points": {
+    "hairTop": {
+     "y": 1.0,
+     "x": 0.0254,
+     "px": [118, 12],
+     "note": "outer; cowlick"
+    },
+    "earOuter": {
+     "y": 0.8237,
+     "x": 0.0987,
+     "px": [66, 137],
+     "note": "outer"
+    },
+    "napeTipCentre": {
+     "y": 0.7405,
+     "x": -0.0028,
+     "px": [138, 196]
+    },
+    "neckSide": {
+     "y": 0.7278,
+     "x": 0.0353,
+     "px": [111, 205]
+    },
+    "collarBack": {
+     "y": 0.7094,
+     "x": 0.0,
+     "px": [136, 218],
+     "note": "top of the shirt"
+    },
+    "collarSeam": {
+     "y": 0.6939,
+     "x": 0.0,
+     "px": [136, 229]
+    },
+    "shoulderSeamTop": {
+     "y": 0.67,
+     "x": 0.1269,
+     "px": [46, 246]
+    },
+    "sleeveEndOuter": {
+     "y": 0.5726,
+     "x": 0.1608,
+     "px": [22, 315]
+    },
+    "sleeveEndInner": {
+     "y": 0.5571,
+     "x": 0.11,
+     "px": [58, 326]
+    },
+    "elbow": {
+     "y": 0.4824,
+     "x": 0.1354,
+     "px": [40, 379],
+     "note": "crease level"
+    },
+    "wrist": {
+     "y": 0.3822,
+     "x": 0.1467,
+     "px": [32, 450]
+    },
+    "fingertipsOuter": {
+     "y": 0.2779,
+     "x": 0.1213,
+     "px": [50, 524],
+     "note": "outer"
+    },
+    "hemSide": {
+     "y": 0.402,
+     "x": 0.0945,
+     "px": [69, 436]
+    },
+    "hemCentre": {
+     "y": 0.3865,
+     "x": 0.0,
+     "px": [136, 447]
+    },
+    "backPocketTop": {
+     "y": 0.3695,
+     "x": 0.055,
+     "px": [97, 459],
+     "note": "centre of the pocket"
+    },
+    "backPocketBottom": {
+     "y": 0.3244,
+     "x": 0.055,
+     "px": [97, 491]
+    },
+    "crotch": {
+     "y": 0.3202,
+     "x": 0.0,
+     "px": [136, 494]
+    },
+    "trouserCuff": {
+     "y": 0.0494,
+     "x": 0.0536,
+     "px": [98, 686]
+    },
+    "shoeToeOuter": {
+     "y": 0.0296,
+     "x": 0.1142,
+     "px": [55, 700],
+     "note": "outer"
+    }
+   }
+  }
+ },
+ "sections": {
+  "torso": [
+   {
+    "y": 0.6613,
+    "x": 0.0,
+    "halfWidth": 0.1389,
+    "zFront": 0.0496,
+    "zBack": -0.0609
+   },
+   {
+    "y": 0.641,
+    "x": 0.0,
+    "halfWidth": 0.1207,
+    "zFront": 0.0581,
+    "zBack": -0.0666
+   },
+   {
+    "y": 0.6026,
+    "x": 0.0,
+    "halfWidth": 0.1068,
+    "zFront": 0.0708,
+    "zBack": -0.0694
+   },
+   {
+    "y": 0.5417,
+    "x": 0.0,
+    "halfWidth": 0.0988,
+    "zFront": 0.0722,
+    "zBack": -0.0652
+   },
+   {
+    "y": 0.5032,
+    "x": 0.0,
+    "halfWidth": 0.0946,
+    "zFront": 0.0737,
+    "zBack": -0.0595
+   },
+   {
+    "y": 0.4434,
+    "x": 0.0,
+    "halfWidth": 0.0962,
+    "zFront": 0.0751,
+    "zBack": -0.0609
+   },
+   {
+    "y": 0.4167,
+    "x": 0.0,
+    "halfWidth": 0.094,
+    "zFront": 0.0722,
+    "zBack": -0.0595
+   },
+   {
+    "y": 0.3932,
+    "x": 0.0,
+    "halfWidth": 0.0988,
+    "zFront": 0.0737,
+    "zBack": -0.0609
+   }
+  ],
+  "leg": [
+   {
+    "y": 0.3002,
+    "x": 0.0534,
+    "halfWidth": 0.0411,
+    "zFront": 0.0382,
+    "zBack": -0.0425
+   },
+   {
+    "y": 0.25,
+    "x": 0.0572,
+    "halfWidth": 0.0363,
+    "zFront": 0.034,
+    "zBack": -0.0382
+   },
+   {
+    "y": 0.2062,
+    "x": 0.0582,
+    "halfWidth": 0.0321,
+    "zFront": 0.0269,
+    "zBack": -0.0382
+   },
+   {
+    "y": 0.1603,
+    "x": 0.0572,
+    "halfWidth": 0.0299,
+    "zFront": 0.0212,
+    "zBack": -0.0411
+   },
+   {
+    "y": 0.1154,
+    "x": 0.0566,
+    "halfWidth": 0.0283,
+    "zFront": 0.017,
+    "zBack": -0.0397
+   },
+   {
+    "y": 0.0876,
+    "x": 0.0577,
+    "halfWidth": 0.0283,
+    "zFront": 0.0142,
+    "zBack": -0.0382
+   },
+   {
+    "y": 0.0694,
+    "x": 0.0582,
+    "halfWidth": 0.0299,
+    "zFront": 0.0198,
+    "zBack": -0.0382
+   }
+  ],
+  "arm": [
+   {
+    "y": 0.5385,
+    "x": 0.1362,
+    "halfWidth": 0.0235,
+    "zFront": 0.0014,
+    "zBack": -0.0524
+   },
+   {
+    "y": 0.4915,
+    "x": 0.1442,
+    "halfWidth": 0.0219,
+    "zFront": -0.0028,
+    "zBack": -0.0496
+   },
+   {
+    "y": 0.4487,
+    "x": 0.1474,
+    "halfWidth": 0.024,
+    "zFront": 0.0028,
+    "zBack": -0.0439
+   },
+   {
+    "y": 0.406,
+    "x": 0.1522,
+    "halfWidth": 0.0192,
+    "zFront": 0.0113,
+    "zBack": -0.0297
+   },
+   {
+    "y": 0.3718,
+    "x": 0.1544,
+    "halfWidth": 0.0139,
+    "zFront": 0.0142,
+    "zBack": -0.0198
+   }
+  ],
+  "sleeve": [
+   {
+    "y": 0.6197,
+    "x": 0.133,
+    "halfWidth": 0.0214,
+    "zFront": 0.0127,
+    "zBack": -0.0623
+   },
+   {
+    "y": 0.5694,
+    "x": 0.1378,
+    "halfWidth": 0.0294,
+    "zFront": 0.0156,
+    "zBack": -0.0637
+   }
+  ],
+  "head": [
+   {
+    "y": 0.9177,
+    "x": 0.0,
+    "halfWidth": 0.0721,
+    "zFront": 0.0963,
+    "zBack": -0.0751
+   },
+   {
+    "y": 0.8707,
+    "x": 0.0,
+    "halfWidth": 0.0753,
+    "zFront": 0.0963,
+    "zBack": -0.0793
+   },
+   {
+    "y": 0.8333,
+    "x": 0.0,
+    "halfWidth": 0.071,
+    "zFront": 0.0949,
+    "zBack": -0.0708
+   },
+   {
+    "y": 0.8077,
+    "x": 0.0,
+    "halfWidth": 0.0668,
+    "zFront": 0.0963,
+    "zBack": -0.0552
+   },
+   {
+    "y": 0.7949,
+    "x": 0.0,
+    "halfWidth": 0.0646,
+    "zFront": 0.0963,
+    "zBack": -0.0014
+   },
+   {
+    "y": 0.7821,
+    "x": 0.0,
+    "halfWidth": 0.062,
+    "zFront": 0.0963,
+    "zBack": 0.0
+   },
+   {
+    "y": 0.7692,
+    "x": 0.0,
+    "halfWidth": 0.0582,
+    "zFront": 0.0949,
+    "zBack": 0.0042
+   },
+   {
+    "y": 0.7564,
+    "x": 0.0,
+    "halfWidth": 0.0491,
+    "zFront": 0.0921,
+    "zBack": 0.0127
+   },
+   {
+    "y": 0.7436,
+    "x": 0.0,
+    "halfWidth": 0.0363,
+    "zFront": 0.0907,
+    "zBack": 0.0312
+   },
+   {
+    "y": 0.7308,
+    "x": 0.0,
+    "halfWidth": 0.0224,
+    "zFront": 0.085,
+    "zBack": 0.0581
+   }
+  ]
+ },
+ "palette": {
+  "skin": {
+   "base": "#FAC28F",
+   "shadow": "#D38663",
+   "light": "#FFDCA7",
+   "src": "front-hero; median of 20 images #FCC18C, shadow #D58763"
+  },
+  "hair": {
+   "base": "#362D25",
+   "shadow": "#1E1915",
+   "light": "#675545",
+   "src": "front-hero; medians #372D26, #231B17, #5D4B3B"
+  },
+  "shirt": {
+   "base": "#439A59",
+   "shadow": "#347348",
+   "light": "#81D480",
+   "src": "front-hero; medians #459A59, #377649"
+  },
+  "trousers": {
+   "base": "#5C5B5B",
+   "shadow": "#454344",
+   "src": "front-hero; medians #5D5D5D, #454244"
+  },
+  "shoes": {
+   "base": "#474648",
+   "shadow": "#383738",
+   "src": "front-hero"
+  },
+  "sole": {
+   "base": "#444444",
+   "shadow": "#343334",
+   "src": "front-hero; stand-side has a lighter #5B5A5A"
+  },
+  "line": {
+   "base": "#010101",
+   "src": "front-hero"
+  },
+  "glasses": {
+   "base": "#010101",
+   "light": "#FFFEFF",
+   "src": "front-hero; the light is a thin ring inside the frame"
+  },
+  "eyeWhite": {
+   "base": "#FEFEFE",
+   "src": "front-hero"
+  },
+  "iris": {
+   "base": "#010101",
+   "light": "#453C33",
+   "src": "front-hero; the light is a crescent in the lower half"
+  },
+  "mouthInside": {
+   "base": "#010101",
+   "src": "surprised"
+  },
+  "tongue": {
+   "base": "#CE4345",
+   "src": "surprised; cable #D05A53, bridge-crawl #E8876C"
+  },
+  "teeth": {
+   "base": "#FEFEFE",
+   "src": "mug-smile"
+  }
+ },
+ "shading": {
+  "shadowShareOfArea": {
+   "skin": 0.15,
+   "hair": 0.48,
+   "shirt": 0.21,
+   "trousersAndShoes": 0.27,
+   "source": "front-hero, shares.py"
+  },
+  "lightShareOfArea": {
+   "skin": 0.06,
+   "hair": 0.08,
+   "shirt": 0.02
+  },
+  "castBands": {
+   "chinOnNeck": 0.015,
+   "sleeveOnArm": 0.0065,
+   "hemOnTrousers": 0.008,
+   "fringeOnForehead": 0.005,
+   "glassesOnCheek": 0.0035
+  },
+  "limbShadowWidth": 0.16,
+  "light": "chosen, not measured: fixed to the camera, 35 degrees above it and 15 degrees to the image left"
+ },
+ "camera": {
+  "heroPitch": 12,
+  "source": "front-hero: the shoe sole slope gives 12 degrees, the hem sag 15 or less (a hem can also dip by itself)",
+  "maxFov": 25
+ },
+ "clothes": {
+  "collarBand": 0.012,
+  "sleeveStitchAboveEdge": 0.012,
+  "frontPocket": {
+   "from": [0.076, 0.372],
+   "to": [0.096, 0.345],
+   "note": "one curved line each side"
+  },
+  "fly": {
+   "x": [-0.012, 0.009],
+   "yTop": 0.365,
+   "yBottom": 0.332
+  },
+  "crotchCrease": {
+   "halfWidth": 0.035,
+   "y": 0.325
+  },
+  "cuffCrease": {
+   "y": 0.083,
+   "width": 0.037,
+   "note": "one slanted line per leg"
+  },
+  "backPocket": {
+   "centreX": 0.055,
+   "yTop": 0.37,
+   "yBottom": 0.324,
+   "width": 0.048,
+   "source": "turnaround-2"
+  },
+  "backSeam": {
+   "yTop": 0.374,
+   "yBottom": 0.33,
+   "source": "turnaround-2"
+  },
+  "shoe": {
+   "length": 0.129,
+   "width": 0.055,
+   "heelToCuff": 0.06,
+   "toeHeight": 0.035,
+   "soleBand": 0.011,
+   "heelBehindAnkle": 0.034,
+   "source": "turnaround-1, stand-side; width inferred"
+  },
+  "toeOutFront": 35,
+  "toeOutSide": 5
+ },
+ "lineWeights": {
+  "silhouette": {
+   "weight": 0.009,
+   "note": "outer edge of the body and of every separate limb",
+   "measured": {
+    "front-hero": 0.00861,
+    "stand-side": 0.01006,
+    "turnaround-0": 0.00949,
+    "turnaround-1": 0.00878,
+    "turnaround-2": 0.00987,
+    "mug-smile": 0.00723,
+    "thumbs-up": 0.00881
+   }
+  },
+  "chin": {
+   "weight": 0.014,
+   "note": "underside of the jaw, front view; 0.008 in side view",
+   "measured": {
+    "front-hero": 0.01432,
+    "stand-side": 0.00784,
+    "turnaround-1": 0.00864,
+    "mug-smile": 0.01134,
+    "thumbs-up": 0.01416
+   }
+  },
+  "garmentEdge": {
+   "weight": 0.009,
+   "note": "sleeve end, shirt hem, neckline, trouser cuff",
+   "measured": {
+    "front-hero": 0.00908,
+    "stand-side": 0.00943,
+    "turnaround-0": 0.00949,
+    "turnaround-1": 0.00992,
+    "turnaround-2": 0.01001,
+    "mug-smile": 0.00706
+   }
+  },
+  "seam": {
+   "weight": 0.0024,
+   "note": "armhole, stitching, collar band, fly, pocket",
+   "measured": {
+    "front-hero": 0.0024,
+    "stand-side": 0.00234
+   }
+  },
+  "finger": {
+   "weight": 0.0025,
+   "note": "lines between fingers when the hand is closed or relaxed",
+   "measured": {
+    "front-hero": 0.00193,
+    "stand-side": 0.00355
+   }
+  },
+  "glassesFrame": {
+   "weight": 0.007,
+   "note": "ring; thicker (0.009) where it meets the arm",
+   "measured": {
+    "front-hero": 0.00801,
+    "stand-side": 0.00779,
+    "turnaround-0": 0.00708,
+    "turnaround-1": 0.00793,
+    "mug-smile": 0.00686,
+    "thumbs-up": 0.00699
+   }
+  },
+  "glassesBridge": {
+   "weight": 0.0095,
+   "note": "",
+   "measured": {
+    "front-hero": 0.00951,
+    "mug-smile": 0.00756,
+    "thumbs-up": 0.00626
+   }
+  },
+  "glassesArm": {
+   "weight": 0.0098,
+   "note": "side view",
+   "measured": {
+    "stand-side": 0.00975,
+    "turnaround-1": 0.0102
+   }
+  },
+  "upperLid": {
+   "weight": 0.0042,
+   "note": "",
+   "measured": {
+    "front-hero": 0.00411,
+    "mug-smile": 0.00442,
+    "thumbs-up": 0.00437
+   }
+  },
+  "nose": {
+   "weight": 0.0042,
+   "note": "",
+   "measured": {
+    "front-hero": 0.00395
+   }
+  },
+  "mouth": {
+   "weight": 0.0038,
+   "note": "tapers to a point at the ends",
+   "measured": {
+    "front-hero": 0.00374,
+    "stand-side": 0.00509,
+    "mug-smile": 0.00343,
+    "thumbs-up": 0.00365
+   }
+  }
+ },
+ "head": {
+  "faceCentreX": -0.0035,
+  "note": "in front-hero the face sits at x = faceCentreX; every x in this block, and the front landmarks from brow to chin, are measured from it, so use 0 on the model",
+  "outlineFront": [
+   [-0.0708, 0.8333],
+   [-0.0654, 0.8077],
+   [-0.0612, 0.7821],
+   [-0.0569, 0.7692],
+   [-0.0483, 0.7564],
+   [-0.0355, 0.7436],
+   [-0.0216, 0.7308],
+   [-0.0131, 0.726],
+   [0.0168, 0.726],
+   [0.0232, 0.7308],
+   [0.0371, 0.7436],
+   [0.0499, 0.7564],
+   [0.0596, 0.7692],
+   [0.0628, 0.7821],
+   [0.0681, 0.8077],
+   [0.0713, 0.8333]
+  ],
+  "outlineSide": [
+   [0.0977, 0.8711],
+   [0.0977, 0.8513],
+   [0.1147, 0.8074],
+   [0.1048, 0.796],
+   [0.0963, 0.7918],
+   [0.0963, 0.7762],
+   [0.0907, 0.7606],
+   [0.0921, 0.7465],
+   [0.0864, 0.7365],
+   [0.0722, 0.7323],
+   [0.0552, 0.7337],
+   [0.0368, 0.7408],
+   [0.0198, 0.7521],
+   [0.0085, 0.7663],
+   [0.0014, 0.7833],
+   [-0.0014, 0.7975]
+  ],
+  "ear": {
+   "y": 0.821,
+   "height": 0.0524,
+   "depth": 0.0312,
+   "sticksOut": 0.0315,
+   "zCentre": -0.017,
+   "source": "front-hero, turnaround-1"
+  },
+  "nose": {
+   "tip": [0, 0.8074, 0.1147],
+   "bottomY": 0.7885,
+   "width": 0.031,
+   "projection": 0.0184,
+   "bridgeStartY": 0.8205
+  },
+  "glasses": {
+   "centreX": 0.0393,
+   "centreY": 0.8339,
+   "innerRadius": [0.0262, 0.0235],
+   "frame": 0.0069,
+   "bridgeWidth": 0.015,
+   "bridgeThickness": 0.0096,
+   "bridgeY": 0.8424,
+   "armY": 0.849,
+   "zFront": 0.106,
+   "source": "front-hero; arm height and depth turnaround-1"
+  },
+  "eye": {
+   "centreX": 0.0361,
+   "centreY": 0.836,
+   "white": [0.0321, 0.0246],
+   "irisRadius": [0.0096, 0.0107],
+   "irisY": 0.8371,
+   "highlight": {
+    "radius": 0.0028,
+    "dx": -0.0043,
+    "dy": 0.0048
+   }
+  },
+  "brow": {
+   "innerX": 0.0144,
+   "outerX": 0.0652,
+   "topY": 0.8723,
+   "innerY": 0.8659,
+   "tailY": 0.8568,
+   "thickness": 0.0123,
+   "tailThickness": 0.0037
+  },
+  "mouth": {
+   "y": 0.7724,
+   "width": 0.0662,
+   "sag": 0.0064,
+   "lipMarkY": 0.7596,
+   "lipMarkWidth": 0.0267
+  }
+ },
+ "hair": {
+  "cap": {
+   "halfWidth": 0.088,
+   "topY": 0.985,
+   "zFront": 0.095,
+   "zBack": -0.08,
+   "source": "front-hero, turnaround-1"
+  },
+  "parting": {
+   "x": 0.038,
+   "y": 0.925,
+   "note": "whorl on his left where all strands meet"
+  },
+  "note": "hair x values are measured from the body axis, face x values from the face centre; the 0.0035 between them is under half an outline and can be ignored",
+  "fringeEdgeFront": [
+   [-0.0678, 0.8803],
+   [-0.0454, 0.8846],
+   [-0.0251, 0.9006],
+   [-0.023, 0.89],
+   [-0.0155, 0.8771],
+   [-0.008, 0.89],
+   [0.0016, 0.9038],
+   [0.0155, 0.9167],
+   [0.0454, 0.9177],
+   [0.0582, 0.9006],
+   [0.0614, 0.8803],
+   [0.0668, 0.8568]
+  ],
+  "backEdgeSide": [
+   [-0.0878, 0.8796],
+   [-0.0878, 0.8598],
+   [-0.0836, 0.8399],
+   [-0.0694, 0.8201],
+   [-0.0595, 0.8003],
+   [-0.0482, 0.7805],
+   [-0.0425, 0.7606],
+   [-0.0425, 0.7465]
+  ],
+  "locks": {
+   "A1": {
+    "name": "main flick, right",
+    "root": [-0.05, 0.94, 0.04],
+    "tip": [-0.112, 0.955, 0.055],
+    "baseWidth": 0.045,
+    "bend": "runs outward and slightly down, then the last third curls up",
+    "length": 0.0655,
+    "measured": {
+     "front-hero": {
+      "x": -0.1149,
+      "y": 0.9551
+     },
+     "turnaround-2": {
+      "x": -0.1086,
+      "y": 0.9549
+     }
+    }
+   },
+   "A2": {
+    "name": "main flick, forward twin",
+    "root": [-0.03, 0.945, 0.07],
+    "tip": [-0.045, 0.974, 0.132],
+    "baseWidth": 0.042,
+    "bend": "same shape, pointing forward",
+    "length": 0.0701,
+    "measured": {
+     "turnaround-1": {
+      "z": 0.136,
+      "y": 0.9745
+     }
+    }
+   },
+   "B1": {
+    "name": "upper flick, right",
+    "root": [-0.035, 0.965, 0.02],
+    "tip": [-0.085, 0.975, 0.02],
+    "baseWidth": 0.03,
+    "bend": "short, hooks up at the end",
+    "length": 0.051,
+    "measured": {
+     "front-hero": {
+      "x": -0.0849,
+      "y": 0.9754
+     },
+     "turnaround-2": {
+      "x": -0.0804,
+      "y": 0.9746
+     }
+    }
+   },
+   "B2": {
+    "name": "upper flick, forward twin",
+    "root": [-0.015, 0.965, 0.05],
+    "tip": [-0.03, 0.992, 0.097],
+    "baseWidth": 0.03,
+    "bend": "short, hooks up at the end",
+    "length": 0.0562,
+    "measured": {
+     "turnaround-1": {
+      "z": 0.0977,
+      "y": 0.9943
+     }
+    }
+   },
+   "C": {
+    "name": "crown edge",
+    "root": [0.01, 0.982, 0.0],
+    "tip": [-0.047, 0.987, -0.008],
+    "baseWidth": 0.04,
+    "bend": "lies flat on the crown, blunt tip",
+    "length": 0.0578,
+    "measured": {
+     "front-hero": {
+      "x": -0.0475,
+      "y": 0.9882
+     },
+     "turnaround-2": {
+      "x": -0.048,
+      "y": 0.9845
+     },
+     "turnaround-1": {
+      "z": -0.0085,
+      "y": 0.9915
+     }
+    }
+   },
+   "D": {
+    "name": "cowlick",
+    "root": [0.052, 0.95, 0.012],
+    "tip": [0.026, 0.999, 0.034],
+    "baseWidth": 0.04,
+    "bend": "tallest spike; bends back over towards his right",
+    "length": 0.0597,
+    "measured": {
+     "front-hero": {
+      "x": 0.0262,
+      "y": 0.9989
+     },
+     "turnaround-2": {
+      "x": 0.0254,
+      "y": 0.9986
+     },
+     "turnaround-1": {
+      "z": 0.034,
+      "y": 1.0
+     }
+    }
+   },
+   "E": {
+    "name": "small spike",
+    "root": [0.075, 0.95, -0.042],
+    "tip": [0.07, 0.977, -0.041],
+    "baseWidth": 0.014,
+    "bend": "thin and nearly straight up",
+    "length": 0.0275,
+    "measured": {
+     "front-hero": {
+      "x": 0.07,
+      "y": 0.9765
+     },
+     "turnaround-2": {
+      "x": 0.0691,
+      "y": 0.9746
+     },
+     "turnaround-1": {
+      "z": -0.0411,
+      "y": 0.9816
+     }
+    }
+   },
+   "F1": {
+    "name": "outer tuft, left",
+    "root": [0.07, 0.955, -0.02],
+    "tip": [0.104, 0.928, -0.02],
+    "baseWidth": 0.034,
+    "bend": "arches up, out and down",
+    "length": 0.0434,
+    "measured": {
+     "front-hero": {
+      "x": 0.1052,
+      "y": 0.9284
+     },
+     "turnaround-2": {
+      "x": 0.103,
+      "y": 0.9295
+     }
+    }
+   },
+   "F2": {
+    "name": "outer tuft, back twin",
+    "root": [0.02, 0.955, -0.055],
+    "tip": [0.022, 0.925, -0.099],
+    "baseWidth": 0.034,
+    "bend": "arches up, back and down",
+    "length": 0.0533,
+    "measured": {
+     "turnaround-1": {
+      "z": -0.0992,
+      "y": 0.9235
+     }
+    }
+   },
+   "G1": {
+    "name": "side lock, left",
+    "root": [0.078, 0.93, -0.01],
+    "tip": [0.109, 0.88, -0.015],
+    "baseWidth": 0.045,
+    "bend": "falls down and out, ends in a point",
+    "length": 0.059,
+    "measured": {
+     "front-hero": {
+      "x": 0.1106,
+      "y": 0.8803
+     },
+     "turnaround-2": {
+      "x": 0.1072,
+      "y": 0.8801
+     }
+    }
+   },
+   "G2": {
+    "name": "side lock, back twin",
+    "root": [0.015, 0.93, -0.065],
+    "tip": [0.015, 0.874, -0.098],
+    "baseWidth": 0.045,
+    "bend": "falls down and back, ends in a point",
+    "length": 0.065,
+    "measured": {
+     "turnaround-1": {
+      "z": -0.0977,
+      "y": 0.8739
+     }
+    }
+   },
+   "H1": {
+    "name": "low wing, right",
+    "root": [-0.075, 0.93, 0.035],
+    "tip": [-0.11, 0.888, 0.025],
+    "baseWidth": 0.04,
+    "bend": "falls down and out",
+    "length": 0.0556,
+    "measured": {
+     "front-hero": {
+      "x": -0.1116,
+      "y": 0.8878
+     },
+     "turnaround-2": {
+      "x": -0.1072,
+      "y": 0.8886
+     }
+    }
+   },
+   "H2": {
+    "name": "low wing, forward twin",
+    "root": [-0.045, 0.935, 0.08],
+    "tip": [-0.042, 0.887, 0.124],
+    "baseWidth": 0.04,
+    "bend": "falls forward and down over the right brow",
+    "length": 0.0652,
+    "measured": {
+     "turnaround-1": {
+      "z": 0.1261,
+      "y": 0.8867
+     }
+    }
+   },
+   "I": {
+    "name": "forelock (the fang)",
+    "root": [0.012, 0.925, 0.088],
+    "tip": [-0.0155, 0.877, 0.106],
+    "baseWidth": 0.026,
+    "bend": "falls from the parting, narrows to a point above the nose",
+    "length": 0.0582,
+    "measured": {
+     "front-hero": {
+      "x": -0.0155,
+      "y": 0.8771
+     }
+    }
+   },
+   "J": {
+    "name": "sideburns, both sides",
+    "root": [0.073, 0.88, 0.015],
+    "tip": [0.072, 0.82, 0.01],
+    "baseWidth": 0.02,
+    "bend": "flat wedge in front of the ear",
+    "length": 0.0602,
+    "measured": {
+     "turnaround-1": {
+      "z": 0.0099,
+      "y": 0.8201
+     }
+    }
+   },
+   "K": {
+    "name": "nape points: one large, two small",
+    "root": [0, 0.79, -0.03],
+    "tip": [0, 0.742, -0.043],
+    "baseWidth": 0.05,
+    "bend": "V shape on the neck, small points at x = +0.013 and -0.014",
+    "length": 0.0497,
+    "measured": {
+     "turnaround-2": {
+      "x": -0.0028,
+      "y": 0.7405
+     },
+     "turnaround-1": {
+      "z": -0.0425,
+      "y": 0.7465
+     }
+    }
+   }
+  },
+  "order": "K and J first, then F, G, H, A, B, C, E, D, and I last (on top)"
+ },
+ "hands": {
+  "fingers": 4,
+  "thumb": 1,
+  "palm": {
+   "length": 0.055,
+   "width": 0.046,
+   "thickness": 0.024
+  },
+  "fingerDiameter": 0.011,
+  "fingerLengths": {
+   "index": 0.036,
+   "middle": 0.04,
+   "ring": 0.037,
+   "little": 0.03
+  },
+  "thumbSize": {
+   "length": 0.038,
+   "diameter": 0.012
+  },
+  "pointingIndexScale": 1.4,
+  "fistSize": {
+   "length": 0.055,
+   "height": 0.07,
+   "thickness": 0.045
+  },
+  "source": "stand-side hand (palm 43 px, fingers 10 px wide, 31 px long of 944), point-side index (89 px of 1650), walk-side fist (58 by 81 px outer of 948)",
+  "shapes": {
+   "relaxed": {
+    "fingers": "together, curled 15 to 25\u00b0 at the knuckles and again in the middle, so the tips point to the thigh; gaps are thin lines, only the lowest third is separate",
+    "thumb": "separate, hangs in front, tip level with the first finger joints",
+    "source": "`front-hero`, `stand-side`"
+   },
+   "point": {
+    "fingers": "index straight and drawn 1.4 times its normal length with a round tip; the other three folded flat into the palm",
+    "thumb": "folded across, over the middle finger",
+    "source": "`point-side`, `point-front`, `monitor`"
+   },
+   "open": {
+    "fingers": "straight, spread 10 to 15\u00b0 apart (on the floor), or together and curled up 20\u00b0 (shrug)",
+    "thumb": "50 to 90\u00b0 away from the palm",
+    "source": "`bridge-crawl`, `shrug-front`"
+   },
+   "grip": {
+    "fingers": "all four wrapped as four stacked sausages, tips showing on the far side of the prop",
+    "thumb": "wraps the other way or lies along the prop",
+    "source": "`net`, `mug-smile`, `cable`"
+   },
+   "fist": {
+    "fingers": "folded, three or four stacked bars seen from the front",
+    "thumb": "across the outside, pointing down",
+    "source": "`walk-side`"
+   },
+   "thumbsUp": {
+    "fingers": "fist with four stacked bars and one short knuckle dash on each",
+    "thumb": "straight up, 0.053 long and 0.020 wide in the close-up, slight outward bend, one crease dash",
+    "source": "`thumbs-up`"
+   }
+  }
+ },
+ "expressions": {
+  "base": "front-hero (the smile). Every value is a change from it.",
+  "states": {
+   "neutral": {
+    "browR": {
+     "raise": 0.0,
+     "tilt": 0
+    },
+    "browL": {
+     "raise": 0.0,
+     "tilt": 0
+    },
+    "lidR": 1.0,
+    "lidL": 1.0,
+    "gaze": [0, 0],
+    "mouth": {
+     "text": "closed line, 0.046 wide, ends 0.004 below the middle, no corner ticks; soft shadow dab under it instead of a black lip mark",
+     "kind": "line",
+     "width": 0.046,
+     "curve": -0.004,
+     "open": 0
+    },
+    "extra": "the tired version in `shrug-front` is the same with the eyes 0.65 open and thinner brows (0.009)",
+    "source": "`point-front`; brows kept as in `front-hero`"
+   },
+   "smile": {
+    "browR": {
+     "raise": 0.0,
+     "tilt": 0
+    },
+    "browL": {
+     "raise": 0.0,
+     "tilt": 0
+    },
+    "lidR": 1.0,
+    "lidL": 1.0,
+    "gaze": [0, 0],
+    "mouth": {
+     "text": "closed line, 0.066 wide, middle 0.006 below the ends; his left end is 0.003 higher and has a corner tick; black crescent under it, 0.026 wide",
+     "kind": "line",
+     "width": 0.066,
+     "curve": 0.006,
+     "open": 0
+    },
+    "extra": "",
+    "source": "`front-hero`, `thumbs-up`"
+   },
+   "bigSmile": {
+    "browR": {
+     "raise": 0.002,
+     "tilt": 0
+    },
+    "browL": {
+     "raise": 0.002,
+     "tilt": 0
+    },
+    "lidR": 1.1,
+    "lidL": 1.1,
+    "gaze": [0, 0],
+    "mouth": {
+     "text": "open D shape, 0.074 wide, 0.020 high; flat top line, round bottom; one plain white band of teeth, no gaps, no tongue; ticks at both ends; left end 0.007 higher",
+     "kind": "open",
+     "width": 0.074,
+     "curve": 0.01,
+     "open": 0.02
+    },
+    "extra": "",
+    "source": "`mug-smile`"
+   },
+   "focused": {
+    "browR": {
+     "raise": 0.003,
+     "tilt": 16
+    },
+    "browL": {
+     "raise": 0.003,
+     "tilt": 16
+    },
+    "lidR": 1.0,
+    "lidL": 1.0,
+    "gaze": [0, -0.003],
+    "mouth": {
+     "text": "closed straight line, 0.048 wide, small tick at the near end",
+     "kind": "line",
+     "width": 0.048,
+     "curve": 0.001,
+     "open": 0
+    },
+    "extra": "the inner brow ends rest on the frames; gaze follows the work (down for a laptop)",
+    "source": "`walk-side`, `laptop-threequarter`"
+   },
+   "sceptical": {
+    "browR": {
+     "raise": -0.018,
+     "tilt": -3
+    },
+    "browL": {
+     "raise": 0.01,
+     "tilt": 30
+    },
+    "lidR": 0.45,
+    "lidL": 0.5,
+    "gaze": [0, 0],
+    "mouth": {
+     "text": "closed frown, 0.041 wide, ends 0.0075 below the middle",
+     "kind": "line",
+     "width": 0.041,
+     "curve": -0.0075,
+     "open": 0
+    },
+    "extra": "right brow shows THROUGH the lens and touches the lid; left brow is an S curve above the frame; two short frown lines; a lower lid line appears",
+    "source": "`skeptical`"
+   },
+   "surprised": {
+    "browR": {
+     "raise": 0.012,
+     "tilt": -26
+    },
+    "browL": {
+     "raise": 0.012,
+     "tilt": -26
+    },
+    "lidR": 1.45,
+    "lidL": 1.45,
+    "gaze": [0, 0],
+    "mouth": {
+     "text": "open O, 0.038 wide, 0.037 high, centred 0.009 below the smile line; black inside, sliver of upper teeth, red tongue 0.024 wide",
+     "kind": "open",
+     "width": 0.038,
+     "curve": 0,
+     "open": 0.037
+    },
+    "extra": "no upper lid line; whites are full circles 0.033 wide and 0.034 high; iris keeps its size; brows thin to 0.009 and leave the frames",
+    "source": "`surprised`"
+   },
+   "frustrated": {
+    "browR": {
+     "raise": -0.002,
+     "tilt": 14
+    },
+    "browL": {
+     "raise": 0.003,
+     "tilt": 30
+    },
+    "lidR": 0.75,
+    "lidL": 1.0,
+    "gaze": [0.004, 0],
+    "mouth": {
+     "text": "closed deep frown, 0.063 wide, ends 0.012 below the middle, line 0.0043 thick",
+     "kind": "line",
+     "width": 0.063,
+     "curve": -0.012,
+     "open": 0
+    },
+    "extra": "four short frown lines between the brows; lower lid lines; for a louder version use the open grimace in `bridge-crawl` (four-sided mouth, upper teeth, tongue #E8876C)",
+    "source": "`walk-threequarter`, `arms-crossed-side`"
+   }
+  }
+ },
+ "poses": {
+  "stand": {
+   "joints": {
+    "shoulderL": [-10, 0, 6],
+    "elbowL": [-10, 0, 0],
+    "wristL": [5, 0, -15],
+    "shoulderR": [-10, 0, -6],
+    "elbowR": [-10, 0, 0],
+    "wristR": [5, 0, 15],
+    "ankleL": [0, 35, 0],
+    "ankleR": [0, -35, 0]
+   },
+   "hands": {
+    "L": "relaxed",
+    "R": "relaxed"
+   },
+   "handTwist": {
+    "L": -50,
+    "R": 50
+   },
+   "reference": "front-hero",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0
+   },
+   "meanError": 0.004,
+   "hipsHeight": 0.363
+  },
+  "walk": {
+   "joints": {
+    "hips": [5, -15, 0],
+    "chest": [0, 35, 0],
+    "head": [0, -5, 0],
+    "shoulderL": [30, 0, 5],
+    "elbowL": [-10, 0, 0],
+    "shoulderR": [-30, 0, -5],
+    "elbowR": [-25, 0, 0],
+    "hipL": [-35, 0, 0],
+    "kneeL": [5, 0, 0],
+    "hipR": [30, 0, 0],
+    "kneeR": [10, 0, 0]
+   },
+   "hands": {
+    "L": "relaxed",
+    "R": "fist"
+   },
+   "handTwist": {
+    "L": -20,
+    "R": -25
+   },
+   "reference": "walk-side",
+   "camera": {
+    "yaw": 48,
+    "pitch": 2
+   },
+   "meanError": 0.012,
+   "hipsHeight": 0.347
+  },
+  "armsCrossed": {
+   "joints": {
+    "shoulderL": [-45, -55, -15],
+    "elbowL": [-80, 0, 0],
+    "wristL": [-15, 0, -30],
+    "shoulderR": [-40, 60, 15],
+    "elbowR": [-90, 0, 0],
+    "wristR": [-25, 0, 10],
+    "ankleL": [0, 35, 0],
+    "ankleR": [0, -35, 0]
+   },
+   "hands": {
+    "L": "relaxed",
+    "R": "open"
+   },
+   "handTwist": {
+    "L": 35,
+    "R": -35
+   },
+   "forearmStretch": {
+    "L": 1.15,
+    "R": 1.1
+   },
+   "reference": "arms-crossed-front",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0
+   },
+   "meanError": 0.018,
+   "hipsHeight": 0.363
+  },
+  "point": {
+   "joints": {
+    "shoulderL": [-110, 0, 5],
+    "elbowL": [-5, 0, 10],
+    "wristL": [-35, 0, 35],
+    "shoulderR": [25, 75, 0],
+    "elbowR": [-40, 0, 0],
+    "ankleL": [0, 35, 0],
+    "ankleR": [0, -35, 0]
+   },
+   "hands": {
+    "L": "point",
+    "R": "relaxed"
+   },
+   "handTwist": {
+    "L": -140,
+    "R": 25
+   },
+   "reference": "point-front",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0
+   },
+   "meanError": 0.014,
+   "hipsHeight": 0.363
+  },
+  "shrug": {
+   "joints": {
+    "shoulderL": [-15, 65, 15],
+    "elbowL": [-135, 0, 0],
+    "wristL": [30, 0, 15],
+    "shoulderR": [-15, -65, -15],
+    "elbowR": [-135, 0, 0],
+    "wristR": [30, 0, -15],
+    "ankleL": [0, 35, 0],
+    "ankleR": [0, -35, 0],
+    "head": [0, 0, 5]
+   },
+   "hands": {
+    "L": "open",
+    "R": "open"
+   },
+   "handTwist": {
+    "L": 85,
+    "R": -85
+   },
+   "reference": "shrug-front",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0
+   },
+   "meanError": 0.007,
+   "hipsHeight": 0.363
+  },
+  "thumbsUp": {
+   "joints": {
+    "shoulderL": [-10, 0, 6],
+    "elbowL": [-10, 0, 0],
+    "wristL": [5, 0, -15],
+    "shoulderR": [-25, 5, -25],
+    "elbowR": [-95, 0, 0],
+    "wristR": [5, 0, -5],
+    "ankleL": [0, 35, 0],
+    "ankleR": [0, -35, 0]
+   },
+   "hands": {
+    "L": "relaxed",
+    "R": "thumbsUp"
+   },
+   "handTwist": {
+    "L": -50,
+    "R": -25
+   },
+   "reference": "thumbs-up",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0
+   },
+   "meanError": 0.003,
+   "hipsHeight": 0.363
+  },
+  "holdMug": {
+   "joints": {
+    "shoulderL": [-10, 0, 6],
+    "elbowL": [-10, 0, 0],
+    "wristL": [5, 0, -15],
+    "shoulderR": [-40, 65, 10],
+    "elbowR": [-95, 0, 0],
+    "wristR": [20, 0, -20],
+    "ankleL": [0, 35, 0],
+    "ankleR": [0, -35, 0]
+   },
+   "hands": {
+    "L": "relaxed",
+    "R": "grip"
+   },
+   "handTwist": {
+    "L": -50,
+    "R": -25
+   },
+   "reference": "mug-smile",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0
+   },
+   "meanError": 0.003,
+   "hipsHeight": 0.363
+  },
+  "typing": {
+   "joints": {
+    "spine": [10, 0, 0],
+    "chest": [5, 0, 0],
+    "head": [5, 0, 0],
+    "shoulderL": [-35, -20, 0],
+    "elbowL": [-75, 0, 0],
+    "wristL": [5, 0, 0],
+    "shoulderR": [-35, 20, 0],
+    "elbowR": [-75, 0, 0],
+    "wristR": [5, 0, 0],
+    "hipL": [-85, 0, 0],
+    "hipR": [-85, 0, 0],
+    "kneeL": [85, 0, 0],
+    "kneeR": [85, 0, 0]
+   },
+   "hands": {
+    "L": "open",
+    "R": "open"
+   },
+   "handTwist": {
+    "L": -85,
+    "R": 85
+   },
+   "forearmStretch": {
+    "L": 1.15,
+    "R": 1.15
+   },
+   "reference": "laptop-side",
+   "camera": {
+    "yaw": 67,
+    "pitch": 7
+   },
+   "meanError": 0.029,
+   "hipsHeight": 0.234
+  },
+  "holdCable": {
+   "joints": {
+    "hips": [10, 0, 0],
+    "spine": [5, 0, 0],
+    "head": [10, 0, 0],
+    "shoulderL": [-40, -30, 0],
+    "elbowL": [-60, 0, 0],
+    "wristL": [-10, 0, 0],
+    "shoulderR": [-40, 5, 0],
+    "elbowR": [-75, 0, 0],
+    "wristR": [10, 0, 0],
+    "hipL": [-15, 0, 0],
+    "hipR": [-15, 0, 0],
+    "ankleL": [5, 0, 0],
+    "ankleR": [5, 0, 0]
+   },
+   "hands": {
+    "L": "grip",
+    "R": "grip"
+   },
+   "handTwist": {
+    "L": -45,
+    "R": 35
+   },
+   "forearmStretch": {
+    "L": 1.15,
+    "R": 1.05
+   },
+   "reference": "cable",
+   "camera": {
+    "yaw": 62,
+    "pitch": 8
+   },
+   "meanError": 0.018,
+   "hipsHeight": 0.362
+  },
+  "crawl": {
+   "joints": {
+    "hips": [55, 0, -10],
+    "spine": [10, 0, 0],
+    "chest": [30, 20, 25],
+    "neck": [-40, 0, 0],
+    "head": [-35, 0, 0],
+    "shoulderL": [-105, 0, 10],
+    "elbowL": [-10, 0, 0],
+    "wristL": [-30, 0, 0],
+    "shoulderR": [-110, 0, 25],
+    "elbowR": [-10, 0, 0],
+    "wristR": [-55, 0, 0],
+    "hipL": [-50, 0, 0],
+    "kneeL": [75, 0, 0],
+    "ankleL": [-40, 0, 0],
+    "hipR": [-100, 0, 0],
+    "kneeR": [95, 0, 0],
+    "ankleR": [-45, 0, 0]
+   },
+   "hands": {
+    "L": "open",
+    "R": "open"
+   },
+   "handTwist": {
+    "L": -60,
+    "R": 125
+   },
+   "reference": "bridge-crawl",
+   "camera": {
+    "yaw": 45,
+    "pitch": 2
+   },
+   "meanError": 0.02,
+   "hipsHeight": 0.287
+  },
+  "crawlFlat": {
+   "joints": {
+    "hips": [83, 0, 0],
+    "spine": [5, 0, 0],
+    "chest": [5, 0, 0],
+    "neck": [-40, 0, 0],
+    "head": [-35, 0, 0],
+    "shoulderL": [-93, 0, 5],
+    "elbowL": [0, 0, 0],
+    "wristL": [-80, 0, 0],
+    "shoulderR": [-93, 0, -5],
+    "elbowR": [0, 0, 0],
+    "wristR": [-80, 0, 0],
+    "hipL": [-88, 0, 0],
+    "kneeL": [80, 0, 0],
+    "ankleL": [-25, 0, 0],
+    "hipR": [-128, 0, 0],
+    "kneeR": [105, 0, 0],
+    "ankleR": [0, 0, 0]
+   },
+   "hands": {
+    "L": "open",
+    "R": "open"
+   },
+   "handTwist": {
+    "L": -85,
+    "R": 85
+   },
+   "hipsHeight": 0.295
+  }
+ },
+ "comparison": {
+  "heights": {
+   "chin, outer": {
+    "front-hero": 0.7115,
+    "turnaround-0": 0.7125,
+    "point-front": 0.7066,
+    "turnaround-1": 0.7238,
+    "stand-side": 0.7256
+   },
+   "lens centre": {
+    "front-hero": 0.8339,
+    "turnaround-0": 0.8378,
+    "point-front": 0.8373,
+    "turnaround-1": 0.8414,
+    "stand-side": 0.8347
+   },
+   "neckline, front": {
+    "front-hero": 0.6752,
+    "turnaround-0": 0.6756,
+    "point-front": 0.6756,
+    "turnaround-1": 0.6898,
+    "stand-side": 0.6811
+   },
+   "elbow crease": {
+    "front-hero": 0.4904,
+    "turnaround-0": 0.4901,
+    "turnaround-1": 0.4972,
+    "turnaround-2": 0.4824,
+    "stand-side": 0.4841
+   },
+   "hem, front centre": {
+    "front-hero": 0.3745,
+    "turnaround-0": 0.3782,
+    "point-front": 0.3753,
+    "turnaround-1": 0.3938,
+    "turnaround-2": 0.3865,
+    "stand-side": 0.3792
+   },
+   "crotch fold": {
+    "front-hero": 0.3237,
+    "turnaround-0": 0.3258,
+    "point-front": 0.3212,
+    "turnaround-2": 0.3202
+   },
+   "fingertips, outer": {
+    "front-hero": 0.2703,
+    "turnaround-0": 0.2748,
+    "turnaround-1": 0.2805,
+    "turnaround-2": 0.2779,
+    "stand-side": 0.268
+   },
+   "trouser cuff": {
+    "front-hero": 0.063,
+    "turnaround-0": 0.0637,
+    "point-front": 0.0589,
+    "turnaround-1": 0.051,
+    "turnaround-2": 0.0494,
+    "stand-side": 0.0572
+   }
+  },
+  "widths": {
+   "hair, tip to tip": {
+    "front-hero": 0.2265,
+    "turnaround-0": 0.2252,
+    "turnaround-2": 0.2186,
+    "point-front": 0.242
+   },
+   "ear to ear, outer": {
+    "front-hero": 0.2073,
+    "turnaround-0": 0.2054,
+    "turnaround-2": 0.2017,
+    "point-front": 0.2077
+   },
+   "sleeve to sleeve, outer": {
+    "front-hero": 0.3552,
+    "turnaround-0": 0.3506,
+    "turnaround-2": 0.342
+   },
+   "hem, outer": {
+    "front-hero": 0.2169,
+    "turnaround-0": 0.2146,
+    "turnaround-2": 0.2073
+   },
+   "body depth at the belly, outer": {
+    "turnaround-1": 0.1572,
+    "stand-side": 0.1864
+   }
+  }
+ }
+}
