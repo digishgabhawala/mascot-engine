@@ -12,6 +12,16 @@
         10,
         0,
         0
+      ],
+      "shoulderR": [
+        -34,
+        12,
+        -8
+      ],
+      "elbowR": [
+        -62,
+        0,
+        0
       ]
     }
   },
@@ -29,7 +39,7 @@
       "position": [
         0.12,
         0,
-        0.56
+        0.55
       ],
       "options": {
         "wood": "birch",
@@ -75,7 +85,8 @@
     "id": "homeDesk",
     "options": {
       "wall": "sky",
-      "cupboard": false
+      "cupboard": false,
+      "sillPlant": false
     }
   },
   "seed": 6,
