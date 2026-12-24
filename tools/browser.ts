@@ -1,11 +1,13 @@
 import { fileURLToPath } from 'node:url';
 import { chromium, type Page } from 'playwright-core';
-import { createServer } from 'vite';
+import { createServer, type Connect } from 'vite';
 
 export interface Engine {
   page: Page;
   /** Graphics driver that really does the drawing. */
   driver: string;
+  /** Lets the page send data to `path` on its own server. */
+  receive(path: string, handler: Connect.SimpleHandleFunction): void;
   close(): Promise<void>;
 }
 
@@ -16,10 +18,12 @@ const FLAGS = {
 
 /** Opens the engine in a hidden browser. `cpu` draws in software and needs no graphics card. */
 export async function openEngine(mode: 'gpu' | 'cpu'): Promise<Engine> {
+  const receivers = new Map<string, Connect.SimpleHandleFunction>();
   const root = fileURLToPath(new URL('..', import.meta.url));
   const server = await createServer({
     root, logLevel: 'error', clearScreen: false,
     server: { host: '127.0.0.1', port: 0, hmr: false, watch: null },
+    plugins: [{ name: 'receive', configureServer: ({ middlewares }) => { middlewares.use((q, r, next) => { const take = receivers.get(q.url ?? ''); if (take) take(q, r); else next(); }); } }],
   });
   await server.listen();
   const address = server.httpServer!.address();
@@ -39,6 +43,6 @@ export async function openEngine(mode: 'gpu' | 'cpu'): Promise<Engine> {
     const software = /swiftshader|llvmpipe|software/i.test(driver);
     if (mode === 'gpu' && software) throw new Error(`No GPU here (driver: ${driver}). Use --cpu`);
     if (mode === 'cpu' && !software) throw new Error(`Expected software drawing but got ${driver}`);
-    return { page, driver, close };
+    return { page, driver, close, receive: (path, handler) => { receivers.set(path, handler); } };
   } catch (e) { await close(); throw e; }
 }

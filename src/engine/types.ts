@@ -31,6 +31,8 @@ export interface Pose {
   handTwist?: Partial<Record<Side, number>>;
   /** Longer forearm, 1 to 1.2, for poses the drawings cheat on: crossed arms, typing. */
   forearmStretch?: Partial<Record<Side, number>>;
+  /** Longer or shorter bones, by the joint at their end: `chest` 1.02 makes the back below the chest 2% longer. For breathing, squash and stretch. */
+  stretch?: Partial<Record<JointName, number>>;
   /** Moves the hips from their rest place, in metres. */
   offset?: Vec3;
   /**
@@ -90,6 +92,8 @@ export interface Character {
    * With the forearm level and the thumb up, +Y is up, so an upright mug stays upright.
    */
   grips: Record<Side, THREE.Object3D>;
+  /** Optional. Middle of the lips in the space of the `head` joint, in metres, for drinking. Estimated from the shape of the face when missing. */
+  lips?: Vec3;
   /**
    * Optional. Called after the pose is set and before drawing, so a mascot can cheat as a
    * draughtsman would: put the nose line on the far side, shift the irises. Must depend on `view` only.

@@ -16,7 +16,7 @@ export function applyPose(joints: Joints, pose: Pose): void {
   for (const name of JOINT_NAMES) {
     const [x, y, z] = pose.joints[name] ?? [0, 0, 0];
     joints[name].rotation.set(x * RAD, y * RAD, z * RAD, 'XYZ');
-    joints[name].position.copy(restPosition(joints[name]));
+    joints[name].position.copy(restPosition(joints[name])).multiplyScalar(pose.stretch?.[name] ?? 1);
   }
   for (const side of ['L', 'R'] as const) {
     // The twist happens inside the wrist, so it is the last turn and leaves the contract as it is.
@@ -37,15 +37,15 @@ export function mirrorPose(pose: Pose): Pose {
   const other = <T>(v: Partial<Record<Side, T>> | undefined, map: (x: T) => T = (x) => x): Partial<Record<Side, T>> => ({
     ...(v?.R === undefined ? {} : { L: map(v.R) }), ...(v?.L === undefined ? {} : { R: map(v.L) }),
   });
-  const joints: JointPose = {};
-  for (const [name, [x, y, z]] of Object.entries(pose.joints) as [JointName, Vec3][]) {
-    const to = name.endsWith('L') ? name.slice(0, -1) + 'R' : name.endsWith('R') ? name.slice(0, -1) + 'L' : name;
-    joints[to as JointName] = [x, -y, -z];
-  }
+  const joints: JointPose = {}, stretch: Pose['stretch'] = {};
+  const across = (name: JointName) => (name.endsWith('L') ? name.slice(0, -1) + 'R' : name.endsWith('R') ? name.slice(0, -1) + 'L' : name) as JointName;
+  for (const [name, [x, y, z]] of Object.entries(pose.joints) as [JointName, Vec3][]) joints[across(name)] = [x, -y, -z];
+  for (const [name, k] of Object.entries(pose.stretch ?? {}) as [JointName, number][]) stretch[across(name)] = k;
   const [ox, oy, oz] = pose.offset ?? [0, 0, 0];
   return {
     ...pose, joints, offset: [-ox, oy, oz], hands: other(pose.hands),
     handTwist: other(pose.handTwist, (d) => -d), forearmStretch: other(pose.forearmStretch),
+    ...(pose.stretch ? { stretch } : {}),
   };
 }
 
@@ -64,13 +64,15 @@ export function blendPoses(a: Pose, b: Pose, w: number): Pose {
   const sides = (pick: (p: Pose) => Partial<Record<Side, number>> | undefined, otherwise: number) => ({
     L: mix(pick(a)?.L ?? otherwise, pick(b)?.L ?? otherwise, w), R: mix(pick(a)?.R ?? otherwise, pick(b)?.R ?? otherwise, w),
   });
-  const near = w < 0.5 ? a : b;
+  const near = w < 0.5 ? a : b, stretch: Pose['stretch'] = {};
+  for (const name of JOINT_NAMES) if (a.stretch?.[name] || b.stretch?.[name]) stretch[name] = mix(a.stretch?.[name] ?? 1, b.stretch?.[name] ?? 1, w);
   const oa = a.offset ?? [0, 0, 0], ob = b.offset ?? [0, 0, 0];
   return {
     joints,
     ...(near.hands ? { hands: near.hands } : {}),
     handTwist: sides((p) => p.handTwist, 0),
     forearmStretch: sides((p) => p.forearmStretch, 1),
+    ...(Object.keys(stretch).length ? { stretch } : {}),
     offset: [0, 1, 2].map((i) => mix(oa[i]!, ob[i]!, w)) as Vec3,
     ground: near.ground ?? true,
   };
@@ -102,10 +104,10 @@ export function readPoses(json: unknown): Record<string, Pose> {
       if (!Array.isArray(v) || v.length !== 3 || !v.every(Number.isFinite)) throw new Error(`Pose "${name}": ${joint} must be [x, y, z] in degrees`);
     }
     for (const shape of Object.values(raw.hands ?? {})) if (!HAND_SHAPES.includes(shape)) throw new Error(`Pose "${name}": unknown hand shape "${shape}"`);
-    const { joints = {}, hands, handTwist, forearmStretch, offset, ground } = raw;
+    const { joints = {}, hands, handTwist, forearmStretch, stretch, offset, ground } = raw;
     out[name] = {
       joints, ...(hands ? { hands } : {}), ...(handTwist ? { handTwist } : {}), ...(forearmStretch ? { forearmStretch } : {}),
-      ...(offset ? { offset } : {}), ...(ground === undefined ? {} : { ground }),
+      ...(stretch ? { stretch } : {}), ...(offset ? { offset } : {}), ...(ground === undefined ? {} : { ground }),
     };
   }
   return out;

@@ -14,7 +14,10 @@
     "turnaround": "node tools/cli.ts turnaround",
     "sheet": "node tools/cli.ts sheet",
     "props": "node tools/cli.ts props",
-    "compare": "node tools/cli.ts compare"
+    "compare": "node tools/cli.ts compare",
+    "loop": "node tools/cli.ts loop",
+    "strip": "node tools/cli.ts strip",
+    "slides": "node tools/cli.ts slides"
   },
   "dependencies": {
     "three": "0.188.0",

@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { basename, dirname, extname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { SceneInput } from '../src/engine/scene.ts';
@@ -6,6 +6,7 @@ import type { Quality } from '../src/engine/style.ts';
 import type { Result } from '../src/page/headless.ts';
 import type { Cell } from '../src/page/draw.ts';
 import { openEngine, type Engine } from './browser.ts';
+import { encode } from './encode.ts';
 
 const HELP = `Usage: npm run <command> -- <arguments> [options]
 
@@ -15,6 +16,9 @@ const HELP = `Usage: npm run <command> -- <arguments> [options]
   sheet --mascot <id> --poses all   or --faces all, --hands all, or a list: --poses stand,point
   props [id...]                     props by themselves, each from the front, three-quarter and side
   compare <scene.json> <image.png>  render, reference and 50% overlay at the same height
+  loop <scene.json>                 a moving scene to an MP4 (1080 x 1080, 24 pictures a second)
+  strip <scene.json>                pictures of a moving scene side by side, to judge it without watching
+  slides <list.json>                a list of scenes to numbered PNGs and one PDF
 
 Options for all
   -o, --out <file>     where to write (default: out/<name>.png)
@@ -29,7 +33,11 @@ turnaround   --pose <name>  --face <name>  --height <px> (900)
 sheet        --columns <n>  --cell <px> (420)
 props        --angles 0,35,90  --cell <px> (420)  --with '{"control":"dial"}'  options of the prop
              A name may carry options itself: 'controlBox{"control":"dial"}'
-compare      --height <px> (900)  --fit   crop both to their figure first (plain backgrounds only)`;
+compare      --height <px> (900)  --fit   crop both to their figure first (plain backgrounds only)
+loop         --gif   also a GIF, --gif-size <px> (540)   --fps <n> (24)   --strip   also a strip, next to it
+strip        --every <n> (3)  --cell <px> (260)  --columns <n> (8)  --from <s>  --to <s>
+             --paths   pictures laid over each other, with the paths and speeds of head and hands
+slides       -o <folder> (out/<name>)`;
 
 const { values: o, positionals } = parseArgs({
   allowPositionals: true,
@@ -38,6 +46,7 @@ const { values: o, positionals } = parseArgs({
     crop: { type: 'string' }, zoom: { type: 'string' }, quality: { type: 'string' }, pose: { type: 'string' }, face: { type: 'string' },
     height: { type: 'string' }, angles: { type: 'string' }, columns: { type: 'string' }, cell: { type: 'string' }, fit: { type: 'boolean' },
     with: { type: 'string' }, title: { type: 'string' },
+    gif: { type: 'boolean' }, 'gif-size': { type: 'string' }, fps: { type: 'string' }, strip: { type: 'boolean' }, every: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, paths: { type: 'boolean' },
     mascot: { type: 'string' }, poses: { type: 'string' }, faces: { type: 'string' }, hands: { type: 'string' }, help: { type: 'boolean', short: 'h' },
   },
 });
@@ -81,6 +90,16 @@ async function readScene(file: string): Promise<SceneInput> {
   try { return change(JSON.parse(text) as SceneInput); } catch (e) { throw new Error(`${file} is not valid JSON: ${(e as Error).message}`); }
 }
 
+const ms = (n: number) => `${Math.round(n)} ms`;
+const mode = () => (o.cpu ? 'CPU' : 'GPU');
+/** Opens the engine, does the work, and always closes it again. */
+async function withEngine(work: (engine: Engine) => Promise<void>): Promise<void> {
+  const engine = await openEngine(o.cpu ? 'cpu' : 'gpu');
+  try { await work(engine); } finally { await engine.close(); }
+}
+const seconds = (name: 'from' | 'to') => { if (o[name] === undefined) return {}; const n = Number(o[name]); if (!Number.isFinite(n) || n < 0) throw new Error(`--${name} needs seconds, got "${o[name]}"`); return { [name]: n }; };
+const stripOptions = () => ({ every: number('every', o.every, 3), cell: number('cell', o.cell, o.paths ? 640 : 260), ...(o.columns ? { columns: number('columns', o.columns, 1) } : {}), ...seconds('from'), ...seconds('to') });
+
 async function save(name: string, work: (engine: Engine) => Promise<Result>): Promise<void> {
   const start = performance.now();
   const engine = await openEngine(o.cpu ? 'cpu' : 'gpu');
@@ -90,7 +109,6 @@ async function save(name: string, work: (engine: Engine) => Promise<Result>): Pr
     const file = resolve(o.out ?? `out/${name}.png`);
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, Buffer.from(r.png, 'base64'));
-    const ms = (n: number) => `${Math.round(n)} ms`;
     console.log(`${file}  ${r.width}x${r.height}`);
     console.log(`build ${ms(r.buildMs)}, draw ${ms(r.drawMs)}, browser start ${ms(ready - start)}, total ${ms(performance.now() - start)}  [${o.cpu ? 'CPU' : 'GPU'}: ${engine.driver}]`);
   } finally { await engine.close(); }
@@ -162,6 +180,41 @@ async function main(): Promise<void> {
     const data = `data:image/${type};base64,${(await readFile(image)).toString('base64')}`;
     await save(`${nameOf(args[0]!)}-vs-${nameOf(image)}`, ({ page }) => page.evaluate(([s, d, opt, l, n]) => window.mascot.compare(s, d, opt, l, n),
       [scene, data, { height: number('height', o.height, 900), fit: o.fit ?? false }, look, quality] as const));
+  } else if (command === 'strip') {
+    const file = need('a scene file', args[0]), scene = await readScene(file);
+    await save(`${nameOf(file)}-${o.paths ? 'paths' : 'strip'}`, ({ page }) => page.evaluate(([s, opt, l, n, paths]) => (paths ? window.mascot.paths(s, opt, l, n) : window.mascot.strip(s, opt, l, n)),
+      [scene, stripOptions(), look, quality, o.paths ?? false] as const));
+  } else if (command === 'loop') {
+    const file = need('a scene file', args[0]), scene = await readScene(file), out = resolve(o.out ?? `out/${nameOf(file)}.mp4`), base = out.slice(0, -extname(out).length || undefined);
+    const [w, h] = scene.size ?? [1080, 1080], even = (n: number) => Math.round(n) - (Math.round(n) % 2);
+    await mkdir(dirname(out), { recursive: true });
+    await withEngine(async (engine) => {
+      const film = async (kind: 'mp4' | 'gif', fps: number, height: number, to: string) => {
+        const start = performance.now();
+        const r = await encode(engine, { kind, fps, width: even((w * height) / h), height: even(height), file: to },
+          (url) => engine.page.evaluate(([s, u, opt, n]) => window.mascot.film(s, u, opt, n), [scene, url, { fps, size: height }, quality] as const));
+        console.log(`${to}  ${r.width}x${r.height}, ${r.count} pictures, ${((await stat(to)).size / 1e6).toFixed(2)} MB`);
+        console.log(`build ${ms(r.buildMs)}, all pictures ${ms(r.drawMs)} (${(r.drawMs / r.count).toFixed(0)} ms each, ${(r.moveMs / r.count).toFixed(0)} of them moving the figure), total ${ms(performance.now() - start)}  [${mode()}: ${engine.driver}]`);
+      };
+      await film('mp4', number('fps', o.fps, 24), h, `${base}.mp4`);
+      // A GIF counts time in hundredths of a second, so 20 pictures a second keeps the length exact.
+      if (o.gif) await film('gif', 20, number('gif-size', o['gif-size'], 540), `${base}.gif`);
+      if (o.strip) {
+        const r = await engine.page.evaluate(([s, opt, n]) => window.mascot.strip(s, opt, {}, n), [scene, stripOptions(), quality] as const);
+        await writeFile(`${base}-strip.png`, Buffer.from(r.png, 'base64'));
+        console.log(`${base}-strip.png  ${r.width}x${r.height}`);
+      }
+    });
+  } else if (command === 'slides') {
+    const file = need('a slide list', args[0]), name = nameOf(file), folder = resolve(o.out ?? `out/${name}`), list = JSON.parse(await readFile(file, 'utf8')) as object;
+    await mkdir(folder, { recursive: true });
+    await withEngine(async ({ page, driver }) => {
+      const start = performance.now(), { pages, pdf } = await page.evaluate(([l, n]) => window.mascot.slides(l, n), [list, quality] as const);
+      for (const [i, p] of pages.entries()) await writeFile(`${folder}/${name}-${String(i + 1).padStart(2, '0')}.png`, Buffer.from(p.png, 'base64'));
+      await writeFile(`${folder}/${name}.pdf`, Buffer.from(pdf, 'base64'));
+      console.log(`${folder}  ${pages.length} pages of ${pages[0]!.width}x${pages[0]!.height}, and ${name}.pdf (${((await stat(`${folder}/${name}.pdf`)).size / 1e6).toFixed(2)} MB)`);
+      console.log(`total ${ms(performance.now() - start)}  [${mode()}: ${driver}]`);
+    });
   } else throw new Error(`Unknown command "${command}".\n\n${HELP}`);
 }
 
