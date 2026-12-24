@@ -65,7 +65,7 @@ export default defineBackdrop({
       // A frosted band at the height of the chairs, and one broad gleam.
       set.box(6, 0.30, c.glass[2], [mid, 0.86, on + 0.012], 0, day ? 0.85 : 0.5);
       set.poly([[start - side * 0.16, 0], [start - side * 0.36, 0], [start - side * 1.04, 3.2], [start - side * 0.84, 3.2]], '#ffffff', on + 0.013, day ? 0.34 : 0.08);
-      for (let k = 0; k < 5; k++) set.box(bar, 6, c.frame, [start - side * k * pane, 3, on + 0.016]);
+      for (let k = 0; k < 5; k++) set.box(bar, 6, c.frame, [start - side * k * pane, 3, on + 0.016]).name = 'strong';
       set.box(6, 0.06, c.frame, [mid, 0.05, on + 0.017]);
     }
 
@@ -78,7 +78,7 @@ export default defineBackdrop({
     if (screen && room > 0.34) {
       const w = Math.max(0.78, Math.min(1.12, room - 0.10)), h = w * 0.58, x = from + side * (w / 2 + (room > w + 0.12 ? (room - w) / 2 : 0.08)), y = Math.min(head.y + r * 0.10, under - h / 2 - 0.025), s = on + 0.02;
       const glass = day ? mix(c.glass[2], '#ffffff', 0.4) : mix(c.glass[2], '#c9d4ff', 0.34), soft = day ? mix(c.wall, c.frame, 0.35) : mix(glass, c.wall, 0.55), bright = mix(day ? '#e8947a' : '#efb08c', glass, 0.25);
-      set.box(w + 0.05, h + 0.05, mix(c.frame, c.ink, 0.5), [x, y, s], 0.024);
+      set.box(w + 0.05, h + 0.05, mix(c.frame, c.ink, 0.5), [x, y, s], 0.024).name = 'strong';
       set.box(w, h, glass, [x, y, s + 0.004], 0.010);
       const bars = [0.30, 0.46, 0.40, 0.62], bw = w * 0.085;
       bars.forEach((b, i) => set.box(bw, h * b, i === 3 ? bright : soft, [x - w * 0.30 + i * bw * 1.6, y - h * 0.34 + (h * b) / 2, s + 0.006], 0.008));
@@ -127,7 +127,9 @@ export default defineBackdrop({
         set.box(0.012, 4, c.frame, [x, y + 0.14 + 2, lz]);
         set.box(0.052, 0.05, c.frame, [x, y + 0.150, lz + 0.001], 0.012);
         const dome: [number, number][] = Array.from({ length: 25 }, (_, i) => { const a = (i / 24) * Math.PI; return [lampR * Math.cos(a), 0.145 * Math.sin(a) ** 0.85]; });
-        set.poly(dome, metal, lz + 0.002).position.set(x, y, lz + 0.002);
+        const shell = set.poly(dome, metal, lz + 0.002);
+        shell.position.set(x, y, lz + 0.002);
+        shell.name = 'strong';
         // One soft light shape on the upper left of the dome, and the bright rim below.
         const shine: [number, number][] = [[-0.150, 0.050], [-0.135, 0.078], [-0.100, 0.108], [-0.070, 0.121], [-0.090, 0.098], [-0.118, 0.066], [-0.132, 0.042]];
         set.poly(shine, mix(metal, '#ffffff', 0.40), 0).position.set(x, y, lz + 0.004);

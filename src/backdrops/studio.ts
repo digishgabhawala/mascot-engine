@@ -49,7 +49,7 @@ export default defineBackdrop({
       return room < size * 2 + r * 0.24 ? undefined : from + d * Math.min(room / 2, size + r * 0.55);
     };
     /** The small accent: on the free side if it fits there, else on the other side, else not at all. */
-    const spot = (reach: number, size: number, y: number, draw = (x: number, at: number) => { set.disc(size, accent, [x, at, z0 + 0.02]); }): void => {
+    const spot = (reach: number, size: number, y: number, draw = (x: number, at: number) => { set.disc(size, accent, [x, at, z0 + 0.02]).name = 'strong'; }): void => {
       const x = beside(s, reach, size) ?? beside(-s, reach, size);
       if (x !== undefined) draw(x, Math.min(y, f.top - size - r * 0.3));
     };
@@ -68,7 +68,7 @@ export default defineBackdrop({
       set.disc(r * 1.25, deep, [s > 0 ? f.left : f.right, Math.max(horizon, f.bottom + tall * 0.16), z0 + 0.015]);
       ground(horizon, tall * 0.035, floor, z0 + 0.03);
     } else if (form === 'arch') {
-      const arch = (w: number, top: number, color: string, x: number, zed: number) => set.shape(shapeOf([[-w, -far], [w, -far], ...Array.from({ length: 41 }, (_, i): P2 => { const a = (i / 40) * Math.PI; return [w * Math.cos(a), top - w + w * Math.sin(a)]; }), [-w, -far]]), color, [x, 0, zed]);
+      const arch = (w: number, top: number, color: string, x: number, zed: number) => set.shape(shapeOf([[-w, -3], [w, -3], ...Array.from({ length: 41 }, (_, i): P2 => { const a = (i / 40) * Math.PI; return [w * Math.cos(a), top - w + w * Math.sin(a)]; })]), color, [x, 0, zed]);
       arch(r * 2.55, h.y + r * 2.35, mix(base, deep, 0.55), h.x + s * r * 0.35, z0);
       arch(r * 1.95, h.y + r * 1.75, pale, h.x + s * r * 0.35, z0 + 0.01);
       // A low arch beside it with a ball above. It may run out of the picture, but only by a good part.
@@ -76,7 +76,7 @@ export default defineBackdrop({
         const from = h.x + s * r * 0.35 + d * r * 2.75, to = d > 0 ? f.right : f.left, room = (to - from) * d;
         if (room < r * 0.75) continue;
         const x = from + d * r * 0.85;
-        arch(r * 0.85, h.y - r * 0.9, accent, x, z0 + 0.005);
+        arch(r * 0.85, h.y - r * 0.9, accent, x, z0 + 0.005).name = 'strong';
         if (room > r * 1.35) set.disc(r * 0.32, deep, [x, h.y - r * 0.05, z0 + 0.006]);
         break;
       }
@@ -107,7 +107,7 @@ export default defineBackdrop({
       const turn = chance.between(0, 6);
       set.shape(pebble(r * 2.75, turn + 0.8), mix(base, deep, 0.45), [h.x + s * r * 0.55, h.y - r * 0.35, z0]);
       set.shape(pebble(r * 1.95, turn), pale, [h.x, h.y, z0 + 0.01]);
-      spot(2.25, r * 0.38, h.y + r * 1.15, (x, y) => { set.shape(pebble(r * 0.38, turn + 2), accent, [x, y, z0 + 0.02]); });
+      spot(2.25, r * 0.38, h.y + r * 1.15, (x, y) => { set.shape(pebble(r * 0.38, turn + 2), accent, [x, y, z0 + 0.02]).name = 'strong'; });
       // A loose square of dots, the only small thing, low on one side.
       const dots = beside(s, 1.9, r * 0.36);
       if (dots !== undefined) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) set.disc(r * 0.055, accent, [dots + (i - 1) * r * 0.30, h.y - r * 1.4 + (j - 1) * r * 0.30, z0 + 0.02], 0.75);
