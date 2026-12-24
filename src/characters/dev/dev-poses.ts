@@ -8,6 +8,8 @@ const standing = {
 /** Angles are [x, y, z] in degrees; see "Joint angles" in the README. */
 export const DEV_POSES: Record<string, Pose> = {
   stand: { joints: standing, hands: { L: 'relaxed', R: 'relaxed' }, handTwist: { L: -50, R: 50 } },
+  /** Standing, to be seen from the side: splayed feet look odd from there, so the toes point ahead. */
+  standSide: { joints: { ...standing, shoulderL: [-4, 0, 6], shoulderR: [6, 0, -6], ankleL: [0, 5, 0], ankleR: [0, -5, 0] }, hands: { L: 'relaxed', R: 'relaxed' }, handTwist: { L: -50, R: 50 } },
   /** Straight ahead of him, level, with his left arm. */
   point: {
     joints: { ...standing, shoulderL: [-88, 0, 0], elbowL: [-3, 0, 0], wristL: [0, 0, 0], chest: [0, -8, 0] },
