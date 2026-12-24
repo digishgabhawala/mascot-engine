@@ -4,16 +4,16 @@ import { SurfaceProjector, blend, chain, cut, egg, mirroredPart, place, smoothSh
 import { loft, type Slice } from './form.ts';
 import { H, JOINT, PALETTE, seat } from './size.ts';
 
-/** The wedge: cheeks almost straight, then cut in to a flat chin. Behind y = 0.79 the jaw sweeps up to the ear. */
+/** A soft wedge: cheeks almost straight, then round into a broad flat chin. Behind y = 0.79 the jaw sweeps up to the ear. */
 const SKULL: Slice[] = [
-  { y: 0.7385, w: 0.0195, front: 0.0835, back: 0.052, n: 2.8 },
-  { y: 0.7430, w: 0.0275, front: 0.0890, back: 0.044, n: 2.7 },
-  { y: 0.7550, w: 0.0375, front: 0.0915, back: 0.028, n: 2.4 },
-  { y: 0.7660, w: 0.0485, front: 0.092, back: 0.017, n: 2.4 },
-  { y: 0.7776, w: 0.0575, front: 0.093, back: 0.008, n: 2.4 },
-  { y: 0.7884, w: 0.0625, front: 0.095, back: 0.001, n: 2.45 },
-  { y: 0.8004, w: 0.0655, front: 0.096, back: -0.008, n: 2.5 },
-  { y: 0.8158, w: 0.0672, front: 0.0962, back: -0.028, n: 2.6 },
+  { y: 0.7360, w: 0.0200, front: 0.0835, back: 0.052, n: 2.8 },
+  { y: 0.7405, w: 0.0290, front: 0.0890, back: 0.043, n: 2.7 },
+  { y: 0.7500, w: 0.0400, front: 0.0920, back: 0.029, n: 2.5 },
+  { y: 0.7620, w: 0.0505, front: 0.0935, back: 0.016, n: 2.45 },
+  { y: 0.7750, w: 0.0590, front: 0.0945, back: 0.006, n: 2.45 },
+  { y: 0.7884, w: 0.0642, front: 0.0955, back: 0.000, n: 2.5 },
+  { y: 0.8004, w: 0.0668, front: 0.0960, back: -0.008, n: 2.55 },
+  { y: 0.8158, w: 0.0682, front: 0.0962, back: -0.028, n: 2.6 },
   { y: 0.8366, w: 0.070, front: 0.0955, back: -0.050, n: 2.6 },
   { y: 0.8746, w: 0.0735, front: 0.0965, back: -0.062, n: 2.5 },
   { y: 0.9185, w: 0.071, front: 0.094, back: -0.060, n: 2.3 },

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { applyPose, createRig, defineCharacter, surface, type Character, type HandShape, type Side } from '../../engine/kit.ts';
 import { inkLine, mirrored } from '../../shapes/index.ts';
-import { buildBody } from './body.ts';
+import { buildBody, moveShoulders } from './body.ts';
 import { DEV_FACES } from './dev-faces.ts';
 import { DEV_POSES } from './dev-poses.ts';
 import { Face } from './face.ts';
@@ -14,7 +14,7 @@ import { H, HEAD_SCALE, PLAN, PALETTE } from './size.ts';
 
 function create(): Character {
   const { root, joints } = createRig(PLAN);
-  const { limbs } = buildBody(joints);
+  const { parts } = buildBody(joints);
   const head = buildHead(), face = new Face(head.mesh), hair = buildHair();
   const top = new THREE.Group();
   top.scale.set(...HEAD_SCALE);
@@ -33,7 +33,7 @@ function create(): Character {
   const mirror = ({ at, normal }: OnForm): OnForm => ({ at: at.clone().setX(-at.x), normal: normal.clone().setX(-normal.x) });
   return {
     id: 'dev', root, joints, grips,
-    setPose(pose) { applyPose(joints, pose); limbs.forEach((l) => l.update()); },
+    setPose(pose) { applyPose(joints, pose); moveShoulders(joints); parts.forEach((p) => p.update()); },
     setFace: (state) => face.set(state),
     setView: (view) => { face.look(view); hair.look(view.head); },
     setHand(side, shape) {
