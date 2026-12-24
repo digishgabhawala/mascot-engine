@@ -2,13 +2,13 @@ import * as THREE from 'three';
 import { surface, type FaceState, type Side, type Surface, type ViewAngles } from '../../engine/kit.ts';
 import { SurfaceProjector } from '../../shapes/index.ts';
 import { perVertex, ribbon, through, type P3 } from './form.ts';
-import { LENS } from './glasses.ts';
+import { LENS, lensPlate } from './glasses.ts';
 import { H, JOINT, PALETTE, fromFront, seat } from './size.ts';
 
 type P2 = readonly [number, number];
 
-const EYE = { x: 0.0361, y: fromFront(0.8355, 0.092), w: 0.0166, h: 0.0126 };
-const IRIS = { rx: 0.0097, ry: 0.0108, dy: 0.0004 };
+const EYE = { x: 0.0361, y: fromFront(0.8355, 0.092), w: 0.0170, h: 0.0130 };
+const IRIS = { rx: 0.0099, ry: 0.0112, dy: 0.0004 };
 const MOUTH_Y = fromFront(0.7724, 0.095);
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 const ease = (x: number, a: number, b: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -16,28 +16,35 @@ const ease = (x: number, a: number, b: number) => { const t = clamp((x - a) / (b
 /** Everything drawn on the face that changes with the mood or the camera. Coordinates as seen from the front. */
 export class Face {
   readonly root = new THREE.Group();
+  /** Clear glass, which never changes. */
+  readonly plates = new THREE.Group();
   private readonly on: SurfaceProjector;
+  private readonly glass: Record<Side, SurfaceProjector>;
   private readonly line: Surface;
   private state: FaceState | undefined;
   private view: ViewAngles = { body: 0, head: 0, pitch: 0 };
 
   constructor(head: THREE.Mesh<THREE.BufferGeometry, Surface>) {
     this.on = new SurfaceProjector(head.geometry);
+    const plates = { L: lensPlate('L'), R: lensPlate('R') };
+    this.glass = { L: new SurfaceProjector(plates.L), R: new SurfaceProjector(plates.R) };
+    const tint = surface({ color: PALETTE.lens, region: 'glasses', edge: 'none', fold: 'none', outline: 'none', shadowAt: -1, receives: false });
+    this.plates.add(new THREE.Mesh(plates.L, tint), new THREE.Mesh(plates.R, tint));
     this.line = head.material;
   }
 
   set(state: FaceState): void { this.state = state; this.draw(); }
   look(view: ViewAngles): void { this.view = view; this.draw(); }
 
-  private stroke(points: readonly P2[], width: number, taper: P2 = [0, 0], layer = 8): void {
-    this.root.add(this.on.stroke(points.map(([x, y]) => [x * H, (y - JOINT.head[1]) * H] as const), { host: this.line, width: width * H, taper, layer }));
+  private stroke(points: readonly P2[], width: number, taper: P2 = [0, 0], layer = 8, on = this.on): void {
+    this.root.add(on.stroke(points.map(([x, y]) => [x * H, (y - JOINT.head[1]) * H] as const), { host: this.line, width: width * H, taper, layer }));
   }
 
-  private patch(points: readonly P2[], color: string, layer: number): void {
+  private patch(points: readonly P2[], color: string, layer: number, on = this.on): void {
     if (points.length < 3) return;
-    const s = surface({ color, region: 'head', edge: 'none', fold: 'none', shadowAt: -1, receives: false, layer });
+    const s = surface({ color, region: on === this.on ? 'head' : 'glasses', edge: 'none', fold: 'none', shadowAt: -1, receives: false, layer });
     const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x * H, (y - JOINT.head[1]) * H)));
-    this.root.add(this.on.shape(shape, s));
+    this.root.add(on.shape(shape, s));
   }
 
   private draw(): void {
@@ -50,26 +57,25 @@ export class Face {
     this.nose();
   }
 
-  /** Drawn shadows that belong to the front of the face, and the clear skin seen through the lenses. */
+  /** Drawn shadows that belong to the front of the face. */
   private shades(): void {
     const turned = Math.abs(this.view.head);
     const arc = (cx: number, cy: number, rx: number, ry: number, from: number, to: number): P2[] => Array.from({ length: 25 }, (_, i) => {
       const a = ((from + ((to - from) * i) / 24) * Math.PI) / 180;
       return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
     });
-    if (turned > 40) return;
+    if (turned > 22) return;
     const slip = Math.sin((this.view.head * Math.PI) / 180) * -0.012; // the frame stands off the face
     for (const m of [-1, 1]) {
       const cx = LENS.x * m * 0.995 + slip, rx = LENS.rx + 0.002, ry = LENS.ry + 0.002;
       this.patch([...arc(cx, LENS.y, rx, ry, 195, 345), ...arc(cx, LENS.y - 0.0042, rx, ry, 345, 195)], PALETTE.skinShade, 1);
-      this.patch(arc(cx, LENS.y, LENS.rx - 0.002, LENS.ry - 0.002, 0, 345), PALETTE.lens, 1);
     }
     const y = fromFront(0.7900, 0.1);
     this.patch([[-0.0115, y + 0.004], [-0.006, y + 0.0005], [0, y - 0.0004], [0.006, y + 0.001], [0.0118, y + 0.0055], [0.0085, y - 0.0012], [0.003, y - 0.0048], [-0.003, y - 0.0048], [-0.0085, y - 0.002]], PALETTE.skinShade, 1);
   }
 
   private eye(side: Side): void {
-    const state = this.state!, m = side === 'L' ? 1 : -1;
+    const state = this.state!, m = side === 'L' ? 1 : -1, glass = this.glass[side];
     const open = side === 'L' ? state.lidL : state.lidR;
     const wide = ease(open, 1.05, 1.45);
     const w = EYE.w, h = EYE.h * (1 + 0.36 * wide);
@@ -87,20 +93,17 @@ export class Face {
     };
     const whiteTop = (x: number) => top(clamp(x / w, -1, 1)), whiteLow = (x: number) => low(clamp(x / w, -1, 1));
     if (open > 0.12) {
-      this.patch(area(-w, w, whiteTop, whiteLow), PALETTE.white, 2);
-      // Seen from the side, the iris slides a little towards the camera so the eye keeps its look.
-      const turn = clamp(this.view.head, -90, 90);
-      const slide = Math.sign(turn) * 0.0045 * ease(Math.abs(turn), 25, 60);
-      const ix = clamp(state.gaze[0] + slide, -w * 0.62, w * 0.62), iy = clamp(state.gaze[1] + IRIS.dy, -h * 0.5, h * 0.5);
+      this.patch(area(-w, w, whiteTop, whiteLow), PALETTE.white, 2, glass);
+      const ix = clamp(state.gaze[0], -w * 0.62, w * 0.62), iy = clamp(state.gaze[1] + IRIS.dy, -h * 0.5, h * 0.5);
       const disc = (rx: number, ry: number, dx = 0, dy = 0) => {
         const x0 = ix + dx, y0 = iy + dy, arc = (x: number) => ry * Math.sqrt(Math.max(0, 1 - ((x - x0) / rx) ** 2));
         return area(x0 - rx, x0 + rx, (x) => Math.min(y0 + arc(x), whiteTop(x)), (x) => Math.max(y0 - arc(x), whiteLow(x)));
       };
-      this.patch(disc(IRIS.rx, IRIS.ry), PALETTE.black, 3);
+      this.patch(disc(IRIS.rx, IRIS.ry), PALETTE.black, 3, glass);
       // Brown crescent in the lower half.
       const { rx, ry } = IRIS, bowl = (k: number) => (x: number) => iy - ry * k * Math.sqrt(Math.max(0, 1 - ((x - ix) / (rx * 0.8)) ** 2));
-      this.patch(area(ix - rx * 0.72, ix + rx * 0.72, (x) => Math.min(bowl(0.34)(x) + 0.0004, whiteTop(x)), (x) => Math.max(bowl(0.80)(x), whiteLow(x)), 20), PALETTE.iris, 4);
-      this.patch(disc(0.0030, 0.0030, -0.0041, 0.0046), PALETTE.white, 5);
+      this.patch(area(ix - rx * 0.72, ix + rx * 0.72, (x) => Math.min(bowl(0.34)(x) + 0.0004, whiteTop(x)), (x) => Math.max(bowl(0.80)(x), whiteLow(x)), 20), PALETTE.iris, 4, glass);
+      this.patch(disc(0.0030, 0.0030, -0.0041, 0.0046), PALETTE.white, 5, glass);
     }
     // Upper lid: a pen arch that runs a little past the white on the outer side.
     if (wide < 0.6) {
@@ -110,11 +113,20 @@ export class Face {
         const y = open > 0.12 ? (Math.abs(u) < 0.985 ? top(u) : top(0.985) - (Math.abs(u) - 0.985) * 0.028) : -0.004 - 0.004 * (1 - u * u);
         return [cx + u * w * m, cy + y + 0.0008];
       });
-      this.stroke(arch, 0.0044 * (1 - wide), [0.3, 0.16]);
+      this.stroke(arch, 0.0046 * (1 - wide), [0.3, 0.16], 8, glass);
     }
     const tilt = (side === 'L' ? state.browL : state.browR).tilt;
     if (open > 0.12 && open < 0.98 && tilt > -8 && (open < 0.6 || tilt > 8)) {
-      this.stroke(Array.from({ length: 9 }, (_, i): P2 => { const u = -0.75 + (1.5 * i) / 8; return [cx + u * w * m, cy + low(u) - 0.0006]; }), 0.0024, [0.35, 0.35]);
+      this.stroke(Array.from({ length: 9 }, (_, i): P2 => { const u = -0.75 + (1.5 * i) / 8; return [cx + u * w * m, cy + low(u) - 0.0006]; }), 0.0024, [0.35, 0.35], 8, glass);
+    }
+    // Light on the far glass where it stands clear of the face.
+    const away = -m * this.view.head;
+    if (away > 24) {
+      const k = ease(away, 24, 62), x0 = LENS.x * m, reach = 0.0235, high = 0.0212;
+      const at = (a: number, r: number): P2 => [x0 + m * Math.cos(a) * reach * r, LENS.y + Math.sin(a) * high * r];
+      const rim = Array.from({ length: 21 }, (_, i) => at(-1.15 + (2.3 * i) / 20, 1));
+      const inner = Array.from({ length: 21 }, (_, i): P2 => { const a = 1.15 - (2.3 * i) / 20; return [x0 + m * (Math.cos(1.15) * reach + (Math.cos(a) - Math.cos(1.15)) * reach * (1 - 1.15 * k)), LENS.y + Math.sin(a) * high]; });
+      this.patch([...rim, ...inner.slice(1, -1)], PALETTE.white, 6, glass);
     }
   }
 

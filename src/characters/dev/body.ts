@@ -29,7 +29,7 @@ const tiltAt = through([[0.64, 0], [0.675, 0.35], [COLLAR, 1]]);
 /** A point of the shirt. `y` is the height at his sides; the collar dips in front and rises behind. */
 function onShirt(y: number, degrees: number, out = 0): THREE.Vector3 {
   const p = onSection(shirtAt, y, degrees), c = Math.cos((degrees * Math.PI) / 180), tilt = tiltAt(y);
-  p.y += tilt * (c > 0 ? -0.0225 * c ** 1.5 : 0.0125 * -c);
+  p.y += tilt * (c > 0 ? -0.0225 * c : 0.0125 * -c);
   if (out) { const flat = new THREE.Vector3(p.x, 0, p.z * 1.4).normalize(); p.addScaledVector(flat, out); }
   return p;
 }
@@ -83,12 +83,13 @@ export function buildBody(joints: Joints): Body {
   // Neck. It widens inside the collar, so the neckline is simply where the shirt ends.
   const neck = new Limb({
     joints: [joints.neck, joints.head], surface: surface({ color: PALETTE.skin, shade: PALETTE.skinShade, region: 'skin', edge: 'heavy', shadowAt: 0.12 }),
-    rings: m([{ at: -0.040, r: [0.060, 0.045] }, { at: 0.000, r: [0.0545, 0.0405] }, { at: 0.012, r: [0.0445, 0.0365], shift: [0, 0.001] }, { at: 0.030, r: [0.0400, 0.0335], shift: [0, 0.005] }, { at: 0.060, r: [0.0385, 0.032], shift: [0, 0.009] }, { at: 0.095, r: [0.0385, 0.032], shift: [0, 0.010] }]),
+    rings: m([{ at: -0.040, r: [0.0480, 0.0360] }, { at: -0.010, r: [0.0480, 0.0360] }, { at: 0.010, r: [0.0445, 0.0355], shift: [0, 0.001] }, { at: 0.030, r: [0.0400, 0.0335], shift: [0, 0.004] }, { at: 0.060, r: [0.0385, 0.032], shift: [0, 0.008] }, { at: 0.095, r: [0.0385, 0.032], shift: [0, 0.009] }]),
   });
   limbs.push(neck);
   const jaw = (at: THREE.Vector3) => (at.y / H + JOINT.neck[1]);
+  const shadeFrom = through([[-0.03, 0.800], [0.000, 0.778], [0.020, 0.750], [0.036, 0.7235], [0.045, 0.7160]]);
   // Shade under the chin, and the heaviest line of the drawing where the chin crosses the neck.
-  paintShadow(neck.mesh.geometry, (at) => 0.5 + (jaw(at) - 0.7225 - Math.abs(at.x / H) * 0.25) * 60);
+  paintShadow(neck.mesh.geometry, (at) => 0.5 + (jaw(at) - shadeFrom(at.z / H) - Math.abs(at.x / H) * 0.15) * 60);
   lineScale(neck.mesh.geometry, (at, n) => 1 + 0.6 * Math.max(0, n.z) * Math.max(0, Math.min(1, (jaw(at) - 0.722) / 0.012)));
 
   // Seat of the trousers. The legs run into it.

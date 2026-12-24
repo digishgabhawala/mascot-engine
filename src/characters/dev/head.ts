@@ -6,10 +6,10 @@ import { H, JOINT, PALETTE, seat } from './size.ts';
 
 /** The wedge: cheeks almost straight, then cut in to a flat chin. Behind y = 0.79 the jaw sweeps up to the ear. */
 const SKULL: Slice[] = [
-  { y: 0.7432, w: 0.0195, front: 0.0835, back: 0.052, n: 2.8 },
-  { y: 0.7472, w: 0.0275, front: 0.0890, back: 0.044, n: 2.7 },
-  { y: 0.7584, w: 0.0375, front: 0.0915, back: 0.028, n: 2.4 },
-  { y: 0.7675, w: 0.0485, front: 0.092, back: 0.017, n: 2.4 },
+  { y: 0.7385, w: 0.0195, front: 0.0835, back: 0.052, n: 2.8 },
+  { y: 0.7430, w: 0.0275, front: 0.0890, back: 0.044, n: 2.7 },
+  { y: 0.7550, w: 0.0375, front: 0.0915, back: 0.028, n: 2.4 },
+  { y: 0.7660, w: 0.0485, front: 0.092, back: 0.017, n: 2.4 },
   { y: 0.7776, w: 0.0575, front: 0.093, back: 0.008, n: 2.4 },
   { y: 0.7884, w: 0.0625, front: 0.095, back: 0.001, n: 2.45 },
   { y: 0.8004, w: 0.0655, front: 0.096, back: -0.008, n: 2.5 },
@@ -30,7 +30,7 @@ export function buildHead(): Head {
   const nose = blend(0.006,
     chain([[0, 0.8640, 0.0905], [0, 0.8390, 0.0985], [0, 0.8200, 0.1055]], [0.0045, 0.0055, 0.0088], 0.006),
     egg([0.0088, 0.8155, 0.0985], [0.0062, 0.0062, 0.0075]), egg([-0.0088, 0.8155, 0.0985], [0.0062, 0.0062, 0.0075]));
-  const shape = seat(solid(blend(0.007, loft(SKULL, 0.016), nose), { min: [-0.085, 0.73, -0.075], max: [0.085, 0.985, 0.125], cell: 0.0032 }), JOINT.head);
+  const shape = seat(solid(blend(0.007, loft(SKULL, 0.016), nose), { min: [-0.085, 0.725, -0.075], max: [0.085, 0.985, 0.125], cell: 0.0032 }), JOINT.head);
   const low = (0.785 - JOINT.head[1]) * H;
   // The chin line is the heaviest in the drawing.
   lineScale(shape, (at, n) => 1 + 0.45 * Math.max(0, -n.y) * Math.max(0, Math.min(1, (low - at.y) / 0.03)));

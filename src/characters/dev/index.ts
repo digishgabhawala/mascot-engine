@@ -17,7 +17,7 @@ function create(): Character {
   const head = buildHead(), face = new Face(head.mesh), hair = buildHair();
   const top = new THREE.Group();
   top.scale.set(...HEAD_SCALE);
-  top.add(head.mesh, ...head.ears, face.root, buildGlasses(), hair.root);
+  top.add(head.mesh, ...head.ears, face.root, face.plates, buildGlasses(), hair.root);
   joints.head.add(top);
 
   const skin = surface({ color: PALETTE.skin, shade: PALETTE.skinShade, region: 'skin', edge: 'heavy', crease: 'fine', inside: 0.25, shadowAt: 0.12 });

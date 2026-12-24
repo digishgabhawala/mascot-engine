@@ -22,6 +22,15 @@ function hoop(side: Side, rx: number, ry: number, wide: number, deep: number, up
   }, { loop: true });
 }
 
+/** The glass as a flat plate just behind the frame. Eyes are drawn on it, so they stay inside the frame from every side. */
+export function lensPlate(side: Side): THREE.BufferGeometry {
+  const rx = LENS.rx - 0.001, ry = LENS.ry - 0.001;
+  return seat(gridMesh(9, 65, (i, j) => {
+    const a = (j / 64) * Math.PI * 2, r = i / 8;
+    return onLens(side, Math.cos(a) * rx * r, Math.sin(a) * ry * r, -0.0015);
+  }, { flip: true }), JOINT.head);
+}
+
 export function buildGlasses(): THREE.Group {
   const root = new THREE.Group();
   // Black already, so no line is added around it: the frame keeps its drawn weight.
