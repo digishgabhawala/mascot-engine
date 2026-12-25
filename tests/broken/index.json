@@ -90,5 +90,6 @@
   "picture-cheer-ceiling": {"from": "written from nothing", "check": "picture", "wrong": "he cheers in a waist picture: the fists leave the picture while he jumps"},
   "old-idea": {"from": "c5263cd:lib-idea", "check": "reach", "wrong": "an early version: the block sits in the palm, and the fingers of the other hand come out of it"},
   "old-juggle": {"from": "c5263cd:lib-juggle", "check": "reach", "wrong": "an early version: his palms face each other, so no ball can lie in them"},
-  "old-gears": {"from": "c5263cd:lib-gears", "check": "reach", "wrong": "an early version: the fist lies across the handle of the crank"}
+  "old-gears": {"from": "c5263cd:lib-gears", "check": "reach", "wrong": "an early version: the fist lies across the handle of the crank"},
+  "stand-laptop-floor": {"from": "lib-coffee", "check": "stand", "wrong": "the laptop stands on the floor by his feet"}
 }

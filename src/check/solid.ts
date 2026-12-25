@@ -112,3 +112,18 @@ export function nearestOn({ faces }: Thing, p: THREE.Vector3): THREE.Vector3 {
   }
   return best;
 }
+
+/** How deep a sheet without thickness, such as the canopy of an umbrella, goes through `a`; `overlap` sees only what has an inside. `low` is the lowest height at which it does. */
+export function sheetIn(a: Thing, b: Thing): { deep: number; low: number } | undefined {
+  const space = a.box.clone().intersect(b.box), at: THREE.Vector3[] = [], n = 14;
+  if (space.isEmpty()) return undefined;
+  const size = space.getSize(new THREE.Vector3()), heights = (f: Faces, x: number, z: number) => heightsAt({ name: '', faces: [f], box: f.box }, x, z);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const x = space.min.x + (size.x * (i + 0.487)) / n, z = space.min.z + (size.z * (j + 0.464)) / n;
+    const sheet = b.faces.flatMap((f) => { const y = heights(f, x, z); return y.length % 2 ? y : []; }).filter((y) => y > space.min.y - 1e-4 && y < space.max.y + 1e-4);
+    if (!sheet.length) continue;
+    const solid = a.faces.map((f) => heights(f, x, z)).filter((y) => y.length % 2 === 0);
+    for (const y of sheet) if (solid.some((s) => s.filter((v) => v > y).length % 2)) at.push(new THREE.Vector3(x, y, z));
+  }
+  return at.length ? { deep: Math.max(...at.map((p) => nearestOn(a, p).distanceTo(p))), low: Math.min(...at.map((p) => p.y)) } : undefined;
+}

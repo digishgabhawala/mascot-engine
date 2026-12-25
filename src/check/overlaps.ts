@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { set, the, type Finding } from './finding.ts';
 import { baseOf, gripAt, moveTo } from './hands.ts';
 import { SIDES, SKIN, handOf, touches, wayOut, type Item, type Shot } from './shot.ts';
-import { overlap, type Thing } from './solid.ts';
+import { overlap, sheetIn, type Thing } from './solid.ts';
 
 /** Two things that run through each other at one moment. How far they must move apart takes longer to find, so that is asked only once, for the worst moment. */
 export interface Cut { what: string; volume: number; a: Thing; item: Item; other?: Item; shot: Shot }
@@ -23,6 +23,18 @@ export function findCuts(shot: Shot): Cut[] {
     }
   }
   return out;
+}
+
+/** A thin sheet that goes through his head or hair: an umbrella held too low. */
+export function checkSheets(shot: Shot): Finding[] {
+  const { head } = shot.parts;
+  return shot.items.flatMap((item) => {
+    const cut = sheetIn(head, item.thing);
+    if (!cut || cut.deep < 0.01) return [];
+    const cm = Math.round(cut.deep * 100), up = new THREE.Vector3(0, head.box.max.y - cut.low + 0.02, 0);
+    const fix = item.held ? set(['reach', `hand${item.held}`], gripAt(shot, item.held).add(up).toArray().map((v) => Math.round(v * 100) / 100)) : moveTo(item, item.thing.box.getCenter(new THREE.Vector3()).sub(head.box.getCenter(new THREE.Vector3())).setY(0).setLength(0.2));
+    return [{ level: cut.deep > 0.012 ? 'error' : 'warning', check: 'overlap', what: `head and ${item.name}`, problem: `${the(item.name, 'goes')} through his head or hair, ${cm} cm deep`, amount: cm, unit: 'cm', try: fix } satisfies Finding];
+  });
 }
 
 /** From this many metres on it is worth a look, and from this many clearly broken. The approved scenes stay below the second. */

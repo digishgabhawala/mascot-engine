@@ -7,7 +7,7 @@ import { checkScene, type Finding } from '../src/check/index.ts';
 import { look } from '../src/check/picture.ts';
 import { wayOut } from '../src/check/shot.ts';
 import { solidOf } from '../src/props/parts/looks.ts';
-import { heightsAt, nearestOn, overlap, thingOf } from '../src/check/solid.ts';
+import { heightsAt, nearestOn, overlap, sheetIn, thingOf } from '../src/check/solid.ts';
 
 /** A box standing on y = 0. */
 const box = (name: string, [w, h, d]: [number, number, number], [x, y, z]: [number, number, number]) => {
@@ -32,6 +32,13 @@ describe('measuring', () => {
   test('things that only touch, or lie apart, share nothing', () => {
     expect(overlap(a, box('b', [0.2, 0.2, 0.2], [0.3, 0, 0]))).toBeUndefined();
     expect(wayOut(a, box('b', [0.2, 0.2, 0.2], [0, 0.2, 0]))).toBeUndefined();
+  });
+  test('a thin sheet, such as the canopy of an umbrella, that runs through something', () => {
+    const sheet = (y: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), solidOf('red', 'sheet')); m.position.y = y; m.updateMatrixWorld(true); return thingOf('sheet', [m]); };
+    expect(overlap(a, sheet(0.1))).toBeUndefined();
+    expect(sheetIn(a, sheet(0.12))!.deep).toBeCloseTo(0.08, 1);
+    expect(sheetIn(a, sheet(0.12))!.low).toBeCloseTo(0.12);
+    expect(sheetIn(a, sheet(0.21))).toBeUndefined();
   });
   test('surfaces above a point, and the nearest point on a thing', () => {
     expect(heightsAt(a, 0.03, 0.02).map((v) => Math.round(v * 100) + 0).sort((p, q) => p - q)).toEqual([0, 20]);
@@ -93,4 +100,10 @@ test('confetti falls, whatever the seed: it never hangs in the air', () => {
     const found = checkScene({ mascot: 'dev', pose: 'cheer', props: [{ id: 'confetti', options: { count: 60, height: 2.5 } }], seed });
     expect(found.filter((f) => f.check === 'stand')).toEqual([]);
   }
+});
+
+test('what belongs on a table: onto the desk if there is one, otherwise away with it, and nothing else about it', () => {
+  const mug = { id: 'mug', hand: 'R' }, laptop = { id: 'laptop', position: [0.21, 0, 0] }, desk = { id: 'desk', position: [0.9, 0, 0.5] }, scene = (props: unknown[]) => checkScene({ mascot: 'dev', pose: 'holdMug', props }).filter((f) => /laptop/.test(f.what));
+  expect(scene([mug, laptop]).map((f) => f.try)).toEqual(['remove props[1]']);
+  expect(scene([mug, desk, laptop])[0]!.try).toMatch(/^set props\[2\].on to "desk"/);
 });

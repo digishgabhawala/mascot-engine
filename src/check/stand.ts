@@ -39,6 +39,9 @@ const surfaceUnder = (things: readonly Thing[], [x, z]: P, below: number, floor:
 };
 const standsOn = (item: Item, other: Item): boolean => item.on === other || (!!item.on && standsOn(item.on, other));
 
+/** Nobody puts these on the floor. */
+const FOR_TABLES: readonly string[] = ['laptop', 'monitor', 'mug', 'controlBox', 'scales'];
+
 /** Props that hang in the air, have sunk into something, or stand half beside it. */
 export function checkProps({ items, floor }: Shot): Finding[] {
   const out: Finding[] = [];
@@ -57,6 +60,11 @@ export function checkProps({ items, floor }: Shot): Finding[] {
     const middle: P = [(thing.box.min.x + thing.box.max.x) / 2, (thing.box.min.z + thing.box.max.z) / 2];
     const table = others.find((o) => o.prop.top !== undefined && o.thing.box.min.x < middle[0] && o.thing.box.max.x > middle[0] && o.thing.box.min.z < middle[1] && o.thing.box.max.z > middle[1]);
     const ontoTable = (t: Item): string => { const q = t.place.worldToLocal(thing.box.getCenter(new THREE.Vector3())); return `${set(['props', item.index, 'on'], t.spec.id)} and ${set(['props', item.index, 'position'], [Math.round(q.x * 100) / 100, 0, Math.round(q.z * 100) / 100])}`; };
+    if (!on && !table && !item.meet && FOR_TABLES.includes(item.spec.id) && low < floor + 0.02) {
+      const desk = items.find((o) => o.spec.id === 'desk' && o.index < item.index);
+      out.push({ level: 'error', check: 'stand', what: name, problem: `${the(name, 'stands')} on the floor, where nobody puts one`, try: desk ? `${set(['props', item.index, 'on'], 'desk')} and ${set(['props', item.index, 'position'], [desk.thing.box.getCenter(new THREE.Vector3()).x < 0 ? 0.3 : -0.3, 0, 0])}` : `remove props[${item.index}]` });
+      continue;
+    }
     const toMiddle = on ? on.thing.box.getCenter(new THREE.Vector3()).sub(thing.box.getCenter(new THREE.Vector3())).setY(0) : new THREE.Vector3();
     if (gap > 0.012) {
       say(gap > 0.02 ? 'error' : 'warning', `${the(name, 'hangs')} ${cm(gap)} cm in the air`, cm(gap), 'cm', on && gap < 0.4 && Math.abs(y - gap) < 0.02 ? set(['props', item.index, 'position'], at(0)) : table && !on ? ontoTable(table) : on ? (item.meet ? moveTo(on, toMiddle.multiplyScalar(-0.7)) : moveTo(item, toMiddle.multiplyScalar(0.6))) : gap > 0.25 ? onDesk(item, new THREE.Vector3(0, gap, 0)) : set(['props', item.index, 'position'], at(floor)));

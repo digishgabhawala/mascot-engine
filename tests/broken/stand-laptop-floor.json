@@ -1,0 +1,43 @@
+{
+ "mascot": "dev",
+ "pose": "holdMug",
+ "face": "smile",
+ "props": [
+  {
+   "id": "mug",
+   "hand": "R",
+   "options": {
+    "color": "cream",
+    "steam": true,
+    "heat": 0.9
+   }
+  },
+  {
+   "id": "laptop",
+   "position": [
+    0.21,
+    0,
+    0
+   ]
+  }
+ ],
+ "backdrop": {
+  "id": "homeDesk",
+  "options": {
+   "light": "evening",
+   "wall": "lilac",
+   "window": "none"
+  }
+ },
+ "seed": 1,
+ "camera": {
+  "angle": -12,
+  "framing": "waist",
+  "pitch": 6,
+  "zoom": 0.66,
+  "shift": [
+   0.13,
+   0.16
+  ]
+ }
+}

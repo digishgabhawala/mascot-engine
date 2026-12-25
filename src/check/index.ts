@@ -6,7 +6,7 @@ import { set, type Check, type Finding } from './finding.ts';
 import { checkFile } from './file.ts';
 import { checkHands } from './hands.ts';
 import { bends } from './joints.ts';
-import { findCuts, judgeCuts, type Cut } from './overlaps.ts';
+import { checkSheets, findCuts, judgeCuts, type Cut } from './overlaps.ts';
 import { shotOf, type Shot } from './shot.ts';
 import { checkBody, checkProps } from './stand.ts';
 import { checkView } from './view.ts';
@@ -66,7 +66,7 @@ export function checkScene(input: unknown): Finding[] {
     const worst = new Map<string, Finding>(), cuts = new Map<string, Cut>();
     const keep = (f: Finding, at?: number) => { const key = `${f.check} ${f.what}`, had = worst.get(key); if (!had || (f.level === 'error' && had.level !== 'error') || (f.level === had.level && (f.amount ?? 0) > (had.amount ?? 0))) worst.set(key, at === undefined ? f : { ...f, at: Math.round(at * 100) / 100 }); };
     const lookAt = (shot: Shot, still: boolean) => {
-      for (const f of [...checkJoints(shot), ...checkView(shot), ...(still ? [...checkHands(shot), ...checkProps(shot), ...checkBody(shot)] : checkKept(shot))]) keep(f, shot.at);
+      for (const f of [...checkJoints(shot), ...checkView(shot), ...checkSheets(shot), ...(still ? [...checkHands(shot), ...checkProps(shot), ...checkBody(shot)] : checkKept(shot))]) keep(f, shot.at);
       for (const cut of findCuts(shot)) if (cut.volume > (cuts.get(cut.what)?.volume ?? 0)) cuts.set(cut.what, cut);
     };
     // Hands and feet are fixed in the still scene, so that is where they are judged, also for a scene that moves.
@@ -76,6 +76,9 @@ export function checkScene(input: unknown): Finding[] {
     if (motion) for (const t of momentsOf(motion)) { stage.setTime(t); lookAt(shotOf(spec, stage, stage.moving!.now().hands, t), false); }
     for (const { finding, at } of judgeCuts([...cuts.values()])) keep(finding, at);
     for (const s of new Set([first, stage])) s.dispose();
+    // What stands in the wrong place altogether needs no advice on where else it could stand there.
+    const astray = [...worst.values()].flatMap((f) => (f.check === 'stand' ? /^(?:remove (props\[\d+\])$|set (props\[\d+\])\.on to )/.exec(f.try)?.slice(1).find(Boolean) ?? [] : []));
+    for (const [key, f] of worst) if (f.check !== 'stand' && astray.some((prop) => f.try.includes(`${prop}.`) || stage.props[Number(/\d+/.exec(prop)![0])]?.name === f.what)) worst.delete(key);
     const rank = ({ level, check }: Finding) => (level === 'error' ? 0 : 10) + ORDER.indexOf(check);
     return [...worst.values()].sort((a, b) => rank(a) - rank(b));
   } finally { console.warn = warn; }
