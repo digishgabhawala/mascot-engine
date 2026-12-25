@@ -160,7 +160,7 @@ export const DEV_POSES: Record<string, Pose> = {
     hips: [12, 6, -3], spine: [9, 4, 3], chest: [8, 6, 4], head: [20, 14, -4], shift: [-0.030, 0.010], bend: 8,
     feet: { R: { at: [-0.110, 0.070], out: 18 }, L: { at: [0.130, -0.070], out: 28, heel: 10 } },
     hands: {
-      R: { shape: 'point', from: 'floor', at: [-0.360, 0.960, 0.400], elbow: [-1, 0.3, -0.4], fingers: [1, -0.25, 0.15], palm: [0, -0.6, -0.9] },
+      R: { shape: 'point', from: 'floor', at: [-0.360, 0.960, 0.450], elbow: [-1, 0.1, -0.5], fingers: [0.95, -0.30, -0.15], palm: [0, -0.8, -0.5] },
       L: { shape: 'open', from: 'floor', at: [0.225, 0.730, 0.020], elbow: [1, 0, -0.7], fingers: [-0.35, -0.45, 0.80], palm: [-0.90, 0.05, -0.35] },
     },
   }),
