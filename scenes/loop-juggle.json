@@ -8,5 +8,5 @@
   "backdrop": { "id": "studio", "options": { "mood": "sand", "shape": "sun" } },
   "seed": 6,
   "camera": { "angle": 0, "framing": "waist", "pitch": 5, "zoom": 0.72 },
-  "motion": { "duration": 5, "life": 0.5 }
+  "motion": { "duration": 5, "life": 0.4, "moves": ["juggle"] }
 }

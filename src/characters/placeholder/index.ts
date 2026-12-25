@@ -31,6 +31,7 @@ function handGeometry(shape: HandShape): THREE.BufferGeometry {
   const curl: Record<HandShape, number[][]> = {
     relaxed: [easy, easy.map((a) => a * 1.2), easy.map((a) => a * 1.4), easy.map((a) => a * 1.6)],
     open: [straight, straight, straight, straight],
+    cup: [easy, easy, easy, easy],
     fist: [closed, closed, closed, closed],
     thumbsUp: [closed, closed, closed, closed],
     point: [straight, closed, closed, closed],
@@ -55,6 +56,7 @@ function handGeometry(shape: HandShape): THREE.BufferGeometry {
   const thumbs: Record<HandShape, P3[]> = {
     relaxed: [[-0.004, -0.022, 0.026], [-0.012, -0.052, 0.046], [-0.016, -0.080, 0.050]],
     open: [[-0.002, -0.022, 0.026], [-0.006, -0.042, 0.056], [-0.008, -0.058, 0.082]],
+    cup: [[-0.006, -0.022, 0.026], [-0.024, -0.042, 0.052], [-0.040, -0.056, 0.066]],
     fist: [[-0.008, -0.030, 0.030], [-0.040, -0.058, 0.044], [-0.052, -0.080, 0.020]],
     point: [[-0.008, -0.030, 0.030], [-0.040, -0.058, 0.040], [-0.054, -0.080, 0.010]],
     grip: [[-0.008, -0.026, 0.030], [-0.040, -0.044, 0.048], [-0.062, -0.066, 0.040]],

@@ -137,13 +137,13 @@ export const DEV_POSES: Record<string, Pose> = {
       L: { shape: 'open', from: 'floor', by: 'grip', at: [0.112, 0.985, 0.330], elbow: [1, -0.7, -0.3], fingers: [-0.12, 0.72, 0.60], palm: [-0.97, 0, -0.24] },
     },
   }),
-  /** Both palms up and out, elbows at his sides, light on his feet. */
+  /** Both palms up and out, elbows at his sides; the weight on his left leg, that hip out, the shoulders tilted the other way. */
   juggle: pose({
-    hips: [-1, -4, 4], spine: [-2, 0, -4], chest: [-4, 2, -4], head: [-9, 0, 4], shift: [0.025, 0], bend: 12,
-    feet: { L: { at: [0.095, 0.010], out: 30 }, R: { at: [-0.150, 0.020], out: 34, heel: 8 } },
+    hips: [-1, -8, 8], spine: [-3, 2, -8], chest: [-4, 5, -7], head: [-9, 2, 6], shift: [0.050, 0], bend: 13,
+    feet: { L: { at: [0.090, 0.000], out: 28 }, R: { at: [-0.175, 0.060], out: 38, heel: 10 } },
     hands: {
-      L: { shape: 'open', from: 'floor', by: 'grip', at: [0.335, 0.925, 0.270], elbow: [0.5, -1, -0.4], fingers: [0.85, 0.10, 0.55], palm: [-0.15, 1, 0.10] },
-      R: { shape: 'open', from: 'floor', by: 'grip', at: [-0.300, 0.925, 0.270], elbow: [-0.5, -1, -0.4], fingers: [-0.85, 0.10, 0.55], palm: [0.15, 1, 0.10] },
+      L: { shape: 'cup', from: 'floor', by: 'grip', at: [0.395, 0.945, 0.260], elbow: [0.5, -1, -0.4], fingers: [0.72, 0.16, 0.62], palm: [-0.05, 1, 0.30] },
+      R: { shape: 'cup', from: 'floor', by: 'grip', at: [-0.375, 0.925, 0.260], elbow: [-0.5, -1, -0.4], fingers: [-0.72, 0.16, 0.62], palm: [0.05, 1, 0.30] },
     },
   }),
   /** Turning a crank on a desk to his right front, the left hand flat on the desk. */

@@ -7,7 +7,8 @@ import { registry } from '../src/engine/registry.ts';
 export const make = (id: string, options: object = {}, seed = 1) => {
   const def = registry.props.get(id) as PropDef;
   const prop = def.create(def.options.parse(options) as never, seed);
-  prop.follow?.({ L: { at: new THREE.Vector3(0.1, 0.25, 0), along: new THREE.Vector3(0, 1, 0) }, R: { at: new THREE.Vector3(-0.1, 0.3, 0), along: new THREE.Vector3(0, 1, 0) } });
+  const hand = (x: number, y: number) => ({ at: new THREE.Vector3(x, y, 0), along: new THREE.Vector3(0, 1, 0), fingers: new THREE.Vector3(0, 0, 1), palm: new THREE.Vector3(-Math.sign(x), 0, 0) });
+  prop.follow?.({ L: hand(0.1, 0.25), R: hand(-0.1, 0.3) });
   prop.root.updateMatrixWorld(true);
   return prop;
 };

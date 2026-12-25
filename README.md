@@ -163,6 +163,7 @@ A **track** is a list of changes: `{ "at": 1.5, "to": ..., "take": 0.5, "ease": 
 | `lever` | pulls a lever over and brings it back; the needle follows | a hand on the `lever` of a `controlBox` |
 | `cheer` | crouches, throws the arms up, bounces | free hands |
 | `walkOnSpot` | walks without leaving the place | free hands |
+| `juggle` | keeps the `balls` going: hands sink to catch and lift to throw, eyes and head follow | pose `juggle` and the `balls` prop, `juggled` |
 
 | Prop | Options that can move |
 |---|---|
@@ -178,7 +179,7 @@ A **track** is a list of changes: `{ "at": 1.5, "to": ..., "take": 0.5, "ease": 
 | `gear` | `turn` in rounds. A whole round loops, also for a train |
 | `blocks` | `sway` -1 to 1; `lift`: the top block, in metres |
 | `net` | `fall` in rounds, `swing` -1 to 1 |
-| `balls` | juggled, they go round by themselves. `slip` 0 to 1: one goes wrong |
+| `balls` | juggled, they go round with the move `juggle`; without it, over still hands. `slip` 0 to 1: one goes wrong |
 | `compass` | `needle` in degrees |
 | `pipe` | `leak`, `patch` 0 to 1; `flow` and `valve` in rounds |
 

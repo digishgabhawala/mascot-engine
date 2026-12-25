@@ -68,8 +68,8 @@ export function drawProp({ id, options = {}, seed = 1, angle, size, background =
   const start = performance.now();
   const def = pick('prop', registry.props, id), prop = def.create(parseOptions(def.options, options, `${id}.options`), seed);
   prop.follow?.({
-    L: { at: new THREE.Vector3(0.11, 0.24, 0), along: new THREE.Vector3(0.2, 1, 0).normalize() },
-    R: { at: new THREE.Vector3(-0.11, 0.30, 0), along: new THREE.Vector3(-0.2, 1, 0).normalize() },
+    L: { at: new THREE.Vector3(0.11, 0.24, 0), along: new THREE.Vector3(0.2, 1, 0).normalize(), fingers: new THREE.Vector3(0, 0, 1), palm: new THREE.Vector3(-1, 0.2, 0).normalize() },
+    R: { at: new THREE.Vector3(-0.11, 0.30, 0), along: new THREE.Vector3(-0.2, 1, 0).normalize(), fingers: new THREE.Vector3(0, 0, 1), palm: new THREE.Vector3(1, 0.2, 0).normalize() },
   });
   const scene = new THREE.Scene();
   markObject(prop.root, id);

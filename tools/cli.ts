@@ -153,7 +153,7 @@ async function main(): Promise<void> {
         const list = (text: string, all: string[]) => (text === 'all' ? [...new Set(all)] : text.split(','));
         for (const pose of o.poses ? list(o.poses, [...names.poses, ...(own?.poses ?? [])]) : []) cells.push({ label: pose, scene: change({ mascot, pose, camera: { angle: 25 } }) });
         for (const face of o.faces ? list(o.faces, [...names.faces, ...(own?.faces ?? [])]) : []) cells.push({ label: face, scene: change({ mascot, face, camera: { framing: 'closeup' } }) });
-        for (const h of o.hands ? list(o.hands, ['relaxed', 'fist', 'point', 'open', 'grip', 'thumbsUp']) : []) {
+        for (const h of o.hands ? list(o.hands, ['relaxed', 'fist', 'point', 'open', 'cup', 'grip', 'thumbsUp']) : []) {
           cells.push({ label: h, scene: change({ mascot, pose: 'hold', hands: { L: h as 'fist', R: h as 'fist' }, camera: { angle: -50, framing: 'handR' } }) });
         }
       }

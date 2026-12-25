@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { defineProp, wrap, z, type HandAt } from '../engine/kit.ts';
+import { defineProp, z, type HandAt, type Side } from '../engine/kit.ts';
 import { ACCENT } from '../drawings/index.ts';
 import { SurfaceProjector } from '../shapes/index.ts';
 import { band, group, lit, mesh, put, sickle, swash, tint, type P3 } from './parts/finish.ts';
+import { ROUND, ballAt, handAt, scoop } from './parts/juggling.ts';
 import { TONE, footShadow, marker, mix, solidOf, type Tone } from './parts/looks.ts';
 
 /** Juggling ball: four panels in two colours, sewn together, with the seam shown as short stitches. */
@@ -41,7 +42,7 @@ function sewn(r: number, tone: Tone, second: string, name: string): THREE.Group 
 export default defineProp({
   id: 'balls',
   options: z.strictObject({
-    /** `juggled` needs a pose with both palms up, 0.4 to 0.65 m apart. In a moving scene the balls keep going by themselves. */
+    /** `juggled` needs a pose with both palms up, 0.7 to 0.85 m apart to clear his head. In a moving scene the move `juggle` swings his arms with the balls. */
     state: z.enum(['resting', 'juggled']).default('resting'),
     count: z.number().int().min(1).max(5).default(3),
     /** Where they are on their way, in rounds: each ball has been in both hands after 1. */
@@ -50,9 +51,11 @@ export default defineProp({
     height: z.number().min(0.25).max(1).default(0.62),
     /** One throw goes wrong: 0 = fine, 1 = that ball is far out of reach. */
     slip: z.number().min(0).max(1).default(0),
+    /** How far his hands go with them, 1 = the whole scoop. The move `juggle` sets it. */
+    swing: z.number().min(0).max(1.5).default(0),
     size: z.number().min(0.07).max(0.16).default(0.10),
   }),
-  moving: ['round', 'slip'],
+  moving: ['round', 'slip', 'swing'],
   create({ state, count, round, height, slip, size }) {
     const root = new THREE.Group(), r = size / 2, tones: [Tone, string][] = [['coral', TONE.cream[0]], ['blue', ACCENT.yellow], ['yellow', ACCENT.coral], ['cream', ACCENT.teal], ['terracotta', TONE.cream[0]]];
     const balls = Array.from({ length: count }, (_, i) => {
@@ -74,31 +77,41 @@ export default defineProp({
       return { root, grip: hold, contacts: { ball: { at: marker(ball, [0, r, 0], [-90, 0]) } } };
     }
 
-    const hands = { L: new THREE.Vector3(0.24, 0.02, 0), R: new THREE.Vector3(-0.24, 0.02, 0) }, now = { round, slip };
-    // Of each half round, a ball lies in the hand for this share, and flies for the rest.
-    const HELD = 0.36, lie = r + 0.012;
+    const still = (x: number): HandAt => ({ at: new THREE.Vector3(x, 0.02, 0), along: new THREE.Vector3(0, 0, 1), fingers: new THREE.Vector3(Math.sign(x), 0, 0), palm: new THREE.Vector3(0, 1, 0) });
+    const hands: Record<Side, HandAt> = { L: still(0.24), R: still(-0.24) }, now = { round, slip, swing: 0 }, up = new THREE.Vector3(0, r + 0.004, 0);
+    /** From the middle of the hand to the middle of a ball that lies in it: on the palm, not on the fingers. */
+    const lies = ({ palm, fingers }: HandAt) => palm.clone().multiplyScalar(r + 0.004).addScaledVector(fingers, -0.020);
     const place = (): void => {
+      // Which way is out and which is ahead, seen from the middle between his hands.
+      const left = hands.L.at.clone().sub(hands.R.at).setY(0).normalize(), ahead = left.clone().cross(new THREE.Vector3(0, 1, 0));
+      /** Where a hand is on its scoop: 0 = catching, 1 = letting go. */
+      const spot = (side: Side, phase: number): THREE.Vector3 => {
+        const [x, y, z] = scoop(phase, side), [x0, y0, z0] = scoop(handAt(now.round, side, count), side), k = now.swing;
+        return hands[side].at.clone().addScaledVector(left, (x - x0) * k).addScaledVector(ahead, (z - z0) * k).add(new THREE.Vector3(0, (y - y0) * k, 0));
+      };
       balls.forEach(({ g, turning }, i) => {
-        const at = wrap(now.round + i / count + 0.31, 1), half = at < 0.5 ? 0 : 1, u = wrap(at, 0.5) * 2, from = half ? hands.L : hands.R, to = half ? hands.R : hands.L, middle = (from.x + to.x) / 2, inner = 0.16;
-        if (u < HELD) {
-          // The hand carries it from where it was caught, outside, to where it leaves, further in.
-          const t = u / HELD, x = Math.cos(Math.PI * t);
-          g.position.copy(from).add(new THREE.Vector3((from.x - middle) * inner * x * 0.8, lie - 0.020 * Math.sin(Math.PI * t), 0));
-        } else {
-          const t = (u - HELD) / (1 - HELD), a = from.x - (from.x - middle) * inner * 0.8, b = to.x + (to.x - middle) * inner * 0.8, wrong = i === 0 ? now.slip : 0;
-          // Up beside his head, across above it, and down on the other side, so no ball crosses his face.
-          const over = t - 0.09 * Math.sin(2 * Math.PI * t);
-          g.position.set(a + (b - a) * over + Math.sign(b - a) * wrong * 0.30 * t, THREE.MathUtils.lerp(from.y, to.y, t) + lie + height * 4 * t * (1 - t) - wrong * 0.12 * t, THREE.MathUtils.lerp(from.z, to.z, t) + 0.03 * Math.sin(Math.PI * t) + wrong * 0.05 * t);
+        const { from, flies, share: t } = ballAt(now.round, i, count), to = from === 'L' ? 'R' : 'L';
+        if (!flies) g.position.copy(hands[from].at).add(lies(hands[from])); // it goes where the hand goes
+        else {
+          const a = spot(from, 1), b = spot(to, 0), across = b.clone().sub(a), wrong = i === 0 ? now.slip : 0;
+          // Straight up beside his head, over it, and straight down on the other side, so no ball crosses his face.
+          const u = Math.max(0, Math.min(1, (t - 0.18) / 0.64)), over = u * u * (3 - 2 * u), near = (1 - t) ** 3, far = t ** 3;
+          g.position.copy(a).addScaledVector(across, over).setY(THREE.MathUtils.lerp(a.y, b.y, t) + height * 4 * t * (1 - t) - wrong * 0.12 * t);
+          g.position.addScaledVector(across.setY(0).normalize(), wrong * 0.30 * t).addScaledVector(ahead, wrong * 0.05 * t);
+          g.position.addScaledVector(lies(hands[from]), near).addScaledVector(lies(hands[to]), far).addScaledVector(up, 1 - near - far);
         }
-        turning.rotation.set((at * 2 + i * 0.3) * Math.PI * 2, i * 1.1, (at + i * 0.21) * Math.PI * 2);
+        // It turns in the air and lies still in the hand.
+        const turns = (from === 'L' ? 1 : 0) + (flies ? t : 0);
+        turning.rotation.set((turns + i * 0.3) * Math.PI * 2, i * 1.1, i * 0.42 * Math.PI);
       });
     };
     place();
     return {
       root,
-      change(next: { round: number; slip: number }) { now.round = next.round; now.slip = next.slip; place(); },
-      follow({ L, R }: { L: HandAt; R: HandAt }) { hands.L.copy(L.at); hands.R.copy(R.at); place(); },
-      live(clock) { const still = now.round; now.round = still + clock.rounds(1.9); place(); now.round = still; },
+      change(next: { round: number; slip: number; swing: number }) { Object.assign(now, { round: next.round, slip: next.slip, swing: next.swing }); place(); },
+      follow({ L, R }: Record<Side, HandAt>) { hands.L = L; hands.R = R; place(); },
+      // Unless the move `juggle` drives them, they go round by themselves, over hands that hold still.
+      live(clock) { if (now.swing > 0) return; const from = now.round; now.round = from + clock.rounds(ROUND); place(); now.round = from; },
     };
   },
 });

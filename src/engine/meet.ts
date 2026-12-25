@@ -38,10 +38,8 @@ export function handsIn(character: Character, around: THREE.Object3D): Record<Si
   const toLocal = around.matrixWorld.clone().invert();
   const hand = (side: Side): HandAt => {
     const { matrixWorld } = character.grips[side];
-    return {
-      at: new THREE.Vector3().setFromMatrixPosition(matrixWorld).applyMatrix4(toLocal),
-      along: new THREE.Vector3(0, 1, 0).transformDirection(matrixWorld).transformDirection(toLocal),
-    };
+    const way = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).transformDirection(matrixWorld).transformDirection(toLocal);
+    return { at: new THREE.Vector3().setFromMatrixPosition(matrixWorld).applyMatrix4(toLocal), along: way(0, 1, 0), fingers: way(0, 0, 1), palm: way(side === 'L' ? -1 : 1, 0, 0) };
   };
   return { L: hand('L'), R: hand('R') };
 }

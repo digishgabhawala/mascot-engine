@@ -20,7 +20,8 @@ export type JointName = (typeof JOINT_NAMES)[number];
  */
 export type JointPose = Partial<Record<JointName, Vec3>>;
 
-export const HAND_SHAPES = ['relaxed', 'fist', 'point', 'open', 'grip', 'thumbsUp'] as const;
+/** `cup`: palm up, the fingers curled a little round something that lies in it. */
+export const HAND_SHAPES = ['relaxed', 'fist', 'point', 'open', 'cup', 'grip', 'thumbsUp'] as const;
 export type HandShape = (typeof HAND_SHAPES)[number];
 
 export interface Pose {

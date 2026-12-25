@@ -29,8 +29,8 @@ export interface Contact {
   /** Half-width and half-height, in metres, of the part that may be touched. Leave out for a single point. */
   area?: readonly [number, number];
 }
-/** The middle of a fist, and the way its thumb side faces: a rope held in it runs along `along`. */
-export interface HandAt { at: THREE.Vector3; along: THREE.Vector3 }
+/** The middle of a fist, and the way its thumb side faces: a rope held in it runs along `along`. `fingers`: the way they point when open. `palm`: the way the palm faces. */
+export interface HandAt { at: THREE.Vector3; along: THREE.Vector3; fingers: THREE.Vector3; palm: THREE.Vector3 }
 
 export interface Prop {
   /** A mesh in it with `userData.footShadow` is hidden while the prop is held. */
