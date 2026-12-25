@@ -44,7 +44,7 @@ npm run slides -- scenes/slides/tangle-to-launch.json
 | `loop <scene>` | A moving scene as MP4: 1080 x 1080, H.264, 24 pictures a second. `--gif` adds a GIF, `--strip` a strip. `--twos` draws 12 pictures a second and shows each twice, as many cartoons do, in half the time. Needs ffmpeg; name another one in `FFMPEG` |
 | `strip <scene>` | Pictures of a moving scene side by side: `--every 3`, `--from 1 --to 2`. `--paths` lays them over each other and plots how fast head and hands move |
 | `slides <list>` | Numbered PNGs and one PDF, 1080 x 1350 |
-| `check <scenes...>` | What is wrong with scenes, measured from their geometry: no picture, no browser, about a second each. `--json` for programs. Ends with 1 if there are errors |
+| `check <scenes...>` | What is wrong with scenes, measured from their geometry: no picture, no browser, under two seconds for a still scene and about four for a moving one. `--json` for programs. Ends with 1 if there are errors |
 | `menu` | One page with everything a scene may use, and five examples, for a text model. Made from the code; `-o docs/SCENE-MENU.md` brings the saved copy up to date |
 | `moves` | The menu of named moves, as JSON |
 
