@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { lineScale, paintShadow, shadowPatch, surface, type JointName, type Side } from '../../engine/kit.ts';
 import { Limb, SurfaceProjector, blend, block, chain, cut, egg, inkLine, solid, stick, type Field, type Ring } from '../../shapes/index.ts';
 import { ease, through } from './form.ts';
+import { WRIST } from './hands.ts';
 import { buildShirt } from './shirt.ts';
 import { BONE, H, JOINT, PALETTE, fromFront, seat } from './size.ts';
 
@@ -115,7 +116,7 @@ export function buildBody(joints: Joints): Body {
       rings: own([
         // The elbow is a bone, not a bend in a hose: narrower across, and it stands out behind. The forearm is fullest just below it.
         { at: 0.066, r: 0.013 }, { at: 0.082, r: [0.0225, 0.0250] }, { at: 0.110, r: [0.0255, 0.0262], shift: [0.001, 0] }, { at: 0.142, r: [0.0236, 0.0232], shift: [0.001, 0] }, { at: 0.164, r: [0.0236, 0.0250], shift: [0.001, -0.0022] },
-        { at: 0.192, r: [0.0264, 0.0252], shift: [0.0020, 0.0006] }, { at: 0.218, r: [0.0246, 0.0232], shift: [0.001, 0.0006] }, { at: 0.256, r: [0.0187, 0.0186] }, { at: 0.284, r: 0.0163 }, { at: 0.292, r: 0.0162 }, { at: 0.299, r: 0.0146 }, { at: 0.304, r: 0.0110 },
+        { at: 0.192, r: [0.0264, 0.0252], shift: [0.0020, 0.0006] }, { at: 0.218, r: [0.0246, 0.0232], shift: [0.001, 0.0006] }, { at: 0.256, r: [0.0180, 0.0179] }, { at: 0.282, r: 0.0152 }, { at: 0.292, r: WRIST }, { at: 0.299, r: 0.0133 }, { at: 0.304, r: 0.0092 },
       ]),
     });
     // A strip of shade on the inner side, and a band under the sleeve.

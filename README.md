@@ -79,7 +79,7 @@ Only `mascot` is required. Mistakes are listed with their place, and an unknown 
 | Field | Meaning |
 |---|---|
 | `pose`, `face` | A name, or an object with `name` and the parts to change |
-| `hands` | `relaxed`, `fist`, `point`, `open`, `grip`, `cup`, `thumbsUp`. Default: what the pose says |
+| `hands` | `relaxed`, `fist`, `point`, `open`, `grip`, `cup`, `pen` (three fingertips round something thin), `thumbsUp`. Default: what the pose says |
 | `props` | Give `hand` to hold it, or `position` in metres. `rotation` in degrees, `scale`. More below |
 | `reach` | Moves `handL`, `handR`, `footL` or `footR` to a point in metres by bending the limb. The pose decides which way the elbow points |
 | `camera.angle` | `front`, `three-quarter`, `side`, `profile`, `back`, `three-quarter-back`, the first three also with `-right`, `profile-right`, or degrees towards the mascot's left |

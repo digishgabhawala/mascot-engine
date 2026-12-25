@@ -40,7 +40,7 @@ interface Character {
   joints: Record<JointName, THREE.Object3D>;
   setPose(pose: Pose): void;
   setFace(face: FaceState): void;               // brows, eyes, gaze, lids, mouth
-  setHand(side: 'L' | 'R', shape: HandShape): void; // relaxed, fist, point, open, cup, grip, thumbsUp
+  setHand(side: 'L' | 'R', shape: HandShape): void; // relaxed, fist, point, open, cup, grip, pen, thumbsUp
   grips: { L: THREE.Object3D; R: THREE.Object3D };  // where a held prop attaches
 }
 ```

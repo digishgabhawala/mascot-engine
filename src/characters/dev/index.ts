@@ -8,7 +8,7 @@ import { Face } from './face.ts';
 import type { OnForm } from './form.ts';
 import { Glasses } from './glasses.ts';
 import { buildHair } from './hair.ts';
-import { FINGER_LINE, GRIP, handShape } from './hands.ts';
+import { FINGER_LINE, GRIP, PEN, handShape } from './hands.ts';
 import { buildHead } from './head.ts';
 import { moveShoulders } from './posing.ts';
 import { H, HEAD_SCALE, PLAN, PALETTE } from './size.ts';
@@ -28,8 +28,14 @@ function create(): Character {
   const grips: Record<Side, THREE.Object3D> = { L: new THREE.Group(), R: new THREE.Group() };
   for (const side of ['L', 'R'] as const) {
     joints[`wrist${side}`].add(hands[side], grips[side]);
-    grips[side].position.set(GRIP[0] * H * (side === 'L' ? 1 : -1), GRIP[1] * H, GRIP[2] * H);
-    grips[side].rotation.x = Math.PI / 2;
+    setGrip(side, 'grip');
+  }
+  function setGrip(side: Side, shape: HandShape): void {
+    const [x, y, z] = shape === 'pen' ? PEN.at : GRIP, k = side === 'L' ? 1 : -1;
+    grips[side].position.set(x * H * k, y * H, z * H);
+    grips[side].rotation.set(Math.PI / 2, 0, 0);
+    // The short way round from the thumb side of a fist to the pen.
+    if (shape === 'pen') grips[side].quaternion.premultiply(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(PEN.up[0] * k, PEN.up[1], PEN.up[2]).normalize()));
   }
   // One set of meshes per side and shape, made when first asked for.
   const ready = new Map<string, THREE.Group>();
@@ -60,6 +66,7 @@ function create(): Character {
       if (!ready.has(key)) ready.set(key, buildHand(side, shape));
       hands[side].clear();
       hands[side].add(ready.get(key)!);
+      setGrip(side, shape);
     },
   };
 }

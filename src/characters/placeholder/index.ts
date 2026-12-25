@@ -36,6 +36,7 @@ function handGeometry(shape: HandShape): THREE.BufferGeometry {
     thumbsUp: [closed, closed, closed, closed],
     point: [straight, closed, closed, closed],
     grip: [loose, loose, loose, loose],
+    pen: [[45, 40, 15], loose, closed, closed],
   };
   const spread = shape === 'open' ? 7 : 0;
   const lengths = [[0.034, 0.024, 0.017], [0.037, 0.026, 0.018], [0.034, 0.024, 0.017], [0.027, 0.02, 0.015]];
@@ -60,6 +61,7 @@ function handGeometry(shape: HandShape): THREE.BufferGeometry {
     fist: [[-0.008, -0.030, 0.030], [-0.040, -0.058, 0.044], [-0.052, -0.080, 0.020]],
     point: [[-0.008, -0.030, 0.030], [-0.040, -0.058, 0.040], [-0.054, -0.080, 0.010]],
     grip: [[-0.008, -0.026, 0.030], [-0.040, -0.044, 0.048], [-0.062, -0.066, 0.040]],
+    pen: [[-0.006, -0.022, 0.028], [-0.030, -0.054, 0.056], [-0.056, -0.092, 0.050]],
     thumbsUp: [[-0.008, -0.034, 0.028], [-0.014, -0.044, 0.062], [-0.012, -0.038, 0.094]],
   };
   const palm = blend(0.02, stick([0, 0.02, 0], [0, -0.03, 0], 0.027, 0.026), block([0, -0.052, 0], [0.034, 0.07, 0.082], 0.016));

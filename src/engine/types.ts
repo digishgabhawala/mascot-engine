@@ -20,8 +20,8 @@ export type JointName = (typeof JOINT_NAMES)[number];
  */
 export type JointPose = Partial<Record<JointName, Vec3>>;
 
-/** `cup`: palm up, the fingers curled a little round something that lies in it. */
-export const HAND_SHAPES = ['relaxed', 'fist', 'point', 'open', 'cup', 'grip', 'thumbsUp'] as const;
+/** `cup`: palm up, the fingers curled a little round something that lies in it. `pen`: the tips of three fingers round something thin. */
+export const HAND_SHAPES = ['relaxed', 'fist', 'point', 'open', 'cup', 'grip', 'pen', 'thumbsUp'] as const;
 export type HandShape = (typeof HAND_SHAPES)[number];
 
 export interface Pose {
@@ -94,7 +94,7 @@ export interface Character {
   setFace(face: FaceState): void;
   setHand(side: Side, shape: HandShape): void;
   /**
-   * Where a held prop attaches. Origin: middle of the closed fist.
+   * Where a held prop attaches. Origin: middle of the closed fist, or for `pen` the spot between the fingertips, with the pen along +Y.
    * +Y: out of the thumb side. +Z: the way the fingers point when open.
    * With the forearm level and the thumb up, +Y is up, so an upright mug stays upright.
    */

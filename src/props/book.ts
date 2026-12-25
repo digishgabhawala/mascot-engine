@@ -169,7 +169,7 @@ export default defineProp({
           }
           before += counts[i]!;
         });
-        if (tool === 'writing') put(tool3, [at.x, at.y, at.z + 0.0005], [90 - 40, 0, -24]);
+        if (tool === 'writing') put(tool3, [at.x, at.y, at.z + 0.0005], [123, 0, -25]); // leans back over the writer's right hand
       };
       showSketch(drawn);
     }
