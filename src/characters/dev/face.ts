@@ -3,7 +3,7 @@ import { surface, type FaceState, type Side, type Surface, type ViewAngles } fro
 import { SurfaceProjector } from '../../shapes/index.ts';
 import { ease, perVertex, ribbon, through } from './form.ts';
 import { LENS, lensPlate, slideAt, type Glasses } from './glasses.ts';
-import { heavyJaw, longerNose } from './head.ts';
+import { heavyJaw, turnedFace } from './head.ts';
 import { H, JOINT, PALETTE, fromFront, seat } from './size.ts';
 
 type P2 = readonly [number, number];
@@ -29,6 +29,8 @@ export class Face {
   private readonly line: Surface;
   private state: FaceState | undefined;
   private slide = 0;
+  /** What is drawn on the far side of this line is drawn together, as the far half of a turned mouth is. */
+  private squeeze = 0;
   private view: ViewAngles = { body: 0, head: 0, pitch: 0 };
 
   constructor(head: THREE.Mesh<THREE.BufferGeometry, Surface>, lens: Glasses['lens']) {
@@ -50,20 +52,23 @@ export class Face {
     this.draw();
   }
 
+  /** Across the face, in metres. */
+  private across(x: number): number { return ((x * this.view.head < 0 ? x * (1 - this.squeeze) : x) + this.slide) * H; }
+
   private stroke(points: readonly P2[], width: number, taper: P2 = [0, 0], layer = 8, side?: Side): void {
     if (width < 0.0004) return;
     const on = side ? this.glass[side] : this.on, into = side ? this.eyes[side] : this.root;
-    const mesh = on.stroke(points.map(([x, y]) => [(x + this.slide) * H, (y - JOINT.head[1]) * H] as const), { host: this.line, width: width * H, taper, layer });
-    if (!side) longerNose(mesh.geometry, this.view.head);
+    const mesh = on.stroke(points.map(([x, y]) => [this.across(x), (y - JOINT.head[1]) * H] as const), { host: this.line, width: width * H, taper, layer });
+    if (!side) turnedFace(mesh.geometry, this.view.head);
     into.add(mesh);
   }
 
   private patch(points: readonly P2[], color: string, layer: number, side?: Side): void {
     if (points.length < 3) return;
     const s = surface({ color, region: side ? 'glasses' : 'head', edge: 'none', fold: 'none', shadowAt: -1, receives: false, layer });
-    const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2((x + this.slide) * H, (y - JOINT.head[1]) * H)));
+    const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(this.across(x), (y - JOINT.head[1]) * H)));
     const mesh = (side ? this.glass[side] : this.on).shape(shape, s);
-    if (!side) { heavyJaw(mesh.geometry); longerNose(mesh.geometry, this.view.head); }
+    if (!side) { heavyJaw(mesh.geometry); turnedFace(mesh.geometry, this.view.head); }
     (side ? this.eyes[side] : this.root).add(mesh);
   }
 
@@ -83,8 +88,9 @@ export class Face {
     for (const side of ['L', 'R'] as const) { this.eye(side); this.brow(side); }
     // A drawing cheat: past three quarters the mouth slides towards the viewer, as in the side drawings.
     this.slide = Math.sign(this.view.head) * ease(Math.abs(this.view.head), 34, 88) * 0.028;
+    this.squeeze = this.state.mouth.kind === 'open' ? 0.50 * ease(Math.abs(this.view.head), 34, 74) : 0;
     this.mouth();
-    this.slide = 0;
+    this.slide = this.squeeze = 0;
     this.nose();
   }
 
@@ -156,19 +162,36 @@ export class Face {
     }
   }
 
+  /** How far from the middle, on one side, the turned face can be seen at this height. */
+  private edge(m: 1 | -1, y: number): number {
+    const angle = (this.view.head * Math.PI) / 180;
+    let best = 0, most = -Infinity;
+    for (let x = 0; x <= 0.072; x += 0.002) {
+      const at = this.on.point(m * x * H, (y - JOINT.head[1]) * H);
+      const out = at ? m * (at.position.x * Math.cos(angle) - at.position.z * Math.sin(angle)) : -Infinity;
+      if (out > most) { most = out; best = x; }
+    }
+    return best;
+  }
+
   /** Thick at the nose, running out to a point. The far one shortens, and turns to the viewer together with its lens. */
   private brow(side: Side): void {
     const m = side === 'L' ? 1 : -1, away = -m * this.view.head;
-    const left = 1 - ease(away, 62, 80);
+    const left = 1 - ease(away, 58, 69);
     if (left < 0.03) return;
     const { raise, tilt } = side === 'L' ? this.state!.browL : this.state!.browR;
     const calm = through([[0.0135, 0.8655], [0.022, 0.8685], [0.034, 0.8705], [0.045, 0.8690], [0.056, 0.8640], [0.067, 0.8565]]);
     const slope = Math.tan((clamp(tilt, -45, 45) * Math.PI) / 180);
     const bend = ease(tilt, 14, 30) * 0.0035; // a hard frown becomes an S
     const arch = ease(-tilt, 6, 26) * 0.0030;
-    const first = 0.0140 + 0.007 * ease(-away, 55, 90), last = 0.0675 - 0.041 * ease(away, 8, 60) - 0.020 * ease(-away, 15, 60);
-    const slide = slideAt(this.view.head) * ease(-away, 0, 10);
+    // The far one keeps its shape and simply ends where the forehead turns out of sight.
+    const first = 0.0140 + 0.012 * ease(-away, 55, 90), whole = 0.0675 - 0.020 * ease(-away, 15, 60), slide = slideAt(this.view.head);
+    const last = away > 0 ? Math.min(whole, Math.max(first + 0.004, this.edge(m, 0.872) + Math.abs(slide) - 0.004)) : whole;
     const front = 1 - ease(Math.abs(this.view.head), 30, 70);
+    const rides = ease(-away, 58, 86), lens = this.eyes[side].parent!, hinge = lens.parent!, middle = new THREE.Vector3(...JOINT.head);
+    lens.updateMatrix();
+    hinge.updateMatrix();
+    const carried = (p: THREE.Vector3) => p.sub(middle).multiplyScalar(H).applyMatrix4(lens.matrix).applyMatrix4(hinge.matrix).divideScalar(H).add(middle);
     let before: readonly [number, number] | undefined;
     const path = steps(9).map((k) => {
       const x = first + (last - first) * k, u = (x - 0.040) / 0.026;
@@ -179,14 +202,17 @@ export class Face {
       // that can be seen from the front, or its tip would jump as the head turns.
       const least = before ? before[1] - 2.0 * Math.abs(x - before[0]) : -1, z = Math.max(on ? on.position.z / H + 0.004 : -1, least);
       before = [x, z];
-      return [x * m + slide, y, Math.max(z, 0.1135 * ease(-raise, 0.004, 0.010) * front)] as const;
+      const face = new THREE.Vector3(x * m + slide, y, Math.max(z, 0.1135 * ease(-raise, 0.004, 0.010) * front));
+      // From the side the forehead shows no width to draw it on; there it keeps to the lens below it.
+      return (rides > 0 ? face.lerp(carried(new THREE.Vector3((LENS.x + (k - 0.42) * 0.052) * m, y, 0.1090)), rides) : face).toArray();
     });
     const wide = through([[0, 0.0112], [0.05, 0.0130], [0.30, 0.0128], [0.60, 0.0102], [0.85, 0.0054], [1, 0.0008]]);
     const out = new THREE.Vector3(Math.sin((this.view.head * Math.PI) / 180), 0.1, Math.cos((this.view.head * Math.PI) / 180));
-    const b = ribbon({ path, width: (t) => wide(t) * left, thick: (t) => 0.003 + 0.003 * Math.min(1, t * 8, (1 - t) * 3), out: () => out, segments: 34, sides: 14 });
+    const part = (last - first) / (whole - first);
+    const b = ribbon({ path, width: (t) => wide(t * part) * left * (part < 0.98 ? 1 - 0.55 * ease(t, 0.55, 1) : 1), thick: (t) => 0.003 + 0.003 * Math.min(1, t * 8, (1 - t) * 3), out: () => out, segments: 34, sides: 14 });
     perVertex(b.geometry, 'lineScale', () => 0);
     const black = surface({ color: PALETTE.black, shade: PALETTE.black, region: 'brow', edge: 'none', fold: 'none', outline: 'none', shadowAt: -1 });
-    (away > 0 ? this.eyes[side] : this.root).add(new THREE.Mesh(seat(b.geometry, JOINT.head), black));
+    this.root.add(new THREE.Mesh(seat(b.geometry, JOINT.head), black));
   }
 
   private mouth(): void {
@@ -198,12 +224,15 @@ export class Face {
     const bow = (u: number) => y - curve * (1 - u * u) + curve * 0.55 + lift * u * Math.abs(u);
     const at = (x: number) => clamp((x - shift) / w, -1, 1);
     if (kind === 'line') {
-      this.stroke(steps(26).map((k): P2 => { const u = 2 * k - 1; return [shift + u * w, bow(u)]; }), curve < -0.007 ? 0.0052 : 0.0046, [0.16, 0.10]);
+      // Turned away, the far end is out of sight: the line starts later, in the same bend.
+      const { head } = this.view, cut = 0.62 * ease(Math.abs(head), 34, 74), from = head > 0 ? cut - 1 : -1, to = head < 0 ? 1 - cut : 1;
+      this.stroke(steps(26).map((k): P2 => { const u = from + (to - from) * k; return [shift + u * w, bow(u)]; }), curve < -0.007 ? 0.0052 : 0.0046, [0.16, 0.10]);
       // Dimples: the corners of a smile turn up into a short stroke, those of a frown down.
       if (smile > 0.05) for (const s of [-1, 1]) {
-        const k = smile * (s === 1 ? 1 : 0.7) * (1 - 0.45 * ease(s * this.view.head, 35, 85));
+        const k = smile * (s === 1 ? 1 : 0.7) * (1 - 0.45 * ease(s * head, 35, 85)) * (1 - ease(-s * head, 34, 50));
+        if (k < 0.05) continue;
         this.stroke([[s * (w - 0.0040 * k), bow(s) + 0.0050 * k], [s * (w + 0.0006), bow(s) + 0.0014], [s * (w + 0.0024), bow(s) - 0.0030 * k]], 0.0036 * k, [0.45, 0.45]);
-      } else if (curve < -0.006) for (const s of [-1, 1]) {
+      } else if (curve < -0.006) for (const s of [-1, 1]) if (-s * head < 42) {
         this.stroke([[shift + s * (w + 0.0002), bow(s) + 0.0012], [shift + s * (w + 0.0018), bow(s) - 0.0034]], 0.0034, [0.3, 0.5]);
       }
       // Lower lip: a small dark crescent under a smile, a dab of shade otherwise.
@@ -261,8 +290,12 @@ export class Face {
       const a = s * Math.PI * 0.5 * 1.25, base = Math.min(1, s / 0.55), rise = Math.max(0, (s - 0.45) / 0.55);
       return [slide * (1 - rise) + side * (0.0122 * Math.sin(Math.min(Math.PI / 2, a * 1.1)) + 0.0026 * Math.sin(Math.PI * rise) - 0.0030 * rise * reach), y(0.7888 + 0.0058 * base ** 3 + 0.0200 * reach * rise ** 1.15)];
     });
-    this.stroke([...half(-1, 0.12 + 0.88 * k * (1 - fade)).reverse(), ...half(1, 0.12 + 0.88 * (1 - k) * (1 - fade)).slice(1)], 0.0046 * (1 - 0.45 * ease(turned, 48, 80)), [0.30, 0.30]);
-    const shade = 1 - ease(turned, 40, 75);
+    this.stroke([...half(-1, 0.12 + 0.88 * k * (1 - fade)).reverse(), ...half(1, 0.12 + 0.88 * (1 - k) * (1 - fade)).slice(1)], 0.0046 * (1 - ease(turned, 47, 58)), [0.30, 0.30]);
+    // From the side the tip and the base are edges of the shape; what is left to draw is the wing.
+    const near = head < 0 ? -1 : 1, wing = ease(turned, 47, 58);
+    this.stroke([[near * 0.0010, y(0.7893)], [near * 0.0060, y(0.7885)], [near * 0.0112, y(0.7898)]], 0.0044 * wing * (1 - ease(turned, 64, 73)), [0.10, 0.60]);
+    this.stroke([[near * 0.0128, y(0.7900)], [near * 0.0168, y(0.7935)], [near * 0.0178, y(0.7985)], [near * 0.0160, y(0.8030)]], 0.0040 * wing, [0.30, 0.55]);
+    const shade = 1 - ease(turned, 36, 56);
     if (shade > 0.05) this.between(rounded(18).map((u) => slide + u * 0.0125), (x) => y(0.7900) + 0.0040 * ((x - slide) / 0.0125) ** 2, (x) => y(0.7900) + 0.0040 * ((x - slide) / 0.0125) ** 2 - 0.0062 * shade * (1 - ((x - slide) / 0.0125) ** 2), PALETTE.skinShade, 1);
 
     // Creases between the brows.

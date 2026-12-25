@@ -34,16 +34,22 @@ export interface Head {
   look(yaw: number): void;
 }
 
-/** A drawn profile has a longer nose than a drawn front view: this pulls it forward as the head turns to the side. */
-export function longerNose(geometry: THREE.BufferGeometry, yaw: number, rest?: THREE.BufferAttribute): void {
-  const by = 0.0095 * ease(Math.abs(yaw), 50, 88) * (1 - ease(Math.abs(yaw), 100, 130)), position = geometry.getAttribute('position');
-  if (!rest && by === 0) return;
+/**
+ * A drawn side view is not the front view seen from the side: the nose is a longer wedge with a
+ * straight ridge, and the lips stand out a little. This moves the face there as the head turns.
+ */
+export function turnedFace(geometry: THREE.BufferGeometry, yaw: number, rest?: THREE.BufferAttribute): void {
+  const turned = Math.abs(yaw), back = 1 - ease(turned, 100, 130), position = geometry.getAttribute('position');
+  const nose = 0.0110 * ease(turned, 34, 70) * (1 - 0.20 * ease(turned, 72, 90)) * back, lips = ease(turned, 58, 84) * back;
+  if (!rest && nose === 0) return;
   const from = rest ?? position;
   for (let i = 0; i < position.count; i++) {
     const x = Math.abs(from.getX(i)) / H, y = from.getY(i) / H + JOINT.head[1], z = from.getZ(i) / H;
     if (z < 0.05) continue;
-    const share = (1 - ease(x, 0.010, 0.024)) * ease(y, 0.800, 0.8085) * (1 - ease(y, 0.822, 0.866)) ;
-    position.setZ(i, (z + by * share) * H);
+    const ridge = Math.max(0, Math.min(1, (0.860 - y) / 0.046)) * ease(y, 0.7985, 0.8075) * (1 - ease(x, 0.007, 0.023));
+    const lip = (at: number, high: number) => Math.exp(-(((y - at) / high) ** 2));
+    const mouth = (0.0026 * lip(0.7835, 0.0055) + 0.0018 * lip(0.7680, 0.0055) - 0.0014 * lip(0.7550, 0.0060)) * (1 - ease(x, 0.010, 0.034));
+    position.setXYZ(i, from.getX(i), from.getY(i) - 0.45 * nose * ridge * H, (z + nose * ridge + lips * mouth) * H);
   }
   position.needsUpdate = true;
 }
@@ -91,7 +97,7 @@ export function buildHead(): Head {
   return {
     mesh, ears: [ear, mirroredPart(ear)],
     look(yaw) {
-      longerNose(shape, yaw, rest);
+      turnedFace(shape, yaw, rest);
       // Seen from his right the front of the face turns away from the light; only the jaw keeps its shade there.
       mesh.material.uniforms.uShadowAt!.value = SHADE_AT - 0.30 * ease(-yaw, 28, 62);
     },
