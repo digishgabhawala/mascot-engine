@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { surface, type FaceState, type Side, type Surface, type ViewAngles } from '../../engine/kit.ts';
 import { SurfaceProjector } from '../../shapes/index.ts';
 import { ease, perVertex, ribbon, through } from './form.ts';
-import { LENS, lensPlate, slideAt, type Glasses } from './glasses.ts';
+import { LENS, lensPlate, onLens, slideAt, type Glasses } from './glasses.ts';
 import { heavyJaw, turnedFace } from './head.ts';
 import { H, JOINT, PALETTE, fromFront, seat } from './size.ts';
 
@@ -110,7 +110,12 @@ export class Face {
     const state = this.state!, m = side === 'L' ? 1 : -1;
     const open = side === 'L' ? state.lidL : state.lidR, brow = side === 'L' ? state.browL : state.browR;
     const wide = ease(open, 1.05, 1.45);
-    const w = EYE.w, h = EYE.h * (1 + 0.30 * wide), cx = EYE.x * m, cy = EYE.y;
+    // The far eye stays on the face: it moves towards the nose and gets narrower as the cheek comes in.
+    const cheek = this.cheek(side), inner = 0.0245, room = cheek ? cheek(EYE.y - LENS.y) - 0.0036 : Infinity;
+    const w = Math.min(EYE.w, (room + inner) / 2), h = EYE.h * (1 + 0.30 * wide), cx = Math.min(EYE.x, LENS.x + room - w) * m, cy = EYE.y;
+    const thin = 0.35 + 0.65 * (w / EYE.w), irisWide = IRIS.rx * thin;
+    if (cheek) this.clearGlass(side, cheek);
+    if (w < 0.0045) return;
     const beam = state.mouth.kind === 'open' ? ease(state.mouth.curve, 0.004, 0.010) : 0; // a real smile lifts the cheeks
     const squeeze = ease(brow.tilt, 12, 20) * ease(-open, -0.80, -0.55);
     const full = (u: number) => h * Math.max(0, 1 - Math.abs(u) ** 2.4) ** (0.60 - 0.10 * wide);
@@ -128,13 +133,13 @@ export class Face {
         const x0 = cx + ix + dx, y0 = cy + iy + dy, arc = (x: number) => ry * Math.sqrt(Math.max(0, 1 - ((x - x0) / rx) ** 2));
         this.between(xs(ix + dx - rx, ix + dx + rx, 30), (x) => Math.min(y0 + arc(x), whiteTop(x)), (x) => Math.max(y0 - arc(x), whiteLow(x)), color, layer, side);
       };
-      disc(IRIS.rx, IRIS.ry, 0, 0, PALETTE.black, 3);
+      disc(irisWide, IRIS.ry, 0, 0, PALETTE.black, 3);
       // A thin warm crescent low in the iris, and two highlights.
-      const bowl = (k: number) => (x: number) => cy + iy - IRIS.ry * k * Math.sqrt(Math.max(0, 1 - ((x - cx - ix) / (IRIS.rx * 0.80)) ** 2));
-      this.between(xs(ix - IRIS.rx * 0.76, ix + IRIS.rx * 0.76, 24), (x) => Math.min(bowl(0.56)(x) + 0.0002, whiteTop(x)), (x) => Math.max(bowl(0.84)(x), whiteLow(x)), PALETTE.iris, 4, side);
-      const up = Math.min(0.0046, whiteTop(cx + ix - 0.0040) - cy - iy - 0.0042);
-      if (up > -0.004) disc(0.0033, 0.0035, -0.0040, up, PALETTE.white, 5);
-      disc(0.0013, 0.0013, 0.0042, -0.0040, PALETTE.white, 5);
+      const bowl = (k: number) => (x: number) => cy + iy - IRIS.ry * k * Math.sqrt(Math.max(0, 1 - ((x - cx - ix) / (irisWide * 0.80)) ** 2));
+      this.between(xs(ix - irisWide * 0.76, ix + irisWide * 0.76, 24), (x) => Math.min(bowl(0.56)(x) + 0.0002, whiteTop(x)), (x) => Math.max(bowl(0.84)(x), whiteLow(x)), PALETTE.iris, 4, side);
+      const up = Math.min(0.0046, whiteTop(cx + ix - 0.0040 * thin) - cy - iy - 0.0042);
+      if (up > -0.004) disc(0.0033 * thin, 0.0035, -0.0040 * thin, up, PALETTE.white, 5);
+      disc(0.0013 * thin, 0.0013, 0.0042 * thin, -0.0040, PALETTE.white, 5);
     }
     // The lid itself, a shade darker, where it has come down.
     if (open < 0.98) this.between(xs(-w, w), (x) => cy + full(at(x)), whiteTop, PALETTE.lid, 2, side);
@@ -151,15 +156,44 @@ export class Face {
     this.stroke(steps(12).map((k): P2 => { const u = -0.72 + 1.5 * k; return [cx + u * w * m, cy + low(u) - 0.0008]; }), 0.0030 * squint, [0.35, 0.35], 8, side);
     const bag = ease(-open, -0.66, -0.50) * ease(-brow.tilt, 4, 12);
     this.stroke(steps(10).map((k): P2 => { const u = -0.62 + 1.1 * k; return [cx + u * w * m, cy + low(u) - 0.0046]; }), 0.0024 * bag, [0.4, 0.4], 8, side);
+  }
 
-    // Light on the far glass where it stands clear of the face.
-    const away = -m * this.view.head, k = ease(away, 22, 62);
-    if (k > 0.01) {
-      const x0 = LENS.x * m, reach = 0.0235, high = 0.0212, arc = steps(22).map((s) => -1.15 + 2.3 * s);
-      const rim = arc.map((a): P2 => [x0 + m * Math.cos(a) * reach, LENS.y + Math.sin(a) * high]);
-      const inner = [...arc].reverse().map((a): P2 => [x0 + m * (Math.cos(1.15) * reach + (Math.cos(a) - Math.cos(1.15)) * reach * (1 - 1.15 * k)), LENS.y + Math.sin(a) * high]);
-      this.patch([...rim, ...inner.slice(1, -1)], PALETTE.glass, 6, side);
-    }
+  /** Where the far glass stands clear of the face one looks through it: clear glass, and the line of the cheek runs on behind it. */
+  private clearGlass(side: Side, cheek: (v: number) => number): void {
+    const m = side === 'L' ? 1 : -1, reach = LENS.rx - 0.0030, high = LENS.ry - 0.0030;
+    const rim = (v: number) => reach * Math.sqrt(Math.max(0, 1 - (v / high) ** 2)), at = (o: number, v: number): P2 => [m * (LENS.x + o), LENS.y + v];
+    const pen = 0.0080 * ease(reach - cheek(0), 0, 0.009);
+    const beyond = rounded(30).map((k) => k * high * 0.998).filter((v) => cheek(v) < rim(v)), line = beyond.filter((v) => cheek(v) > -rim(v));
+    if (beyond.length > 3) this.patch([...beyond.map((v) => at(Math.max(-rim(v), cheek(v)), v)), ...[...beyond].reverse().map((v) => at(rim(v), v))], PALETTE.glass, 6, side);
+    if (line.length > 3) this.stroke(line.map((v) => at(cheek(v), v)), pen, [0, 0], 8, side);
+  }
+
+  /** From a place in the head to the same place on a lens that has turned with its hinge. */
+  private onHinge(side: Side): (p: THREE.Vector3) => THREE.Vector3 {
+    const lens = this.eyes[side].parent!, hinge = lens.parent!, middle = new THREE.Vector3(...JOINT.head);
+    lens.updateMatrix();
+    hinge.updateMatrix();
+    return (p) => p.sub(middle).multiplyScalar(H).applyMatrix4(lens.matrix).applyMatrix4(hinge.matrix).divideScalar(H).add(middle);
+  }
+
+  /** On the lens of a turned head: how far out from its middle the edge of the face lies behind it, by height above the middle. Undefined on the near side. */
+  private cheek(side: Side): ((v: number) => number) | undefined {
+    const m = side === 'L' ? 1 : -1, angle = (this.view.head * Math.PI) / 180;
+    if (-m * this.view.head < 3 || -m * this.view.head > 110) return undefined;
+    const placed = this.onHinge(side), out = (p: THREE.Vector3) => m * (p.x * Math.cos(angle) - p.z * Math.sin(angle));
+    const middle = out(placed(onLens(side, 0, 0))), rim = out(placed(onLens(side, m * LENS.rx, 0)));
+    const reach = (v: number): number => {
+      let most = -Infinity;
+      for (let x = 0; x <= 0.072; x += 0.002) {
+        const at = this.on.point(m * x * H, (LENS.y + v - JOINT.head[1]) * H);
+        if (at) most = Math.max(most, out(at.position.clone().divideScalar(H)));
+      }
+      return most;
+    };
+    const known = through([-1, -0.6, -0.2, 0.2, 0.6, 1].map((k) => [k * LENS.ry, reach(k * LENS.ry)] as const));
+    // In a head that has hardly turned the line would only double the frame, so there it stays out of the glass.
+    const late = 0.022 * (1 - ease(Math.abs(this.view.head), 11, 26));
+    return (v) => ((known(v) - middle) / Math.max(0.0005, rim - middle)) * LENS.rx + late;
   }
 
   /** How far from the middle, on one side, the turned face can be seen at this height. */
@@ -188,10 +222,7 @@ export class Face {
     const first = 0.0140 + 0.012 * ease(-away, 55, 90), whole = 0.0675 - 0.020 * ease(-away, 15, 60), slide = slideAt(this.view.head);
     const last = away > 0 ? Math.min(whole, Math.max(first + 0.004, this.edge(m, 0.872) + Math.abs(slide) - 0.004)) : whole;
     const front = 1 - ease(Math.abs(this.view.head), 30, 70);
-    const rides = ease(-away, 58, 86), lens = this.eyes[side].parent!, hinge = lens.parent!, middle = new THREE.Vector3(...JOINT.head);
-    lens.updateMatrix();
-    hinge.updateMatrix();
-    const carried = (p: THREE.Vector3) => p.sub(middle).multiplyScalar(H).applyMatrix4(lens.matrix).applyMatrix4(hinge.matrix).divideScalar(H).add(middle);
+    const rides = ease(-away, 58, 86), carried = this.onHinge(side);
     let before: readonly [number, number] | undefined;
     const path = steps(9).map((k) => {
       const x = first + (last - first) * k, u = (x - 0.040) / 0.026;

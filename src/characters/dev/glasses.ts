@@ -36,14 +36,15 @@ export function lensPlate(side: Side): THREE.BufferGeometry {
 }
 
 /** Drawn glasses sit closer to the middle of a turned face than real ones would: how far they slide along the picture. */
-export const slideAt = (yaw: number): number => 0.0195 * Math.sign(yaw) * ease(Math.abs(yaw), 12, 46) * (1 - ease(Math.abs(yaw), 58, 90));
+export const slideAt = (yaw: number): number => 0.0200 * Math.sign(yaw) * ease(Math.abs(yaw), 3, 44) * (1 - ease(Math.abs(yaw), 58, 90));
 
 /**
  * How wide each lens looks in a turned head, as a share of its width from the front. In the side
  * drawings the near one is an upright oval and the far one a narrow one, tucked behind the nose.
  */
 const NEAR = through([[0, 1], [45, 0.94], [60, 0.84], [75, 0.72], [90, 0.60], [120, 0.42]]);
-const FAR = through([[0, 1], [45, 0.80], [60, 0.56], [75, 0.42], [90, 0.30], [120, 0.20]]);
+/** For the far one: how many degrees it is turned away from the viewer. Exactly from the side only its edge is left. */
+const FAR = through([[0, LENS.sweep], [20, 17], [32, 27], [45, 41], [60, 57], [75, 72], [90, 85], [120, 86]]);
 
 /**
  * The glasses. A drawing never shows a lens edge-on: as the head turns to the side, both lenses
@@ -88,7 +89,7 @@ export class Glasses {
   /** `yaw` and `pitch`: degrees from which the head is seen, round it and above it. */
   look(yaw: number, pitch: number): void {
     const far = Math.abs(yaw), front = 1 - ease(far, 110, 170), angle = yaw * radians;
-    const turn = ease(far, 10, 88) * front, open = ease(far, 8, 44) * front;
+    const turn = ease(far, 10, 88) * front;
     const slide = slideAt(yaw);
     const shift = new THREE.Vector3(slide * Math.cos(angle), 0, -slide * Math.sin(angle));
     // Straight towards the viewer changes nothing in the picture, but keeps nose and cheek behind the glass.
@@ -97,9 +98,9 @@ export class Glasses {
     const inner = {} as Record<Side, THREE.Vector3>, above = ease(pitch, 14, 32);
     for (const side of ['L', 'R'] as const) {
       const m = side === 'L' ? 1 : -1, near = m * yaw > 0, hinge = this.hinge[side], middle = new THREE.Vector3(...JOINT.head);
-      // Up to three quarters they open by a fixed amount; from there on by what the drawings show.
-      const round = near ? 40 * turn : -36 * open, look = near ? far - Math.acos(NEAR(far)) / radians - LENS.sweep : -(far - Math.acos(FAR(far)) / radians + LENS.sweep);
-      hinge.rotation.y = m * (round + (look * front - round) * ease(far, 36, 60)) * radians;
+      // Up to three quarters the near one opens by a fixed amount; from there on by what the drawings show.
+      const round = 40 * turn, look = far - Math.acos(NEAR(far)) / radians - LENS.sweep;
+      hinge.rotation.y = m * (near ? round + (look * front - round) * ease(far, 36, 60) : -(far + LENS.sweep - FAR(far)) * front) * radians;
       hinge.position.copy(shift);
       if (near) hinge.position.add(new THREE.Vector3(m * 0.012, 0, -0.006).multiplyScalar(turn)); // clear of the nose
       else {
