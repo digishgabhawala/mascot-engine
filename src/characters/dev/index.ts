@@ -22,7 +22,7 @@ function create(): Character {
   top.add(head.mesh, ...head.ears, face.root, glasses.root, hair.root);
   joints.head.add(top);
 
-  const skin = { color: PALETTE.skin, shade: PALETTE.skinShade, light: PALETTE.skinLight, region: 'skin', edge: 'heavy', fold: 0.0042 * H, inside: 0.2, shadowAt: 0.10, receives: false } as const;
+  const skin = { color: PALETTE.skin, shade: PALETTE.skinShade, light: PALETTE.skinLight, region: 'skin', edge: 'heavy', fold: 0.0042 * H, inside: 0.2, shadowAt: 0.27, receives: false } as const;
   const palm = surface(skin), digit = Array.from({ length: 5 }, (_, i) => surface({ ...skin, part: `digit ${i + 1}`, seam: 0.0042 * H }));
   const hands: Record<Side, THREE.Group> = { L: new THREE.Group(), R: new THREE.Group() };
   const grips: Record<Side, THREE.Object3D> = { L: new THREE.Group(), R: new THREE.Group() };
@@ -46,7 +46,15 @@ function create(): Character {
     followJoints: () => moveShoulders(joints),
     setPose(pose) { applyPose(joints, pose); moveShoulders(joints); parts.forEach((p) => p.update()); },
     setFace: (state) => face.set(state),
-    setView: (view) => { head.look(view.head); glasses.look(view.head, view.pitch); face.look(view); hair.look(view.head, view.pitch); },
+    setView: (view) => {
+      // Nobody draws a bowed head as foreshortened as it is: beyond this it tips back half the way.
+      const up = Math.max(0, Math.min(60, view.pitch) - 24) * 0.5, seen = { ...view, pitch: view.pitch - up }, turn = (view.head * Math.PI) / 180;
+      top.quaternion.setFromAxisAngle(new THREE.Vector3(-Math.cos(turn), 0, Math.sin(turn)), (up * Math.PI) / 180);
+      head.look(seen.head, seen.pitch);
+      glasses.look(seen.head, seen.pitch);
+      face.look(seen);
+      hair.look(seen.head, seen.pitch);
+    },
     setHand(side, shape) {
       const key = `${side} ${shape}`;
       if (!ready.has(key)) ready.set(key, buildHand(side, shape));

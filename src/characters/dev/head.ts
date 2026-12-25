@@ -30,8 +30,8 @@ const skin = (region: string, edge: 'none' | 'heavy', shadowAt: number) =>
 export interface Head {
   mesh: THREE.Mesh<THREE.BufferGeometry, ReturnType<typeof surface>>;
   ears: THREE.Object3D[];
-  /** `yaw`: degrees from which the head is seen. */
-  look(yaw: number): void;
+  /** `yaw` and `pitch`: degrees from which the head is seen, round it and above it. */
+  look(yaw: number, pitch: number): void;
 }
 
 /**
@@ -96,10 +96,11 @@ export function buildHead(): Head {
   const rest = shape.getAttribute('position').clone() as THREE.BufferAttribute;
   return {
     mesh, ears: [ear, mirroredPart(ear)],
-    look(yaw) {
+    look(yaw, pitch) {
       turnedFace(shape, yaw, rest);
       // Seen from his right the front of the face turns away from the light; only the jaw keeps its shade there.
-      mesh.material.uniforms.uShadowAt!.value = SHADE_AT - 0.30 * ease(-yaw, 28, 62);
+      // On a bowed head the light comes from straight above; a drawing then still keeps the face bright, down to the jaw.
+      mesh.material.uniforms.uShadowAt!.value = SHADE_AT - 0.30 * ease(-yaw, 28, 62) - 0.42 * ease(pitch, 19, 34);
     },
   };
 }

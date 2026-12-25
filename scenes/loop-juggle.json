@@ -1,10 +1,9 @@
 {
   "mascot": "dev",
-  "pose": { "name": "stand", "joints": { "shoulderL": [-24, 0, 16], "elbowL": [-78, 0, 0], "shoulderR": [-24, 0, -16], "elbowR": [-78, 0, 0], "wristL": [0, 0, 0], "wristR": [0, 0, 0], "head": [-8, 0, 0] } },
-  "hands": { "L": "open", "R": "open" },
+  "pose": "juggle",
   "face": { "name": "smile", "gaze": [0, 0.004] },
   "props": [
-    { "id": "balls", "options": { "state": "juggled", "height": 0.86, "round": 0.06 } }
+    { "id": "balls", "options": { "state": "juggled", "height": 1, "round": 0 } }
   ],
   "backdrop": { "id": "studio", "options": { "mood": "sand", "shape": "sun" } },
   "seed": 6,

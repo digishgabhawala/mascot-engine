@@ -171,21 +171,24 @@ export function handShape(shape: HandShape): HandForm {
   ];
   const body = solid(base, { min: [-0.045, -0.075, -0.045], max: [0.03, 0.022, 0.045], cell: 0.0018 });
   const whole = blend(0.020, base, ...digits.map((d) => d.field));
-  for (const g of [body, ...digits.map((d) => d.geometry)]) { softLight(g, whole); g.scale(H, H, H); }
+  softLight(body, whole, 1);
+  // Fingers keep something of their own roundness, so each has a shaded lower side, as pencilled fingers do.
+  for (const { geometry } of digits) softLight(geometry, whole, 0.50);
+  for (const g of [body, ...digits.map((d) => d.geometry)]) g.scale(H, H, H);
   const marks = (grip.knuckles ?? []).map((i) => knuckle(base, FINGERS[i]!));
   const form = { palm: body, digits: digits.map((d) => d.geometry), marks };
   cache.set(shape, form);
   return form;
 }
 
-/** Lights the hand as one soft form, so that no crumbs of shadow collect between the fingers. */
-function softLight(geometry: THREE.BufferGeometry, form: Field): void {
+/** Lights the hand as one soft form, so that no crumbs of shadow collect between the fingers. `share`: how much of the light follows that form, the rest the part itself. */
+function softLight(geometry: THREE.BufferGeometry, form: Field, share: number): void {
   const at = geometry.getAttribute('position'), normal = geometry.getAttribute('normal'), n = new THREE.Vector3(), own = new THREE.Vector3(), e = 0.004;
   for (let i = 0; i < at.count; i++) {
     const x = at.getX(i), y = at.getY(i), z = at.getZ(i);
     n.set(form(x + e, y, z) - form(x - e, y, z), form(x, y + e, z) - form(x, y - e, z), form(x, y, z + e) - form(x, y, z - e)).normalize();
     // At the wrist it is lit like the arm it grows out of.
-    own.fromBufferAttribute(normal, i).lerp(n, ease(y, -0.004, -0.032)).normalize();
+    own.fromBufferAttribute(normal, i).lerp(n, share * ease(y, -0.004, -0.032)).normalize();
     normal.setXYZ(i, own.x, own.y, own.z);
   }
 }

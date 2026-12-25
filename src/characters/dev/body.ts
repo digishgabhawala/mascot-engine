@@ -19,7 +19,7 @@ export function buildBody(joints: Joints): Body {
     at: r.at * H, r: typeof r.r === 'number' ? r.r * H : [r.r[0] * H, r.r[1] * H], ...(r.shift ? { shift: [r.shift[0] * H, r.shift[1] * H] as const } : {}),
   }));
 
-  const skin = surface({ color: PALETTE.skin, shade: PALETTE.skinShade, light: PALETTE.skinLight, region: 'skin', edge: 'heavy', inside: 0.2, shadowAt: -0.16 }); // most of its shade is painted
+  const skin = surface({ color: PALETTE.skin, shade: PALETTE.skinShade, light: PALETTE.skinLight, region: 'skin', edge: 'heavy', inside: 0.2, shadowAt: 0.16, receives: false }); // the band under the sleeve is painted
   const denim = surface({ color: PALETTE.trousers, shade: PALETTE.trousersShade, light: PALETTE.trousersLight, region: 'trousers', edge: 'heavy', shadowAt: -0.05 });
 
   const shirt = buildShirt(joints);
@@ -100,7 +100,8 @@ export function buildBody(joints: Joints): Body {
     trouser.mesh.visible = false;
     trouser.attach(new THREE.Mesh(leggings, denim));
     paintShadow(leggings, (at) => {
-      const down = -at.y / H, x = at.x / H + k * JOINT.hip[0], strip = (inner(at.x, 0.040 - 0.030 * down, 0.003) - 0.68 - 40 * Math.max(0, JOINT.hip[1] - down - creaseAt(x))) * 5;
+      // The toes mostly point outwards and the leg turns with them, so what lies on the inside is a little behind.
+      const down = -at.y / H, x = at.x / H + k * JOINT.hip[0], strip = (inner(at.x * 0.92 + at.z * k * 0.39, 0.040 - 0.030 * down, 0.003) - 0.68 - 40 * Math.max(0, JOINT.hip[1] - down - creaseAt(x))) * 5;
       return 0.5 + Math.max(strip, underHem(x, JOINT.hip[1] - down, at.z / H + JOINT.hip[2]));
     });
     const cuff = new SurfaceProjector(leggings);
