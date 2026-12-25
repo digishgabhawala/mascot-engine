@@ -182,7 +182,7 @@ Sizes were estimated from the pictures against his 0.50 m head, then adjusted so
 | `gear` | loose 0.10 to 0.42; train 0.67 × 0.38 | `turn` | `wheels`, `size`, `color`, `wood` | loose: one fist on the lower rim, or `tinker`. Train: R meets `crank`, and he stands at its left end with the front towards the camera | `lib-gears`, `loop-gears` |
 | `blocks` | 0.12 each, tower 0.60; one of 0.26 | `sway`, `lift` | `build`, `count`, `size`, `wobble` | tower: a finger meets `left`, `right` or `top`. `holdUp`: one big block on the R palm, L beside it | `lib-stack`, `lib-idea` |
 | `net` | 0.98 long, hoop 0.36 | `fall`, `swing` | `held`, `upper`, `pieces`, `caught`, `color` | `swingNet`: fists 0.3 to 0.45 apart, the upper one out to the side, or the hoop hides his face | `lib-catch` |
-| `balls` | 0.10 each | `round`, `slip`; they go round by themselves in a moving scene | `state`, `count`, `height`, `size` | `juggle`: both palms up, 0.4 to 0.6 apart. `height` 1 clears his head | `lib-juggle`, `loop-juggle` |
+| `balls` | 0.10 each | `round`, `slip`; they go round by themselves in a moving scene | `state`, `count`, `height`, `size` | `juggle`: both palms up, 0.4 to 0.65 apart. `height` 1 clears his head | `lib-juggle`, `loop-juggle` |
 | `armchair` | 0.90 wide, 1.02 high, seat 0.31 | none | `color`, `blanket`, `wood` | `sit`, leaning back 9°, hands on the arms by `reach` | `lib-rest` |
 | `compass` | 0.18 across; up to 0.60 as a sign | `needle` | `state` leaning, held; `size`, `color` | one fist on the lower rim, elbow bent 100° | `lib-direction` |
 | `pipe` | 1.19 wide, 1.01 high | `leak`, `patch`, `flow`, `valve` | `height`, `color` | both palms on `top`, by `reach`; a fist on `valve` | `lib-leak` |

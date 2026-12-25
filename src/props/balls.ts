@@ -41,7 +41,7 @@ function sewn(r: number, tone: Tone, second: string, name: string): THREE.Group 
 export default defineProp({
   id: 'balls',
   options: z.strictObject({
-    /** `juggled` needs a pose with both palms up, 0.4 to 0.6 m apart. In a moving scene the balls keep going by themselves. */
+    /** `juggled` needs a pose with both palms up, 0.4 to 0.65 m apart. In a moving scene the balls keep going by themselves. */
     state: z.enum(['resting', 'juggled']).default('resting'),
     count: z.number().int().min(1).max(5).default(3),
     /** Where they are on their way, in rounds: each ball has been in both hands after 1. */
@@ -86,7 +86,9 @@ export default defineProp({
           g.position.copy(from).add(new THREE.Vector3((from.x - middle) * inner * x * 0.8, lie - 0.020 * Math.sin(Math.PI * t), 0));
         } else {
           const t = (u - HELD) / (1 - HELD), a = from.x - (from.x - middle) * inner * 0.8, b = to.x + (to.x - middle) * inner * 0.8, wrong = i === 0 ? now.slip : 0;
-          g.position.set(a + (b - a) * t + Math.sign(b - a) * wrong * 0.30 * t, THREE.MathUtils.lerp(from.y, to.y, t) + lie + height * 4 * t * (1 - t) - wrong * 0.12 * t, THREE.MathUtils.lerp(from.z, to.z, t) + 0.03 * Math.sin(Math.PI * t) + wrong * 0.05 * t);
+          // Up beside his head, across above it, and down on the other side, so no ball crosses his face.
+          const over = t - 0.09 * Math.sin(2 * Math.PI * t);
+          g.position.set(a + (b - a) * over + Math.sign(b - a) * wrong * 0.30 * t, THREE.MathUtils.lerp(from.y, to.y, t) + lie + height * 4 * t * (1 - t) - wrong * 0.12 * t, THREE.MathUtils.lerp(from.z, to.z, t) + 0.03 * Math.sin(Math.PI * t) + wrong * 0.05 * t);
         }
         turning.rotation.set((at * 2 + i * 0.3) * Math.PI * 2, i * 1.1, (at + i * 0.21) * Math.PI * 2);
       });

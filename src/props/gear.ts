@@ -113,6 +113,7 @@ export default defineProp({
     crank.add(put(mesh(extrude(shapeOf([...arc(0, 0, 0.0205, 180, 360, 14), ...arc(0, swing, 0.0155, 0, 180, 14)]), 0.013, 0.003), steel), [0, 0, out]), put(mesh(lathe([[0, 0], [0.0125, 0], [0.0125, 0.006], [0.0165, 0.012], [0.0175, 0.060], [0.0190, 0.098], [0.0215, 0.108], [0.0215, 0.122], [0.0170, 0.130], [0, 0.132]]).rotateX(Math.PI / 2), knob), [0, swing, out + 0.005]));
     crank.add(put(mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.005, 6).rotateX(Math.PI / 2), solidOf('steel', 'nut', { ...line, edge: 0.0042 })), [0, 0, out + 0.008]));
     root.add(put(crank, [centres[0]![0], centres[0]![1], 0.010]));
+    const handle = marker(crank, [0, swing, out + 0.052]);
     const change = (now: { turn: number }) => {
       let a = -now.turn * 360, last = 90;
       spins.forEach((s, i) => {
@@ -125,10 +126,10 @@ export default defineProp({
         last = a;
       });
       crank.rotation.z = (-now.turn * 360 - 38) * RAD;
+      handle.rotation.z = -crank.rotation.z; // the handle spins freely on its pin, so the fist round it stays level
       return last;
     };
     change({ turn });
-    const handle = marker(crank, [0, swing, out + 0.052]);
     return { root, change, contacts: { crank: { at: handle }, board: { at: marker(root, [left, 0.24, back], [0, -90]), area: [0, 0.08] } } };
   },
 });

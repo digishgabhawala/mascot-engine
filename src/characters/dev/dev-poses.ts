@@ -142,7 +142,7 @@ export const DEV_POSES: Record<string, Pose> = {
     hips: [-1, -4, 4], spine: [-2, 0, -4], chest: [-4, 2, -4], head: [-9, 0, 4], shift: [0.025, 0], bend: 12,
     feet: { L: { at: [0.095, 0.010], out: 30 }, R: { at: [-0.150, 0.020], out: 34, heel: 8 } },
     hands: {
-      L: { shape: 'open', from: 'floor', by: 'grip', at: [0.300, 0.925, 0.270], elbow: [0.5, -1, -0.4], fingers: [0.85, 0.10, 0.55], palm: [-0.15, 1, 0.10] },
+      L: { shape: 'open', from: 'floor', by: 'grip', at: [0.335, 0.925, 0.270], elbow: [0.5, -1, -0.4], fingers: [0.85, 0.10, 0.55], palm: [-0.15, 1, 0.10] },
       R: { shape: 'open', from: 'floor', by: 'grip', at: [-0.300, 0.925, 0.270], elbow: [-0.5, -1, -0.4], fingers: [-0.85, 0.10, 0.55], palm: [0.15, 1, 0.10] },
     },
   }),
