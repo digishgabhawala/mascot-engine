@@ -87,3 +87,10 @@ test('the command: JSON for programs, and 1 at the end when there are errors', a
   expect(scenes).toHaveLength(3);
   expect(findings.map((f) => f.scene)).toEqual([...Array<string>(3).fill('tests/broken/file-names.json'), 'no-such.json']);
 });
+
+test('confetti falls, whatever the seed: it never hangs in the air', () => {
+  for (const seed of [2, 7, 9]) {
+    const found = checkScene({ mascot: 'dev', pose: 'cheer', props: [{ id: 'confetti', options: { count: 60, height: 2.5 } }], seed });
+    expect(found.filter((f) => f.check === 'stand')).toEqual([]);
+  }
+});

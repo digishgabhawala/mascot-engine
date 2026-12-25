@@ -43,11 +43,11 @@ const standsOn = (item: Item, other: Item): boolean => item.on === other || (!!i
 export function checkProps({ items, floor }: Shot): Finding[] {
   const out: Finding[] = [];
   for (const item of items) {
-    if (item.held || (item.both && item.on === undefined)) continue;
+    if (item.held || (item.both && item.on === undefined) || item.name === 'confetti') continue; // confetti falls
     const { thing, name, on } = item, own = new THREE.Matrix4().copy(item.place.matrixWorld).invert(), p = new THREE.Vector3();
     let least = Infinity;
     for (const { points } of thing.faces) for (let i = 0; i < points.length; i += 3) least = Math.min(least, p.fromArray(points, i).applyMatrix4(own).y);
-    if (least > 0.05) continue; // made to hang: a board without a stand, confetti
+    if (least > 0.05) continue; // made to hang: a board without a stand
     const say = (level: Finding['level'], problem: string, amount: number, unit: 'cm' | '%', fix: string, what = name) => out.push({ level, check: 'stand', what, problem, amount, unit, try: fix });
     const others = items.filter((o) => o !== item && !standsOn(o, item) && !o.held && !o.both), low = thing.box.min.y, y = item.spec.position?.[1] ?? 0, at = (to: number): number[] => { const [x, , z] = item.spec.position ?? [0, 0, 0]; return [x, to, z]; };
     const top = on ? on.place.localToWorld(new THREE.Vector3(0, on.prop.top!, 0)).y : floor, sunk = top - low;
