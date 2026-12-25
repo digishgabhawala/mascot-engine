@@ -64,6 +64,10 @@ describe('measuring', () => {
 test('words: the nearest names, and suggestions in the terms of the scene file', () => {
   expect(nearest('holdingMug', ['hold', 'holdMug', 'wave', 'holdCable'])[0]).toBe('holdMug');
   expect(nearest('coffeeMug', ['mug', 'desk', 'confetti'])[0]).toBe('mug');
+  // A mood is matched by what it means: "satisfied" is spelt like "strained".
+  const faces = ['strained', 'focused', 'smile', 'bigSmile', 'determined', 'worried'];
+  expect(['satisfied', 'excited', 'confident', 'stressed'].map((w) => nearest(w, faces))).toEqual([['smile'], ['bigSmile'], ['determined'], ['worried']]);
+  expect(nearest('focussed', faces)[0]).toBe('focused');
   expect(nearest('zzz', ['mug', 'desk'])).toEqual([]);
   expect(set(['props', 1, 'position'], [0.1234, 0, -0])).toBe('set props[1].position to [0.123, 0, 0]');
   expect([the('mug', 'runs'), the('blocks', 'runs'), the('compass', 'is'), the('scales', 'is')]).toEqual(['the mug runs', 'the blocks run', 'the compass is', 'the scales are']);

@@ -33,8 +33,22 @@ function distance(a: string, b: string): number {
   return row[b.length]!;
 }
 
+/** Moods people and models ask for by another word than the library uses. */
+const MOODS: Readonly<Record<string, readonly string[]>> = {
+  smile: ['satisfied', 'happy', 'relaxed', 'content', 'calm', 'pleased', 'proud', 'friendly', 'relieved', 'warm', 'peaceful'],
+  bigSmile: ['excited', 'joyful', 'delighted', 'thrilled', 'celebrating', 'triumphant', 'cheerful', 'grateful', 'enthusiastic', 'ecstatic'],
+  determined: ['confident', 'serious', 'resolute', 'motivated', 'bold'],
+  worried: ['stressed', 'anxious', 'nervous', 'sad', 'concerned', 'scared', 'disappointed', 'upset', 'overwhelmed'],
+  thoughtful: ['curious', 'pondering', 'reflective', 'thinking', 'unsure', 'confused'],
+  surprised: ['shocked', 'amazed', 'astonished'],
+  frustrated: ['annoyed', 'irritated'],
+  tired: ['exhausted', 'bored', 'sleepy'],
+};
+
 /** The names most like `word`, best first. Shared parts count too: "holdingMug" is like "holdMug", and "coffeeMug" like "mug". */
 export function nearest(word: string, names: readonly string[], count = 3): string[] {
+  const mood = Object.keys(MOODS).find((m) => names.includes(m) && MOODS[m]!.includes(word.toLowerCase()));
+  if (mood) return [mood];
   const w = word.toLowerCase(), parts = (s: string) => s.split(/(?=[A-Z])|[^A-Za-z]+/).map((p) => p.toLowerCase()).filter((p) => p.length > 2);
   const far = (name: string): number => {
     const n = name.toLowerCase(), shared = parts(name).filter((p) => parts(word).some((q) => q.startsWith(p) || p.startsWith(q))).length;
