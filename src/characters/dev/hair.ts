@@ -14,6 +14,9 @@ import { H, JOINT, PALETTE, fromFront, seat } from './size.ts';
  * its points glide from one place to the other. What differs between the two is mostly depth, which
  * neither drawing shows, so a turning head looks as if its hair simply turned with it.
  *
+ * Thin strands part from the locks near their ends, and small tufts grow out of the cap at the back
+ * and on his right. They give the outline its many fine points, from every side.
+ *
  * Heights of locks and hairline are as seen in a standard picture, so they can be compared with a
  * drawing; `fromFront` turns them into heights in space.
  */
@@ -73,6 +76,8 @@ interface Lock {
   rim?: readonly [number, number, number];
   /** Light streaks: across (-1 to 1, 1 = the shaded edge), from, to, width. */
   streaks?: readonly (readonly [number, number, number, number])[];
+  /** Thin strands that part from it: where they leave it (0 to 1), across there, how far off its end is (+ = the shaded side), how much further than the lock it reaches (share of the lock), width. */
+  strands?: readonly (readonly [number, number, number, number, number])[];
 }
 
 const LOCKS: readonly Lock[] = [
@@ -83,36 +88,42 @@ const LOCKS: readonly Lock[] = [
     side: [[0.020, 0.938, 0.045], [0.050, 0.940, 0.025], [0.075, 0.932, 0.010], [0.093, 0.918, 0.000], [0.103, 0.904, -0.008], [0.107, 0.892, -0.014]],
     right: [[0.090, 0.926, 0.030], [0.100, 0.928, 0.000], [0.094, 0.920, -0.030], [0.080, 0.908, -0.055], [0.064, 0.897, -0.070], [0.050, 0.884, -0.080]],
     width: [0.036, 0.034], over: 0.004, under: -1, shaded: 0.55,
+    strands: [[0.20, 0.3, 0.026, -0.42, 0.017], [0.45, 0.4, 0.022, -0.18, 0.016]],
   },
   { // drops past his right temple
     front: [[0.034, 0.928, 0.085], [0.010, 0.941, 0.100], [-0.020, 0.938, 0.104], [-0.050, 0.927, 0.100], [-0.080, 0.914, 0.090], [-0.099, 0.902, 0.085], [-0.1105, 0.886, 0.082]],
     side: [[0.000, 0.944, 0.050], [0.034, 0.955, 0.035], [0.068, 0.952, 0.018], [0.097, 0.941, 0.004], [0.117, 0.926, -0.006], [0.127, 0.909, -0.014], [0.128, 0.890, -0.018]],
     right: [[0.085, 0.932, 0.030], [0.092, 0.944, 0.000], [0.078, 0.942, -0.035], [0.055, 0.930, -0.060], [0.035, 0.915, -0.078], [0.022, 0.902, -0.086], [0.012, 0.885, -0.090]],
     width: [0.042, 0.038], over: 0.012, under: -1, shaded: 0.42, rim: [0.30, 0.94, 0.0042], streaks: [[-0.10, 0.22, 0.66, 0.0034], [-0.50, 0.40, 0.78, 0.0024], [0.12, 0.40, 0.74, 0.0020]],
+    strands: [[0.42, 0.55, 0.016, -0.12, 0.018]],
   },
   { // the big one
     front: [[0.036, 0.934, 0.080], [0.018, 0.956, 0.095], [-0.014, 0.9625, 0.100], [-0.048, 0.954, 0.098], [-0.080, 0.942, 0.090], [-0.101, 0.941, 0.085], [-0.1155, 0.9520, 0.082]],
     side: [[-0.022, 0.950, 0.050], [0.014, 0.966, 0.038], [0.050, 0.967, 0.024], [0.084, 0.956, 0.010], [0.111, 0.944, 0.000], [0.131, 0.944, -0.010], [0.1445, 0.9560, -0.018]],
     right: [[0.072, 0.945, 0.030], [0.070, 0.962, 0.000], [0.050, 0.966, -0.035], [0.022, 0.958, -0.065], [-0.005, 0.946, -0.082], [-0.028, 0.941, -0.090], [-0.045, 0.946, -0.094]],
     width: [0.046, 0.044], over: 0.020, under: -1, shaded: 0.32, rim: [0.22, 0.95, 0.0046], streaks: [[0.16, 0.14, 0.64, 0.0042], [-0.18, 0.28, 0.80, 0.0034], [-0.52, 0.22, 0.60, 0.0024], [-0.02, 0.50, 0.88, 0.0020]],
+    strands: [[0.45, 0.6, 0.014, -0.08, 0.018], [0.50, -0.5, -0.012, -0.14, 0.016]],
   },
   { // the one behind it, along the top of the head
     front: [[0.038, 0.938, 0.082], [0.027, 0.968, 0.096], [-0.002, 0.9815, 0.100], [-0.034, 0.9775, 0.098], [-0.062, 0.9650, 0.092], [-0.0795, 0.9640, 0.087], [-0.0915, 0.9730, 0.083]],
     side: [[-0.034, 0.954, 0.050], [-0.004, 0.978, 0.036], [0.030, 0.984, 0.024], [0.062, 0.976, 0.012], [0.086, 0.965, 0.002], [0.103, 0.965, -0.006], [0.1155, 0.9760, -0.014]],
     right: [[0.055, 0.955, 0.030], [0.045, 0.975, 0.005], [0.020, 0.982, -0.020], [-0.012, 0.976, -0.045], [-0.040, 0.965, -0.060], [-0.056, 0.963, -0.070], [-0.069, 0.970, -0.075]],
     width: [0.042, 0.042], over: 0.026, under: -1, shaded: 0.26, rim: [0.18, 0.94, 0.0044], streaks: [[0.18, 0.16, 0.70, 0.0040], [-0.16, 0.24, 0.80, 0.0030], [-0.46, 0.30, 0.66, 0.0022]],
+    strands: [[0.45, 0.6, 0.013, -0.06, 0.017], [0.42, -0.5, -0.014, -0.16, 0.016]],
   },
   { // rounds off the top; its end lies down on the lock in front of it
     front: [[0.042, 0.938, 0.080], [0.036, 0.966, 0.090], [0.018, 0.9860, 0.092], [-0.008, 0.9905, 0.090], [-0.034, 0.9855, 0.086], [-0.0580, 0.9755, 0.078]],
     side: [[-0.040, 0.950, 0.050], [-0.026, 0.976, 0.034], [0.000, 0.9900, 0.020], [0.030, 0.9930, 0.008], [0.058, 0.9870, 0.000], [0.0840, 0.9760, -0.006]],
     right: [[0.020, 0.950, 0.030], [0.012, 0.968, 0.020], [-0.006, 0.981, 0.005], [-0.028, 0.983, -0.010], [-0.046, 0.979, -0.020], [-0.063, 0.984, -0.028]],
     width: [0.036, 0.040], over: 0.022, under: -1, shaded: 0.22, streaks: [[0.10, 0.25, 0.78, 0.0036], [-0.30, 0.30, 0.70, 0.0024]],
+    strands: [[0.35, -0.4, -0.022, -0.20, 0.016]],
   },
   { // cowlick
     front: [[0.040, 0.930, 0.082], [0.0485, 0.952, 0.086], [0.0515, 0.973, 0.078], [0.0445, 0.990, 0.064], [0.0300, 1.0030, 0.046]],
     side: [[-0.046, 0.940, 0.050], [-0.047, 0.960, 0.038], [-0.044, 0.978, 0.024], [-0.036, 0.993, 0.012], [-0.0235, 1.0040, 0.002]],
     right: [[-0.006, 0.940, 0.040], [-0.001, 0.962, 0.030], [0.009, 0.978, 0.015], [0.022, 0.987, 0.005], [0.0385, 0.996, 0.000]],
     width: [0.036, 0.028], narrow: 0.30, over: 0.040, under: -1, shaded: 0.26, rim: [0.10, 0.80, 0.0042], streaks: [[0.12, 0.16, 0.70, 0.0036], [-0.30, 0.28, 0.66, 0.0022]],
+    strands: [[0.30, -0.5, -0.019, -0.12, 0.018], [0.22, -0.6, -0.030, -0.40, 0.017]],
   },
   // His left.
   { // down past the temple
@@ -125,12 +136,14 @@ const LOCKS: readonly Lock[] = [
     side: [[-0.030, 0.925, 0.070], [-0.052, 0.928, 0.066], [-0.071, 0.920, 0.058], [-0.085, 0.904, 0.050], [-0.0950, 0.881, 0.040]],
     right: [[0.070, 0.935, 0.040], [0.100, 0.942, 0.030], [0.118, 0.930, 0.015], [0.128, 0.912, 0.005], [0.129, 0.893, 0.000]],
     width: [0.044, 0.042], over: 0.018, under: 1, shaded: 0.36, rim: [0.08, 0.90, 0.0046], streaks: [[-0.10, 0.22, 0.74, 0.0044]],
+    strands: [[0.40, -0.5, -0.014, -0.10, 0.017], [0.45, 0.5, 0.014, -0.14, 0.016]],
   },
   { // the upper flick at the back
     front: [[0.044, 0.930, 0.066], [0.061, 0.9455, 0.056], [0.079, 0.9485, 0.034], [0.094, 0.942, 0.010], [0.1080, 0.9290, -0.012]],
     side: [[-0.028, 0.936, 0.060], [-0.046, 0.947, 0.056], [-0.064, 0.950, 0.048], [-0.081, 0.943, 0.040], [-0.0965, 0.9305, 0.030]],
-    right: [[0.055, 0.936, 0.040], [0.078, 0.953, 0.030], [0.104, 0.956, 0.010], [0.126, 0.962, 0.000], [0.1415, 0.982, -0.010]],
+    right: [[0.055, 0.936, 0.040], [0.078, 0.958, 0.030], [0.102, 0.963, 0.010], [0.121, 0.955, 0.000], [0.1330, 0.940, -0.010]],
     width: [0.036, 0.034], over: 0.034, under: 1, shaded: 0.32, rim: [0.08, 0.88, 0.0046], streaks: [[-0.05, 0.24, 0.74, 0.0042]],
+    strands: [[0.35, -0.5, -0.018, -0.10, 0.017], [0.45, 0.5, 0.013, -0.08, 0.015]],
   },
   { // his right temple, seen only from that side
     front: [[-0.044, 0.924, 0.040], [-0.054, 0.915, 0.042], [-0.060, 0.900, 0.040], [-0.064, 0.888, 0.034], [-0.066, 0.876, 0.028]],
@@ -201,14 +214,17 @@ export function buildHair(): Hair {
   }
 
   const strokes = LOCKS.map((lock) => new Stroke(lock, plain, light));
-  root.add(...strokes.map((s) => s.root));
+  const tufts = new Tufts(plain, light);
+  root.add(...strokes.map((s) => s.root), tufts.root);
   let seen = '';
   const look = (yaw: number, pitch: number): void => {
     // Small nods change nothing; seen from well above, the strokes lie down on the crown.
     const above = pitch > 20 ? Math.min(60, pitch) - 8.5 : 11.5, key = `${yaw} ${above}`;
     if (key === seen) return;
     seen = key;
-    strokes.forEach((s) => s.look((yaw * Math.PI) / 180, (above * Math.PI) / 180));
+    const turn = (yaw * Math.PI) / 180, up = (above * Math.PI) / 180;
+    strokes.forEach((s) => s.look(turn, up));
+    tufts.look(new THREE.Vector3(Math.sin(turn) * Math.cos(up), Math.sin(up), Math.cos(turn) * Math.cos(up)));
   };
   look(0, 0);
   return { root, look };
@@ -226,47 +242,42 @@ const CAP_STREAKS: readonly (readonly [number, number, number, number, number])[
   [128, 140, 0.950, 0.895, 0.0036], [108, 120, 0.945, 0.885, 0.0036],
 ];
 
-/** One lock. Its points are worked out afresh for every angle; which point is joined to which never changes. */
-class Stroke {
+/** How a brush stroke is drawn along its curve. */
+type Paint = Pick<Lock, 'narrow' | 'root' | 'under' | 'shaded' | 'rim' | 'streaks'> & { widest: number };
+
+/** One brush stroke that shows its broad side to the viewer. Its points are worked out afresh for every angle; which point is joined to which never changes. */
+class Brush {
   readonly root = new THREE.Group();
   private readonly shape = new THREE.BufferGeometry();
-  private readonly lock: Lock;
   private readonly host: Surface;
   private readonly light: Surface;
+  private readonly steps: number;
 
-  constructor(lock: Lock, host: Surface, light: Surface) {
-    this.lock = lock;
+  constructor(host: Surface, light: Surface, steps: number) {
     this.host = host;
     this.light = light;
+    this.steps = steps;
     const index: number[] = [];
-    for (let i = 0; i < STEPS; i++) for (let j = 0; j < ROUND; j++) {
+    for (let i = 0; i < steps; i++) for (let j = 0; j < ROUND; j++) {
       const a = i * ROUND + j, b = i * ROUND + ((j + 1) % ROUND), c = a + ROUND, d = b + ROUND;
       index.push(a, c, b, b, c, d);
     }
     for (let j = 1; j < ROUND - 1; j++) index.push(0, j, j + 1); // closes the root
     this.shape.setIndex(index);
     for (const [name, size] of [['position', 3], ['normal', 3], ['lineScale', 1], ['shadowMask', 1]] as const) {
-      this.shape.setAttribute(name, new THREE.Float32BufferAttribute(new Float32Array((STEPS + 1) * ROUND * size), size));
+      this.shape.setAttribute(name, new THREE.Float32BufferAttribute(new Float32Array((steps + 1) * ROUND * size), size));
     }
     const mesh = new THREE.Mesh(this.shape, host);
     mesh.frustumCulled = false;
     this.root.add(mesh);
   }
 
-  look(turn: number, above: number): void {
-    const { lock, shape } = this, { front, side, width, narrow = 0.45, root: atRoot = 0.55, over, under, shaded = 0.35, rim, streaks = [], right = side } = lock;
-    const sin = Math.sin(turn), cos = Math.cos(turn);
-    const k = sin ** 2, other = sin < 0 ? right : side;
-    // Between the side and the back the sweep turns end-on; there it lies down behind the crown.
-    const behind = Math.max(0, -cos), flat = Math.sin(Math.PI * behind) ** 2, low = 0.05 * flat;
-    const viewer = new THREE.Vector3(sin * Math.cos(above), Math.sin(above), cos * Math.cos(above));
-    const curve = new THREE.CatmullRomCurve3(front.map(([x0, seen0, z0], i) => {
-      const [z1, seen1, x1] = other[i]!;
-      const x = x0 + (x1 - x0) * k, z = z0 + (z1 - z0) * k, near = x * sin + z * cos;
-      return new THREE.Vector3(x, fromFront(seen0 + (seen1 - seen0) * k - low, near), z).addScaledVector(viewer, over * (1 - flat));
-    }), false, 'centripetal');
+  /** `flat`: 0 to 1, how far its lines have faded. `far`: 0 to 1, how much its other edge needs a line too. */
+  draw(points: readonly THREE.Vector3[], { widest, narrow = 0.45, root: atRoot = 0.55, under, shaded = 0.35, rim, streaks = [] }: Paint, viewer: THREE.Vector3, flat = 0, far = 0) {
+    const { shape, steps } = this;
+    const curve = new THREE.CatmullRomCurve3([...points], false, 'centripetal');
     curve.arcLengthDivisions = 120;
-    const length = curve.getLength(), widest = width[0] + (width[1] - width[0]) * k;
+    const length = curve.getLength();
     const wide = (t: number): number => {
       const swell = atRoot + (1 - atRoot) * Math.sin(Math.min(1, t / Math.max(0.2, narrow)) * Math.PI / 2);
       const run = Math.max(0, (t - narrow) / (1 - narrow));
@@ -277,9 +288,8 @@ class Stroke {
       // Faces the viewer, with a little of its true lie so that a lock pointing at him does not twist.
       const up = at.clone().sub(MIDDLE).normalize().multiplyScalar(0.25).add(viewer);
       up.addScaledVector(along, -up.dot(along)).normalize();
-      return { at, up, side: along.clone().cross(up) };
+      return { at, along, up, side: along.clone().cross(up) };
     };
-    const frames = Array.from({ length: STEPS + 1 }, (_, i) => frame(i / STEPS));
     const put = ({ at, up, side: s }: ReturnType<typeof frame>, w: number, v: number, dome: number): OnForm => ({
       at: at.clone().addScaledVector(s, (v * w) / 2).addScaledVector(up, dome * w * 0.07),
       normal: up.clone().addScaledVector(s, v * 0.3).normalize(),
@@ -287,8 +297,8 @@ class Stroke {
     const metres = ({ at, normal }: OnForm): OnForm => ({ at: at.sub(new THREE.Vector3(...JOINT.head)).multiplyScalar(H), normal });
 
     const position = shape.getAttribute('position'), normal = shape.getAttribute('normal'), scale = shape.getAttribute('lineScale'), shadow = shape.getAttribute('shadowMask');
-    frames.forEach((f, i) => {
-      const t = i / STEPS, w = wide(t), band = 2 * shaded * Math.sin(Math.PI * Math.min(1, 0.05 + t * 0.97)) ** 0.8;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps, f = frame(t), w = wide(t), band = 2 * shaded * Math.sin(Math.PI * Math.min(1, 0.05 + t * 0.97)) ** 0.8;
       for (let j = 0; j < ROUND; j++) {
         const a = (j / ROUND) * Math.PI * 2, v = Math.cos(a), n = i * ROUND + j;
         const { at, normal: out } = metres(put(f, w, v, Math.sin(a)));
@@ -297,7 +307,7 @@ class Stroke {
         scale.setX(n, Math.min(1, ((1 - t) * length) / 0.034)); // the outline runs out to a point
         shadow.setX(n, 0.5 + (v * under - (1 - band)) * 3);
       }
-    });
+    }
     for (const a of [position, normal, scale, shadow]) a.needsUpdate = true;
     shape.computeBoundingSphere();
     shape.computeBoundingBox();
@@ -315,7 +325,89 @@ class Stroke {
       const pen = (a: number, b: number, v: number, thick: number, taper: readonly [number, number]) =>
         this.root.add(inkLine(Array.from({ length: 29 }, (_, i) => metres(on(a + ((b - a) * i) / 28, v))), { host: this.host, width: thick * H * (1 - flat), taper, layer: 16 }));
       pen(from, to, 0.93 * under, w, [0.25, 0.45]);
-      pen(0.55, 0.985, -0.93 * under, w * 0.8 * ease(-sin, 0.1, 0.5), [0.5, 0.5]); // sets the tip off where it lies over other hair
+      if (far > 0) pen(0.55, 0.985, -0.93 * under, w * 0.8 * far, [0.5, 0.5]); // sets the tip off where it lies over other hair
     }
+    return { frame, wide, length };
+  }
+}
+
+/** One lock with the strands that part from it. */
+class Stroke {
+  readonly root = new THREE.Group();
+  private readonly lock: Lock;
+  private readonly body: Brush;
+  private readonly strands: readonly Brush[];
+
+  constructor(lock: Lock, host: Surface, light: Surface) {
+    this.lock = lock;
+    this.body = new Brush(host, light, STEPS);
+    this.strands = (lock.strands ?? []).map(() => new Brush(host, light, 20));
+    this.root.add(this.body.root, ...this.strands.map((s) => s.root));
+  }
+
+  look(turn: number, above: number): void {
+    const { front, side, width, over, under, strands = [], right = side } = this.lock;
+    const sin = Math.sin(turn), cos = Math.cos(turn);
+    const k = sin ** 2, other = sin < 0 ? right : side;
+    // Between the side and the back the sweep turns end-on; there it lies down behind the crown.
+    const behind = Math.max(0, -cos), flat = Math.sin(Math.PI * behind) ** 2, low = 0.05 * flat;
+    const viewer = new THREE.Vector3(sin * Math.cos(above), Math.sin(above), cos * Math.cos(above));
+    const points = front.map(([x0, seen0, z0], i) => {
+      const [z1, seen1, x1] = other[i]!;
+      const x = x0 + (x1 - x0) * k, z = z0 + (z1 - z0) * k, near = x * sin + z * cos;
+      return new THREE.Vector3(x, fromFront(seen0 + (seen1 - seen0) * k - low, near), z).addScaledVector(viewer, over * (1 - flat));
+    });
+    // On their way from the back to the front, the flicks on his left are seen end-on; their inner lines would only be scribble.
+    const quiet = Math.max(flat, right !== side && under === 1 ? ease(-sin, 0.30, 0.55) * (1 - ease(-sin, 0.88, 0.97)) : 0);
+    const { frame, wide, length } = this.body.draw(points, { ...this.lock, widest: width[0] + (width[1] - width[0]) * k }, viewer, quiet, ease(-sin, 0.1, 0.5));
+    strands.forEach(([from, across, off, beyond, w], n) => {
+      const path = Array.from({ length: 7 }, (_, i) => {
+        const s = i / 6, t = from + (1 + beyond - from) * s, { at, along, side: out, up } = frame(Math.min(1, t));
+        const v = across * (wide(Math.min(1, t)) / 2) * (1 - s ** 2) + off * s ** 2.2;
+        return at.addScaledVector(along, Math.max(0, t - 1) * length).addScaledVector(out, v * under).addScaledVector(up, 0.003 * (1 - flat));
+      });
+      this.strands[n]!.draw(path, { widest: w * (1 - flat), narrow: 0.35, root: 0.3, under, shaded: 0.3, rim: [0.12, 0.92, 0.0034] }, viewer, quiet);
+    });
+  }
+}
+
+/**
+ * A small tuft: a short pointed strand that grows out of the cap at one place and stands off from it
+ * at its end. Unlike a lock it keeps its place on the head from all sides, so every outline gets its points.
+ * Degrees round the head and height where it starts, the same where it ends, how far its end stands off, width.
+ */
+type Tuft = readonly [number, number, number, number, number, number];
+const TUFTS: readonly Tuft[] = [
+  // His right side and the back of it: combed back and down.
+  [-62, 0.945, -92, 0.915, 0.016, 0.024], [-84, 0.952, -118, 0.930, 0.020, 0.026], [-98, 0.925, -126, 0.893, 0.017, 0.026], [-118, 0.905, -142, 0.868, 0.015, 0.024], [-128, 0.945, -158, 0.915, 0.018, 0.026],
+  // The back.
+  [-160, 0.915, -176, 0.872, 0.014, 0.024], [172, 0.940, 184, 0.900, 0.014, 0.024], [150, 0.910, 164, 0.866, 0.014, 0.024],
+  // The crown.
+  [-120, 0.968, -140, 0.956, 0.022, 0.022], [170, 0.968, 178, 0.952, 0.024, 0.022],
+];
+
+class Tufts {
+  readonly root = new THREE.Group();
+  private readonly brushes: readonly Brush[];
+  private readonly paths: readonly (readonly THREE.Vector3[])[];
+
+  constructor(host: Surface, light: Surface) {
+    this.brushes = TUFTS.map(() => new Brush(host, light, 18));
+    this.paths = TUFTS.map(([d0, y0, d1, y1, off]) => Array.from({ length: 6 }, (_, i) => {
+      const s = i / 5, at = onSection(CAP, y0 + (y1 - y0) * s, d0 + (d1 - d0) * s);
+      return at.addScaledVector(at.clone().sub(MIDDLE).normalize(), -0.003 + (off + 0.003) * s ** 1.7);
+    }));
+    this.root.add(...this.brushes.map((b) => b.root));
+  }
+
+  look(viewer: THREE.Vector3): void {
+    this.brushes.forEach((b, i) => {
+      const path = this.paths[i]!, out = path[3]!.clone().sub(MIDDLE).normalize();
+      // The lower edge is the shaded one, seen from outside; it stays the same edge from everywhere.
+      const under = path[5]!.clone().sub(path[0]!).cross(out).y > 0 ? -1 : 1;
+      // Straight ahead of the viewer it is only a fine line; at the outline it is a point of its own.
+      const facing = Math.max(0, out.dot(viewer));
+      b.draw(path, { widest: TUFTS[i]![5], narrow: 0.32, root: 0.7, under, shaded: 0.34 * (1 - 0.5 * facing), rim: [0.10, 0.94, 0.0038 * (1 - 0.6 * facing)] }, viewer);
+    });
   }
 }
