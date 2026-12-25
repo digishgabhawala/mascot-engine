@@ -1,7 +1,7 @@
 import { Chance } from '../shapes/chance.ts';
 import type { MoveDef } from './define.ts';
 import { lifeOf } from './life.ts';
-import { moveFace, movePose, movePuts, type Moment } from './moment.ts';
+import { moveFace, movePose, movePuts, type Moment, type Stance } from './moment.ts';
 import { blendFaces, blendPoses } from './pose.ts';
 import { pick, registry } from './registry.ts';
 import { refuse, type MotionSpec, type SceneSpec } from './scene.ts';
@@ -28,6 +28,7 @@ export interface MotionScene {
   props: MovingProp[];
   touching: Record<Side, boolean>;
   sits: boolean;
+  feet: Record<Side, Stance>;
 }
 
 /** Everything that differs from one picture to the next. */
@@ -132,7 +133,7 @@ function planMoves(scene: MotionScene): ((clock: Clock) => Moment)[] {
     if (!fits(side)) refuse([`motion.moves: "${name}" needs ${def.needs === 'touch' ? 'a hand that touches something: give a prop "meet", or a hand "reach"' : def.needs === 'drink' ? 'a hand that holds something to drink from, such as a mug' : 'a hand that is free'}`]);
     const prop = props.find((p) => (def.needs === 'drink' ? p.heldBy === side && p.drink : p.touchedBy === side)) ?? props.find((p) => p.follows);
     const make = def.create({
-      side, times, strength, seconds: natural, loop, still: scene.still, sits: scene.sits, chance: new Chance(scene.spec.seed, name),
+      side, times, strength, seconds: natural, loop, still: scene.still, sits: scene.sits, feet: scene.feet, chance: new Chance(scene.spec.seed, name),
       ...(prop ? { prop: { name: prop.name, options: prop.options, moving: prop.moving, at: prop.at ?? [0, 0] } } : {}),
       pose: scene.findPose, face: scene.findFace,
     });

@@ -10,7 +10,7 @@ export interface Put {
    * that surface: [right, up, out of it]. A free hand and a foot: [the mascot's left, up, forwards].
    */
   by?: Vec3;
-  /** Degrees around the same three axes, turning on the spot that touches: the fingertip, the palm, the ball of the foot. */
+  /** Degrees around the same three axes, turning on the spot that touches: the fingertip, the palm, the ball of the foot, or its heel when the toes come up. */
   turn?: Vec3;
   /**
    * Only for a free hand: 0 (default) = it goes along with body and arm, 1 = it stays at its place in
@@ -19,6 +19,16 @@ export interface Put {
   hold?: number;
   /** Only for a hand with something to drink: 0 = where it rests, 1 = the rim is at the lips, tipped by `tip` degrees. */
   sip?: { share: number; tip: number };
+}
+
+/** How a foot stands, in metres and degrees. */
+export interface Stance {
+  /** From the middle of the hip joints to the ankle: to his left, forwards, and down. */
+  left: number; ahead: number; below: number;
+  /** How far the toes point to his left. */
+  yaw: number;
+  /** From the ankle to the ball of the foot, and the length of thigh and shin together. */
+  ball: number; leg: number;
 }
 
 /**

@@ -6,6 +6,7 @@ import type { Contact, PoseSource, Prop, View } from './define.ts';
 import { pick, registry } from './registry.ts';
 import type { Stage } from './renderer.ts';
 import { Contacts, type Touch } from './contact.ts';
+import type { Moment } from './moment.ts';
 import { planMotion, type MovingProp, type Now } from './motion.ts';
 import { applyPose } from './pose.ts';
 import { VIEWS, parseOptions, type MotionSpec, type SceneSpec } from './scene.ts';
@@ -251,12 +252,15 @@ export function buildStage(spec: SceneSpec): BuiltStage {
     const plan = planMotion({
       spec, motion, still, face, groundOf, ...(self ? { poseAt: (t: number) => turned(poseAt(t)) } : {}),
       resolvePose: (pose) => turned(resolvePose({ ...spec, pose }, def.poses)(0)), resolveFace: (f) => resolveFace({ ...spec, face: f }, def.faces),
+      feet: contacts.stance(),
       findPose: find((n) => at0(def.poses?.[n] ?? registry.poses.get(n)?.pose)), findFace: find((n) => def.faces?.[n] ?? registry.faces.get(n)?.face),
       props: named, touching: { L: !!touching.handL, R: !!touching.handR }, sits: spec.props.some((p) => p.meet && (typeof p.meet === 'string' ? p.meet : p.meet.to) === 'seat'),
     });
     // Locked knees look wooden, and jerk when the weight shifts: he always stands a little lower.
     const soft = !self && (motion.life > 0 || motion.moves.length > 0) ? 0.002 : 0;
     let now = plan(0), hands = '', looks = '';
+    const lain = shadow && { at: shadow.position.clone(), size: shadow.scale.clone() };
+    const walks = (limbs: Moment['limbs'] = {}): boolean => [limbs.footL, limbs.footR].some((put) => put?.by?.some((v) => v !== 0));
 
     stage.moving = { duration: motion.duration, loop: motion.loop, contacts, now: () => now };
     stage.setTime = (t) => {
@@ -284,7 +288,9 @@ export function buildStage(spec: SceneSpec): BuiltStage {
       if (shapes !== hands) { for (const side of ['L', 'R'] as const) character.setHand(side, now.hands[side] ?? 'relaxed'); hands = shapes; }
       character.root.updateWorldMatrix(true, true);
       for (const { prop, place } of bending) { place.updateWorldMatrix(true, false); prop.follow!(handsIn(character, place)); }
-      if (self) layShadow(spec.position[1]);
+      // The shadow lies under the feet, also when they leave their place.
+      if (self || walks(now.limbs)) layShadow(spec.position[1]);
+      else if (shadow && lain) { shadow.position.copy(lain.at); shadow.scale.copy(lain.size); }
       for (const { prop } of named) prop.live?.(now.clock);
       if (Object.keys(now.camera).length) {
         const turnedBy = aim.move(now.camera);

@@ -162,7 +162,7 @@ A **track** is a list of changes: `{ "at": 1.5, "to": ..., "take": 0.5, "ease": 
 | `untangle` | tugs at a cable | `holdCable` and the `cable` prop |
 | `lever` | pulls a lever over and brings it back; the needle follows | a hand on the `lever` of a `controlBox` |
 | `cheer` | crouches, throws the arms up, bounces | free hands |
-| `walkOnSpot` | walks without leaving the place | free hands |
+| `walkOnSpot` | walks with long strides and stays in the place, as if the floor ran under him; pose `stroll` suits it | free hands |
 | `juggle` | keeps the `balls` going: hands sink to catch and lift to throw, eyes and head follow | pose `juggle` and the `balls` prop, `juggled` |
 
 | Prop | Options that can move |

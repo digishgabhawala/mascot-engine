@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import type { Moment, Put } from './moment.ts';
+import type { Moment, Put, Stance } from './moment.ts';
 import { fasten, limbOf, type Reacher } from './reach.ts';
 import { restPosition } from './pose.ts';
-import type { Character, Pose, Vec3 } from './types.ts';
+import type { Character, Pose, Side } from './types.ts';
 
 const RAD = Math.PI / 180;
 /** The place and direction of an object, without its scale. */
@@ -23,6 +23,8 @@ interface Anchor {
   end: THREE.Matrix4;
   /** The axes for `Put.by` and `Put.turn`, with their origin on the spot that touches, in the space of `to`. */
   axes: THREE.Matrix4;
+  /** For a foot: the spot under its heel, in `axes`. */
+  heel?: THREE.Vector3;
   touches: boolean;
 }
 
@@ -50,8 +52,9 @@ export class Contacts {
         // Resting on something flat, seen as he sees it: right, away from him, up out of it.
         : arm && touch ? new THREE.Matrix4().makeBasis(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0))
         : new THREE.Matrix4();
-      const spot = touch?.spot ?? (arm ? character.grips[side].getWorldPosition(new THREE.Vector3()) : ballOf(end));
-      this.anchors[who] = { to, end: inTo.clone().multiply(frameOf(end)), axes: axes.setPosition(spot.clone().applyMatrix4(inTo)), touches: !arm || !!touch };
+      const sole = arm ? undefined : soleOf(end), spot = touch?.spot ?? sole?.ball ?? character.grips[side].getWorldPosition(new THREE.Vector3());
+      axes.setPosition(spot.clone().applyMatrix4(inTo));
+      this.anchors[who] = { to, end: inTo.clone().multiply(frameOf(end)), axes, touches: !arm || !!touch, ...(sole ? { heel: sole.heel.applyMatrix4(inTo).applyMatrix4(axes.clone().invert()) } : {}) };
     }
     for (const [who, { at, radius }] of Object.entries(rims) as [Reacher, { at: THREE.Object3D; radius: number }][]) {
       this.rims[who] = { rim: frameOf(character.joints[limbOf(who).names[2]]).invert().multiply(frameOf(at)), radius };
@@ -61,10 +64,22 @@ export class Contacts {
 
   touches(who: Reacher): boolean { return this.anchors[who].touches; }
 
-  /** Where the spot that touches should be now, in world space, when nothing lifts it. For checks. */
-  spot(who: Reacher): THREE.Vector3 {
+  /** Where the spot that touches should be now, in world space: for a foot with its toes up, the heel. For checks. */
+  spot(who: Reacher, put: Put = {}): THREE.Vector3 {
     const { to, axes } = this.anchors[who];
-    return new THREE.Vector3().setFromMatrixPosition(axes).applyMatrix4(frameOf(to));
+    return this.moved(who, put).over.applyMatrix4(frameOf(to).multiply(axes));
+  }
+
+  /** How the feet stand in the still scene. Ask before anything moves. */
+  stance(): Record<Side, Stance> {
+    const { joints } = this.character, middle = joints.hipL.getWorldPosition(new THREE.Vector3()).lerp(joints.hipR.getWorldPosition(new THREE.Vector3()), 0.5);
+    const of = (side: Side): Stance => {
+      const { to, end, axes } = this.anchors[`foot${side}`], hips = middle.clone().applyMatrix4(frameOf(to).invert());
+      const ankle = new THREE.Vector3().setFromMatrixPosition(end), ball = new THREE.Vector3().setFromMatrixPosition(axes), toes = new THREE.Vector3(0, 0, 1).transformDirection(end);
+      const [hip, knee, foot] = limbOf(`foot${side}`).names.map((n) => joints[n].getWorldPosition(new THREE.Vector3())) as [THREE.Vector3, THREE.Vector3, THREE.Vector3];
+      return { left: ankle.x - hips.x, ahead: ankle.z - hips.z, below: hips.y - ankle.y, leg: hip.distanceTo(knee) + knee.distanceTo(foot), yaw: Math.atan2(toes.x, toes.z) / RAD, ball: Math.hypot(ball.x - ankle.x, ball.z - ankle.z) };
+    };
+    return { L: of('L'), R: of('R') };
   }
 
   /** How far the body must sink so that both feet can stay where they are. */
@@ -106,9 +121,17 @@ export class Contacts {
     return { pose: { ...pose, joints }, missing };
   }
 
-  private goal(who: Reacher, { by = [0, 0, 0], turn = [0, 0, 0] }: Put = {}): THREE.Matrix4 {
-    const { to, end, axes } = this.anchors[who];
-    const moved = new THREE.Matrix4().compose(new THREE.Vector3(...by), new THREE.Quaternion().setFromEuler(new THREE.Euler(...(turn.map((d) => d * RAD) as Vec3))), new THREE.Vector3(1, 1, 1));
+  /** What a `Put` does, in the axes of the anchor, without the tilt; and the spot it tilts over. */
+  private moved(who: Reacher, { by = [0, 0, 0], turn = [0, 0, 0] }: Put): { flat: THREE.Matrix4; over: THREE.Vector3 } {
+    const { heel } = this.anchors[who], spot = new THREE.Vector3(...by);
+    const flat = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0, turn[1] * RAD, turn[2] * RAD)).setPosition(spot);
+    return { flat, over: turn[0] < 0 && heel ? heel.clone().applyMatrix4(flat) : spot };
+  }
+
+  private goal(who: Reacher, put: Put = {}): THREE.Matrix4 {
+    const { to, end, axes } = this.anchors[who], { flat, over } = this.moved(who, put);
+    const tilt = new THREE.Matrix4().makeRotationX((put.turn?.[0] ?? 0) * RAD), back = new THREE.Matrix4().makeTranslation(over.clone().negate());
+    const moved = new THREE.Matrix4().makeTranslation(over).multiply(tilt).multiply(back).multiply(flat);
     return frameOf(to).multiply(axes).multiply(moved).multiply(axes.clone().invert()).multiply(end);
   }
 
@@ -133,14 +156,15 @@ export class Contacts {
   }
 }
 
-/** The spot the foot stands and turns on, in world space: under the toes, so that none of the shoe goes through the floor when the heel comes up. */
-function ballOf(ankle: THREE.Object3D): THREE.Vector3 {
+/** The spots the foot stands and turns on, in world space: under the toes and under the back of the heel, so that none of the shoe goes through the floor when either comes up. */
+function soleOf(ankle: THREE.Object3D): { ball: THREE.Vector3; heel: THREE.Vector3 } {
   const box = new THREE.Box3(), p = new THREE.Vector3(), inside = frameOf(ankle).invert();
   ankle.traverse((n) => {
     const position = (n as THREE.Mesh).isMesh ? (n as THREE.Mesh).geometry.getAttribute('position') : undefined;
     if (position) for (let i = 0; i < position.count; i++) box.expandByPoint(p.fromBufferAttribute(position, i).applyMatrix4(n.matrixWorld).applyMatrix4(inside));
   });
-  return ankle.localToWorld(box.isEmpty() ? new THREE.Vector3() : new THREE.Vector3(0, box.min.y, box.max.z * 0.9));
+  const at = (z: number) => ankle.localToWorld(box.isEmpty() ? new THREE.Vector3() : new THREE.Vector3(0, box.min.y, z * 0.93));
+  return { ball: at(box.max.z), heel: at(box.min.z) };
 }
 
 /** The lips in the space of the head: on the front of the face, a little above the chin. */

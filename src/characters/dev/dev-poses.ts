@@ -47,6 +47,15 @@ export const DEV_POSES: Record<string, Pose> = {
       R: { at: [-0.080, -0.385, 0.230], elbow: [-0.8, 0, -1], fingers: [0.20, -1, 0.65], palm: [1, 0, -0.4] },
     },
   }),
+  /** The middle of a walk, both sides alike: what `walkOnSpot` swings to and fro. By itself he just stands there. */
+  stroll: pose({
+    hips: [4, 0, 0], spine: [0, 0, 0], chest: [1, 0, 0], head: [3, 0, 0], bend: 6,
+    feet: { L: { at: [0.080, 0], out: 10 }, R: { at: [-0.080, 0], out: 10 } },
+    hands: {
+      L: { at: [0.060, -0.488, 0.048], elbow: [0.5, 0, -1], fingers: [-0.12, -1, 0.06], palm: [-0.85, 0, -0.7] },
+      R: { at: [-0.060, -0.488, 0.048], elbow: [-0.5, 0, -1], fingers: [0.12, -1, 0.06], palm: [0.85, 0, -0.7] },
+    },
+  }),
   /** At a desk with its top at 0.61 m, seat at 0.31 m. */
   typing: pose({
     hips: [6, 0, 0], spine: [10, 4, 1], chest: [8, 6, 2], head: [14, 8, -5], height: 0.390, shift: [0, -0.020],

@@ -476,6 +476,7 @@ Built so far, as named moves (`npm run moves`, README "Movement"): `idle`, `wave
 | `read` | eyes follow the lines, one page turns, and the next page looks the same |
 | `think` | fingers tap the chin, eyes go up to one side and return |
 | `wave` | the hand tilts left and right three times, the head tips with it |
+| `stroll` | `walkOnSpot`: heel down, roll, push off, swing through; the floor seems to run under him. Best on a plain ground such as `studio` |
 | `tinker` | turns the gear one tooth, checks it, turns it back |
 | `holdUp` | the cube opens, shows a smaller cube inside, and closes |
 | `swingNet` | the net dips, a falling piece lands in it, the net tips it out |

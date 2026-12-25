@@ -40,18 +40,20 @@ const print = (stage: BuiltStage, t: number): string => {
 /** Goes through a scene once, picture by picture, and notes all that is checked. */
 function walkThrough(scene: SceneInput) {
   const spec = parseScene(scene), warn = vi.spyOn(console, 'warn').mockImplementation(() => {}), stage = buildStage(spec), { character } = stage, { contacts, now } = stage.moving!;
-  const rests = (who: `${'hand' | 'foot'}${Side}`) => !now().limbs[who]?.by?.some((v) => Math.abs(v) > 1e-6);
+  // A foot that glides over the floor rests on it too, as long as it is not lifted.
+  const rests = (who: `${'hand' | 'foot'}${Side}`) => { const by = now().limbs[who]?.by ?? [0, 0, 0]; return who.startsWith('foot') ? Math.abs(by[1]) < 1e-6 : !by.some((v) => Math.abs(v) > 1e-6); };
   const touching: [`${'hand' | 'foot'}${Side}`, () => THREE.Vector3][] = [];
   for (const side of ['L', 'R'] as const) {
     const who = `hand${side}` as const, meets = spec.props.map((p) => p.meet && (typeof p.meet === 'string' ? p.meet : p.meet.to)).find((m) => m?.endsWith(side)) as Meeter | undefined;
     if (contacts.touches(who)) touching.push([who, () => (meets ? meeterAt(character, meets) : character.grips[side].getWorldPosition(new THREE.Vector3()))]);
   }
   const times = framesOf(stage), way = () => character.joints.head.getWorldQuaternion(new THREE.Quaternion());
-  at(stage, times.find((t) => { stage.setTime(t); return rests('footL') && rests('footR'); })!);
+  const still = buildStage(parseScene({ ...scene, motion: undefined })).character;
+  still.root.updateWorldMatrix(true, true);
   for (const side of ['L', 'R'] as const) {
-    // As a point that belongs to the foot.
-    const ankle = character.joints[`ankle${side}`], spot = ankle.worldToLocal(contacts.spot(`foot${side}`));
-    touching.push([`foot${side}`, () => ankle.localToWorld(spot.clone())]);
+    // As points that belong to the foot, from the still scene: the heel while the toes are up, else the ball.
+    const who = `foot${side}` as const, ankle = character.joints[`ankle${side}`], [ball, heel] = [0, -1].map((turn) => still.joints[`ankle${side}`].worldToLocal(contacts.spot(who, { turn: [turn, 0, 0] })));
+    touching.push([who, () => ankle.localToWorld(((now().limbs[who]?.turn?.[0] ?? 0) < 0 ? heel! : ball!).clone())]);
   }
   at(stage, 0);
   const start = way(), p = new THREE.Vector3();
@@ -65,7 +67,7 @@ function walkThrough(scene: SceneInput) {
     });
     return {
       t, joints: placesNow(stage), floor, headTurn: THREE.MathUtils.radToDeg(way().angleTo(start)),
-      off: touching.filter(([who]) => rests(who)).map(([who, where]) => [who, where().distanceTo(contacts.spot(who))] as const),
+      off: touching.filter(([who]) => rests(who)).map(([who, where]) => [who, where().distanceTo(contacts.spot(who, who.startsWith('foot') ? now().limbs[who] : {}))] as const),
     };
   });
   const warnings = warn.mock.calls.map((c) => String(c[0]));
@@ -107,8 +109,12 @@ export function checkMoving(name: string, scene: SceneInput): void {
     test('hands and feet stay within 5 mm of what they touch', () => {
       const { frames, spec, warnings } = walked();
       for (const { t, off } of frames) for (const [who, far] of off) expect(far, `${who} at ${t.toFixed(2)} s`).toBeLessThan(5 * MM);
-      expect(frames.reduce((s, f) => s + f.off.length, 0)).toBeGreaterThan(frames.length);
-      if (!spec.props.some((p) => p.meet === 'seat')) expect(Math.min(...frames.map((f) => f.floor)), 'lowest point of the shoes').toBeGreaterThan(-5 * MM);
+      expect(frames.reduce((s, f) => s + f.off.length, 0)).toBeGreaterThanOrEqual(frames.length);
+      if (!spec.props.some((p) => p.meet === 'seat')) {
+        const low = frames.map((f) => f.floor);
+        expect(Math.min(...low), 'lowest point of the shoes').toBeGreaterThan(-5 * MM);
+        expect(Math.max(...low), 'one foot is always down').toBeLessThan(5 * MM);
+      }
       expect(warnings).toEqual([]);
     });
 

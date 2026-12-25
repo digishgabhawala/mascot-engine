@@ -1,6 +1,6 @@
 import type * as THREE from 'three';
 import { z } from 'zod';
-import type { Moment } from './moment.ts';
+import type { Moment, Stance } from './moment.ts';
 import type { Chance } from '../shapes/chance.ts';
 import type { Clock } from './time.ts';
 import type { Character, FaceState, Pose, Side } from './types.ts';
@@ -108,6 +108,8 @@ export interface MoveScene {
   /** The still pose, and whether he sits. */
   still: Pose;
   sits: boolean;
+  /** How the feet stand in the still pose. */
+  feet: Record<Side, Stance>;
   chance: Chance;
 }
 export interface MoveDef {
