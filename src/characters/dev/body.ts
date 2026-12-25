@@ -101,12 +101,15 @@ export function buildBody(joints: Joints): Body {
     trouser.attach(new THREE.Mesh(leggings, denim));
     paintShadow(leggings, (at) => {
       // The toes mostly point outwards and the leg turns with them, so what lies on the inside is a little behind.
-      const down = -at.y / H, x = at.x / H + k * JOINT.hip[0], strip = (inner(at.x * 0.92 + at.z * k * 0.39, 0.040 - 0.030 * down, 0.003) - 0.68 - 40 * Math.max(0, JOINT.hip[1] - down - creaseAt(x))) * 5;
+      const down = -at.y / H, x = at.x / H + k * JOINT.hip[0], strip = (inner(at.x * 0.92 + at.z * k * 0.39, 0.040 - 0.030 * down, 0.003) - 0.68 - 0.60 * ease(JOINT.hip[1] - down, creaseAt(0) - 0.060, creaseAt(0) + 0.002)) * 5;
       return 0.5 + Math.max(strip, underHem(x, JOINT.hip[1] - down, at.z / H + JOINT.hip[2]));
     });
     const cuff = new SurfaceProjector(leggings);
     legs.push(cuff);
     trouser.attach(cuff.stroke(curved([[k * 0.0200, -0.2700], [k * 0.0020, -0.2720], [k * -0.0180, -0.2820]]).map(([x, y]) => [x * H, y * H] as const), { host: denim, width: 0.0042 * H, taper: [0.4, 0.4] }));
+    // One fold on the thigh grows out of the shade on its inner side and goes with the leg, so it stays whole in a wide stance.
+    const fold = curved(FOLD).map(([x, y]) => new THREE.Vector2(k * (x - JOINT.hip[0]) * H, (y - JOINT.hip[1]) * H));
+    trouser.attach(cuff.shape(new THREE.Shape(fold), shadowPatch(denim)));
     const bare = new Limb({
       joints: arm, surface: skin, step: 0.006, sides: 40, bend: 0.017 * H,
       rings: own([
@@ -127,14 +130,27 @@ export function buildBody(joints: Joints): Body {
     extras.push({ update: () => { crook.visible = Math.abs(arm[1]!.rotation.x) < 1.1; } }); // folded away in a tight bend
     joints[`ankle${side}`].add(...shoe.map((g) => g.clone()));
   }
-  // The crease runs over both legs and bridges the dip between them.
+  // The crease runs over both legs and bridges the dip between them. It belongs to legs that stand close: as they part the cloth
+  // pulls smooth, and the line thins out before the thighs could cover half of it.
   const across = (x: number) => {
     const side = Math.max(0.0035, Math.abs(x)), hit = legs[0]!.point((side - JOINT.hip[0]) * H, (creaseAt(x) - JOINT.hip[1]) * H);
     return { at: new THREE.Vector3(x * H, (creaseAt(x) - JOINT.hips[1]) * H, (hit?.position.z ?? 0) + JOINT.hip[2] * H), normal: new THREE.Vector3(0, 0, 1) };
   };
-  joints.hips.add(inkLine(Array.from({ length: 41 }, (_, i) => across(-0.036 + 0.0018 * i)), { host: denim, width: 0.0050 * H, taper: [0.5, 0.5] }));
+  const crease = inkLine(Array.from({ length: 41 }, (_, i) => across(-0.036 + 0.0018 * i)), { host: denim, width: 0.0050 * H, taper: [0.5, 0.5] });
+  const width = crease.geometry.getAttribute('width'), full = Float32Array.from(width.array), thigh = { L: new THREE.Vector3(), R: new THREE.Vector3() };
+  joints.hips.add(crease);
+  extras.push({ update: () => {
+    for (const side of ['L', 'R'] as const) thigh[side].set(0, -1, 0).applyQuaternion(joints[`hip${side}`].quaternion);
+    const apart = (thigh.L.angleTo(thigh.R) * 180) / Math.PI, share = 1 - ease(apart, 11, 17);
+    crease.visible = share > 0.02;
+    for (let i = 0; i < full.length; i++) width.setX(i, full[i]! * share);
+    width.needsUpdate = true;
+  } });
   return { parts: [shirt, ...limbs, ...extras] };
 }
+
+/** The fold on a thigh, outwards and down: distance from the middle and height, there along the upper edge and back along the lower one. */
+const FOLD: readonly (readonly [number, number])[] = [[0.0060, 0.3080], [0.0200, 0.2960], [0.0340, 0.2820], [0.0460, 0.2660], [0.0310, 0.2760], [0.0180, 0.2850], [0.0060, 0.2900]];
 
 /** Slip-on: dark upper on a flat sole, toe to the front. Ankle at the origin. */
 function shoes(): THREE.Mesh[] {
