@@ -32,9 +32,9 @@ const CAP = sections([
   { y: 0.9003, w: 0.0895, front: 0.1005, back: -0.081, n: 2.3 },
   { y: 0.9243, w: 0.0835, front: 0.0990, back: -0.077, n: 2.3 },
   { y: 0.9420, w: 0.0735, front: 0.0940, back: -0.067, n: 2.2 },
-  { y: 0.9550, w: 0.0570, front: 0.0830, back: -0.052, n: 2.1 },
-  { y: 0.9635, w: 0.0390, front: 0.0650, back: -0.034, n: 2 },
-  { y: 0.9690, w: 0.0200, front: 0.0420, back: -0.012, n: 2 },
+  { y: 0.9550, w: 0.0570, front: 0.0780, back: -0.052, n: 2.1 },
+  { y: 0.9635, w: 0.0390, front: 0.0560, back: -0.034, n: 2 },
+  { y: 0.9690, w: 0.0200, front: 0.0350, back: -0.012, n: 2 },
   { y: 0.9715, w: 0.0005, front: 0.0165, back: 0.0155, n: 2 },
 ]);
 const TOP = 0.9715;
@@ -62,6 +62,8 @@ interface Lock {
   side: readonly P3[];
   /** From his right, where it differs: the sweep then lies back over the head, and the bunch on his left makes the flicks in front. */
   right?: readonly P3[];
+  /** Lies on the skin and goes round with it; the others stand off from the head. */
+  lies?: boolean;
   /** Widest part, from the front and from the side. */
   width: readonly [number, number];
   /** Where it begins to narrow, 0 to 1, and its width at the root as a share of the widest. */
@@ -87,7 +89,7 @@ const LOCKS: readonly Lock[] = [
     front: [[0.030, 0.926, 0.085], [0.006, 0.928, 0.098], [-0.020, 0.919, 0.100], [-0.045, 0.906, 0.096], [-0.066, 0.898, 0.086], [-0.085, 0.8935, 0.075]],
     side: [[0.020, 0.938, 0.045], [0.050, 0.940, 0.025], [0.075, 0.932, 0.010], [0.093, 0.918, 0.000], [0.103, 0.904, -0.008], [0.107, 0.892, -0.014]],
     right: [[0.090, 0.926, 0.030], [0.100, 0.928, 0.000], [0.094, 0.920, -0.030], [0.080, 0.908, -0.055], [0.064, 0.897, -0.070], [0.050, 0.884, -0.080]],
-    width: [0.036, 0.034], over: 0.004, under: -1, shaded: 0.55,
+    lies: true, width: [0.036, 0.034], over: 0.004, under: -1, shaded: 0.55,
     strands: [[0.20, 0.3, 0.026, -0.42, 0.017], [0.45, 0.4, 0.022, -0.18, 0.016]],
   },
   { // drops past his right temple
@@ -121,7 +123,7 @@ const LOCKS: readonly Lock[] = [
   { // cowlick
     front: [[0.040, 0.930, 0.082], [0.0485, 0.952, 0.086], [0.0515, 0.973, 0.078], [0.0445, 0.990, 0.064], [0.0300, 1.0030, 0.046]],
     side: [[-0.046, 0.940, 0.050], [-0.047, 0.960, 0.038], [-0.044, 0.978, 0.024], [-0.036, 0.993, 0.012], [-0.0235, 1.0040, 0.002]],
-    right: [[-0.006, 0.940, 0.040], [-0.001, 0.962, 0.030], [0.009, 0.978, 0.015], [0.022, 0.987, 0.005], [0.0385, 0.996, 0.000]],
+    right: [[0.026, 0.945, 0.030], [0.030, 0.966, 0.020], [0.037, 0.983, 0.008], [0.049, 0.996, 0.000], [0.066, 1.004, -0.006]],
     width: [0.036, 0.028], narrow: 0.30, over: 0.040, under: -1, shaded: 0.26, rim: [0.10, 0.80, 0.0042], streaks: [[0.12, 0.16, 0.70, 0.0036], [-0.30, 0.28, 0.66, 0.0022]],
     strands: [[0.30, -0.5, -0.019, -0.12, 0.018], [0.22, -0.6, -0.030, -0.40, 0.017]],
   },
@@ -141,14 +143,14 @@ const LOCKS: readonly Lock[] = [
   { // the upper flick at the back
     front: [[0.044, 0.930, 0.066], [0.061, 0.9455, 0.056], [0.079, 0.9485, 0.034], [0.094, 0.942, 0.010], [0.1080, 0.9290, -0.012]],
     side: [[-0.028, 0.936, 0.060], [-0.046, 0.947, 0.056], [-0.064, 0.950, 0.048], [-0.081, 0.943, 0.040], [-0.0965, 0.9305, 0.030]],
-    right: [[0.055, 0.936, 0.040], [0.078, 0.958, 0.030], [0.102, 0.963, 0.010], [0.121, 0.955, 0.000], [0.1330, 0.940, -0.010]],
+    right: [[0.042, 0.944, 0.040], [0.066, 0.965, 0.030], [0.094, 0.970, 0.010], [0.117, 0.961, 0.000], [0.1330, 0.944, -0.010]],
     width: [0.036, 0.034], over: 0.034, under: 1, shaded: 0.32, rim: [0.08, 0.88, 0.0046], streaks: [[-0.05, 0.24, 0.74, 0.0042]],
     strands: [[0.35, -0.5, -0.018, -0.10, 0.017], [0.45, 0.5, 0.013, -0.08, 0.015]],
   },
   { // his right temple, seen only from that side
     front: [[-0.044, 0.924, 0.040], [-0.054, 0.915, 0.042], [-0.060, 0.900, 0.040], [-0.064, 0.888, 0.034], [-0.066, 0.876, 0.028]],
     side: [[0.050, 0.936, -0.070], [0.056, 0.922, -0.078], [0.056, 0.907, -0.082], [0.052, 0.892, -0.084], [0.044, 0.877, -0.085]],
-    width: [0.026, 0.036], over: 0.002, under: 1, shaded: 0.40,
+    lies: true, width: [0.026, 0.036], over: 0.002, under: 1, shaded: 0.40,
   },
   { // the same two flicks on his right, hidden from the front by the sweep
     front: [[-0.024, 0.905, 0.005], [-0.040, 0.903, -0.020], [-0.052, 0.893, -0.040], [-0.060, 0.878, -0.054], [-0.064, 0.860, -0.064]],
@@ -163,7 +165,7 @@ const LOCKS: readonly Lock[] = [
   { // one pointed lock on the forehead
     front: [[0.030, 0.938, 0.088], [0.010, 0.928, 0.098], [-0.004, 0.906, 0.102], [-0.0135, 0.878, 0.102]],
     side: [[0.074, 0.934, 0.020], [0.086, 0.926, 0.010], [0.093, 0.908, 0.004], [0.096, 0.884, 0.000]],
-    width: [0.030, 0.026], narrow: 0.30, over: 0.010, under: -1, shaded: 0.42,
+    lies: true, width: [0.030, 0.026], narrow: 0.30, over: 0.010, under: -1, shaded: 0.42,
   },
 ];
 
@@ -346,7 +348,7 @@ class Stroke {
   }
 
   look(turn: number, above: number): void {
-    const { front, side, width, over, under, strands = [], right = side } = this.lock;
+    const { front, side, width, over, under, strands = [], right = side, lies } = this.lock;
     const sin = Math.sin(turn), cos = Math.cos(turn);
     const k = sin ** 2, other = sin < 0 ? right : side;
     // Between the side and the back the sweep turns end-on; there it lies down behind the crown.
@@ -354,11 +356,19 @@ class Stroke {
     const viewer = new THREE.Vector3(sin * Math.cos(above), Math.sin(above), cos * Math.cos(above));
     const points = front.map(([x0, seen0, z0], i) => {
       const [z1, seen1, x1] = other[i]!;
-      const x = x0 + (x1 - x0) * k, z = z0 + (z1 - z0) * k, near = x * sin + z * cos;
+      let x = x0 + (x1 - x0) * k, z = z0 + (z1 - z0) * k;
+      // On the way to his right the two bunches pass each other; straight from place to place they would
+      // cut through the head and fold up. There each point moves across the picture instead.
+      if (sin < 0 && cos > 0 && !lies) {
+        const across = x0 + (z1 - x0) * k, deep = z0 + (-x1 - z0) * k;
+        x = across * cos + deep * sin;
+        z = -across * sin + deep * cos;
+      }
+      const near = x * sin + z * cos;
       return new THREE.Vector3(x, fromFront(seen0 + (seen1 - seen0) * k - low, near), z).addScaledVector(viewer, over * (1 - flat));
     });
     // On their way from the back to the front, the flicks on his left are seen end-on; their inner lines would only be scribble.
-    const quiet = Math.max(flat, right !== side && under === 1 ? ease(-sin, 0.30, 0.55) * (1 - ease(-sin, 0.88, 0.97)) : 0);
+    const quiet = Math.max(flat, right !== side && under === 1 && cos < 0 ? ease(-sin, 0.30, 0.55) * (1 - ease(-sin, 0.88, 0.97)) : 0);
     const { frame, wide, length } = this.body.draw(points, { ...this.lock, widest: width[0] + (width[1] - width[0]) * k }, viewer, quiet, ease(-sin, 0.1, 0.5));
     strands.forEach(([from, across, off, beyond, w], n) => {
       const path = Array.from({ length: 7 }, (_, i) => {
