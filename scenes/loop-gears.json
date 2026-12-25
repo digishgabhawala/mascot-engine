@@ -1,13 +1,13 @@
 {
   "mascot": "dev",
   "pose": "crank",
-  "face": { "name": "focused", "gaze": [-0.002, -0.003] },
+  "face": { "name": "focused", "gaze": [0.003, -0.006] },
   "props": [
     { "id": "desk", "position": [0.06, 0, 0.615], "options": { "wood": "birch", "width": 1.4, "depth": 0.9 } },
-    { "id": "gear", "on": "desk", "rotation": [0, -76, 0], "meet": { "to": "handR", "at": "crank" }, "options": { "wheels": 3, "wood": "walnut" } }
+    { "id": "gear", "on": "desk", "rotation": [0, -85, 0], "meet": { "to": "handR", "at": "crank" }, "options": { "wheels": 3, "color": "blue", "wood": "walnut" } }
   ],
   "backdrop": { "id": "studio", "options": { "mood": "sky", "shape": "arch" } },
   "seed": 3,
-  "camera": { "angle": -58, "framing": "waist", "pitch": 9, "zoom": 0.74, "shift": [-0.2, 0.05] },
+  "camera": { "angle": -35, "framing": "waist", "pitch": 9, "zoom": 0.8, "shift": [-0.15, 0.04] },
   "motion": { "duration": 5, "life": 0.4, "props": { "gear": { "turn": [{ "at": 0, "to": 0, "ease": "cut" }, { "at": 0.0001, "to": 1, "take": 5, "ease": "even" }] } } }
 }

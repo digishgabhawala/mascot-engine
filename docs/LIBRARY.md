@@ -177,14 +177,14 @@ Sizes were estimated from the pictures against his 0.50 m head, then adjusted so
 | Prop | Size (m) | Options that move | Other options | Pose, and how it is held | Example |
 |---|---|---|---|---|---|
 | `book` | 0.46 × 0.34 open, with its shadow | `turn` a page, `drawn` a sketch | `state` open, closed, notebook; `held`; `pile`; `pen`; `color` | `read`: both fists on the lower outer edges, 0.3 to 0.4 apart, with `held`. One fist: lower end of the spine. `write`: seated, R meets `pen` | `lib-read`, `lib-sketch` |
-| `scales` | 0.57 wide, 0.48 high | `tip` | `left`, `right`: what lies in the pans; `metal`, `wood` | `adjust`: a finger meets `inLeft`, `inRight` or the rim `left`, `right`. One fist round the column | `lib-weigh` |
+| `scales` | 0.57 wide, 0.48 high | `tip` | `left`, `right`: what lies in the pans; `metal`, `wood` | `weigh`: his palm carries a pan at `underLeft` or `underRight`; a finger meets `inLeft`, `inRight` or the rim `left`, `right`. One fist round the column | `lib-weigh` |
 | `dominoes` | 0.20 high, 8 in 0.75 | `fall`, `raised` | `count`, `row`, `color` | `nudge`: his right finger meets `first`; `row` straight and the camera near 40° show the dots. `adjust`: a hand meets `piece` | `lib-domino` |
-| `gear` | loose 0.10 to 0.42; train 0.67 × 0.38 | `turn` | `wheels`, `size`, `color`, `wood` | loose: one fist on the lower rim, or `tinker`. Train: R meets `crank`, and he stands at its left end with the front towards the camera | `lib-gears`, `loop-gears` |
+| `gear` | loose 0.10 to 0.42; train 0.67 × 0.38 | `turn` | `wheels`, `size`, `color`, `wood` | loose: one fist on the lower rim, or `tinker`. Train: R meets `crank` in pose `crank`, his fist over the handle; seen from 35° on his right, with the first wheel in a colour that skin stands out against | `lib-gears`, `loop-gears` |
 | `blocks` | 0.12 each, tower 0.60; one of 0.26 | `sway`, `lift` | `build`, `count`, `size`, `wobble` | tower: a finger meets `left`, `right` or `top`. `holdUp`: one big block on the R palm, L beside it | `lib-stack`, `lib-idea` |
 | `net` | 0.98 long, hoop 0.36 | `fall`, `swing` | `held`, `upper`, `pieces`, `caught`, `color` | `swingNet`: fists 0.3 to 0.45 apart, the upper one out to the side, or the hoop hides his face | `lib-catch` |
 | `balls` | 0.10 each | `round`, `slip`; the move `juggle` swings his arms with them (`swing`) | `state`, `count`, `height`, `size` | `juggle`: both palms up, 0.7 to 0.85 apart. `height` 1 clears his head | `lib-juggle`, `loop-juggle` |
-| `armchair` | 0.90 wide, 1.02 high, seat 0.31 | none | `color`, `blanket`, `wood` | `sit`, leaning back 9°, hands on the arms by `reach` | `lib-rest` |
-| `compass` | 0.18 across; up to 0.60 as a sign | `needle` | `state` leaning, held; `size`, `color` | one fist on the lower rim, elbow bent 100° | `lib-direction` |
+| `armchair` | 0.90 wide, 1.02 high, seat 0.31 | none | `color`, `blanket`, `wood` | `lounge`: sunk into the back, legs stretched out, one hand on the arm and one in his lap | `lib-rest` |
+| `compass` | 0.18 across; up to 0.60 as a sign | `needle` | `state` leaning, held; `size`, `color` | `consult`: in one hand in front of the chest, his weight on one leg, the other hand on the hip | `lib-direction` |
 | `pipe` | 1.19 wide, 1.01 high | `leak`, `patch`, `flow`, `valve` | `height`, `color` | both palms on `top`, by `reach`; a fist on `valve` | `lib-leak` |
 
 **Real sizes do not fit him.**

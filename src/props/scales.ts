@@ -96,6 +96,8 @@ export default defineProp({
         left: { at: rimOf(-1) }, right: { at: rimOf(1) },
         ring: { at: marker(beam, [0, 0.045, 0]) },
         ...Object.fromEntries(hangers.map(({ dish, s }) => [s < 0 ? 'inLeft' : 'inRight', { at: marker(dish, [0, 0.045, 0], [-90, 0]), area: [0.03, 0.03] as const }])),
+        // A palm under a pan carries it.
+        ...Object.fromEntries(hangers.map(({ dish, s }) => [s < 0 ? 'underLeft' : 'underRight', { at: marker(dish, [0, -0.040, 0], [90, 0]) }])),
       },
     };
 

@@ -1,7 +1,7 @@
 {
   "mascot": "dev",
   "pose": "nudge",
-  "face": { "name": "sceptical", "gaze": [0, -0.004] },
+  "face": { "name": "thoughtful", "gaze": [-0.002, -0.006] },
   "props": [
     { "id": "desk", "position": [0.1, 0, 0.67], "options": { "width": 1.6, "depth": 0.7, "wood": "oak" } },
     { "id": "dominoes", "on": "desk", "rotation": [0, -6, 0], "meet": { "to": "fingerR", "at": "first" }, "options": { "count": 6, "row": "straight", "fall": 0.3 } }

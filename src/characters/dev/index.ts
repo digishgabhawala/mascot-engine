@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { applyPose, createRig, defineCharacter, surface, type Character, type HandShape, type Side } from '../../engine/kit.ts';
+import { LINE, applyPose, createRig, defineCharacter, surface, type Character, type HandShape, type Side } from '../../engine/kit.ts';
 import { inkLine, mirrored } from '../../shapes/index.ts';
 import { buildBody } from './body.ts';
 import { DEV_FACES } from './dev-faces.ts';
@@ -8,7 +8,7 @@ import { Face } from './face.ts';
 import type { OnForm } from './form.ts';
 import { Glasses } from './glasses.ts';
 import { buildHair } from './hair.ts';
-import { GRIP, handShape } from './hands.ts';
+import { FINGER_LINE, GRIP, handShape } from './hands.ts';
 import { buildHead } from './head.ts';
 import { moveShoulders } from './posing.ts';
 import { H, HEAD_SCALE, PLAN, PALETTE } from './size.ts';
@@ -23,7 +23,7 @@ function create(): Character {
   joints.head.add(top);
 
   const skin = { color: PALETTE.skin, shade: PALETTE.skinShade, light: PALETTE.skinLight, region: 'skin', edge: 'heavy', fold: 0.0042 * H, inside: 0.2, shadowAt: 0.27, receives: false } as const;
-  const palm = surface(skin), digit = Array.from({ length: 5 }, (_, i) => surface({ ...skin, part: `digit ${i + 1}`, seam: 0.0042 * H }));
+  const palm = surface(skin), digit = Array.from({ length: 5 }, (_, i) => surface({ ...skin, outline: LINE.heavy * FINGER_LINE, edge: LINE.heavy * FINGER_LINE, part: `digit ${i + 1}`, seam: 0.0040 * H }));
   const hands: Record<Side, THREE.Group> = { L: new THREE.Group(), R: new THREE.Group() };
   const grips: Record<Side, THREE.Object3D> = { L: new THREE.Group(), R: new THREE.Group() };
   for (const side of ['L', 'R'] as const) {
@@ -38,7 +38,7 @@ function create(): Character {
     const own = (g: THREE.BufferGeometry) => (left ? g : mirrored(g));
     group.add(new THREE.Mesh(own(form.palm), palm), ...form.digits.map((g, i) => new THREE.Mesh(own(g), digit[i]!)));
     const mirror = ({ at, normal }: OnForm): OnForm => ({ at: at.clone().setX(-at.x), normal: normal.clone().setX(-normal.x) });
-    for (const m of form.marks) group.add(inkLine(left ? m : m.map(mirror), { host: palm, width: 0.0030 * H, taper: [0.45, 0.45] }));
+    for (const { line, on, width, taper } of form.marks) group.add(inkLine(left ? line : line.map(mirror), { host: on === 'palm' ? palm : digit[on]!, width: width * H, taper }));
     return group;
   };
   return {

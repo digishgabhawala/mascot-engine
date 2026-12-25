@@ -1,8 +1,7 @@
 {
   "mascot": "dev",
-  "pose": { "name": "hold", "joints": { "shoulderR": [-24, 14, -6], "elbowR": [-104, 0, 0], "head": [8, 0, -3] } },
-  "face": { "name": "focused", "gaze": [-0.004, -0.004] },
-  "headTurn": -10,
+  "pose": "consult",
+  "face": { "name": "focused", "lidL": 0.94, "lidR": 0.94, "gaze": [-0.0045, -0.007] },
   "props": [
     { "id": "compass", "hand": "R", "options": { "state": "held", "needle": 40, "size": 0.22 } }
   ],

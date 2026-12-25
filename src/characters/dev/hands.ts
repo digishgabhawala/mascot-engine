@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { HandShape } from '../../engine/kit.ts';
+import { lineScale, type HandShape } from '../../engine/kit.ts';
 import { blend, egg, solid, type Field } from '../../shapes/index.ts';
 import { ease, loft, through, type OnForm, type P3 } from './form.ts';
 import { H } from './size.ts';
@@ -36,6 +36,12 @@ interface Grip {
   parting?: readonly [number, number];
   /** Little marks over these knuckles on the back of the hand. */
   knuckles?: readonly number[];
+  /** Fingers with a short dash across the middle joint, where the skin is stretched. */
+  dashes?: readonly number[];
+  /** The open palm shows the line round the ball of the thumb. */
+  crease?: boolean;
+  /** A dash over the thumb's joint, on the side that looks this way. */
+  thumbDash?: P3;
 }
 
 const FIST: Grip['curl'] = [[66, 104, 60], [68, 105, 60], [72, 104, 60], [77, 102, 60]];
@@ -44,33 +50,36 @@ const SHAPES: Record<HandShape, Grip> = {
   relaxed: {
     curl: [[6, 16, 12], [13, 22, 15], [19, 27, 17], [25, 31, 19]], lean: [-3, 1, 5, 9], sweep: 2.5, parting: [0.50, 0.74],
     thumb: [[-0.001, -0.010, 0.0125], [-0.0050, -0.026, 0.0275], [-0.0100, -0.042, 0.0330], [-0.0150, -0.056, 0.0315]],
+    crease: true,
   },
   // Offering: fingers fanned, tips bent back a touch at the first and curling in towards the little one.
   open: {
     curl: [[-2, 4, 3], [3, 7, 5], [8, 10, 7], [14, 14, 10]], lean: [14, 4, -6, -18], long: [1.08, 1.08, 1.08, 1.14], parting: [0.48, 0.62],
     thumb: [[-0.001, -0.008, 0.0115], [-0.003, -0.020, 0.0300], [-0.004, -0.029, 0.0450], [-0.001, -0.037, 0.0565]],
+    crease: true,
   },
   // Palm up under something round: the fingers rise round it, the thumb stands beside it.
   cup: {
     curl: [[14, 24, 18], [16, 26, 20], [19, 28, 21], [23, 30, 22]], lean: [8, 2, -4, -11], long: [1.06, 1.06, 1.06, 1.12], parting: [0.48, 0.62],
     thumb: [[-0.002, -0.008, 0.0120], [-0.0090, -0.0190, 0.0290], [-0.0180, -0.0280, 0.0400], [-0.0290, -0.0360, 0.0450]],
+    crease: true,
   },
   fist: {
-    curl: FIST, lean: [0, 0, 0, 0], closed: true, knuckles: [1],
+    curl: FIST, lean: [0, 0, 0, 0], closed: true, knuckles: [1], dashes: [0, 1, 2], thumbDash: [-1, 0, 0.35],
     thumb: [[-0.004, -0.012, 0.0165], [-0.0180, -0.0300, 0.0275], [-0.0330, -0.0480, 0.0195], [-0.0360, -0.0560, 0.0040]],
   },
   // The first finger slim and a little raised; the others fold in steps, looser than in a fist.
   point: {
-    curl: [[-5, 4, 3], [50, 106, 58], [58, 104, 58], [66, 101, 56]], lean: [2, 0, 0, 0], long: [1.42, 1, 1, 1], thick: [1.02, 1, 1, 1], closed: true, knuckles: [1],
+    curl: [[-5, 4, 3], [50, 106, 58], [58, 104, 58], [66, 101, 56]], lean: [2, 0, 0, 0], long: [1.42, 1, 1, 1], thick: [1.02, 1, 1, 1], closed: true, knuckles: [1], thumbDash: [-1, 0, 0.35],
     thumb: [[-0.004, -0.012, 0.0165], [-0.0170, -0.0300, 0.0275], [-0.0290, -0.0480, 0.0225], [-0.0320, -0.0620, 0.0120]],
   },
   grip: {
-    curl: [[54, 78, 48], [57, 80, 50], [61, 82, 50], [66, 83, 50]], lean: [0, 0, 0, 0], closed: true, knuckles: [1],
+    curl: [[54, 78, 48], [57, 80, 50], [61, 82, 50], [66, 83, 50]], lean: [0, 0, 0, 0], closed: true, knuckles: [1], thumbDash: [-1, 0, 0.35],
     thumb: [[-0.004, -0.010, 0.0165], [-0.0200, -0.0230, 0.0300], [-0.0350, -0.0370, 0.0285], [-0.0410, -0.0480, 0.0205]],
   },
   thumbsUp: {
-    curl: FIST, lean: [0, 0, 0, 0], closed: true,
-    thumb: [[-0.003, -0.016, 0.0140], [-0.0070, -0.0240, 0.0350], [-0.0080, -0.0225, 0.0530], [-0.0050, -0.0165, 0.0680]], thumbR: [0.0115, 0.0106, 0.0102, 0.0094],
+    curl: FIST, lean: [0, 0, 0, 0], closed: true, dashes: [0, 1, 2], thumbDash: [-0.4, -1, 0],
+    thumb: [[-0.003, -0.016, 0.0140], [-0.0070, -0.0240, 0.0350], [-0.0080, -0.0225, 0.0530], [-0.0050, -0.0165, 0.0680]], thumbR: [0.0115, 0.0110, 0.0100, 0.0100, 0.0108, 0.0086],
   },
 };
 const WIDER = 1.10;
@@ -102,7 +111,7 @@ function bones(points: readonly P3[], round = 0.30): THREE.CatmullRomCurve3 {
   return new THREE.CatmullRomCurve3(path, false, 'centripetal');
 }
 
-interface Digit { geometry: THREE.BufferGeometry; field: Field }
+interface Digit { geometry: THREE.BufferGeometry; field: Field; curve: THREE.Curve<THREE.Vector3>; thick: (t: number) => number }
 
 /** A finger along a curve, with a round tip. Its seam grows from nothing at `parting[0]` to full at `parting[1]`. */
 function digit(points: readonly P3[], radii: readonly number[], [from, full]: readonly [number, number]): Digit {
@@ -140,7 +149,7 @@ function digit(points: readonly P3[], radii: readonly number[], [from, full]: re
     }
     return best;
   };
-  return { geometry, field };
+  return { geometry, field, curve, thick };
 }
 
 /** Palm, in one piece with the wrist so the arm runs into it without a step. */
@@ -157,13 +166,16 @@ const palm = (closed: boolean): Field => {
     egg([-0.004, -0.021, 0.0130], [0.0110, 0.0175, 0.0115]));
 };
 
+/** A pen mark, in the same space as the parts. `on`: the palm, or the number of the finger; 4 is the thumb. */
+export interface Mark { line: OnForm[]; on: 'palm' | number; width: number; taper: readonly [number, number] }
 export interface HandForm {
   palm: THREE.BufferGeometry;
   /** Four fingers and the thumb. */
   digits: THREE.BufferGeometry[];
-  /** Pen marks on the palm, in the same space. */
-  marks: OnForm[][];
+  marks: Mark[];
 }
+/** Fingers are thin, so their outline is too: this share of the arm's. It changes over the back of the hand. */
+export const FINGER_LINE = 0.76;
 
 const cache = new Map<HandShape, HandForm>();
 export function handShape(shape: HandShape): HandForm {
@@ -172,15 +184,22 @@ export function handShape(shape: HandShape): HandForm {
   const grip = SHAPES[shape], base = palm(!!grip.closed), parting = grip.parting ?? [0.24, 0.56];
   const digits = [
     ...FINGERS.map((f, i) => { const r = f.r * (grip.closed ? 1.05 : 1) * (grip.thick?.[i] ?? 1); return digit(fingerPath(f, i, grip), [r * 0.55, r * 1.03, r, r * 0.95, r * 0.86], parting); }),
-    digit(grip.thumb, grip.thumbR ?? [0.0082, 0.0104, 0.0096, 0.0084], [0.30, 0.60]),
+    // Broad at the ball, a waist at the joint, a full pad, and a tip that narrows.
+    digit(grip.thumb, grip.thumbR ?? [0.0084, 0.0108, 0.0101, 0.0097, 0.0108, 0.0084], [0.30, 0.60]),
   ];
   const body = solid(base, { min: [-0.045, -0.075, -0.045], max: [0.03, 0.022, 0.045], cell: 0.0018 });
   const whole = blend(0.020, base, ...digits.map((d) => d.field));
   softLight(body, whole, 1);
   // Fingers keep something of their own roundness, so each has a shaded lower side, as pencilled fingers do.
   for (const { geometry } of digits) softLight(geometry, whole, 0.50);
+  lineScale(body, (at) => 1 + (FINGER_LINE - 1) * ease(at.y, -0.006, -0.030));
   for (const g of [body, ...digits.map((d) => d.geometry)]) g.scale(H, H, H);
-  const marks = (grip.knuckles ?? []).map((i) => knuckle(base, FINGERS[i]!));
+  const marks: Mark[] = [
+    ...(grip.knuckles ?? []).map((i): Mark => ({ line: knuckle(base, FINGERS[i]!), on: 'palm', width: 0.0030, taper: [0.45, 0.45] })),
+    ...(grip.dashes ?? []).map((i): Mark => ({ line: dash(digits[i]!, 0.50, [1, 0, 0], [-0.62, 0.62]), on: i, width: 0.0024, taper: [0.40, 0.50] })),
+    ...(grip.thumbDash ? [{ line: dash(digits[4]!, 0.64, grip.thumbDash, [-0.55, 0.62]), on: 4, width: 0.0026, taper: [0.35, 0.50] } as Mark] : []),
+    ...(grip.crease ? [{ line: crease(base), on: 'palm', width: 0.0036, taper: [0.15, 0.65] } as Mark] : []),
+  ];
   const form = { palm: body, digits: digits.map((d) => d.geometry), marks };
   cache.set(shape, form);
   return form;
@@ -205,6 +224,30 @@ function knuckle(base: Field, f: Finger): OnForm[] {
     const u = i / 4 - 1, p = new THREE.Vector3(0.03, f.y + 0.0100 + 0.0020 * u * u, f.z * WIDER * 0.92 + u * 0.0052);
     for (let k = 0; k < 40; k++) p.addScaledVector(out, -base(p.x, p.y, p.z) * 0.7);
     return { at: p.addScaledVector(out, 0.0004).multiplyScalar(H), normal: out };
+  });
+}
+
+/** The line round the ball of the thumb, pressed into the palm. Its points are seen from the palm: [y, z]. */
+const CREASE = [[-0.0420, 0.0225], [-0.0405, 0.0110], [-0.0330, 0.0010], [-0.0200, -0.0035], [-0.0050, -0.0020]] as const;
+function crease(base: Field): OnForm[] {
+  const path = new THREE.CatmullRomCurve3(CREASE.map(([y, z]) => new THREE.Vector3(-0.03, y, z)), false, 'centripetal'), e = 0.002;
+  return path.getPoints(22).map((p) => {
+    for (let k = 0; k < 40; k++) p.x += base(p.x, p.y, p.z) * 0.7;
+    const normal = new THREE.Vector3(base(p.x + e, p.y, p.z) - base(p.x - e, p.y, p.z), base(p.x, p.y + e, p.z) - base(p.x, p.y - e, p.z), base(p.x, p.y, p.z + e) - base(p.x, p.y, p.z - e)).normalize();
+    return { at: p.addScaledVector(normal, 0.0004).multiplyScalar(H), normal };
+  });
+}
+
+/** A short dash across a finger or the thumb, on the side that looks towards `face`, from one share of its half width to another. */
+function dash({ curve, thick }: Digit, at: number, face: P3, [from, to]: readonly [number, number]): OnForm[] {
+  const middle = curve.getPointAt(at), along = curve.getTangentAt(at), r = thick(at), back = new THREE.Vector3(...face);
+  // A finger that curls takes its back with it.
+  if (face[0] === 1) back.set(-along.y, along.x, 0);
+  back.addScaledVector(along, -back.dot(along)).normalize();
+  const side = along.clone().cross(back);
+  return Array.from({ length: 9 }, (_, i) => {
+    const s = from + ((to - from) * i) / 8, normal = back.clone().multiplyScalar(Math.sqrt(1 - s * s)).addScaledVector(side, s);
+    return { at: middle.clone().addScaledVector(normal, r + 0.0004).addScaledVector(along, 0.0012 * (1 - 4 * (i / 8 - 0.5) ** 2)).multiplyScalar(H), normal };
   });
 }
 

@@ -18,7 +18,7 @@ export const DEV_POSES: Record<string, Pose> = {
     feet: { L: { at: [0.170, 0.150], out: 34 }, R: { at: [-0.150, -0.130], out: -8, heel: 18 } },
     hands: {
       L: { shape: 'point', at: [0.330, 0.030, 0.355], elbow: [0.3, -1, -0.2], fingers: [0.7, 0.16, 0.70], palm: [0.4, -0.7, -0.4], stretch: 1.06 },
-      R: { from: 'floor', shape: 'fist', at: [-0.165, 0.735, -0.030], elbow: [-1, 0, -0.7], fingers: [0.8, -0.6, 0.35], palm: [0.4, 0.4, -1] },
+      R: { from: 'floor', at: [-0.180, 0.735, -0.020], elbow: [-1, 0, -0.7], fingers: [0.70, -0.45, 0.55], palm: [0.6, 0.2, -0.75] },
     },
   }),
   /** Here it is: weight and shoulders go towards the open palm, the head stays with the viewer. */
@@ -27,7 +27,7 @@ export const DEV_POSES: Record<string, Pose> = {
     feet: { L: { at: [0.085, 0.030], out: 26 }, R: { at: [-0.185, 0.010], out: 38, heel: 6 } },
     hands: {
       L: { shape: 'open', at: [0.335, 0.030, 0.215], elbow: [0.2, -1, -0.3], fingers: [0.95, 0.35, 0.25], palm: [-0.3, 1, 0.45] },
-      R: { from: 'floor', shape: 'fist', at: [-0.180, 0.745, 0.000], elbow: [-1, 0, -0.6], fingers: [0.75, -0.6, 0.30], palm: [0.4, 0.4, -1] },
+      R: { from: 'floor', at: [-0.195, 0.745, 0.010], elbow: [-1, 0, -0.6], fingers: [0.70, -0.45, 0.55], palm: [0.6, 0.2, -0.75] },
     },
   }),
   fistPump: pose({
@@ -107,7 +107,7 @@ export const DEV_POSES: Record<string, Pose> = {
     feet: { L: { at: [0.095, 0.110], out: 22 }, R: { at: [-0.130, -0.170], out: 30, heel: 24 } },
     hands: {
       L: { shape: 'point', from: 'floor', at: [0.140, 1.015, 0.485], elbow: [0.7, -1, -0.2], fingers: [-0.05, 0.04, 1], palm: [-0.45, -1, 0] },
-      R: { from: 'floor', shape: 'fist', at: [-0.165, 0.735, -0.010], elbow: [-1, 0, -0.7], fingers: [0.8, -0.6, 0.35], palm: [0.4, 0.4, -1] },
+      R: { from: 'floor', at: [-0.180, 0.735, 0.000], elbow: [-1, 0, -0.7], fingers: [0.70, -0.45, 0.55], palm: [0.6, 0.2, -0.75] },
     },
   }),
   /** Leaning over a desk of 0.72 m: right fist round what he sets, left hand flat on the desk. */
@@ -119,13 +119,40 @@ export const DEV_POSES: Record<string, Pose> = {
       L: { shape: 'open', from: 'floor', at: [0.300, 0.772, 0.300], elbow: [0.7, 0, -1], fingers: [0.10, -0.06, 1], palm: [0, -1, -0.10] },
     },
   }),
-  /** Bent over a desk of 0.62 to 0.72 m: his right finger gives something small a push towards his left, the other fist on his hip. */
+  /** Sunk back in an armchair with its seat at 0.31 m: legs out, ankles crossed, one arm along the side of the chair, the other hand on his belly. */
+  lounge: pose({
+    hips: [-28, 2, 4], spine: [4, 2, -7], chest: [8, 3, -5], head: [0, 10, 9], height: 0.365, shift: [0, 0],
+    feet: { L: { at: [-0.010, 0.510], out: 22, heel: -16 }, R: { at: [-0.040, 0.410], out: 20, heel: -6, knee: [-0.5, 0.4, 1] } },
+    hands: {
+      R: { from: 'floor', at: [-0.345, 0.590, 0.120], elbow: [-0.8, -0.5, -0.8], fingers: [0.05, -0.35, 1], palm: [0, -1, -0.3] },
+      L: { from: 'floor', at: [0.190, 0.560, 0.205], elbow: [1, -0.2, -0.4], fingers: [-0.9, -0.15, 0.35], palm: [-0.2, -0.6, -0.8] },
+    },
+  }),
+  /** Reading something small and round in his right hand, a compass or a watch: head bent over it, weight on that leg, the left hand on his hip. */
+  consult: pose({
+    hips: [-1, 6, -8], spine: [-2, 0, 8], chest: [2, 0, 7], head: [11, -10, -8], shift: [-0.052, 0.010], bend: 5,
+    feet: { R: { at: [-0.075, 0], out: 24 }, L: { at: [0.170, 0.070], out: 36 } },
+    hands: {
+      R: { shape: 'grip', by: 'grip', at: [0.030, -0.205, 0.330], elbow: [-0.8, -1, -0.2], fingers: [0.35, 0.15, 1], palm: [1, 0, -0.35] },
+      L: { from: 'floor', at: [0.200, 0.735, 0.010], elbow: [1, 0, -0.6], fingers: [-0.70, -0.45, 0.55], palm: [-0.6, 0.2, -0.75] },
+    },
+  }),
+  /** Behind a pair of scales on a desk of 0.72 m: a pan lies in his right palm, the left hand on the desk; he looks from one side to the other. */
+  weigh: pose({
+    hips: [8, 4, -6], spine: [6, 2, 6], chest: [5, 4, 6], head: [15, -8, -9], shift: [-0.045, 0], bend: 8,
+    feet: { R: { at: [-0.090, 0.020], out: 18 }, L: { at: [0.150, -0.040], out: 28, heel: 10 } },
+    hands: {
+      R: { shape: 'cup', from: 'floor', by: 'grip', at: [-0.265, 0.945, 0.420], elbow: [-1, -0.5, -0.4], fingers: [0.72, 0.05, 0.70], palm: [0, 1, 0.05] },
+      L: { shape: 'open', from: 'floor', at: [0.330, 0.772, 0.300], elbow: [0.7, 0, -1], fingers: [0.05, -0.06, 1], palm: [0, -1, -0.10] },
+    },
+  }),
+  /** Bent over a desk of 0.62 to 0.72 m: his right finger gives something small a push towards his left, the other hand on his hip. */
   nudge: pose({
     hips: [12, 6, -3], spine: [9, 4, 3], chest: [8, 6, 4], head: [20, 14, -4], shift: [-0.030, 0.010], bend: 8,
     feet: { R: { at: [-0.110, 0.070], out: 18 }, L: { at: [0.130, -0.070], out: 28, heel: 10 } },
     hands: {
       R: { shape: 'point', from: 'floor', at: [-0.360, 0.960, 0.400], elbow: [-1, -0.2, -0.6], fingers: [1, -0.15, 0.10], palm: [0, -1, -0.1] },
-      L: { from: 'floor', shape: 'fist', at: [0.190, 0.720, 0.030], elbow: [1, 0, -0.6], fingers: [-0.75, -0.6, 0.30], palm: [-0.4, 0.4, -1] },
+      L: { from: 'floor', at: [0.205, 0.725, 0.035], elbow: [1, 0, -0.6], fingers: [-0.70, -0.45, 0.55], palm: [-0.6, 0.2, -0.75] },
     },
   }),
   /** Here is one thing worth looking at: a big block on his flat right hand, the left beside it. */
@@ -146,12 +173,12 @@ export const DEV_POSES: Record<string, Pose> = {
       R: { shape: 'cup', from: 'floor', by: 'grip', at: [-0.375, 0.925, 0.260], elbow: [-0.5, -1, -0.4], fingers: [-0.72, 0.16, 0.62], palm: [0.05, 1, 0.30] },
     },
   }),
-  /** Turning a crank on a desk to his right front, the left hand flat on the desk. */
+  /** Turning a crank on a desk to his right front, his fist over the handle with the fingers down its front; the left hand flat on the desk. Show it from 30 to 40 degrees on his right. */
   crank: pose({
     hips: [9, 2, -3], spine: [7, -4, 4], chest: [6, -6, 4], head: [13, -14, -5], shift: [-0.030, 0], bend: 8,
     feet: { R: { at: [-0.090, 0.050], out: 16 }, L: { at: [0.140, -0.100], out: 26, heel: 14 } },
     hands: {
-      R: { shape: 'grip', from: 'floor', by: 'grip', at: [-0.190, 1.010, 0.440], elbow: [-1, -0.9, -0.2], fingers: [0.24, 0.10, 0.97], palm: [0, -1, 0.1] },
+      R: { shape: 'grip', from: 'floor', by: 'grip', at: [-0.190, 1.010, 0.440], elbow: [-1, -0.9, -0.2], fingers: [0.05, -0.28, 1], palm: [0, -1, -0.28] },
       L: { shape: 'open', from: 'floor', at: [0.290, 0.772, 0.310], elbow: [0.7, 0, -1], fingers: [0.05, -0.06, 1], palm: [0, -1, -0.10] },
     },
   }),
