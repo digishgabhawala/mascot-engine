@@ -4,5 +4,5 @@
   "face": "smile",
   "props": [{"id": "laptop", "hand": "L", "options": {"open": 0}, "position": [0.002, 0.072, -0.087], "rotation": [118, 0, -6]}],
   "backdrop": {"id": "office", "seed": 5, "options": {"middle": "desk", "foreground": "left"}},
-  "camera": {"angle": 38, "framing": "full", "pitch": 9, "zoom": 0.92, "shift": [0.08, -0.01]}
+  "camera": {"angle": 60, "framing": "full", "pitch": 9, "zoom": 0.92, "shift": [0.05, -0.01]}
 }

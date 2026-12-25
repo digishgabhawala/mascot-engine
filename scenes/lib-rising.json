@@ -9,5 +9,5 @@
   ],
   "backdrop": {"id": "office", "seed": 4, "options": {"middle": "none"}},
   "seed": 2,
-  "camera": {"angle": -66, "framing": "waist", "pitch": 9, "zoom": 0.74, "shift": [-0.24, 0.05]}
+  "camera": {"angle": -66, "framing": "waist", "pitch": 9, "zoom": 0.74, "shift": [-0.17, 0.05]}
 }

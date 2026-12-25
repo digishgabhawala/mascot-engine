@@ -1,13 +1,12 @@
 {
   "mascot": "dev",
-  "pose": { "name": "point", "joints": { "spine": [6, 0, 0], "shoulderL": [-56, 0, 0], "elbowL": [-20, 0, 0], "head": [12, 0, 0] } },
-  "face": { "name": "sceptical", "gaze": [0.002, -0.004] },
-  "headTurn": 16,
+  "pose": "nudge",
+  "face": { "name": "sceptical", "gaze": [0, -0.004] },
   "props": [
-    { "id": "desk", "position": [0.1, 0, 0.62], "options": { "width": 1.7, "wood": "oak" } },
-    { "id": "dominoes", "on": "desk", "rotation": [0, 20, 0], "meet": { "to": "fingerL", "at": "first" }, "options": { "fall": 0.3 } }
+    { "id": "desk", "position": [0.1, 0, 0.67], "options": { "width": 1.6, "depth": 0.7, "wood": "oak" } },
+    { "id": "dominoes", "on": "desk", "rotation": [0, -6, 0], "meet": { "to": "fingerR", "at": "first" }, "options": { "count": 6, "row": "straight", "fall": 0.3 } }
   ],
   "backdrop": { "id": "studio", "options": { "mood": "lilac", "shape": "hills" } },
   "seed": 4,
-  "camera": { "angle": 40, "framing": "waist", "pitch": 12, "zoom": 0.7, "shift": [-0.05, 0.05] }
+  "camera": { "angle": 40, "framing": "waist", "pitch": 12, "zoom": 0.72, "shift": [-0.02, 0.05] }
 }

@@ -6,8 +6,8 @@ import { clamp01, decal, group, lit, mesh, pen, put, soft, swash, tint } from '.
 import { TONE, footShadow, marker, mix, plate, solidOf } from './parts/looks.ts';
 
 const RAD = Math.PI / 180;
-/** Width, height and thickness of a piece: half as large again as real ones, for his big hands. */
-const W = 0.074, H = 0.142, T = 0.027;
+/** Width, height and thickness of a piece: far larger than real ones, for his big hands and so that the dots can be read in a small picture. */
+const W = 0.104, H = 0.202, T = 0.036;
 /** Dots of one half, by number. */
 const DOTS: Record<number, readonly (readonly [number, number])[]> = {
   1: [[0, 0]], 2: [[-1, 1], [1, -1]], 3: [[-1, 1], [0, 0], [1, -1]], 4: [[-1, 1], [1, 1], [-1, -1], [1, -1]], 5: [[-1, 1], [1, 1], [0, 0], [-1, -1], [1, -1]],
@@ -31,9 +31,9 @@ export default defineProp({
   }),
   moving: ['fall', 'raised'],
   create({ count, fall, raised, color, row }, seed) {
-    const root = new THREE.Group(), chance = new Chance(seed, 'dominoes'), gap = 0.074, long = gap * (count - 1);
+    const root = new THREE.Group(), chance = new Chance(seed, 'dominoes'), gap = 0.102, long = gap * (count - 1);
     // The row follows part of a circle. Each piece falls along it, towards the next.
-    const bend = row === 'bow' ? Math.min(1.25, long * 1.9) : 0, r = bend ? long / bend : 0;
+    const bend = row === 'bow' ? Math.min(1.25, long * 1.4) : 0, r = bend ? long / bend : 0;
     const places = Array.from({ length: count }, (_, i) => {
       const s = (i / (count - 1) - 0.5) * bend;
       return bend ? { x: r * Math.sin(s), z: r * (Math.cos(s) - Math.cos(bend / 2)) - 0.03, turn: s } : { x: (i / (count - 1) - 0.5) * long, z: 0, turn: 0 };
@@ -41,7 +41,7 @@ export default defineProp({
     // Neighbours stand at a slight angle to each other, so they touch a little earlier.
     const thick = T + (W / 2) * Math.sin(bend / (count - 1)) * 0.8;
 
-    const face = extrude(plate(W, H, 0.010), T, 0.0035);
+    const face = extrude(plate(W, H, 0.014), T, 0.0045);
     const pieces = places.map(({ x, z: zed, turn }, i) => {
       const [light, dark] = color === 'mixed' ? TONE[(['coral', 'yellow', 'blue', 'cream', 'terracotta'] as const)[i % 5]!] : TONE[color];
       const look = solidOf([light, dark], `piece ${i}`, { outline: 0.0108, edge: 0.0062, fold: 0.0062 }), ink = color === 'slate' ? '#f2eee4' : '#39435a';
@@ -50,14 +50,14 @@ export default defineProp({
       const halves = [chance.whole(1, 5), chance.whole(1, 5)];
       for (const side of [0, 180]) {
         const f = put(new THREE.Group(), [0, 0, 0], [0, side, 0]), at = T / 2 + 0.0002;
-        f.add(decal(plate(W - 0.020, 0.0042, 0.002), tint(look, mix(light, ink, 0.55)), [0, 0, at]), decal(ellipse(0.0050), tint(look, ACCENT.yellow, 2), [0, 0, at]));
-        halves.forEach((n, k) => { for (const [dx, dy] of DOTS[n]!) f.add(decal(ellipse(0.0068), tint(look, ink), [dx * 0.0175, (k ? -1 : 1) * H * 0.245 + dy * 0.0175, at])); });
-        f.add(decal(swash([[-W / 2 + 0.008, H / 2 - 0.045], [-W / 2 + 0.0082, H / 2 - 0.014], [-W / 2 + 0.013, H / 2 - 0.0085], [0.002, H / 2 - 0.008]], 0.0044), lit(look, 0.85), [0, 0, at]));
+        f.add(decal(plate(W - 0.026, 0.0062, 0.003), tint(look, mix(light, ink, 0.55)), [0, 0, at]), decal(ellipse(0.0072), tint(look, ACCENT.yellow, 2), [0, 0, at]));
+        halves.forEach((n, k) => { for (const [dx, dy] of DOTS[n]!) f.add(decal(ellipse(0.0112), tint(look, ink), [dx * 0.0265, (k ? -1 : 1) * H * 0.245 + dy * 0.0265, at])); });
+        f.add(decal(swash([[-W / 2 + 0.010, H / 2 - 0.062], [-W / 2 + 0.0102, H / 2 - 0.019], [-W / 2 + 0.018, H / 2 - 0.0105], [0.002, H / 2 - 0.010]], 0.0056), lit(look, 0.85), [0, 0, at]));
         body.add(f);
       }
       // Real ones have a seam round the middle of their thickness.
       const w = W / 2 - 0.0002, h = H / 2 - 0.0002;
-      body.add(pen(look, [[-w, -h + 0.012, 0], [-w, h - 0.012, 0]], { out: [-1, 0, 0], width: 0.0028, color: mix(light, ink, 0.45), taper: [0.2, 0.2] }), pen(look, [[w, -h + 0.012, 0], [w, h - 0.012, 0]], { out: [1, 0, 0], width: 0.0028, color: mix(light, ink, 0.45), taper: [0.2, 0.2] }));
+      body.add(pen(look, [[-w, -h + 0.012, 0], [-w, h - 0.012, 0]], { out: [-1, 0, 0], width: 0.0036, color: mix(light, ink, 0.45), taper: [0.2, 0.2] }), pen(look, [[w, -h + 0.012, 0], [w, h - 0.012, 0]], { out: [1, 0, 0], width: 0.0036, color: mix(light, ink, 0.45), taper: [0.2, 0.2] }));
       const tilt = group(body), place = put(group(tilt), [x + (T / 2) * Math.cos(turn), 0, zed - (T / 2) * Math.sin(turn)], [0, turn / RAD, 0]);
       const shade = footShadow(plate(1, 1, 0.12), [0, 0], 0.18);
       place.add(shade);

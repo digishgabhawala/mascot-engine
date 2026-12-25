@@ -163,7 +163,7 @@ Sizes were estimated from the pictures against his 0.50 m head, then adjusted so
 | **`cable`** | messy systems, dependencies | held in both hands, the pile lies on the desk | tangled, one strand free, straight | pile 0.35 across, 0.15 high; cord 0.02 thick | 2 | 0 |
 | **`book`** | learning, planning, notes | held open in both hands, or flat on the desk with a pen | closed, open; a page turns; pages stay blank | 0.42 × 0.30 open | 2 | 0 |
 | **`scales`** | one real trade-off between two things | stand on the desk | beam tilts, pans hang level, weights move | 0.50 wide, 0.45 high | 1 | 0 |
-| **`dominoes`** | one failure starts the next, starting over | in a row on the desk | each one stands, tips or lies | 0.14 × 0.07 × 0.025 each, 8 in a row | 1 | 0 |
+| **`dominoes`** | one failure starts the next, starting over | in a row on the desk | each one stands, tips or lies | 0.20 × 0.10 × 0.036 each, 8 in a row | 1 | 0 |
 | **`confetti`** | milestone, launch | falls around him | every piece falls and turns, placed by the seed | 60 pieces of 0.04 × 0.02 | 1 | 0 |
 | **`gear`** | small detail, fine tuning | between the fingertips of both hands | turns | 0.12 across | 1 | 0 |
 | **`blocks`** | building, structure, a new idea | one big cube in the hands, or a tower on the desk | cube opens; tower leans or topples | cube 0.30; tower of six 0.12 cubes | 1 | 0 |
@@ -178,7 +178,7 @@ Sizes were estimated from the pictures against his 0.50 m head, then adjusted so
 |---|---|---|---|---|---|
 | `book` | 0.46 × 0.34 open, with its shadow | `turn` a page, `drawn` a sketch | `state` open, closed, notebook; `held`; `pile`; `pen`; `color` | `read`: both fists on the lower outer edges, 0.3 to 0.4 apart, with `held`. One fist: lower end of the spine. `write`: seated, R meets `pen` | `lib-read`, `lib-sketch` |
 | `scales` | 0.57 wide, 0.48 high | `tip` | `left`, `right`: what lies in the pans; `metal`, `wood` | `adjust`: a finger meets `inLeft`, `inRight` or the rim `left`, `right`. One fist round the column | `lib-weigh` |
-| `dominoes` | 0.14 high, 8 in 0.57 | `fall`, `raised` | `count`, `row`, `color` | `adjust`: a finger meets `first`, `piece` or `last` | `lib-domino` |
+| `dominoes` | 0.20 high, 8 in 0.75 | `fall`, `raised` | `count`, `row`, `color` | `nudge`: his right finger meets `first`; `row` straight and the camera near 40° show the dots. `adjust`: a hand meets `piece` | `lib-domino` |
 | `gear` | loose 0.10 to 0.42; train 0.67 × 0.38 | `turn` | `wheels`, `size`, `color`, `wood` | loose: one fist on the lower rim, or `tinker`. Train: R meets `crank`, and he stands at its left end with the front towards the camera | `lib-gears`, `loop-gears` |
 | `blocks` | 0.12 each, tower 0.60; one of 0.26 | `sway`, `lift` | `build`, `count`, `size`, `wobble` | tower: a finger meets `left`, `right` or `top`. `holdUp`: one big block on the R palm, L beside it | `lib-stack`, `lib-idea` |
 | `net` | 0.98 long, hoop 0.36 | `fall`, `swing` | `held`, `upper`, `pieces`, `caught`, `color` | `swingNet`: fists 0.3 to 0.45 apart, the upper one out to the side, or the hoop hides his face | `lib-catch` |
