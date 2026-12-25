@@ -96,7 +96,7 @@ Hands not mentioned are relaxed. *Props* lists the only props the model may pair
 | **`fistPump`** | a win after a struggle, relief | R fist up beside the head; L fist at the waist, or on the armrest when seated | stand, sit | threeQuarter, front | bigSmile, determined | none | 2 |
 | **`cheer`** | a milestone or launch worth shouting about | both open, up and well out to the sides | stand | front, threeQuarter | bigSmile | confetti | 1 |
 | **`typing`** | everyday building and coding | both open on the keys | sit | threeQuarter, side | smile, focused, tired | laptop, monitor | 1 |
-| **`write`** | planning, first ideas, goals | R grips a pen; L flat on the page | sit | threeQuarter | thoughtful, focused | book | 1 |
+| **`write`** | planning, first ideas, goals | R holds a pen (hand shape `pen`); L flat on the page | sit | threeQuarter | thoughtful, focused | book | 1 |
 | **`read`** | learning, lessons, advice from experience | both grip the open book | sit | side, threeQuarter | thoughtful, smile | book, armchair | 1 |
 | **`think`** | an open question, a choice not made yet | R on the chin; L across the waist, under the R elbow | stand, sit | threeQuarter, side, back | thoughtful, neutral | noteWall, whiteboard | 1 |
 | **`wave`** | hello, a new start, thanks | R open beside the head; L hangs | stand | front, threeQuarter | smile, bigSmile | none | 1 |
@@ -176,7 +176,7 @@ Sizes were estimated from the pictures against his 0.50 m head, then adjusted so
 
 | Prop | Size (m) | Options that move | Other options | Pose, and how it is held | Example |
 |---|---|---|---|---|---|
-| `book` | 0.46 × 0.34 open, with its shadow | `turn` a page, `drawn` a sketch | `state` open, closed, notebook; `held`; `pile`; `pen`; `color` | `read`: both fists on the lower outer edges, 0.3 to 0.4 apart, with `held`. One fist: lower end of the spine. `write`: seated, R meets `pen` | `lib-read`, `lib-sketch` |
+| `book` | 0.46 × 0.34 open, with its shadow | `turn` a page, `drawn` a sketch | `state` open, closed, notebook; `held`; `pile`; `pen`; `color` | `read`: both fists on the lower outer edges, 0.3 to 0.4 apart, with `held`. One fist: lower end of the spine. `write`: seated, R has the hand shape `pen` and meets `pen` | `lib-read`, `lib-sketch` |
 | `scales` | 0.57 wide, 0.48 high | `tip` | `left`, `right`: what lies in the pans; `metal`, `wood` | `weigh`: his palm carries a pan at `underLeft` or `underRight`; a finger meets `inLeft`, `inRight` or the rim `left`, `right`. One fist round the column | `lib-weigh` |
 | `dominoes` | 0.20 high, 8 in 0.75 | `fall`, `raised` | `count`, `row`, `color` | `nudge`: his right finger meets `first`; `row` straight and the camera near 40° show the dots. `adjust`: a hand meets `piece` | `lib-domino` |
 | `gear` | loose 0.10 to 0.42; train 0.67 × 0.38 | `turn` | `wheels`, `size`, `color`, `wood` | loose: one fist on the lower rim, or `tinker`. Train: R meets `crank` in pose `crank`, his fist over the handle; seen from 35° on his right, with the first wheel in a colour that skin stands out against | `lib-gears`, `loop-gears` |

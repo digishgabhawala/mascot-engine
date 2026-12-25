@@ -1,11 +1,11 @@
 {
   "mascot": "dev",
-  "pose": { "name": "point", "joints": { "spine": [4, 0, 0], "shoulderL": [-70, 0, 0], "elbowL": [-14, 0, 0], "head": [6, 0, 0] } },
+  "pose": { "name": "point", "joints": { "spine": [4, 0, 0], "shoulderL": [-47.9, -54.4, 46.2], "elbowL": [-41.8, 0, 0], "wristL": [-41.2, 7.3, -19.1], "head": [6, 0, 0] }, "handTwist": { "L": 25.3 } },
   "face": { "name": "focused", "gaze": [0.002, -0.002] },
   "headTurn": 14,
   "props": [
     { "id": "desk", "position": [0.1, 0, 0.62], "options": { "width": 1.4, "wood": "birch" } },
-    { "id": "blocks", "on": "desk", "rotation": [0, 30, 0], "meet": { "to": "fingerL", "at": "left" }, "options": { "wobble": 1, "sway": 0.6 } }
+    { "id": "blocks", "on": "desk", "rotation": [0, 30, 0], "meet": { "to": "fingerL", "at": "right" }, "options": { "wobble": 1, "sway": 0.6 } }
   ],
   "backdrop": { "id": "meetingRoom", "options": { "wall": "lilac", "table": false, "light": "evening" } },
   "seed": 10,

@@ -1,6 +1,7 @@
 {
   "mascot": "dev",
   "pose": "carry",
+  "hands": {"L": "cup"},
   "face": "smile",
   "props": [{"id": "laptop", "hand": "L", "options": {"open": 0}, "position": [0.002, 0.072, -0.087], "rotation": [118, 0, -6]}],
   "backdrop": {"id": "office", "seed": 5, "options": {"middle": "desk", "foreground": "left"}},

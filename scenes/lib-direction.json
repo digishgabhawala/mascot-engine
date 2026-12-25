@@ -3,7 +3,7 @@
   "pose": "consult",
   "face": { "name": "focused", "lidL": 0.94, "lidR": 0.94, "gaze": [-0.0045, -0.007] },
   "props": [
-    { "id": "compass", "hand": "R", "options": { "state": "held", "needle": 40, "size": 0.22 } }
+    { "id": "compass", "hand": "R", "position": [0, 0.045, 0], "options": { "state": "held", "needle": 40, "size": 0.22 } }
   ],
   "backdrop": { "id": "studio", "options": { "mood": "mist", "shape": "sweep" } },
   "seed": 8,

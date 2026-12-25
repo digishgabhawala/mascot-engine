@@ -75,6 +75,7 @@ export default defineProp({
     const change = (now: { needle: number }) => { turning.rotation.z = -now.needle * RAD; };
     change({ needle });
     // In the hand: the fist closes round the lower rim, the dial stays free above it. The same for both hands.
+    // `position` in the scene lifts it further, until the rim stands on the fist and all four fingers are seen.
     const grip = put(new THREE.Object3D(), [0, -r * 0.96, 0]);
     body.add(grip);
     return { root, grip, change, contacts: { glass: { at: marker(body, [0, 0, front]), area: [r * 0.5, r * 0.5] }, rim: { at: marker(body, [r, 0, 0], [0, 90]) } } };

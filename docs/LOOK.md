@@ -60,6 +60,7 @@ Every `surface()` belongs to a **region**, by default its colour. Surfaces of on
 - Look at full size, then at `--zoom 4` on every join. Small sheets hide faults.
 - Overlap parts of the same region well. If two surfaces run almost level with each other, the line between them flickers in and out. Move one, or draw a seam there.
 - Use the same `inside` for an arm and its hand, or the outline steps at the wrist.
+- A sleeve follows only where the arm points (`along` in `garment.ts`), never its turn about its own length. That turn wrings the cloth at the shoulder, and the arm looks dislocated.
 - Do not draw a heavy stroke along a hem. The hem already has an outline, and two lines make bumps at the corners.
 - A part that `casts` must be a closed shape. Parts hidden inside clothes should not cast, because only the first one the light meets counts.
 - Make fingers as separate fields in one `solid([...])` call. One blended field gives ragged lines between them.

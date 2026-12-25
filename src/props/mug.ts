@@ -46,9 +46,9 @@ export default defineProp({
       };
     }
     root.add(footShadow([0.072, 0.066], [0.006, 0.006]));
-    // The fist closes round the handle, and the cup sits beyond the knuckles.
+    // The fist closes round the handle, and the cup sits just beyond the fingers, so that they are seen.
     const grip = new THREE.Object3D();
-    grip.position.set(0, 0.070, 0.090);
+    grip.position.set(0, 0.070, 0.112);
     grip.rotation.y = Math.PI;
     root.add(grip);
     return { root, grip, change(now: { heat: number }) { warm = now.heat; }, ...(live ? { live } : {}), contacts: { rim: { at: marker(root, [0, 0.127, 0]), area: [0.0545, 0.0545] } } };

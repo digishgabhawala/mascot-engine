@@ -1,7 +1,7 @@
 {
   "mascot": "dev",
   "pose": { "name": "sit", "joints": { "spine": [10, 0, 0], "chest": [4, 0, 0], "head": [10, 0, 0], "shoulderL": [-50, 0, 6], "shoulderR": [-50, 0, -6], "elbowL": [-40, 0, 0], "elbowR": [-40, 0, 0], "wristL": [42, 0, 0], "wristR": [42, 0, 0], "hipL": [0, 0, 5], "hipR": [0, 0, -5], "kneeL": [0, 0, 0], "kneeR": [0, 0, 0], "ankleL": [0, 40, 0], "ankleR": [0, -40, 0] }, "handTwist": { "L": -80, "R": 80 } },
-  "hands": { "L": "open", "R": "open" },
+  "hands": { "L": "cup", "R": "cup" },
   "reach": { "handL": [0.075, 1, 0.35], "handR": [-0.115, 1, 0.35] },
   "face": { "name": "grin" },
   "props": [

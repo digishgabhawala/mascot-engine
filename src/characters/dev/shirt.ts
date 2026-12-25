@@ -61,15 +61,20 @@ export function buildShirt(joints: Record<JointName, THREE.Object3D>): { update(
   const hinges: Hinge[] = [];
   for (const side of ['L', 'R'] as const) {
     const s = side === 'L' ? 1 : -1, [sx, sy, sz] = JOINT.shoulder;
+    const weight = (p: THREE.Vector3): number => {
+      if (p.x * s <= 0) return 0;
+      const at = shares(p), { down, across } = onArm(at);
+      // The chest below the armpit stays where it is, or a raised arm would drag a bulge along.
+      return ease(down, -0.042, 0.055) * ease(Math.hypot(across, at[2] - sz), 0.080, 0.046) * ease(Math.abs(at[0]), 0.092 - 0.05 * ease(at[1], 0.62, 0.66), 0.126 - 0.02 * ease(at[1], 0.62, 0.66));
+    };
     hinges.push({
       joint: joints[`shoulder${side}`], pivot: metres([sx * s, sy, sz]),
       modelled: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), SPREAD * RAD * s),
-      weight: (p) => {
-        if (p.x * s <= 0) return 0;
-        const at = shares(p), { down, across } = onArm(at);
-        // The chest below the armpit stays where it is, or a raised arm would drag a bulge along.
-        return ease(down, -0.042, 0.055) * ease(Math.hypot(across, at[2] - sz), 0.080, 0.046) * ease(Math.abs(at[0]), 0.092 - 0.05 * ease(at[1], 0.62, 0.66), 0.126 - 0.02 * ease(at[1], 0.62, 0.66));
-      },
+      along: new THREE.Vector3(0, -1, 0),
+      under: { neck: new THREE.Vector3(-0.90 * s, 0.44, 0), thick: (pointing) => H * (0.0001 + 0.0330 * ease(pointing.y, -0.96, -0.05) * ease(Math.abs(pointing.z), 0.90, 0.50)) },
+      weight,
+      // The shoulder takes the cloth above the armpit along, all the way from the neck.
+      carry: (p) => { const [x, y] = shares(p); return p.x * s <= 0 ? 0 : Math.max(weight(p), ease(Math.abs(x), 0.045, 0.112) * ease(y, 0.590, 0.650)); },
     });
   }
   const bend = (name: 'chest' | 'spine', soft: number): Hinge => ({

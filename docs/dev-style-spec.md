@@ -341,7 +341,7 @@ The most recognisable part. Build it as **one cap plus separate locks**.
 
 ## 6. Hands
 
-**Four fingers and a thumb.** No nails, no knuckle wrinkles beyond a short dash, no palm detail beyond one crease. Fingers are plain tubes with round tips.
+**Four fingers and a thumb.** No nails, no knuckle wrinkles beyond a short dash, no palm detail beyond one crease. Fingers are thickest at the knuckle, a little wider at the joints than between them, and run out to a round tip. The wrist is narrower than the hand, the knuckles lie on an arch (middle finger furthest out), and the ball of the thumb and the outer edge of the palm show as two soft bulges.
 
 | Part | Size |
 |---|---|
@@ -358,6 +358,7 @@ The most recognisable part. Build it as **one cap plus separate locks**.
 | `open` | straight, spread 10 to 15° apart (on the floor), or together and curled up 20° (shrug) | 50 to 90° away from the palm | `bridge-crawl`, `shrug-front` |
 | `grip` | all four wrapped as four stacked sausages, tips showing on the far side of the prop | wraps the other way or lies along the prop | `net`, `mug-smile`, `cable` |
 | `fist` | folded, three or four stacked bars seen from the front | across the outside, pointing down | `walk-side` |
+| `pen` | first finger and thumb meet on the pen, the middle finger supports it from below, the other two curl under | tip against the pen, opposite the first finger | not in the old pictures |
 | `thumbsUp` | fist with four stacked bars and one short knuckle dash on each | straight up, 0.053 long and 0.020 wide in the close-up, slight outward bend, one crease dash | `thumbs-up` |
 <!-- /table -->
 
