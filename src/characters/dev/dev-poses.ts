@@ -30,6 +30,7 @@ export const DEV_POSES: Record<string, Pose> = {
       R: { shape: 'open', from: 'floor', at: [-0.192, 0.747, -0.010], elbow: [-1, 0, -0.7], fingers: [0.50, -0.50, 0.68], palm: [0.80, 0.05, -0.55] },
     },
   }),
+  /** Got it: one fist up beside his head, the other pulled in at his waist. */
   fistPump: pose({
     hips: [-2, -8, 4], spine: [-6, 6, -6], chest: [-6, 12, -8], head: [-6, -6, 6], shift: [0.040, 0.010], bend: 8,
     feet: { L: { at: [0.100, 0.050], out: 28 }, R: { at: [-0.150, -0.030], out: 36, heel: 16 } },

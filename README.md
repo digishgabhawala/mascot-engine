@@ -5,6 +5,7 @@ Draws cartoon mascot scenes from a JSON file, entirely with code: a picture, a s
 - `docs/DESIGN.md`: goal and decisions
 - `docs/LOOK.md`: how lines and shadows work, and how to get clean ones
 - `docs/LIBRARY.md`: which poses, props and places to build
+- `docs/SCENE-MENU.md`: everything a scene file may use, on one page
 - `docs/SPEED.md`: how long a picture or a loop takes, with and without a graphics card, and which browsers can save what
 - `src/characters/placeholder`: a plain dummy that uses every part of the engine. Read it before building a mascot.
 
@@ -44,6 +45,7 @@ npm run slides -- scenes/slides/tangle-to-launch.json
 | `strip <scene>` | Pictures of a moving scene side by side: `--every 3`, `--from 1 --to 2`. `--paths` lays them over each other and plots how fast head and hands move |
 | `slides <list>` | Numbered PNGs and one PDF, 1080 x 1350 |
 | `check <scenes...>` | What is wrong with scenes, measured from their geometry: no picture, no browser, about a second each. `--json` for programs. Ends with 1 if there are errors |
+| `menu` | One page with everything a scene may use, and five examples, for a text model. Made from the code; `-o docs/SCENE-MENU.md` brings the saved copy up to date |
 | `moves` | The menu of named moves, as JSON |
 
 Useful with all of them:

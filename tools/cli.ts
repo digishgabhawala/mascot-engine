@@ -22,6 +22,7 @@ const HELP = `Usage: npm run <command> -- <arguments> [options]
   strip <scene.json>                pictures of a moving scene side by side, to judge it without watching
   slides <list.json>                a list of scenes to numbered PNGs and one PDF
   check <scene.json> [more...]      what is wrong with scenes, measured without drawing them; ends with 1 if there are errors
+  menu                              one page with everything a scene may use, for a text model; -o writes it to a file
   moves                             the menu of named moves, as JSON: what each is for, what it needs, how long it takes
 
 Options for all
@@ -243,6 +244,9 @@ async function main(): Promise<void> {
   } else if (command === 'check') {
     need('a scene file', args[0]);
     await check(args);
+  } else if (command === 'menu') {
+    const text = await withLibrary(async (load) => (await load<typeof import('../src/menu.ts')>('/src/menu.ts')).menu());
+    if (o.out) await writeFile(resolve(o.out), text); else process.stdout.write(text);
   } else if (command === 'moves') {
     await withEngine(async ({ page }) => { console.log(JSON.stringify(await page.evaluate(() => window.mascot.menu()), null, 2)); });
   } else throw new Error(`Unknown command "${command}".\n\n${HELP}`);
