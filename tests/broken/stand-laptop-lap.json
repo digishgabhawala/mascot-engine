@@ -1,0 +1,11 @@
+{
+  "mascot": "dev",
+  "pose": "typing",
+  "face": "focused",
+  "props": [
+    {"id": "chair", "meet": "seat"},
+    {"id": "laptop", "position": [0, 0.6, 0.45], "rotation": [0, 180, 0]}
+  ],
+  "backdrop": {"id": "studio", "options": {"mood": "sky", "shape": "sun"}},
+  "camera": {"angle": 50, "framing": "full"}
+}

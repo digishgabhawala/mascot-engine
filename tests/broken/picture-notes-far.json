@@ -1,0 +1,7 @@
+{
+  "mascot": "dev",
+  "pose": "present",
+  "props": [{"id": "noteWall", "position": [3, 0, 0]}],
+  "backdrop": "meetingRoom",
+  "camera": {"angle": "front", "framing": "waist"}
+}

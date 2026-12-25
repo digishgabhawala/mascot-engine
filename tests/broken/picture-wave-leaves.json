@@ -1,0 +1,9 @@
+{
+  "mascot": "dev",
+  "pose": "stand",
+  "face": "smile",
+  "backdrop": {"id": "office", "seed": 3, "options": {"middle": "none"}},
+  "seed": 2,
+  "camera": {"angle": -8, "framing": "waist", "pitch": 7, "zoom": 1.05, "shift": [-0.22, 0]},
+  "motion": {"duration": 4, "moves": ["wave"]}
+}

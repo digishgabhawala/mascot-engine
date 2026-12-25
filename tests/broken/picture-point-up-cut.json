@@ -1,0 +1,8 @@
+{
+  "mascot": "dev",
+  "pose": "pointUp",
+  "face": "smile",
+  "backdrop": {"id": "office", "seed": 3, "options": {"middle": "none"}},
+  "seed": 2,
+  "camera": {"angle": 0, "framing": "waist", "zoom": 1.2}
+}

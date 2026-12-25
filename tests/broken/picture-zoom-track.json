@@ -1,0 +1,10 @@
+{
+  "mascot": "dev",
+  "pose": "holdMug",
+  "face": "smile",
+  "props": [{"id": "mug", "hand": "R", "options": {"color": "yellow", "steam": true}}],
+  "backdrop": {"id": "homeDesk", "options": {"wall": "cream", "window": "left"}},
+  "seed": 1,
+  "camera": {"angle": -12, "framing": "waist", "pitch": 6, "zoom": 1.06, "shift": [0.13, -0.02]},
+  "motion": {"duration": 5, "moves": ["sip"], "camera": {"zoom": [{"at": 1, "to": 1.7, "take": 1}, {"at": 3.5, "to": 1.06, "take": 1}]}}
+}

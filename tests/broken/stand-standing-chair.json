@@ -1,0 +1,10 @@
+{
+  "mascot": "dev",
+  "pose": "stand",
+  "face": {"name": "focused", "gaze": [-0.0035, -0.005]},
+  "props": [{"id": "chair", "position": [0, 0, 0]}],
+  "headTurn": 22,
+  "backdrop": {"id": "homeDesk", "options": {"light": "evening", "cupboard": false, "wall": "blush"}},
+  "seed": 4,
+  "camera": {"angle": 64, "framing": "waist", "pitch": 14, "zoom": 0.86, "shift": [0.14, 0.045]}
+}

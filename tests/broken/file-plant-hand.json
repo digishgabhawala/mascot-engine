@@ -1,0 +1,7 @@
+{
+  "mascot": "dev",
+  "pose": "holdUp",
+  "props": [{"id": "plant", "hand": "R"}],
+  "backdrop": "office",
+  "camera": {"angle": 10, "framing": "waist"}
+}

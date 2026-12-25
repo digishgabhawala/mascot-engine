@@ -1,0 +1,24 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { expect, test } from 'vitest';
+import { checkScene, type Check, type Finding } from '../src/check/index.ts';
+
+export const read = (file: string): unknown => JSON.parse(readFileSync(file, 'utf8'));
+const text = (found: Finding[]): string => found.map((f) => `${f.level} ${f.check}: ${f.problem} -> ${f.try}`).join('\n');
+
+/** The owner has approved these scenes, so an error is a fault of the check. */
+export function checkApproved(kind: 'lib' | 'loop', part = 0, parts = 1): void {
+  const files = readdirSync('scenes').filter((f) => f.startsWith(`${kind}-`)).filter((_, i) => i % parts === part);
+  test.each(files)('%s has no errors', (file) => expect(text(checkScene(read(`scenes/${file}`)).filter((f) => f.level === 'error'))).toBe(''));
+}
+
+interface Broken { from: string; check: Check; wrong: string; level?: Finding['level'] }
+/** Every scene in tests/broken is a good one with a fault, told in index.json. The check must name that kind of fault. */
+export function checkBroken(...kinds: Check[]): void {
+  const list = Object.entries(read('tests/broken/index.json') as Record<string, Broken>).filter(([, b]) => kinds.includes(b.check));
+  for (const [name, { check, wrong, level = 'error' }] of list) test(`${name}: ${wrong}`, () => {
+    const found = checkScene(read(`tests/broken/${name}.json`)), hit = found.find((f) => f.check === check && f.level === level);
+    expect(hit, text(found)).toBeDefined();
+    if (check !== 'file') expect(hit!.amount ?? 1).toBeGreaterThan(0);
+    expect(hit!.try).toMatch(/^(set|remove|rename|move|turn|use|add|give|correct) /);
+  });
+}

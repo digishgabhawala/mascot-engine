@@ -1,0 +1,7 @@
+{
+  "mascot": "dev",
+  "pose": {"name": "sit", "joints": {"kneeL": [60, 0, 50]}},
+  "props": [{"id": "chair", "meet": "seat"}],
+  "backdrop": {"id": "studio", "options": {"mood": "sky", "shape": "sun"}},
+  "camera": {"angle": 25, "framing": "full"}
+}

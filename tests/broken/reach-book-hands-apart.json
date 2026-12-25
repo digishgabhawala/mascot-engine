@@ -1,0 +1,9 @@
+{
+  "mascot": "dev",
+  "pose": "stand",
+  "face": {"name": "smile", "gaze": [0, -0.005]},
+  "props": [{"id": "book", "options": {"held": true, "color": "blue"}}],
+  "backdrop": {"id": "studio", "options": {"mood": "butter", "shape": "sun"}},
+  "seed": 1,
+  "camera": {"angle": 24, "framing": "waist", "pitch": 12, "zoom": 0.9}
+}

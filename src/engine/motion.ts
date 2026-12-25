@@ -4,6 +4,7 @@ import { lifeOf } from './life.ts';
 import { moveFace, movePose, movePuts, type Moment, type Stance } from './moment.ts';
 import { blendFaces, blendPoses } from './pose.ts';
 import { pick, registry } from './registry.ts';
+import type { Reacher } from './reach.ts';
 import { refuse, type MotionSpec, type SceneSpec } from './scene.ts';
 import { clockAt, mixValues, readTrack, wrap, type Clock } from './time.ts';
 import type { FaceState, HandShape, JointName, Pose, Side, Vec3 } from './types.ts';
@@ -43,6 +44,8 @@ export interface Now {
   held: number;
   options: Map<string, Record<string, unknown>>;
   camera: { angle?: number; pitch?: number; zoom?: number; shift?: [number, number] };
+  /** How far hands and feet are from the place they should keep, in metres. */
+  missing?: Partial<Record<Reacher, number>>;
 }
 
 /** Turns the `motion` part of a scene into a function of time. Everything that can be prepared or refused is done here, once. */

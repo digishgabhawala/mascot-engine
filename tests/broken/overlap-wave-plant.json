@@ -1,0 +1,13 @@
+{
+  "mascot": "dev",
+  "pose": "stand",
+  "face": "smile",
+  "backdrop": {"id": "office", "seed": 3, "options": {"middle": "none"}},
+  "seed": 2,
+  "camera": {"angle": -8, "framing": "full", "pitch": 7, "zoom": 0.82, "shift": [0.06, -0.03]},
+  "motion": {"duration": 4, "moves": ["wave"]},
+  "props": [
+    {"id": "desk", "position": [-0.55, 0, 0.05], "options": {"width": 0.6, "height": 1}},
+    {"id": "plant", "on": "desk"}
+  ]
+}

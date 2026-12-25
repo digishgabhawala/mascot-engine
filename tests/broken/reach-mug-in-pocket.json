@@ -1,0 +1,9 @@
+{
+  "mascot": "dev",
+  "pose": "wave",
+  "face": "smile",
+  "props": [{"id": "mug", "hand": "L", "options": {"color": "yellow", "steam": true}}],
+  "backdrop": {"id": "homeDesk", "options": {"wall": "cream", "window": "left"}},
+  "seed": 1,
+  "camera": {"angle": -12, "framing": "waist", "pitch": 6, "zoom": 1.06, "shift": [0.13, -0.02]}
+}

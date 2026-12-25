@@ -1,0 +1,9 @@
+{
+  "mascot": "dev",
+  "pose": "holdUp",
+  "face": "bigSmile",
+  "props": [{"id": "blocks", "hand": "R", "position": [0.014, 0, 0.02], "rotation": [-40, 0, -90], "options": {"count": 1, "size": 0.26}}],
+  "backdrop": {"id": "studio", "options": {"mood": "lilac", "shape": "sweep"}},
+  "seed": 12,
+  "camera": {"angle": 14, "framing": "waist", "pitch": 6, "zoom": 0.92, "shift": [0, 0.12]}
+}

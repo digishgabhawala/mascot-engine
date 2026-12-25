@@ -1,0 +1,8 @@
+{
+  "mascot": "dev",
+  "pose": "stand",
+  "face": "bigSmile",
+  "backdrop": {"id": "studio", "options": {"mood": "sky", "shape": "sun"}},
+  "camera": {"angle": 0, "framing": "waist", "zoom": 1.1},
+  "motion": {"duration": 4, "moves": ["cheer"]}
+}

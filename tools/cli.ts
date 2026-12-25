@@ -5,8 +5,10 @@ import type { SceneInput } from '../src/engine/scene.ts';
 import type { Quality } from '../src/engine/style.ts';
 import type { Result } from '../src/page/headless.ts';
 import type { Cell } from '../src/page/draw.ts';
+import type { Finding } from '../src/check/index.ts';
 import { openEngine, type Engine } from './browser.ts';
 import { encode } from './encode.ts';
+import { withLibrary } from './library.ts';
 
 const HELP = `Usage: npm run <command> -- <arguments> [options]
 
@@ -19,6 +21,7 @@ const HELP = `Usage: npm run <command> -- <arguments> [options]
   loop <scene.json>                 a moving scene to an MP4 (1080 x 1080, 24 pictures a second)
   strip <scene.json>                pictures of a moving scene side by side, to judge it without watching
   slides <list.json>                a list of scenes to numbered PNGs and one PDF
+  check <scene.json> [more...]      what is wrong with scenes, measured without drawing them; ends with 1 if there are errors
   moves                             the menu of named moves, as JSON: what each is for, what it needs, how long it takes
 
 Options for all
@@ -39,7 +42,8 @@ loop         --gif   also a GIF, --gif-size <px> (540)   --fps <n> (24)   --stri
              --twos   12 drawings a second, each shown twice, as in many cartoons: half the time
 strip        --every <n> (3)  --cell <px> (260)  --columns <n> (8)  --from <s>  --to <s>
              --paths   pictures laid over each other, with the paths and speeds of head and hands
-slides       -o <folder> (out/<name>)`;
+slides       -o <folder> (out/<name>)
+check        --json   for programs: { ok, scenes, findings }`;
 
 const { values: o, positionals } = parseArgs({
   allowPositionals: true,
@@ -47,7 +51,7 @@ const { values: o, positionals } = parseArgs({
     out: { type: 'string', short: 'o' }, cpu: { type: 'boolean' }, gpu: { type: 'boolean' }, set: { type: 'string', multiple: true },
     crop: { type: 'string' }, zoom: { type: 'string' }, quality: { type: 'string' }, pose: { type: 'string' }, face: { type: 'string' },
     height: { type: 'string' }, angles: { type: 'string' }, columns: { type: 'string' }, cell: { type: 'string' }, fit: { type: 'boolean' },
-    with: { type: 'string' }, title: { type: 'string' },
+    json: { type: 'boolean' }, with: { type: 'string' }, title: { type: 'string' },
     gif: { type: 'boolean' }, 'gif-size': { type: 'string' }, fps: { type: 'string' }, strip: { type: 'boolean' }, twos: { type: 'boolean' }, every: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, paths: { type: 'boolean' },
     mascot: { type: 'string' }, poses: { type: 'string' }, faces: { type: 'string' }, hands: { type: 'string' }, help: { type: 'boolean', short: 'h' },
   },
@@ -114,6 +118,25 @@ async function save(name: string, work: (engine: Engine) => Promise<Result>): Pr
     console.log(`${file}  ${r.width}x${r.height}`);
     console.log(`build ${ms(r.buildMs)}, draw ${ms(r.drawMs)}, browser start ${ms(ready - start)}, total ${ms(performance.now() - start)}  [${o.cpu ? 'CPU' : 'GPU'}: ${engine.driver}]`);
   } finally { await engine.close(); }
+}
+
+/** Checks scenes one after another. A file that cannot be read is a fault of that scene, not of the run. */
+async function check(files: string[]): Promise<void> {
+  const findings: (Finding & { scene: string })[] = [], counted = (n: number, what: string) => (n ? [`${n} ${what}${n > 1 ? 's' : ''}`] : []);
+  await withLibrary(async (load) => {
+    const { checkScene } = await load<typeof import('../src/check/index.ts')>('/src/check/index.ts');
+    for (const scene of files) {
+      const own = await readScene(scene).then(checkScene, (e: Error): Finding[] => [{ level: 'error', check: 'file', what: 'scene', problem: e.message.replace(`${scene} is`, 'the file is'), try: /^Cannot read/.test(e.message) ? 'check the name of the file' : 'write one JSON object, such as {"mascot": "dev", "pose": "stand"}' }]);
+      findings.push(...own.map((f) => ({ scene, ...f })));
+      if (o.json) continue;
+      const errors = own.filter((f) => f.level === 'error').length;
+      console.log(`${scene}: ${[...counted(errors, 'error'), ...counted(own.length - errors, 'warning')].join(', ') || 'ok'}`);
+      for (const f of own) console.log(`  ${f.level.padEnd(7)}  ${f.check}: ${f.check === 'file' && f.what !== 'scene' ? `${f.what}: ` : ''}${f.problem}${f.at === undefined ? '' : ` (worst at ${f.at} s)`}\n           try: ${f.try}`);
+    }
+  });
+  const ok = !findings.some((f) => f.level === 'error');
+  if (o.json) console.log(JSON.stringify({ ok, scenes: files, findings }, null, 2));
+  if (!ok) process.exitCode = 1;
 }
 
 async function main(): Promise<void> {
@@ -217,6 +240,9 @@ async function main(): Promise<void> {
       console.log(`${folder}  ${pages.length} pages of ${pages[0]!.width}x${pages[0]!.height}, and ${name}.pdf (${((await stat(`${folder}/${name}.pdf`)).size / 1e6).toFixed(2)} MB)`);
       console.log(`total ${ms(performance.now() - start)}  [${mode()}: ${driver}]`);
     });
+  } else if (command === 'check') {
+    need('a scene file', args[0]);
+    await check(args);
   } else if (command === 'moves') {
     await withEngine(async ({ page }) => { console.log(JSON.stringify(await page.evaluate(() => window.mascot.menu()), null, 2)); });
   } else throw new Error(`Unknown command "${command}".\n\n${HELP}`);

@@ -1,0 +1,8 @@
+{
+  "mascot": "dev",
+  "pose": {"name": "stand", "joints": {"kneeL": [-45, 0, 0]}},
+  "face": "smile",
+  "backdrop": {"id": "office", "seed": 3, "options": {"middle": "none"}},
+  "seed": 2,
+  "camera": {"angle": -8, "framing": "full", "pitch": 7, "zoom": 0.82, "shift": [0.06, -0.03]}
+}

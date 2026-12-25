@@ -1,0 +1,14 @@
+{
+  "mascot": "dev",
+  "pose": "holdCable",
+  "face": "bigSmile",
+  "headTurn": 24,
+  "props": [
+    {"id": "desk", "position": [0, 0, 0.6], "options": {"wood": "walnut", "legs": "drawers", "width": 1.4}},
+    {"id": "cable", "on": "desk", "position": [-0.02, 0, 0], "options": {"state": "tangled", "color": "pale", "second": "yellow"}},
+    {"id": "mug", "on": "desk", "position": [0.5, -0.06, -0.02], "rotation": [0, 20, 0], "options": {"color": "blue"}}
+  ],
+  "backdrop": {"id": "homeDesk", "options": {"light": "evening", "cupboard": false, "wall": "sky"}},
+  "seed": 5,
+  "camera": {"angle": 60, "framing": "waist", "pitch": 13, "zoom": 0.78, "shift": [0.16, 0.04]}
+}

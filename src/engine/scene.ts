@@ -167,9 +167,9 @@ export class SceneError extends Error {}
 
 const pathOf = (path: PropertyKey[]) => path.map((p, i) => (typeof p === 'number' ? `[${p}]` : i ? `.${String(p)}` : String(p))).join('');
 
-type Issue = z.core.$ZodIssue;
+export type Issue = z.core.$ZodIssue;
 /** For "a name or an object" fields, reports the problem of the form the writer clearly meant. */
-function flatten(issue: Issue, value: unknown): Issue[] {
+export function flatten(issue: Issue, value: unknown): Issue[] {
   if (issue.code !== 'invalid_union' || !issue.errors.length) return [issue];
   const wantsObject = typeof issue.path.reduce<unknown>((v, k) => (v as Record<PropertyKey, unknown> | undefined)?.[k], value) === 'object';
   const branch = issue.errors.find((e) => wantsObject && !e.some((i) => i.path.length === 0 && i.code === 'invalid_type'));

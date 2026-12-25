@@ -1,0 +1,9 @@
+{
+  "mascot": "dev",
+  "pose": "crank",
+  "face": {"name": "focused", "gaze": [0.003, -0.006]},
+  "props": [{"id": "gear", "rotation": [0, -85, 0], "meet": {"to": "handR", "at": "crank"}, "options": {"wheels": 3, "color": "blue", "wood": "walnut"}}],
+  "backdrop": {"id": "studio", "options": {"mood": "sky", "shape": "arch"}},
+  "seed": 3,
+  "camera": {"angle": -35, "framing": "waist", "pitch": 9, "zoom": 0.8, "shift": [-0.15, 0.04]}
+}

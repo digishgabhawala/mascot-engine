@@ -1,0 +1,10 @@
+{
+  "mascot": "dev",
+  "pose": "thumbsUp",
+  "props": [
+    {"id": "desk"},
+    {"id": "laptop", "on": "desk"}
+  ],
+  "backdrop": "homeDesk",
+  "camera": {"angle": 30, "framing": "waist"}
+}

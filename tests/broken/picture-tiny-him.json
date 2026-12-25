@@ -1,0 +1,9 @@
+{
+  "mascot": "dev",
+  "pose": "lounge",
+  "face": "smile",
+  "props": [{"id": "armchair", "meet": "seat", "options": {"color": "coral"}}],
+  "backdrop": {"id": "homeDesk", "options": {"light": "evening", "wall": "sky", "cupboard": false}},
+  "seed": 7,
+  "camera": {"angle": 26, "framing": "full", "pitch": 9, "zoom": 0.2}
+}

@@ -1,0 +1,9 @@
+{
+  "mascot": "dev",
+  "pose": {"name": "holdMug", "joints": {"spine": [110, 0, 0]}},
+  "face": "smile",
+  "props": [{"id": "mug", "hand": "R", "options": {"color": "yellow", "steam": true}}],
+  "backdrop": {"id": "homeDesk", "options": {"wall": "cream", "window": "left"}},
+  "seed": 1,
+  "camera": {"angle": 60, "framing": "full"}
+}

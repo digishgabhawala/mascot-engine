@@ -1,0 +1,14 @@
+{
+  "mascot": "dev",
+  "pose": "adjust",
+  "face": {"name": "focused", "gaze": [0.004, -0.002]},
+  "props": [
+    {"id": "desk", "position": [0.12, 0, 0.55], "options": {"wood": "birch", "width": 1.5}},
+    {"id": "controlBox", "on": "desk", "rotation": [0, -30, 0], "meet": {"to": "handR", "at": "lever"}, "options": {"value": 0.8, "color": "yellow"}},
+    {"id": "monitor", "on": "desk", "position": [0.42, 0, 0.03], "rotation": [0, -72, 0], "options": {"design": "nodes"}},
+    {"id": "monitor", "on": "desk", "position": [0.5, 0, 0.1], "rotation": [0, -60, 0]}
+  ],
+  "backdrop": {"id": "homeDesk", "options": {"wall": "sky", "cupboard": false, "sillPlant": false}},
+  "seed": 6,
+  "camera": {"angle": -40, "framing": "waist", "pitch": 11, "zoom": 0.76, "shift": [-0.18, 0.06]}
+}

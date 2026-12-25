@@ -43,6 +43,7 @@ npm run slides -- scenes/slides/tangle-to-launch.json
 | `loop <scene>` | A moving scene as MP4: 1080 x 1080, H.264, 24 pictures a second. `--gif` adds a GIF, `--strip` a strip. `--twos` draws 12 pictures a second and shows each twice, as many cartoons do, in half the time. Needs ffmpeg; name another one in `FFMPEG` |
 | `strip <scene>` | Pictures of a moving scene side by side: `--every 3`, `--from 1 --to 2`. `--paths` lays them over each other and plots how fast head and hands move |
 | `slides <list>` | Numbered PNGs and one PDF, 1080 x 1350 |
+| `check <scenes...>` | What is wrong with scenes, measured from their geometry: no picture, no browser, about a second each. `--json` for programs. Ends with 1 if there are errors |
 | `moves` | The menu of named moves, as JSON |
 
 Useful with all of them:
@@ -56,6 +57,18 @@ Useful with all of them:
 | `--quality draft` | Draws in less than half the time without a graphics card. `fine` gives the smoothest lines. Loops use `film`, which looks like `normal` and takes half the time |
 
 Each run prints the time for building the scene, drawing it, and the whole command.
+
+## Checks
+
+`check` looks at the file, at hands and what they should reach, joints, what things stand on, things that run through each other, and what the camera sees. A moving scene is checked at ten moments and at the end of every change. An **error** is clearly broken, a **warning** is worth a look:
+
+```
+scenes/new.json: 1 error
+  error    overlap: the mug runs 4 cm into the laptop
+           try: set props[3].position to [0.24, 0, -0.1]
+```
+
+The rules are in `src/check`, one file for each kind. `tests/broken` holds scenes with one fault each, `index.json` there says which. The approved `lib-*` and `loop-*` scenes must stay free of errors; if one is not, look at the check first.
 
 ## Scene file
 

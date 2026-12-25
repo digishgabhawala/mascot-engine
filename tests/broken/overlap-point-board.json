@@ -1,0 +1,7 @@
+{
+  "mascot": "dev",
+  "pose": "point",
+  "props": [{"id": "whiteboard", "position": [0.25, 0, 0.05]}],
+  "backdrop": "office",
+  "camera": {"angle": "front", "framing": "full"}
+}

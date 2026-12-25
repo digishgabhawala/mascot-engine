@@ -1,0 +1,13 @@
+{
+  "mascot": "dev",
+  "pose": "tap",
+  "face": {"name": "smile", "gaze": [-0.002, -0.001]},
+  "props": [
+    {"id": "desk", "position": [0.05, 0, 0.78], "options": {"width": 1.4, "depth": 0.62}},
+    {"id": "monitor", "on": "desk", "rotation": [0, 236, 0], "meet": {"to": "fingerL", "at": "screen", "spot": [-0.1, 0]}, "options": {"design": "line"}},
+    {"id": "mug", "on": "desk", "position": [-0.1, 0, 0.02], "rotation": [0, 150, 0], "options": {"color": "coral"}}
+  ],
+  "backdrop": {"id": "office", "seed": 4, "options": {"middle": "none"}},
+  "seed": 2,
+  "camera": {"angle": -66, "framing": "waist", "pitch": 9, "zoom": 0.74, "shift": [-0.17, 0.05]}
+}

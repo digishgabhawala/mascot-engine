@@ -18,6 +18,7 @@
     "loop": "node tools/cli.ts loop",
     "strip": "node tools/cli.ts strip",
     "slides": "node tools/cli.ts slides",
+    "check": "node tools/cli.ts check",
     "moves": "node tools/cli.ts moves"
   },
   "dependencies": {

@@ -1,0 +1,12 @@
+{
+  "mascot": "dev",
+  "pose": "nudge",
+  "face": {"name": "thoughtful", "gaze": [-0.002, -0.006]},
+  "props": [
+    {"id": "desk", "position": [0.1, 0, 0.67], "options": {"width": 0.7, "depth": 0.7, "wood": "oak"}},
+    {"id": "dominoes", "on": "desk", "rotation": [0, -6, 0], "meet": {"to": "fingerR", "at": "first"}, "options": {"count": 9, "row": "straight", "fall": 0.3}}
+  ],
+  "backdrop": {"id": "studio", "options": {"mood": "lilac", "shape": "hills"}},
+  "seed": 4,
+  "camera": {"angle": 40, "framing": "waist", "pitch": 12, "zoom": 0.72, "shift": [-0.02, 0.05]}
+}

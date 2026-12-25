@@ -1,0 +1,7 @@
+{
+  "mascot": "dev",
+  "pose": "tap",
+  "props": [{"id": "monitor", "position": [0, 0.72, 0.6], "rotation": [0, 236, 0], "meet": {"to": "fingerL", "at": "screen"}}],
+  "backdrop": {"id": "studio", "options": {"mood": "sky", "shape": "sun"}},
+  "camera": {"angle": -62, "framing": "waist", "zoom": 0.8}
+}

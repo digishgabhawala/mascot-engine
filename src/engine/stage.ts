@@ -15,6 +15,8 @@ import type { Character, FaceState, Pose, Side, ViewAngles } from './types.ts';
 
 export interface BuiltStage extends Stage {
   character: Character;
+  /** The props in the order of the scene file, each with the group that carries its placing. */
+  props: readonly { name: string; prop: Prop; place: THREE.Object3D }[];
   /** Moves everything to time `t`. The result depends on the scene and `t`, never on earlier calls. */
   setTime(t: number): void;
   /** For a scene with `motion`. */
@@ -107,19 +109,19 @@ export function buildStage(spec: SceneSpec): BuiltStage {
   const loose: THREE.Object3D[] = [];
   const meets: { who: Meeter; contact: Contact; spot: readonly [number, number]; id: string; place: THREE.Object3D; entry: MovingProp }[] = [];
   const bending: { prop: Prop; place: THREE.Object3D }[] = [];
-  const named: (MovingProp & { prop: Prop; shown: string })[] = [];
+  const named: (MovingProp & { prop: Prop; shown: string; place: THREE.Object3D })[] = [];
   const standing = new Map<string, THREE.Object3D>();
   spec.props.forEach((p, i) => {
     const def = pick('prop', registry.props, p.id);
     const options = parseOptions(def.options, p.options, `props[${i}].options`), prop = def.create(options, p.seed ?? spec.seed);
     const same = spec.props.slice(0, i).filter((q) => q.id === p.id).length;
+    // The wrapper carries the placing, so a prop may move its own root freely.
+    const place = new THREE.Group();
     const entry: (typeof named)[number] = {
-      name: same ? `${p.id} ${same + 1}` : p.id, options, moving: prop.change ? def.moving ?? [] : [], prop, shown: JSON.stringify(options), follows: !!prop.follow,
+      place, name: same ? `${p.id} ${same + 1}` : p.id, options, moving: prop.change ? def.moving ?? [] : [], prop, shown: JSON.stringify(options), follows: !!prop.follow,
       ...(p.hand ? { heldBy: p.hand, drink: !!prop.contacts?.rim } : {}),
     };
     named.push(entry);
-    // The wrapper carries the placing, so a prop may move its own root freely.
-    const place = new THREE.Group();
     markObject(place, `${p.id} ${i + 1}`);
     place.position.set(...(p.position ?? [0, 0, 0]));
     place.rotation.set(...((p.rotation ?? [0, 0, 0]).map((d) => (d * Math.PI) / 180) as [number, number, number]));
@@ -202,7 +204,7 @@ export function buildStage(spec: SceneSpec): BuiltStage {
   }
   camera = aimed;
   const stage: BuiltStage = {
-    scene, camera, focus: aim.focus, character, background, width: spec.size[0], height: spec.size[1], lineScale: spec.lines, setTime: setStill,
+    scene, camera, focus: aim.focus, character, props: named, background, width: spec.size[0], height: spec.size[1], lineScale: spec.lines, setTime: setStill,
     dispose() {
       scene.traverse((n) => {
         const mesh = n as THREE.Mesh;
@@ -280,7 +282,7 @@ export function buildStage(spec: SceneSpec): BuiltStage {
       }
       const { pose, missing } = contacts.settle(now.pose, now.limbs, now.held, !self);
       for (const [who, far] of Object.entries(missing)) if (far > 0.005 && !warned.has(who)) { console.warn(`At ${t.toFixed(2)} s ${who} is ${Math.round(far * 1000)} mm short of its place`); warned.add(who); }
-      now = { ...now, pose };
+      now = { ...now, pose, missing };
       character.setPose(pose);
       // Drawing a face or a hand anew costs time, so only when it changes by something that can be seen.
       const look = JSON.stringify(now.face, (_, v) => (typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v)), shapes = JSON.stringify(now.hands);
