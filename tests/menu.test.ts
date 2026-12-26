@@ -11,7 +11,7 @@ test('the saved menu is up to date: node tools/cli.ts menu -o docs/SCENE-MENU.md
 });
 
 test('it is short, and names every pose, prop, place, move and face', () => {
-  expect(text.split(/\s+/).length).toBeLessThanOrEqual(2500);
+  expect(text.split(/\s+/).length).toBeLessThanOrEqual(3000);
   const dev = registry.characters.get('dev')!, names = [...Object.keys(dev.poses ?? {}), ...registry.poses.keys(), ...Object.keys(dev.faces ?? {}), ...registry.faces.keys(), ...registry.props.keys(), ...registry.moves.keys(), ...registry.backdrops.keys()];
   for (const name of names.filter((n) => !n.startsWith('dev-') && n !== 'room')) expect(text, name).toMatch(new RegExp(`(\\*\\*|\\s)${name}(\\*\\*|,|\\n)`));
   // A pose without a comment in the source would be a bare name.

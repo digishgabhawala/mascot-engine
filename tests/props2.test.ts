@@ -13,6 +13,7 @@ const VARIANTS: Record<string, object[]> = {
   armchair: [{}, { blanket: false }],
   compass: [{}, { state: 'held' }, { size: 0.5, needle: -90 }],
   pipe: [{}, { patch: 1 }, { leak: 0, height: 1.1 }],
+  robot: [{}, { holds: 'none', color: 'yellow', mood: 'unsure' }, { marked: 1, pen: true }],
 };
 /** Options that move, from one look to another. */
 const MOVING: Record<string, [object, object][]> = {
@@ -25,6 +26,7 @@ const MOVING: Record<string, [object, object][]> = {
   balls: [[{ state: 'juggled' }, { round: 0.3, slip: 1 }]],
   compass: [[{}, { needle: 140 }]],
   pipe: [[{}, { flow: 0.4, valve: 0.3 }], [{}, { patch: 1 }], [{ patch: 0.5 }, { leak: 0.3 }]],
+  robot: [[{ pen: true }, { marked: 0.6 }]],
 };
 
 describe('second batch of props', () => {

@@ -57,6 +57,24 @@ export const DEV_POSES: Record<string, Pose> = {
       R: { at: [-0.060, -0.488, 0.048], elbow: [-0.5, 0, -1], fingers: [0.12, -1, 0.06], palm: [0.85, 0, -0.7] },
     },
   }),
+  /** A long stride with a mug held at his chest, the other arm swinging. */
+  strollMug: pose({
+    hips: [3, -8, 3], spine: [0, 6, -4], chest: [0, 8, -3], head: [1, 14, 4], shift: [0, 0.030], bend: 9,
+    feet: { L: { at: [0.070, 0.270], out: 12, heel: -18 }, R: { at: [-0.075, -0.250], out: 16, heel: 42 } },
+    hands: {
+      R: { shape: 'grip', by: 'grip', at: [-0.010, -0.170, 0.310], elbow: [-0.8, -1, -0.2], fingers: [0.42, 0.10, 1], palm: [1, 0, -0.42] },
+      L: { at: [0.105, -0.440, -0.120], elbow: [0.6, 0, -1], fingers: [0.05, -1, -0.10], palm: [-1, 0, -0.3] },
+    },
+  }),
+  /** Turned to a page that somebody holds up at his left, pen in his left hand, the other hand on his hip. */
+  mark: pose({
+    hips: [4, 16, 5], spine: [5, 6, -5], chest: [4, 8, -5], head: [10, 14, 2], shift: [0.045, 0.010], bend: 6,
+    feet: { L: { at: [0.120, 0.080], out: 34 }, R: { at: [-0.110, -0.060], out: 10 } },
+    hands: {
+      L: { shape: 'pen', from: 'floor', at: [0.360, 0.888, 0.380], elbow: [0.7, -1, -0.2], fingers: [0.70, 0.10, 0.45], palm: [0.55, -0.65, -0.50] },
+      R: { shape: 'open', from: 'floor', at: [-0.192, 0.747, -0.010], elbow: [-1, 0, -0.7], fingers: [0.50, -0.50, 0.68], palm: [0.80, 0.05, -0.55] },
+    },
+  }),
   /** At a desk with its top at 0.61 m, seat at 0.31 m. */
   typing: pose({
     hips: [6, 0, 0], spine: [10, 4, 1], chest: [8, 6, 2], head: [14, 8, -5], height: 0.390, shift: [0, -0.020],

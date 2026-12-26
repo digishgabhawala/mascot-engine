@@ -1,0 +1,33 @@
+{
+  "mascot": "dev",
+  "pose": "strollMug",
+  "face": "smile",
+  "props": [
+    {
+      "id": "mug",
+      "hand": "R",
+      "options": {
+        "color": "coral",
+        "steam": true
+      }
+    }
+  ],
+  "backdrop": {
+    "id": "meetingRoom",
+    "options": {
+      "wall": "mist",
+      "screen": true
+    }
+  },
+  "seed": 3,
+  "camera": {
+    "angle": 40,
+    "framing": "full",
+    "pitch": 9,
+    "zoom": 0.98,
+    "shift": [
+      -0.1,
+      0
+    ]
+  }
+}

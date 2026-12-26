@@ -185,6 +185,7 @@ Sizes were estimated from the pictures against his 0.50 m head, then adjusted so
 | `balls` | 0.10 each | `round`, `slip`; the move `juggle` swings his arms with them (`swing`) | `state`, `count`, `height`, `size` | `juggle`: both palms up, 0.7 to 0.85 apart. `height` 1 clears his head | `lib-juggle`, `loop-juggle` |
 | `armchair` | 0.90 wide, 1.02 high, seat 0.31 | none | `color`, `blanket`, `wood` | `lounge`: sunk into the back, legs stretched out, one hand on the arm and one in his lap | `lib-rest` |
 | `compass` | 0.18 across; up to 0.60 as a sign | `needle` | `state` leaning, held; `size`, `color` | `consult`: in one hand in front of the chest, his weight on one leg, the other hand on the hip | `lib-direction` |
+| `robot` | 1.35 tall | `marked` | `holds` page, none; `pen`, `color`, `mood` | `mark`: he stands beside it and corrects the page with his left hand, `"meet": {"to": "handL", "at": "pen"}` | `draft-ai-page` |
 | `pipe` | 1.19 wide, 1.01 high | `leak`, `patch`, `flow`, `valve` | `height`, `color` | both palms on `top`, by `reach`; a fist on `valve` | `lib-leak` |
 
 **Real sizes do not fit him.**

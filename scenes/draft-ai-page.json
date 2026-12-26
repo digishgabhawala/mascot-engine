@@ -1,0 +1,48 @@
+{
+  "mascot": "dev",
+  "pose": "mark",
+  "face": {
+    "name": "skeptical",
+    "gaze": [
+      0.006,
+      -0.006
+    ]
+  },
+  "headTurn": 6,
+  "props": [
+    {
+      "id": "robot",
+      "meet": {
+        "to": "handL",
+        "at": "pen"
+      },
+      "rotation": [
+        0,
+        -22,
+        0
+      ],
+      "options": {
+        "marked": 0.97,
+        "pen": true
+      }
+    }
+  ],
+  "backdrop": {
+    "id": "studio",
+    "options": {
+      "mood": "butter",
+      "shape": "sun"
+    }
+  },
+  "seed": 3,
+  "camera": {
+    "angle": -20,
+    "framing": "waist",
+    "pitch": 8,
+    "zoom": 0.78,
+    "shift": [
+      -0.17,
+      0.02
+    ]
+  }
+}
