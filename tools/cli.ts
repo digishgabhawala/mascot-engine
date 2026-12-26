@@ -9,6 +9,7 @@ import type { Finding } from '../src/check/index.ts';
 import { openEngine, type Engine } from './browser.ts';
 import { encode } from './encode.ts';
 import { withLibrary } from './library.ts';
+import { ollama, plan, readApproved, readCards } from './draw.ts';
 
 const HELP = `Usage: npm run <command> -- <arguments> [options]
 
@@ -22,6 +23,7 @@ const HELP = `Usage: npm run <command> -- <arguments> [options]
   strip <scene.json>                pictures of a moving scene side by side, to judge it without watching
   slides <list.json>                a list of scenes to numbered PNGs and one PDF
   check <scene.json> [more...]      what is wrong with scenes, measured without drawing them; ends with 1 if there are errors
+  draw <words>                      a picture from words: a text model picks an approved scene and changes its details
   menu                              one page with everything a scene may use, for a text model; -o writes it to a file
   moves                             the menu of named moves, as JSON: what each is for, what it needs, how long it takes
 
@@ -44,7 +46,9 @@ loop         --gif   also a GIF, --gif-size <px> (540)   --fps <n> (24)   --stri
 strip        --every <n> (3)  --cell <px> (260)  --columns <n> (8)  --from <s>  --to <s>
              --paths   pictures laid over each other, with the paths and speeds of head and hands
 slides       -o <folder> (out/<name>)
-check        --json   for programs: { ok, scenes, findings }`;
+check        --json   for programs: { ok, scenes, findings }
+draw         --model <name>  --llm <url> (http://127.0.0.1:11434)  an Ollama model
+             --seed <n>  another number gives another try. Also writes the scene, next to the picture`;
 
 const { values: o, positionals } = parseArgs({
   allowPositionals: true,
@@ -52,6 +56,7 @@ const { values: o, positionals } = parseArgs({
     out: { type: 'string', short: 'o' }, cpu: { type: 'boolean' }, gpu: { type: 'boolean' }, set: { type: 'string', multiple: true },
     crop: { type: 'string' }, zoom: { type: 'string' }, quality: { type: 'string' }, pose: { type: 'string' }, face: { type: 'string' },
     height: { type: 'string' }, angles: { type: 'string' }, columns: { type: 'string' }, cell: { type: 'string' }, fit: { type: 'boolean' },
+    model: { type: 'string' }, llm: { type: 'string' }, seed: { type: 'string' },
     json: { type: 'boolean' }, with: { type: 'string' }, title: { type: 'string' },
     gif: { type: 'boolean' }, 'gif-size': { type: 'string' }, fps: { type: 'string' }, strip: { type: 'boolean' }, twos: { type: 'boolean' }, every: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, paths: { type: 'boolean' },
     mascot: { type: 'string' }, poses: { type: 'string' }, faces: { type: 'string' }, hands: { type: 'string' }, help: { type: 'boolean', short: 'h' },
@@ -244,6 +249,20 @@ async function main(): Promise<void> {
   } else if (command === 'check') {
     need('a scene file', args[0]);
     await check(args);
+  } else if (command === 'draw') {
+    const wanted = need('words that describe the picture', args.join(' ').trim()), model = need('--model', o.model), out = resolve(o.out ?? 'out/draw.png');
+    const log = (line: string) => { console.error(`draw: ${line}`); };
+    const { ask, free } = await ollama(o.llm ?? 'http://127.0.0.1:11434', model);
+    const planned = await withLibrary(async (load) => {
+      const { checkScene } = await load<typeof import('../src/check/index.ts')>('/src/check/index.ts');
+      const menu = (await load<typeof import('../src/menu.ts')>('/src/menu.ts')).menu().split('## Examples')[0]!;
+      return plan(wanted, number('seed', o.seed, 1), { ask, cards: await readCards(), menu, approved: readApproved, check: checkScene, log });
+    }).finally(free);
+    const { scene, ...about } = planned;
+    await mkdir(dirname(out), { recursive: true });
+    await writeFile(`${out.slice(0, -extname(out).length || undefined)}.json`, `${JSON.stringify(scene, null, 2)}\n`);
+    await save('draw', ({ page }) => page.evaluate(([s, l, n]) => window.mascot.render(s, l, n), [scene, look, quality] as const));
+    console.log(JSON.stringify(about));
   } else if (command === 'menu') {
     const text = await withLibrary(async (load) => (await load<typeof import('../src/menu.ts')>('/src/menu.ts')).menu());
     if (o.out) await writeFile(resolve(o.out), text); else process.stdout.write(text);
