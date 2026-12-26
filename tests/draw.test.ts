@@ -30,6 +30,12 @@ test('changes touch only backdrop, face and options of props that are there', ()
   expect(base.face).toBe('smile');
 });
 
+test('a new mood keeps where he looks, not the lids of the old one', () => {
+  const scene = { ...base, face: { name: 'focused', lidL: 0.94, lidR: 0.94, gaze: [0, -0.005] } } as SceneInput;
+  expect(applyChanges(scene, { face: 'relieved' }).face).toEqual({ name: 'relieved', gaze: [0, -0.005] });
+  expect(applyChanges(scene, { face: 'focused' }).face).toEqual(scene.face);
+});
+
 test('a bad reply is asked again, then the changed scene comes out', async () => {
   ask = answers('hm', picked, '{"face":"focused"}');
   expect(await run()).toMatchObject({ name: 'lib-b', missing: ['kite'], adapted: true, scene: { face: 'focused' } });

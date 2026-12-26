@@ -43,7 +43,7 @@ In brackets: the shape of his hands; L and R are his own left and right. Then th
 
 ## Faces
 
-neutral, smile, grin, surprised, worried, angry, skeptical, asleep, bigSmile, laugh, focused, determined, thoughtful, sceptical, frustrated, strained, tired
+neutral, smile, grin, surprised, worried, angry, skeptical, asleep, bigSmile, laugh, focused, determined, thoughtful, sceptical, frustrated, strained, tired, hopeful, curious, excited, proud, relieved, confused, sad, embarrassed
 
 ## Hands
 

@@ -62,7 +62,11 @@ export function applyChanges(approved: SceneInput, changes: Changes): SceneInput
     const { id, options } = changes.backdrop;
     scene.backdrop = { id, ...(isDict(options) ? { options } : {}) } as SceneInput['backdrop'];
   }
-  if (typeof changes.face === 'string') scene.face = (isDict(scene.face) ? { ...scene.face, name: changes.face } : changes.face) as SceneInput['face'];
+  // His eyes stay on the work, but lids, brows and mouth set for the old mood would spoil the new one.
+  if (typeof changes.face === 'string') {
+    const old: Dict = isDict(scene.face) ? scene.face : {};
+    if (changes.face !== (old.name ?? scene.face)) scene.face = (old.gaze ? { name: changes.face, gaze: old.gaze } : changes.face) as SceneInput['face'];
+  }
   if (isDict(changes.options)) for (const prop of propsOf(scene)) {
     const own = changes.options[prop.id];
     if (isDict(own)) prop.options = { ...prop.options, ...own };

@@ -33,16 +33,27 @@ function distance(a: string, b: string): number {
   return row[b.length]!;
 }
 
-/** Moods people and models ask for by another word than the library uses. */
+/** Moods people and models ask for by another word than the library uses. The first match counts, so the finer moods come first; the broad ones at the end also serve a mascot with few faces. */
 const MOODS: Readonly<Record<string, readonly string[]>> = {
-  smile: ['satisfied', 'happy', 'relaxed', 'content', 'calm', 'pleased', 'proud', 'friendly', 'relieved', 'warm', 'peaceful'],
-  bigSmile: ['excited', 'joyful', 'delighted', 'thrilled', 'celebrating', 'triumphant', 'cheerful', 'grateful', 'enthusiastic', 'ecstatic'],
+  excited: ['thrilled', 'enthusiastic', 'ecstatic', 'elated', 'energized', 'energetic', 'eager'],
+  hopeful: ['optimistic', 'inspired', 'expectant', 'dreaming', 'visionary', 'encouraged'],
+  curious: ['exploratory', 'interested', 'intrigued', 'engaged', 'inquisitive'],
+  proud: ['accomplished', 'fulfilled'],
+  relieved: ['calm', 'relaxed', 'peaceful', 'serene'],
   determined: ['confident', 'serious', 'resolute', 'motivated', 'bold'],
-  worried: ['stressed', 'anxious', 'nervous', 'sad', 'concerned', 'scared', 'disappointed', 'upset', 'overwhelmed'],
-  thoughtful: ['curious', 'pondering', 'reflective', 'thinking', 'unsure', 'confused'],
+  focused: ['analytical', 'concentrated', 'attentive', 'iterative'],
+  confused: ['puzzled', 'baffled', 'lost', 'unsure', 'uncertain', 'perplexed'],
+  thoughtful: ['pondering', 'reflective', 'thinking', 'contemplative', 'curious', 'confused', 'unsure'],
+  sceptical: ['doubtful', 'suspicious', 'cautious'],
+  sad: ['disappointed', 'upset', 'regretful', 'discouraged', 'defeated', 'lonely'],
+  worried: ['stressed', 'anxious', 'nervous', 'concerned', 'scared', 'overwhelmed', 'afraid', 'tense', 'sad', 'disappointed', 'upset'],
+  embarrassed: ['awkward', 'guilty', 'ashamed', 'sheepish', 'apologetic'],
   surprised: ['shocked', 'amazed', 'astonished'],
-  frustrated: ['annoyed', 'irritated'],
-  tired: ['exhausted', 'bored', 'sleepy'],
+  frustrated: ['annoyed', 'irritated', 'impatient'],
+  angry: ['furious', 'outraged', 'mad'],
+  tired: ['exhausted', 'bored', 'sleepy', 'drained'],
+  smile: ['satisfied', 'happy', 'content', 'pleased', 'friendly', 'warm', 'calm', 'relaxed', 'peaceful', 'relieved', 'proud', 'hopeful', 'optimistic'],
+  bigSmile: ['joyful', 'delighted', 'celebrating', 'triumphant', 'cheerful', 'grateful', 'victorious', 'excited', 'thrilled', 'enthusiastic', 'ecstatic'],
 };
 
 /** The names most like `word`, best first. Shared parts count too: "holdingMug" is like "holdMug", and "coffeeMug" like "mug". */
