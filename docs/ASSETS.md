@@ -70,9 +70,9 @@ Fix the worst thing, look again, three times.
 ## Rules
 
 - Metres and degrees. x runs to the right, y up, z towards the viewer. The ground is y = 0, the middle x = z = 0. Dev is 1.75 tall, his fist 0.12 wide; draw things for the hand 1.5 times their real size.
-- Any number may be a formula: `"width / 2 - 0.1"`, `"open > 0.5 ? 1 : 0"`. Also `and or not == !=`, `sin cos sqrt pow abs sign round floor min max soft chance light dark mix`. Words stand plain: `"kind == wood"`. `values` gives formulas a name.
+- Any number may be a formula: `"width / 2 - 0.1"`, `"open > 0.5 ? 1 : 0"`. Also `and or not == !=`, `sin cos sqrt pow abs sign round floor min max soft chance light dark mix`. Words stand plain: `"kind == wood"`. `values` gives formulas a name; each may use those before it.
 - Options: `choice`, `number`, `yes/no`, `numbers`; each has a `default`. One with `"moving": true` may stand only in `at`, `turn`, `scale`, `if` and a behaviour's `with`.
-- Card: `stands` takes floor, table, hand, both hands, wall, air. `tops` lists flat tops: `{"height", "size": [w, d]}`. `grip` is the middle of the fist. `contacts` lie on the surface; `in` ties them to a named group.
+- Card: `stands` takes floor, table, hand, both hands, wall, air. `tops` lists flat tops: `{"height", "size": [w, d]}`. `grip` is the middle of the fist. `contacts` lie on the surface; `in` ties them, and the grip, to a named group, not to a box.
 
 ## Parts
 
@@ -90,7 +90,7 @@ Each may have `at`, `turn`, `if`, `repeat`, `name`, `note`. All that are drawn h
 - `group`: `parts`, `scale`, `mirror`; turns about its own `at`
 - `behaviour`: `do`, `with`; what shapes cannot say, such as `steam` or `water`, see `src/assets/behaviours`
 
-`on: "cup"` lays a pen line or patch on a named part before it in the same group; give `facing: 90` for another side.
+`on: "cup"` lays a pen line or patch on a named part before it in the same group; give `facing: 90` for another side. A patch with `on` must also have `lit`, `dim`, `tint` or `layer`.
 
 Shapes: `rect` + `round`, `circle`, `ellipse`, `polygon`, `smooth`, `brush` + `width`, `sickle` + `from`, `to`, `width`; also `holes`. In a list of points, `{"arc": [x, y, r, from, to], "steps": 20}` and `flow` make many.
 
@@ -114,4 +114,4 @@ Shapes: `rect` + `round`, `circle`, `ellipse`, `polygon`, `smooth`, `brush` + `w
 
 ## Why it is like this
 
-Shapes are data, so people and small models can write them, and mistakes give messages. A small parser reads formulas, they are never run as code; counts and sizes have limits. What bends, flows or draws itself stays code, as behaviours: as parts it would make the format large. Moving options may stand in few places, so every moment can be drawn by itself.
+Shapes are data, so people and small models can write them, and mistakes give messages. A small parser reads formulas, they are never run as code; counts and sizes have limits (6 metres, 8 groups in each other, 40 values of options, 230,000 triangles), and `check` says when something is too much. What bends, flows or draws itself stays code, as behaviours: as parts it would make the format large. Moving options may stand in few places, so every moment can be drawn by itself.
