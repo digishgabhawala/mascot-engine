@@ -1,0 +1,78 @@
+{
+  "card": {
+    "what": "Friendly robot on a round foot, 1.35 m tall, facing +Z. It holds up a written page, or lets its arms hang.",
+    "when": "AI at work, an assistant, checking what a machine wrote, teamwork with a tool",
+    "words": ["AI", "assistant", "bot", "model", "automation", "page", "correction"],
+    "size": [0.65, 1.36, 0.53],
+    "front": "its face",
+    "stands": ["floor"],
+    "contacts": {
+      "head": { "in": "head", "at": [0, 0.15, 0.05], "faces": "up" },
+      "shoulder": { "at": [-0.19, 0.80, 0], "faces": "left" },
+      "page": { "if": "holds == page", "in": "page", "at": [0, 0, 0.0062], "faces": "front", "area": [0.16, 0.20] },
+      "pen": { "if": "holds == page and pen", "in": "pencil", "at": [0, 0.080, 0], "faces": "front" }
+    }
+  },
+  "options": {
+    "color": { "type": "choice", "of": ["pale", "yellow", "coral", "blue"], "default": "pale" },
+    "holds": { "type": "choice", "of": ["page", "none"], "default": "page" },
+    "marked": { "type": "number", "min": 0, "max": 1, "default": 0, "moving": true, "about": "Corrected in red: 0 = clean, 1 = fully." },
+    "pen": { "type": "yes/no", "default": false, "about": "A red pen, for a hand that meets `pen`." },
+    "mood": { "type": "choice", "of": ["happy", "unsure"], "default": "happy" }
+  },
+  "values": { "eyes": 0.1456 },
+  "lines": { "outline": 0.0135, "edge": 0.0065, "fold": 0.0065 },
+  "looks": {
+    "shell": { "tone": "color", "shadowAt": 0.2 },
+    "head": { "tone": "color", "shadowAt": 0.2 },
+    "joints": { "tone": "slate" },
+    "screen": { "tone": "dark", "shadowAt": -1 },
+    "lamp": { "tone": "coral", "outline": 0.010 },
+    "paper": { "color": "#fcf7eb", "shade": "#dccfb6", "outline": 0.0125, "edge": 0.006, "fold": "medium", "shadowAt": -1 },
+    "barrel": { "tone": "red", "outline": 0.0090, "edge": 0.0045, "fold": "medium", "inside": 0.25 },
+    "nib": { "tone": "steel", "outline": 0.0090, "edge": 0.0045, "fold": "medium", "inside": 0.25 }
+  },
+  "parts": [
+    { "kind": "lathe", "look": "joints", "note": "the foot", "profile": [[0, 0], { "flow": [[0.165, 0], [0.190, 0.040], [0.165, 0.085], [0.080, 0.110]], "steps": 24 }, [0, 0.110]] },
+    { "kind": "lathe", "look": "joints", "profile": [[0, 0.08], [0.045, 0.08], [0.045, 0.24], [0, 0.24]] },
+    { "kind": "lathe", "name": "trunk", "look": "shell", "note": "widest at the shoulders", "profile": [[0, 0.20], { "flow": [[0.075, 0.20], [0.135, 0.235], [0.185, 0.48], [0.200, 0.72], [0.165, 0.850], [0.070, 0.885]], "steps": 40 }, [0, 0.885]] },
+    { "kind": "lathe", "look": "joints", "note": "the neck", "profile": [[0, 0.87], [0.050, 0.87], [0.050, 0.96], [0, 0.96]] },
+    { "kind": "patch", "look": "shell", "on": "trunk", "lit": 0.65, "shape": { "brush": [[-0.125, 0.76], [-0.140, 0.62], [-0.128, 0.46]], "width": 0.026 } },
+    { "kind": "group", "name": "head", "at": [0, 1.10, 0], "turn": [0, 0, "mood == happy ? -4 : 5"], "parts": [
+      { "kind": "box", "name": "skull", "look": "head", "size": [0.40, 0.30, 0.27], "round": 0.085 },
+      { "kind": "group", "at": [0, -0.004, 0.137], "parts": [{ "kind": "plate", "look": "screen", "shape": { "rect": [0.315, 0.205], "round": 0.065 }, "thick": 0.016, "bevel": 0.004 }] },
+      { "kind": "group", "note": "ears", "repeat": { "side": [-1, 1] }, "at": ["side * 0.196", -0.005, 0], "turn": [0, 0, "-side * 90"], "parts": [{ "kind": "lathe", "look": "joints", "profile": [[0, 0], { "flow": [[0.050, 0], [0.056, 0.012], [0.048, 0.034]], "steps": 12 }, [0, 0.034]] }] },
+      { "kind": "tube", "look": "joints", "radius": 0.0095, "path": [[0, 0.14, 0], [0, 0.215, 0]] },
+      { "kind": "ball", "look": "lamp", "radius": 0.029, "at": [0, 0.232, 0] },
+      { "kind": "patch", "look": "head", "on": "skull", "lit": 0.65, "shape": { "brush": [[-0.172, 0.040], [-0.160, 0.100], [-0.095, 0.124]], "width": 0.013 } },
+      { "kind": "patch", "look": "screen", "note": "eyes", "tint": "#8fe3dc", "repeat": { "side": [-1, 1] }, "shape": { "rect": [0.034, 0.056], "round": 0.017 }, "at": ["side * 0.066", 0.018, "eyes"] },
+      { "kind": "pen", "look": "screen", "note": "brows", "if": "mood == unsure", "repeat": { "side": [-1, 1] }, "points": [["side * 0.040", 0.066, "eyes"], ["side * 0.092", 0.058, "eyes"]], "out": [0, 0, 1], "width": 0.008, "color": "#8fe3dc", "taper": [0.05, 0.05] },
+      { "kind": "pen", "look": "screen", "if": "mood == happy", "points": [[-0.040, -0.042, "eyes"], [0, -0.062, "eyes"], [0.040, -0.042, "eyes"]], "out": [0, 0, 1], "width": 0.009, "color": "#8fe3dc", "taper": [0.08, 0.08] },
+      { "kind": "pen", "look": "screen", "if": "mood == unsure", "points": [[-0.034, -0.052, "eyes"], [-0.010, -0.044, "eyes"], [0.012, -0.054, "eyes"], [0.036, -0.046, "eyes"]], "out": [0, 0, 1], "width": 0.009, "color": "#8fe3dc", "taper": [0.08, 0.08] }
+    ] },
+    { "kind": "group", "repeat": { "side": [-1, 1] }, "at": ["side * 0.196", 0.765, 0], "parts": [{ "kind": "ball", "look": "joints", "note": "shoulders", "radius": 0.058 }] },
+    { "kind": "group", "if": "holds == none", "parts": [
+      { "kind": "tube", "look": "joints", "repeat": { "side": [-1, 1] }, "radius": 0.026, "path": [["side * 0.21", 0.76, 0], ["side * 0.275", 0.60, 0.01], ["side * 0.265", 0.44, 0.05]] },
+      { "kind": "group", "repeat": { "side": [-1, 1] }, "at": ["side * 0.265", 0.44, 0.05], "parts": [{ "kind": "ball", "look": "shell", "radius": 0.050, "stretch": [1, 1, 0.9] }] }
+    ] },
+    { "kind": "group", "if": "holds == page", "parts": [
+      { "kind": "tube", "look": "joints", "repeat": { "side": [-1, 1] }, "radius": 0.026, "path": [["side * 0.21", 0.76, 0], ["side * 0.300", 0.640, 0.09], ["side * 0.262", 0.545, 0.215], ["side * 0.208", 0.535, 0.285]] },
+      { "kind": "group", "repeat": { "side": [-1, 1] }, "at": ["side * 0.208", 0.535, 0.285], "parts": [{ "kind": "ball", "look": "shell", "radius": 0.050, "stretch": [1, 1, 0.9] }] },
+      { "kind": "group", "name": "page", "note": "leans back a little, so that the light and the viewer both reach it", "at": [0, 0.665, 0.285], "turn": [-6, 0, 0], "parts": [
+        { "kind": "plate", "look": "paper", "shape": { "rect": [0.40, 0.50], "round": 0.012 }, "thick": 0.012, "bevel": 0.002 },
+        { "kind": "patch", "look": "paper", "tint": "#5b8fc9", "shape": { "rect": [0.195, 0.024], "round": 0.012 }, "at": [-0.0525, 0.190, 0.0066] },
+        { "kind": "patch", "look": "paper", "note": "lines of writing", "tint": "#b9c2cc", "repeat": [{ "to": 0.150, "up": 0.135 }, { "to": 0.135, "up": 0.095 }, { "to": 0.150, "up": 0.055 }, { "to": 0.060, "up": 0.015 }, { "to": 0.150, "up": -0.045 }, { "to": 0.140, "up": -0.085 }, { "to": 0.150, "up": -0.125 }, { "to": 0.020, "up": -0.165 }], "shape": { "rect": ["to + 0.150", 0.0125], "round": 0.00625 }, "at": ["(to - 0.150) / 2", "up", 0.0066] },
+        { "kind": "group", "name": "marks", "note": "the corrections: one line struck out, then a ring round another", "parts": [
+          { "kind": "pen", "look": "paper", "points": [[-0.165, -0.088, 0.0074], [-0.02, -0.080, 0.0074], [0.155, -0.089, 0.0074]], "out": [0, 0, 1], "width": 0.0095, "color": "#d8412f", "taper": [0.03, 0.05] },
+          { "kind": "pen", "look": "paper", "points": [{ "repeat": { "i": 21, "a": ["148.96902673401405 + i * 19.7670439320134"] }, "point": ["-0.040 + (0.128 + i * 0.0006) * cos(a)", "0.055 + (0.040 + i * 0.0003) * sin(a)", 0.0074] }], "out": [0, 0, 1], "width": 0.0095, "color": "#d8412f", "taper": [0.03, 0.05] }
+        ] },
+        { "kind": "group", "name": "pencil", "if": "pen", "turn": [45.26969540698831, 16.715406275743927, 38.817929032653836], "parts": [
+          { "kind": "lathe", "look": "nib", "sides": 24, "profile": [[0, 0], [0.0028, 0.003], [0.0085, 0.026], [0, 0.026]] },
+          { "kind": "lathe", "look": "barrel", "sides": 24, "profile": [[0, 0.026], [0.0105, 0.026], [0.0118, 0.055], [0.0118, 0.223], [0.008, 0.235], [0, 0.235]] }
+        ] },
+        { "kind": "behaviour", "do": "writing", "with": { "lines": "marks", "pen": "pencil", "done": "marked" } }
+      ] }
+    ] },
+    { "kind": "shadow", "shape": { "ellipse": [0.24, 0.20] } }
+  ]
+}

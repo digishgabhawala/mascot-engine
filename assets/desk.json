@@ -1,0 +1,47 @@
+{
+  "card": {
+    "what": "Desk with a thick wooden top. Its middle is at the origin and Dev stands on its -Z side.",
+    "when": "work, focus, a place for a screen, papers or tools",
+    "words": ["table", "workplace", "office", "furniture"],
+    "size": [1.3, 0.72, 0.6],
+    "front": "the side away from whoever works at it",
+    "stands": ["floor"],
+    "tops": [{ "height": "height", "size": ["width", "depth"] }],
+    "contacts": { "edge": { "at": [0, "height", "-depth / 2 + 0.06"], "faces": "up", "area": ["width / 2 - 0.1", 0.03] } }
+  },
+  "options": {
+    "height": { "type": "number", "min": 0.4, "max": 1.1, "default": 0.72, "about": "Top of the desk: 0.72 to stand at, 0.61 to sit at." },
+    "width": { "type": "number", "min": 0.6, "max": 2.4, "default": 1.3 },
+    "depth": { "type": "number", "min": 0.4, "max": 0.9, "default": 0.6 },
+    "wood": { "type": "choice", "of": ["oak", "walnut", "birch", "pale"], "default": "oak" },
+    "legs": { "type": "choice", "of": ["frame", "drawers"], "default": "frame", "about": "Slim metal frame, or wooden sides with drawers." }
+  },
+  "values": { "thick": 0.055, "under": "height - thick", "legX": "width / 2 - 0.10", "legZ": "depth / 2 - 0.05", "chestX": "width / 2 - 0.045 - 0.36 / 2" },
+  "looks": {
+    "rim": { "color": "mix(light(wood), dark(wood), 0.55)", "shade": "dark(wood)", "edge": 0.006, "fold": "heavy", "shadowAt": 0.1 },
+    "top": { "tone": "wood", "layer": 1, "edge": 0.006, "shadowAt": -1 },
+    "metal": { "tone": "slate" },
+    "side": { "tone": "wood", "shadowAt": 0.55 },
+    "drawer": { "tone": "wood", "edge": 0.005, "apart": "from" },
+    "knob": { "tone": "cream", "edge": "fine" }
+  },
+  "parts": [
+    { "kind": "group", "at": [0, "height - thick / 2", 0], "parts": [{ "kind": "plate", "look": "rim", "shape": { "rect": ["width", "depth"], "round": 0.03 }, "thick": "thick", "bevel": 0.002, "turn": [-90, 0, 0] }] },
+    { "kind": "patch", "name": "top", "look": "top", "shape": { "rect": ["width - 0.004", "depth - 0.004"], "round": 0.028 }, "at": [0, "height + 0.0002", 0], "turn": [-90, 0, 0] },
+    { "kind": "group", "if": "legs == frame", "parts": [
+      { "kind": "box", "look": "metal", "repeat": { "side": [-1, 1], "end": [-1, 1] }, "size": [0.045, "under", 0.045], "at": ["side * legX", "under / 2", "end * legZ"] },
+      { "kind": "box", "look": "metal", "repeat": { "side": [-1, 1] }, "size": [0.045, 0.045, "legZ * 2"], "at": ["side * legX", "under - 0.022", 0] },
+      { "kind": "shadow", "shape": { "rect": ["width - 0.06", "depth"], "round": 0.05 }, "strength": 0.13 }
+    ] },
+    { "kind": "group", "if": "legs == drawers", "parts": [
+      { "kind": "box", "look": "side", "size": [0.05, "under", "depth - 0.06"], "at": ["-width / 2 + 0.07", "under / 2", 0] },
+      { "kind": "box", "look": "side", "size": [0.36, "under", "depth - 0.06"], "at": ["chestX", "under / 2", 0] },
+      { "kind": "group", "repeat": [{ "from": 0.13, "tall": 0.24 }, { "from": 0.39, "tall": 0.24 }, { "from": 0.74, "tall": 0.42 }], "at": ["chestX", "under - 0.03 - under * from", 0], "parts": [
+        { "kind": "box", "look": "drawer", "repeat": { "face": [-1, 1] }, "size": [0.31, "under * tall", 0.016], "at": [0, 0, "face * (depth / 2 - 0.026)"] },
+        { "kind": "box", "look": "knob", "repeat": { "face": [-1, 1] }, "size": [0.09, 0.018, 0.02], "at": [0, "under * tall * 0.18", "face * (depth / 2 - 0.012)"] }
+      ] },
+      { "kind": "box", "look": "side", "note": "the board behind the knees", "size": ["width - 0.5", 0.10, 0.02], "at": [-0.16, "under - 0.05", 0] },
+      { "kind": "shadow", "shape": { "rect": ["width - 0.02", "depth + 0.02"], "round": 0.05 }, "strength": 0.16 }
+    ] }
+  ]
+}

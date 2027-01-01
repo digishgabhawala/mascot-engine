@@ -7,7 +7,7 @@ import { nearest, set, the } from '../src/check/finding.ts';
 import { checkScene, type Finding } from '../src/check/index.ts';
 import { look } from '../src/check/picture.ts';
 import { wayOut } from '../src/check/shot.ts';
-import { solidOf } from '../src/props/parts/looks.ts';
+import { solidOf } from '../src/assets/looks.ts';
 import { heightsAt, nearestOn, overlap, sheetIn, thingOf } from '../src/check/solid.ts';
 
 /** A box standing on y = 0. */

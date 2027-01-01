@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Ink, Surface, shadeOf, surface, z, type PropDef, type View } from '../../engine/kit.ts';
 import { Chance } from '../../shapes/index.ts';
-import { mix, plate } from '../../props/parts/looks.ts';
+import { mix, plate } from '../../assets/looks.ts';
 
 /** What both places let a scene choose. */
 export const placeOptions = {

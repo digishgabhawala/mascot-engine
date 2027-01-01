@@ -1,0 +1,44 @@
+{
+  "card": {
+    "what": "Pin board facing +Z, full of notes, printed charts, or notes joined by threads.",
+    "when": "collecting ideas, research, an investigation, planning with many pieces",
+    "words": ["pinboard", "notes", "ideas", "charts", "threads", "research", "sticky notes"],
+    "size": [1.6, 1.80, 0.54],
+    "front": "the notes",
+    "stands": ["floor", "wall"],
+    "contacts": { "surface": { "in": "panel", "at": [0, 0, 0.022], "faces": "front", "area": ["width / 2 - 0.09", "height / 2 - 0.08"] } }
+  },
+  "options": {
+    "content": { "type": "choice", "of": ["notes", "charts", "threads"], "default": "notes" },
+    "count": { "type": "number", "whole": true, "min": 1, "max": 18, "default": 10 },
+    "width": { "type": "number", "min": 0.8, "max": 2.4, "default": 1.6 },
+    "height": { "type": "number", "min": 0.6, "max": 1.4, "default": 1.05 },
+    "bottom": { "type": "number", "min": 0, "max": 1.4, "default": 0.75 },
+    "board": { "type": "choice", "of": ["cork", "pale", "blue"], "default": "cork" },
+    "stand": { "type": "yes/no", "default": true },
+    "free": { "type": "numbers", "count": 3, "about": "Keeps notes away from the middle of this circle: [x, y, radius] in metres from the board's middle. For a head in front." }
+  },
+  "values": { "post": "width / 2 - 0.10", "tall": "bottom + height - 0.10" },
+  "looks": {
+    "frame": { "tone": "board == cork ? walnut : slate" },
+    "sheet": { "color": "board == cork ? #e3bd91 : board == pale ? #eef1f5 : #a9c4de", "shade": "board == cork ? #c2945f : board == pale ? #cdd6e0 : #7f9fbe", "edge": 0.005, "shadowAt": -1, "layer": 1 },
+    "stand": { "tone": "slate" },
+    "wheels": { "tone": "dark" }
+  },
+  "parts": [
+    { "kind": "group", "name": "panel", "at": [0, "bottom + height / 2", 0], "parts": [
+      { "kind": "plate", "look": "frame", "shape": { "rect": ["width", "height"], "round": 0.025 }, "thick": 0.032, "bevel": 0.006 },
+      { "kind": "patch", "name": "sheet", "look": "sheet", "shape": { "rect": ["width - 0.066", "height - 0.066"], "round": 0.01 }, "sides": 12, "at": [0, 0, 0.0165] },
+      { "kind": "behaviour", "do": "notes", "with": { "content": "content", "count": "count", "width": "width", "height": "height", "look": "sheet", "cork": "board == cork", "free": "free" } }
+    ] },
+    { "kind": "group", "if": "stand", "note": "two posts on feet with castors", "parts": [
+      { "kind": "group", "repeat": { "side": [-1, 1] }, "parts": [
+        { "kind": "box", "look": "stand", "size": [0.040, "tall", 0.030], "at": ["side * post", "tall / 2 + 0.07", -0.032] },
+        { "kind": "tube", "look": "stand", "radius": 0.020, "path": [["side * post", 0.062, -0.25], ["side * post", 0.080, -0.032], ["side * post", 0.062, 0.21]] },
+        { "kind": "ball", "look": "wheels", "repeat": { "z": [-0.24, 0.20] }, "radius": 0.030, "sides": [24, 16], "at": ["side * post", 0.030, "z"] },
+        { "kind": "shadow", "shape": { "ellipse": [0.06, 0.27] }, "at": ["side * post", 0, -0.02] }
+      ] },
+      { "kind": "box", "look": "stand", "size": ["post * 2", 0.034, 0.024], "at": [0, "bottom * 0.42", -0.032] }
+    ] }
+  ]
+}

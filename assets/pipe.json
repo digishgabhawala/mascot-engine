@@ -1,0 +1,62 @@
+{
+  "card": {
+    "what": "A pipe that comes out of the ground, bends, runs level at the height of his chest, and goes down again. It leaks from a crack in the level part; a patch stops it. It faces +Z.",
+    "when": "a leak, a bug in production, a quick fix, data that flows or gets lost",
+    "words": ["leak", "pipeline", "water", "repair", "fix", "patch", "plumbing", "data loss"],
+    "size": [1.19, 1.03, 0.48],
+    "front": "the crack and the hand wheel",
+    "stands": ["floor"],
+    "contacts": {
+      "patch": { "at": [-0.02, "height", 0.075], "faces": "front", "area": [0.06, 0.02] },
+      "top": { "at": [-0.02, "height + R", 0], "faces": "up", "area": [0.16, 0.02] },
+      "under": { "at": [-0.02, "height - R", 0], "faces": "down", "area": [0.16, 0.02] },
+      "valve": { "in": "wheel", "at": [-0.092, 0, 0.0135], "faces": "front" },
+      "side": { "at": ["half + R", "height * 0.62", 0], "faces": "right", "area": [0.02, 0.12] }
+    }
+  },
+  "options": {
+    "leak": { "type": "number", "min": 0, "max": 1, "default": 1, "moving": true, "about": "Water from the crack: 0 = dry, 1 = a strong jet. A patch that is on stops it." },
+    "patch": { "type": "number", "min": 0, "max": 1, "default": 0, "moving": true, "about": "The patch: 0 = not there, in between = on its way to the pipe, 1 = wrapped on." },
+    "flow": { "type": "number", "default": 0, "moving": true, "about": "Rounds the water has run; let it grow to make the drops move." },
+    "valve": { "type": "number", "default": 0, "moving": true, "about": "Rounds of the hand wheel." },
+    "color": { "type": "choice", "of": ["yellow", "steel", "coral", "blue"], "default": "yellow" },
+    "height": { "type": "number", "min": 0.6, "max": 1.2, "default": 0.92, "about": "Height of the middle of the level part." }
+  },
+  "values": { "R": 0.062, "half": 0.46, "bend": "height - 0.13", "on": "soft(patch)", "dry": "max(0, min(1, (patch - 0.55) / 0.35))" },
+  "lines": { "outline": 0.0140, "edge": 0.0068, "fold": 0.0068 },
+  "looks": {
+    "pipe": { "tone": "color", "shadowAt": 0.30 },
+    "flange": { "tone": "color == steel ? slate : steel", "shadowAt": 0.25 },
+    "bolts": { "tone": "slate", "outline": 0.0085, "edge": 0.0050 },
+    "wheel": { "tone": "red", "outline": 0.0115 },
+    "crack": { "color": "#22304a", "shade": "#22304a", "outline": "heavy", "edge": 0.004, "fold": "medium", "shadowAt": -1 },
+    "patch": { "tone": "cream", "outline": 0.0115, "shadowAt": 0.30 }
+  },
+  "parts": [
+    { "kind": "tube", "look": "pipe", "note": "one run with two round bends", "straight": true, "steps": 160, "sides": 40, "radius": "R", "path": [["-half", "R + 0.006", 0], ["-half", "bend", 0], { "arc": ["-half + 0.13", "bend", 0.13, 180, 90], "steps": 10 }, { "arc": ["half - 0.13", "bend", 0.13, 90, 0], "steps": 10 }, ["half", "R + 0.006", 0]] },
+    { "kind": "group", "note": "flanges where the parts are screwed together: two rings, with bolts between", "repeat": [{ "x": -0.46, "y": "bend - 0.030", "a": 0 }, { "x": 0.46, "y": "bend - 0.030", "a": 0 }, { "x": -0.30, "y": "height", "a": 90 }, { "x": 0.30, "y": "height", "a": 90 }], "at": ["x", "y", 0], "turn": [0, 0, "a"], "parts": [
+      { "kind": "group", "repeat": { "side": [-1, 1] }, "at": [0, "side * 0.0135", 0], "parts": [{ "kind": "lathe", "look": "flange", "profile": [[0, -0.012], { "flow": [["R + 0.026", -0.012], ["R + 0.030", -0.008], ["R + 0.030", 0.008], ["R + 0.026", 0.012]], "steps": 12 }, [0, 0.012]] }] },
+      { "kind": "group", "repeat": { "i": 6 }, "at": ["cos(i * 60 + 30) * (R + 0.015)", 0, "sin(i * 60 + 30) * (R + 0.015)"], "parts": [{ "kind": "disc", "look": "bolts", "radius": 0.0095, "thick": 0.074, "sides": 6 }] }
+    ] },
+    { "kind": "group", "note": "where it goes into the ground", "repeat": { "side": [-1, 1] }, "at": ["side * half", 0, 0], "parts": [
+      { "kind": "lathe", "look": "flange", "profile": [[0, 0.003], ["R + 0.048", 0.003], ["R + 0.048", 0.016], ["R + 0.018", 0.030], ["R + 0.010", 0.046], [0, 0.046]] }
+    ] },
+    { "kind": "shadow", "repeat": { "side": [-1, 1] }, "shape": { "ellipse": [0.135, 0.115] }, "at": ["side * half + 0.012", 0, 0.008] },
+    { "kind": "band", "look": "pipe", "note": "light along the upper side of the level part", "lit": 0.55, "repeat": [{ "from": -0.24, "to": 0.04, "wide": 0.016 }, { "from": 0.075, "to": 0.125, "wide": 0.013 }], "path": [{ "repeat": { "i": 25 }, "point": ["from + (to - from) * i / 24", "height + 0.0623 * 0.46 / sqrt(0.46 * 0.46 + 0.89 * 0.89)", "0.0623 * 0.89 / sqrt(0.46 * 0.46 + 0.89 * 0.89)"] }], "out": [0, 0.46, 0.89], "width": "wide * pow(sin(180 * t), 0.6)" },
+    { "kind": "band", "look": "pipe", "note": "and down the left of the upright ones", "lit": 0.55, "repeat": [{ "x": "-half", "long": "height * 0.40" }, { "x": "half", "long": "height * 0.16" }], "path": [{ "repeat": { "i": 25 }, "point": ["x - 0.0623 * 0.50 / sqrt(0.50 * 0.50 + 0.87 * 0.87)", "bend - 0.095 - long * i / 24", "0.0623 * 0.87 / sqrt(0.50 * 0.50 + 0.87 * 0.87)"] }], "out": [-0.50, 0, 0.87], "width": "0.015 * pow(sin(180 * t), 0.6)" },
+    { "kind": "group", "at": ["half", "height * 0.46", "R - 0.008"], "parts": [{ "kind": "lathe", "look": "flange", "turn": [90, 0, 0], "profile": [[0, 0], [0.030, 0], [0.030, 0.030], [0.013, 0.038], [0.013, 0.080], [0, 0.080]] }] },
+    { "kind": "group", "name": "wheel", "note": "the hand wheel", "at": ["half", "height * 0.46", "R + 0.075"], "turn": [0, 0, "-valve * 360"], "parts": [
+      { "kind": "tube", "look": "wheel", "closed": true, "radius": 0.0135, "path": [{ "arc": [0, 0, 0.092, 0, 345], "steps": 24 }] },
+      { "kind": "group", "repeat": { "i": 4 }, "turn": [0, 0, "i * 90 + 20"], "parts": [{ "kind": "tube", "look": "wheel", "radius": 0.0095, "path": [[0, 0, -0.004], [0, 0.046, -0.004], [0, 0.092, 0]] }] },
+      { "kind": "group", "at": [0, 0, -0.002], "parts": [{ "kind": "lathe", "look": "flange", "turn": [90, 0, 0], "profile": [[0, 0], [0.024, 0], [0.022, 0.016], [0, 0.020]] }] }
+    ] },
+    { "kind": "patch", "look": "crack", "shape": { "polygon": [[-0.088, 0.016], [-0.056, 0.004], [-0.030, 0.019], [0.004, 0.000], [0.036, 0.014], [0.092, -0.008], [0.046, -0.006], [0.014, -0.021], [-0.022, -0.001], [-0.052, -0.014]] }, "at": [-0.02, "height", "R + 0.0012"] },
+    { "kind": "behaviour", "do": "water", "with": { "x": -0.02, "height": "height", "front": "R", "leak": "leak", "out": "leak * (1 - dry)", "rounds": "flow" } },
+    { "kind": "group", "note": "the patch: a cuff of cloth round the pipe, with a seam and two clamps", "if": "patch > 0.001", "at": [-0.02, "height", "0.30 * (1 - on)"], "scale": "0.85 + 0.15 * on", "parts": [
+      { "kind": "group", "turn": [0, 0, 90], "parts": [{ "kind": "lathe", "look": "patch", "profile": [[0, -0.10], { "flow": [["R + 0.006", -0.10], ["R + 0.012", -0.09], ["R + 0.013", 0], ["R + 0.012", 0.09], ["R + 0.006", 0.10]], "steps": 24 }, [0, 0.10]] }] },
+      { "kind": "group", "repeat": { "side": [-1, 1] }, "at": ["side * 0.066", 0, 0], "turn": [0, 0, 90], "parts": [{ "kind": "lathe", "look": "bolts", "profile": [[0, -0.010], ["R + 0.018", -0.010], ["R + 0.018", 0.010], [0, 0.010]] }] },
+      { "kind": "group", "repeat": { "side": [-1, 1] }, "at": ["side * 0.066", 0.020, "R + 0.016"], "parts": [{ "kind": "plate", "look": "bolts", "shape": { "rect": [0.028, 0.024], "round": 0.004 }, "thick": 0.018, "bevel": 0.003 }] },
+      { "kind": "pen", "look": "patch", "points": [[-0.044, -0.012, "R + 0.0125"], [0.044, -0.012, "R + 0.0125"]], "out": [0, 0, 1], "dash": [0.011, 0.008] }
+    ] }
+  ]
+}

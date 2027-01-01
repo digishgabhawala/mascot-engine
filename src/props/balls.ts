@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { defineProp, z, type HandAt, type Side } from '../engine/kit.ts';
 import { ACCENT } from '../drawings/index.ts';
 import { SurfaceProjector } from '../shapes/index.ts';
-import { band, group, lit, mesh, put, sickle, swash, tint, type P3 } from './parts/finish.ts';
-import { ROUND, ballAt, handAt, scoop } from './parts/juggling.ts';
-import { TONE, footShadow, marker, mix, solidOf, type Tone } from './parts/looks.ts';
+import { band, group, lit, mesh, put, sickle, swash, tint, type P3 } from '../assets/finish.ts';
+import { ROUND, ballAt, handAt, scoop } from '../assets/juggling.ts';
+import { TONE, footShadow, marker, mix, solidOf, type Tone } from '../assets/looks.ts';
 
 /** Juggling ball: four panels in two colours, sewn together, with the seam shown as short stitches. */
 function sewn(r: number, tone: Tone, second: string, name: string): THREE.Group {

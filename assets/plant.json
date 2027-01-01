@@ -1,0 +1,26 @@
+{
+  "card": {
+    "what": "Potted plant. Its leaves are a dusty blue-green, so they never compete with Dev's shirt.",
+    "when": "an office or a room that looks lived in, growth, care, patience",
+    "words": ["green", "leaves", "pot", "office", "growth", "nature"],
+    "size": [0.91, 0.90, 0.99],
+    "front": "any side",
+    "stands": ["floor", "table"]
+  },
+  "options": {
+    "kind": { "type": "choice", "of": ["leafy", "sword", "small"], "default": "leafy" },
+    "height": { "type": "number", "min": 0.12, "max": 1.8, "default": "kind == leafy ? 0.95 : kind == sword ? 0.8 : 0.24", "about": "Height of the whole plant. Default: 0.95 leafy, 0.8 sword, 0.24 small." },
+    "pot": { "type": "choice", "of": ["terracotta", "cream", "blue", "slate", "yellow"], "default": "terracotta" }
+  },
+  "values": { "h": "height * (kind == small ? 0.42 : 0.30)", "r": "h * (kind == small ? 0.56 : 0.50)", "line": "height > 0.4 ? 0.0125 : 0.0085" },
+  "looks": {
+    "pot": { "tone": "pot", "outline": "line", "shadowAt": 0.12 },
+    "earth": { "color": "#6b4a3a", "shade": "#533729", "edge": 0.005, "shadowAt": -1 }
+  },
+  "parts": [
+    { "kind": "lathe", "look": "pot", "profile": [[0, 0], ["r * 0.72", 0], ["r * 0.96", "h * 0.80"], ["r * 1.08", "h * 0.80"], ["r * 1.10", "h"], ["r * 0.94", "h"], ["r * 0.92", "h * 0.9"], [0, "h * 0.9"]] },
+    { "kind": "disc", "look": "earth", "radius": "r * 0.93", "sides": 40, "at": [0, "h * 0.93", 0] },
+    { "kind": "shadow", "shape": { "ellipse": ["r * 1.25", "r * 1.1"] }, "at": ["r * 0.08", 0, "r * 0.05"] },
+    { "kind": "behaviour", "do": "leaves", "at": [0, "h * 0.88", 0], "with": { "kind": "kind", "long": "height - h * 0.9", "radius": "r * 0.25", "line": "line" } }
+  ]
+}

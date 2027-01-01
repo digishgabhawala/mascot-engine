@@ -1,0 +1,40 @@
+{
+  "card": {
+    "what": "Computer screen on a foot, standing at the origin.",
+    "when": "results, charts, code or a diagram that matters",
+    "words": ["screen", "computer", "display", "chart", "dashboard"],
+    "size": [0.64, 0.52, 0.17],
+    "front": "the screen",
+    "stands": ["table"],
+    "contacts": { "screen": { "in": "head", "at": [0, 0.006, "thick / 2 + 0.004"], "faces": "front", "area": ["width / 2 - 0.06", "height / 2 - 0.05"] } }
+  },
+  "options": {
+    "design": { "type": "choice", "of": ["line", "falling", "bars", "nodes", "flow", "notes", "terminal", "off"], "default": "line" },
+    "paper": { "type": "choice", "of": ["light", "dark"], "default": "light" },
+    "tilt": { "type": "number", "min": -5, "max": 20, "default": 6, "about": "Degrees the screen leans back." },
+    "body": { "type": "choice", "of": ["dark", "steel", "pale"], "default": "dark" },
+    "glow": { "type": "yes/no", "default": false, "about": "Glow on the desk in front of a bright screen, for dark rooms." },
+    "drawn": { "type": "number", "min": 0, "max": 2, "default": 1, "moving": true, "about": "How far the drawing has drawn itself: 0 = blank, 1 = finished, and on to 2 = wiped off again from where it began." },
+    "pulse": { "type": "number", "min": 0, "max": 1, "default": 0, "moving": true, "about": "A ring that runs out from a touch, 0 to 1." },
+    "pulseAt": { "type": "numbers", "count": 2, "default": [0, 0], "moving": true, "about": "Where it starts: metres to the right of the middle and up." }
+  },
+  "values": { "width": 0.64, "height": 0.42, "thick": 0.036, "lift": 0.10 },
+  "looks": {
+    "shell": { "tone": "body" },
+    "back": { "tone": "body", "edge": "fine" },
+    "foot": { "tone": "steel" },
+    "glow": { "color": "#c9e0f6", "opacity": 0.35, "shadowAt": -1, "outline": "none" }
+  },
+  "parts": [
+    { "kind": "group", "name": "head", "at": [0, "lift + height / 2", 0], "turn": ["-tilt", 0, 0], "parts": [
+      { "kind": "plate", "look": "shell", "shape": { "rect": ["width", "height"], "round": 0.022 }, "thick": "thick", "bevel": 0.005 },
+      { "kind": "plate", "look": "shell", "note": "the frame round the screen", "shape": { "rect": ["width - 0.004", "height - 0.004"], "round": 0.02, "holes": [{ "rect": ["width - 0.04", "height - 0.04 - 0.012"], "round": 0.004, "middle": [0, 0.006] }] }, "thick": 0.008, "at": [0, 0, "thick / 2 + 0.002"] },
+      { "kind": "box", "look": "back", "size": ["width * 0.5", "height * 0.5", 0.020], "round": 0.011, "at": [0, -0.01, "-thick / 2 - 0.004"] },
+      { "kind": "behaviour", "do": "drawing", "at": [0, 0.006, "thick / 2 + 0.0008"], "with": { "design": "design", "paper": "paper", "width": "width - 0.04", "height": "height - 0.04 - 0.012", "drawn": "drawn", "pulse": "pulse", "pulseAt": "pulseAt" } }
+    ] },
+    { "kind": "box", "look": "foot", "size": [0.075, "lift + 0.12", 0.018], "at": [0, "(lift + 0.12) / 2 + 0.006", "-thick / 2 - 0.026"] },
+    { "kind": "box", "look": "foot", "size": [0.25, 0.014, 0.17], "round": 0.006, "at": [0, 0.007, 0.005] },
+    { "kind": "shadow", "shape": { "ellipse": [0.19, 0.125] }, "at": [0, 0, 0.005] },
+    { "kind": "patch", "name": "glow", "if": "glow and design != off", "look": "glow", "shape": { "polygon": [[-0.27, -0.02], [0.27, -0.02], [0.36, -0.26], [-0.36, -0.26]] }, "at": [0, 0.001, 0], "turn": [-90, 0, 0] }
+  ]
+}

@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { defineProp, paintShadow, z, type Contact, type HandAt, type Prop, type Surface } from '../engine/kit.ts';
 import { ACCENT } from '../drawings/index.ts';
 import { SurfaceProjector, ellipse, extrude, lathe, mirrored, tube } from '../shapes/index.ts';
-import { clamp01, decal, dim, group, lit, mesh, pen, put, swash, tint, type P2 } from './parts/finish.ts';
-import { TONE, footShadow, marker, mix, plate, solidOf, type Tone } from './parts/looks.ts';
+import { clamp01, decal, dim, group, lit, mesh, pen, put, swash, tint, type P2 } from '../assets/finish.ts';
+import { TONE, footShadow, marker, mix, plate, solidOf, type Tone } from '../assets/looks.ts';
 
 const LINE = 0.0115, PAPER = ['#fcf7eb', '#dccfb6'] as const, EDGE = '#b7a684';
 

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { defineBackdrop, z } from '../engine/kit.ts';
-import { flow, shapeOf, type P2 } from '../props/parts/finish.ts';
-import { mix } from '../props/parts/looks.ts';
+import { flow, shapeOf, type P2 } from '../assets/finish.ts';
+import { mix } from '../assets/looks.ts';
 import { PlaceSet, placeOptions } from './parts/set.ts';
 
 /** Four steps of one mood: the ground colour, a deeper one, a light one, and an accent from across the colour circle. No greens, because of his shirt. */

@@ -1,11 +1,13 @@
 import * as THREE from 'three';
+import { asset } from '../assets/index.ts';
 import { defineBackdrop, z } from '../engine/kit.ts';
-import chair from '../props/chair.ts';
-import desk from '../props/desk.ts';
-import monitor from '../props/monitor.ts';
-import plant from '../props/plant.ts';
-import whiteboard from '../props/whiteboard.ts';
 import { PlaceSet, placeOptions } from './parts/set.ts';
+
+const whiteboard = asset('whiteboard');
+const plant = asset('plant');
+const chair = asset('chair');
+const desk = asset('desk');
+const monitor = asset('monitor');
 
 const DAY = {
   sky: ['#cfe6f6', '#dceefa', '#ebf5fb'], cloud: '#f7fbfe', far: '#bfd8ea', near: '#a9c8df', lit: '#c4dcec',

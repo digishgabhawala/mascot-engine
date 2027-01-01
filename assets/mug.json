@@ -1,0 +1,29 @@
+{
+  "card": {
+    "what": "Coffee mug, 13 cm tall because Dev's hands are big. Stands on its base.",
+    "when": "a break, a morning, a calm or friendly moment",
+    "words": ["coffee", "tea", "cup", "break", "drink"],
+    "size": [0.11, 0.13, 0.16],
+    "front": "the handle",
+    "stands": ["table", "hand"],
+    "grip": { "at": [0, 0.070, 0.112], "thumb": "up", "fingers": "back" },
+    "contacts": { "rim": { "at": [0, 0.127, 0], "faces": "front", "area": [0.0545, 0.0545] } }
+  },
+  "options": {
+    "color": { "type": "choice", "of": ["cream", "coral", "yellow", "blue", "slate"], "default": "cream" },
+    "steam": { "type": "yes/no", "default": false },
+    "heat": { "type": "number", "min": 0, "max": 1, "default": 1, "moving": true, "about": "How much steam rises in a moving scene." }
+  },
+  "lines": { "outline": 0.0105, "edge": 0.006, "fold": 0.006 },
+  "looks": {
+    "cup": { "tone": "color" },
+    "coffee": { "color": "#5b3420", "fold": "heavy", "shadowAt": -1 }
+  },
+  "parts": [
+    { "kind": "lathe", "look": "cup", "profile": [[0, 0.001], [0.044, 0], [0.050, 0.005], [0.053, 0.016], [0.055, 0.124], [0.0535, 0.128], [0.0495, 0.124], [0.048, 0.016], [0, 0.014]] },
+    { "kind": "tube", "look": "cup", "note": "the handle", "radius": 0.0085, "path": [[0, 0.104, 0.049], [0, 0.109, 0.076], [0, 0.094, 0.096], [0, 0.062, 0.098], [0, 0.036, 0.082], [0, 0.032, 0.049]] },
+    { "kind": "disc", "look": "coffee", "radius": 0.0490, "at": [0, 0.108, 0] },
+    { "kind": "behaviour", "if": "steam", "do": "steam", "with": { "from": 0.118, "heat": "heat" } },
+    { "kind": "shadow", "shape": { "ellipse": [0.072, 0.066] }, "at": [0.006, 0, 0.006] }
+  ]
+}

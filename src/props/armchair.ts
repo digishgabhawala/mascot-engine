@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { defineProp, z } from '../engine/kit.ts';
 import { arc } from '../drawings/index.ts';
 import { SurfaceProjector, block, extrude, lathe, solid, type Field } from '../shapes/index.ts';
-import { band, dim, group, lit, mesh, pen, put, shapeOf, sickle, swash, tint, type P2, type P3 } from './parts/finish.ts';
-import { TONE, footShadow, marker, mix, plate, solidOf } from './parts/looks.ts';
+import { band, dim, group, lit, mesh, pen, put, shapeOf, sickle, swash, tint, type P2, type P3 } from '../assets/finish.ts';
+import { TONE, footShadow, marker, mix, plate, solidOf } from '../assets/looks.ts';
 
 /** Deep armchair facing +Z, with rolled arms, a buttoned back and wooden feet. He sits in it by its contact `seat`. */
 export default defineProp({

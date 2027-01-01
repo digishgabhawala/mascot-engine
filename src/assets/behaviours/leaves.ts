@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { defineProp, lineScale, surface, z } from '../engine/kit.ts';
-import { Chance, inkLine, lathe } from '../shapes/index.ts';
-import { TONE, footShadow, solidOf } from './parts/looks.ts';
+import { lineScale, surface, z } from '../../engine/kit.ts';
+import { Chance, inkLine } from '../../shapes/index.ts';
+import { TONE } from '../looks.ts';
+import { behaviour } from './behaviour.ts';
 
 /** One leaf that rises from the origin and bends over towards +Z: its two halves, and the rib between them. */
 function leaf(long: number, wide: number, bend: number, shape: (t: number) => number): { halves: THREE.BufferGeometry[]; rib: { at: THREE.Vector3; normal: THREE.Vector3 }[] } {
@@ -34,23 +35,15 @@ const SHAPE = {
   small: (t: number) => Math.sin(Math.PI * (0.10 + 0.90 * t) ** 0.95) ** 0.7,
 };
 
-/** Potted plant. Its leaves are a dusty blue-green, so they never compete with Dev's shirt. */
-export default defineProp({
-  id: 'plant',
-  options: z.strictObject({
-    kind: z.enum(['leafy', 'sword', 'small']).default('leafy'),
-    /** Height of the whole plant. Default: 0.95 leafy, 0.8 sword, 0.24 small. */
-    height: z.number().min(0.12).max(1.8).optional(),
-    pot: z.enum(['terracotta', 'cream', 'blue', 'slate', 'yellow']).default('terracotta'),
+export default behaviour({
+  says: 'A bunch of leaves that rise, lean out and bend over.',
+  settings: z.strictObject({
+    kind: z.enum(['leafy', 'sword', 'small']),
+    /** Length of the longest leaves, the radius of the soil they stand in, and their outline. */
+    long: z.number().positive(), radius: z.number().positive(), line: z.number().positive(),
   }),
-  create({ kind, height, pot }, seed) {
-    const tall = height ?? { leafy: 0.95, sword: 0.8, small: 0.24 }[kind];
-    const root = new THREE.Group(), chance = new Chance(seed, `plant ${kind}`), clay = solidOf(pot, 'pot', { shadowAt: 0.12, outline: tall > 0.4 ? 0.0125 : 0.0085 });
-    const ph = tall * (kind === 'small' ? 0.42 : 0.30), pr = ph * (kind === 'small' ? 0.56 : 0.50);
-    root.add(new THREE.Mesh(lathe([[0, 0], [pr * 0.72, 0], [pr * 0.96, ph * 0.80], [pr * 1.08, ph * 0.80], [pr * 1.10, ph], [pr * 0.94, ph], [pr * 0.92, ph * 0.9], [0, ph * 0.9]]), clay));
-    root.add(new THREE.Mesh(new THREE.CircleGeometry(pr * 0.93, 40).rotateX(-Math.PI / 2).translate(0, ph * 0.93, 0), solidOf(['#6b4a3a', '#533729'], 'earth', { shadowAt: -1, edge: 0.005 })));
-    root.add(footShadow([pr * 1.25, pr * 1.1], [pr * 0.08, pr * 0.05]));
-    const n = { leafy: 10, sword: 7, small: 9 }[kind], room = tall - ph * 0.9, line = tall > 0.4 ? 0.0125 : 0.0085;
+  create({ kind, long: room, radius, line }, { seed }) {
+    const root = new THREE.Group(), chance = new Chance(seed, `plant ${kind}`), n = { leafy: 10, sword: 7, small: 9 }[kind];
     for (let i = 0; i < n; i++) {
       // The outer ring leans out, the inner leaves stand up.
       const inner = i >= n - 4, turn = i * 137.5 + chance.between(-14, 14), [light, dark] = [TONE.leaf, ['#5e9f89', '#427a68'], ['#82bfa8', '#5a9883']][i % 3]!;
@@ -61,7 +54,7 @@ export default defineProp({
       const { halves, rib } = leaf(long, wide, bend, SHAPE[kind]), g = new THREE.Group(), looks = [half(light!), half(dark!)];
       g.add(...halves.map((h, k) => new THREE.Mesh(h, looks[k])), inkLine(rib, { host: looks[0]!, width: line * 0.35, taper: [0.1, 0.5] }));
       g.rotation.set((lean * Math.PI) / 180, (turn * Math.PI) / 180, 0, 'YXZ');
-      g.position.set(Math.sin((turn * Math.PI) / 180) * pr * 0.25, ph * 0.88, Math.cos((turn * Math.PI) / 180) * pr * 0.25);
+      g.position.set(Math.sin((turn * Math.PI) / 180) * radius, 0, Math.cos((turn * Math.PI) / 180) * radius);
       root.add(g);
     }
     return { root };

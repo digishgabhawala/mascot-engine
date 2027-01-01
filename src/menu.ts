@@ -29,11 +29,11 @@ function choice(name: string, { enum: names, minimum, maximum, default: first, t
 /** Options that need no words. */
 const PLAIN = /^(size|width|count|second|foreground|clock|sillPlant|dim|drawn|held|row|legs|round|screen|window|bottom)$/;
 /** What a prop or a place lets one choose, each with its comment. `~` marks what can change over time. Those that are not `key` are only named. */
-function choices(options: z.ZodType, text: string, key: (name: string) => boolean, moving: readonly string[] = []): string {
+function choices(options: z.ZodType, says: (name: string) => string, key: (name: string) => boolean, moving: readonly string[] = []): string {
   const all = Object.entries(schemaOf(options).properties ?? {}), mark = (name: string) => (moving.includes(name) ? '~' : ''), rest = all.filter(([name]) => !key(name)).map(([name]) => name + mark(name));
   const main = all.filter(([name]) => key(name)).map(([name, json]) => {
     // Values are explained in sentences that begin with them: all of those, or else the first clause of what is long.
-    const comment = said(text, `${name}: z\\.`), about = PLAIN.test(name) || comment.startsWith('Default:') ? '' : (comment.startsWith('`') ? comment.split(/(?<=\.) /).filter((c) => c.startsWith('`')).join(' ') : comment.length < 75 ? comment : comment.split(/[.;] /)[0]!).replace(/\.$/, '');
+    const comment = says(name), about = PLAIN.test(name) || comment.startsWith('Default:') ? '' : (comment.startsWith('`') ? comment.split(/(?<=\.) /).filter((c) => c.startsWith('`')).join(' ') : comment.length < 75 ? comment : comment.split(/[.;] /)[0]!).replace(/\.$/, '');
     return `${choice(name, json)}${mark(name)}${about ? ` (${about[0]!.toLowerCase()}${about.slice(1)})` : ''}`;
   });
   return `Options: ${main.join('; ')}${rest.length ? `${main.length ? '; also ' : ''}${rest.join(', ')}` : ''}.`;
@@ -55,12 +55,14 @@ const USED = new Set(Object.values(EXAMPLES).flatMap(({ props = [], motion }) =>
 ]));
 const handsOf = ({ hands = {} }: Pose): string => (['L', 'R'] as const).flatMap((s) => (hands[s] && hands[s] !== 'relaxed' ? [`${s} ${hands[s]}`] : [])).join(', ');
 
+const fromSource = (text: string) => (name: string): string => said(text, `${name}: z\\.`);
+
 function props(): string[] {
   return [...registry.props.values()].filter(({ id }) => !id.startsWith('dev-')).map((def) => {
-    const text = source(`props/${def.id}`), prop = def.create(def.options.parse({}) as never, 1), box = new THREE.Box3().setFromObject(prop.root), size = box.getSize(new THREE.Vector3());
+    const text = source(`props/${def.id}`), card = def.recipe?.card, prop = def.create(def.options.parse({}) as never, 1), box = new THREE.Box3().setFromObject(prop.root), size = box.getSize(new THREE.Vector3());
     const spots = Object.keys(prop.contacts ?? {}), cm = (v: number) => Math.round(v * 100);
     const facts = [`${cm(size.x)}x${cm(size.y)}x${cm(size.z)} cm`, ...(prop.grip || Object.values(EXAMPLES).some((s) => s.props?.some((p) => p.id === def.id && p.hand)) ? ['holdable'] : []), ...(prop.top === undefined ? [] : ['has a top']), ...(spots.length ? [`touch: ${spots.join(', ')}`] : [])];
-    return `- **${def.id}** (${facts.join('; ')}). ${said(text, 'export default', 1)} ${choices(def.options, text, (name) => name === 'color' || USED.has(`${def.id}.${name}`) || ![...USED].some((u) => u.startsWith(`${def.id}.`)), def.moving)}`;
+    return `- **${def.id}** (${facts.join('; ')}). ${card ? card.what.split(/(?<=\.) /)[0] : said(text, 'export default', 1)} ${choices(def.options, card ? (name) => def.recipe!.options[name]!.about ?? '' : fromSource(text), (name) => name === 'color' || USED.has(`${def.id}.${name}`) || ![...USED].some((u) => u.startsWith(`${def.id}.`)), def.moving)}`;
   });
 }
 
@@ -110,7 +112,7 @@ export function menu(): string {
     '',
     'As `"backdrop": {"id": "office", "options": {"light": "evening"}}`.',
     '',
-    ...[...registry.backdrops.values()].filter(({ id }) => id !== 'room').map((def) => { const own = source(`backdrops/${def.id}`); return `- **${def.id}**: ${said(own, 'export default', 1)} ${choices(def.options, own, () => true)}`; }),
+    ...[...registry.backdrops.values()].filter(({ id }) => id !== 'room').map((def) => { const own = source(`backdrops/${def.id}`); return `- **${def.id}**: ${said(own, 'export default', 1)} ${choices(def.options, fromSource(own), () => true)}`; }),
     '',
     '## Camera',
     '',

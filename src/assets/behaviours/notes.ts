@@ -1,39 +1,30 @@
 import * as THREE from 'three';
-import { defineProp, surface, z } from '../engine/kit.ts';
-import { ACCENT, PAPER, Sketch, drawing } from '../drawings/index.ts';
-import { Chance, extrude, tube } from '../shapes/index.ts';
-import { marker, plate, solidOf } from './parts/looks.ts';
-import { rollingStand } from './parts/stand.ts';
+import { surface, z } from '../../engine/kit.ts';
+import { ACCENT, PAPER, Sketch, drawing } from '../../drawings/index.ts';
+import { Chance, tube } from '../../shapes/index.ts';
+import { solidOf } from '../looks.ts';
+import { behaviour } from './behaviour.ts';
 
 const NOTES = [['#f9d25f', '#d9ac3a'], ['#8fc6f0', '#649fcd'], ['#f6a08a', '#d37b66'], ['#94d8d0', '#68b3aa']] as const;
 
-/** Pin board facing +Z, full of notes, printed charts, or notes joined by threads. */
-export default defineProp({
-  id: 'noteWall',
-  options: z.strictObject({
-    content: z.enum(['notes', 'charts', 'threads']).default('notes'),
-    count: z.int().min(1).max(18).default(10),
-    width: z.number().min(0.8).max(2.4).default(1.6),
-    height: z.number().min(0.6).max(1.4).default(1.05),
-    bottom: z.number().min(0).max(1.4).default(0.75),
-    board: z.enum(['cork', 'pale', 'blue']).default('cork'),
-    stand: z.boolean().default(true),
-    /** Keeps notes away from the middle of this circle: [x, y, radius] in metres from the board's middle. For a head in front. */
+export default behaviour({
+  says: 'Notes, printed charts, or notes joined by threads, pinned to a board in a loose order that the seed decides.',
+  settings: z.strictObject({
+    content: z.enum(['notes', 'charts', 'threads']), count: z.int().min(1).max(40), width: z.number(), height: z.number(),
+    /** Look of the board, and whether it has the flecks of cork. */
+    look: z.string(), cork: z.boolean().default(false),
+    /** Keeps notes away from the middle of this circle: x, y, radius. */
     free: z.tuple([z.number(), z.number(), z.number()]).optional(),
   }),
-  create({ content, count, width: w, height: h, bottom, board, stand, free }, seed) {
-    const root = new THREE.Group(), panel = new THREE.Group(), chance = new Chance(seed, `wall ${content}`);
-    panel.position.y = bottom + h / 2;
-    root.add(panel);
-    const back = board === 'cork' ? (['#e3bd91', '#c2945f'] as const) : board === 'pale' ? (['#eef1f5', '#cdd6e0'] as const) : (['#a9c4de', '#7f9fbe'] as const);
-    panel.add(new THREE.Mesh(extrude(plate(w, h, 0.025), 0.032, 0.006), solidOf(board === 'cork' ? 'walnut' : 'slate', 'board frame')));
-    panel.add(new THREE.Mesh(new THREE.ShapeGeometry(plate(w - 0.066, h - 0.066, 0.01)).translate(0, 0, 0.0165), solidOf(back, 'pin board', { shadowAt: -1, layer: 1, edge: 0.005 })));
-    if (board === 'cork') { // a few flecks, so it reads as cork
+  looks: ['look'],
+  create({ content, count, width: w, height: h, look, cork, free }, { seed, look: lookOf }) {
+    const root = new THREE.Group(), chance = new Chance(seed, `wall ${content}`);
+    if (cork) { // a few flecks, so it reads as cork
       const flecks = new Sketch();
       for (let i = 0; i < 46; i++) flecks.disc(chance.between(-0.47, 0.47) * w, chance.between(-0.45, 0.45) * h, chance.between(0.004, 0.008), i % 2 ? '#d2a673' : '#efcfaa');
-      const all = flecks.build('pin board');
+      const all = flecks.build(lookOf(look).line.region);
       all.position.z = 0.0170;
-      panel.add(all);
+      root.add(all);
     }
 
     // Places on a loose grid, in a shuffled order that still fills the middle first.
@@ -60,8 +51,7 @@ export default defineProp({
       for (let k = 0; k < p.count; k++) p.setZ(k, Math.max(0, 0.5 - (p.getY(k) + tall / 2) / tall) ** 2 * 0.055);
       paper.computeVertexNormals();
       note.add(new THREE.Mesh(paper, surface({ color, shade, region: `note ${i}`, edge: 0.0055, fold: 0.0055, shadowAt: -1 })));
-      const shade_ = new THREE.Mesh(new THREE.PlaneGeometry(size, tall).translate(0.008, -0.010, -0.0015), surface({ color: '#3a2a1a', opacity: 0.20, shadowAt: -1, outline: 'none' }));
-      note.add(shade_);
+      note.add(new THREE.Mesh(new THREE.PlaneGeometry(size, tall).translate(0.008, -0.010, -0.0015), surface({ color: '#3a2a1a', opacity: 0.20, shadowAt: -1, outline: 'none' })));
       const ink = new Sketch(), dark = '#4a5468';
       if (big) {
         const chart = drawing(designs[i % designs.length]!, { width: size - 0.03, height: tall - 0.045, seed: seed + i, sheet: '#ffffff' });
@@ -79,20 +69,19 @@ export default defineProp({
         if (content === 'threads') marks.scale.setScalar(0.72);
         note.add(marks);
       }
-      panel.add(note);
+      root.add(note);
       pins.push({ x, y: y + tall / 2 - 0.024, cx, cy });
     });
     const red = solidOf(['#e2503f', '#ad352a'], 'pins', { edge: 0.005, inside: 0.1 });
-    for (const { x, y } of pins) panel.add(new THREE.Mesh(new THREE.SphereGeometry(0.015, 20, 14).translate(x, y, 0.034), red));
+    for (const { x, y } of pins) root.add(new THREE.Mesh(new THREE.SphereGeometry(0.015, 20, 14).translate(x, y, 0.034), red));
     if (content === 'threads') {
       const thread = surface({ color: ACCENT.coral, region: 'thread', edge: 'none', fold: 'none', outline: 'none', shadowAt: -1 });
       pins.forEach((a, i) => pins.slice(i + 1).forEach((b) => {
         if (Math.abs(a.cx - b.cx) !== 1 || Math.abs(a.cy - b.cy) !== 1) return;
         const sag = Math.hypot(b.x - a.x, b.y - a.y) * 0.05;
-        panel.add(new THREE.Mesh(tube([[a.x, a.y, 0.040], [(a.x + b.x) / 2, (a.y + b.y) / 2 - sag, 0.044], [b.x, b.y, 0.040]], 0.0055, { segments: 12, sides: 6 }), thread));
+        root.add(new THREE.Mesh(tube([[a.x, a.y, 0.040], [(a.x + b.x) / 2, (a.y + b.y) / 2 - sag, 0.044], [b.x, b.y, 0.040]], 0.0055, { segments: 12, sides: 6 }), thread));
       }));
     }
-    if (stand) root.add(rollingStand(w, bottom, bottom + h));
-    return { root, contacts: { surface: { at: marker(panel, [0, 0, 0.022]), area: [w / 2 - 0.09, h / 2 - 0.08] } } };
+    return { root };
   },
 });

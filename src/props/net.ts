@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { defineProp, wrap, z, type Contact, type HandAt } from '../engine/kit.ts';
 import { ACCENT, arc } from '../drawings/index.ts';
 import { extrude, lathe, tube } from '../shapes/index.ts';
-import { band, decal, dim, group, lit, mesh, pen, put, shapeOf, swash, tint, type P2, type P3 } from './parts/finish.ts';
-import { footShadow, marker, mix, solidOf } from './parts/looks.ts';
+import { band, decal, dim, group, lit, mesh, pen, put, shapeOf, swash, tint, type P2, type P3 } from '../assets/finish.ts';
+import { footShadow, marker, mix, solidOf } from '../assets/looks.ts';
 
 const RAD = Math.PI / 180, LINE = 0.0118;
 const CLOTH = ['#e9f6fa', '#bcd9e4'] as const, WOOD = ['#8a5f41', '#5f3f2a'] as const;

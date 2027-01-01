@@ -1,8 +1,10 @@
+import { asset } from '../assets/index.ts';
 import { defineBackdrop, z } from '../engine/kit.ts';
-import desk from '../props/desk.ts';
-import plant from '../props/plant.ts';
-import { mix } from '../props/parts/looks.ts';
+import { mix } from '../assets/looks.ts';
 import { PlaceSet, placeOptions } from './parts/set.ts';
+
+const plant = asset('plant');
+const desk = asset('desk');
 
 /** Muted walls, warm and cool. No greens, because of his shirt. */
 const WALLS = { cream: '#f6e8d2', blush: '#f4dad2', sand: '#edd9ba', sky: '#d6e5f1', lilac: '#e2ddf0', mist: '#e2e8ee' } as const;

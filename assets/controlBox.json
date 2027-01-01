@@ -1,0 +1,76 @@
+{
+  "card": {
+    "what": "Table-top control box, its front towards +Z. The part that moves is a lever on top, a dial, or a lock.",
+    "when": "setting something, tuning, access, turning something up or down",
+    "words": ["lever", "dial", "lock", "security", "settings", "gauge", "switch"],
+    "size": [0.32, 0.48, 0.20],
+    "front": "the face with the gauge, the dial or the keyhole",
+    "stands": ["table"],
+    "contacts": {
+      "lever": { "if": "control == lever", "in": "stick", "at": [0, 0.145, 0], "faces": "front" },
+      "knob": { "if": "control == lever", "in": "stick", "at": [0, 0.225, 0], "faces": "front" },
+      "dial": { "if": "control == dial", "in": "dial", "at": [0, 0, 0.052], "faces": "front" },
+      "shackle": { "if": "control == lock", "in": "shackle", "at": [0, 0.152, 0], "faces": "front" }
+    }
+  },
+  "options": {
+    "control": { "type": "choice", "of": ["lever", "dial", "lock"], "default": "lever" },
+    "value": { "type": "number", "min": 0, "max": 1, "default": 0.7, "moving": true, "about": "How far the part has moved: 0 to 1. The gauge and the lamps follow." },
+    "needle": { "type": "number", "min": -0.05, "max": 1.05, "default": "value", "moving": true, "about": "Where the needle points, 0 to 1, when it lags behind the lever. Default: the same as `value`." },
+    "color": { "type": "choice", "of": ["blue", "yellow", "pale", "slate"], "default": "blue" }
+  },
+  "values": { "w": 0.32, "h": "control == lever ? 0.22 : 0.30", "d": 0.20, "top": "h + 0.012", "middle": "h / 2 + 0.012", "print": "d / 2 + 0.0008", "open": "value > 0.5", "high": "value >= 0.5", "way": "170 - 160 * needle" },
+  "lines": { "outline": 0.013, "edge": "medium", "fold": "medium" },
+  "looks": {
+    "box": { "tone": "color" },
+    "metal": { "tone": "steel" },
+    "slot": { "tone": "dark", "edge": 0.005 },
+    "knob": { "tone": "red" },
+    "mark": { "tone": "cream", "edge": 0.005, "outline": "heavy" }
+  },
+  "parts": [
+    { "kind": "plate", "look": "box", "shape": { "rect": ["w", "h"], "round": 0.035 }, "thick": "d", "bevel": 0.010, "at": [0, "middle", 0] },
+    { "kind": "box", "look": "slot", "note": "feet", "repeat": { "x": [-1, 1], "z": [-1, 1] }, "size": [0.05, 0.02, 0.04], "at": ["x * (w / 2 - 0.05)", 0.010, "z * (d / 2 - 0.035)"] },
+    { "kind": "shadow", "shape": { "rect": ["w + 0.03", "d + 0.03"], "round": 0.04 }, "at": [0.004, 0, 0.006] },
+    { "kind": "group", "if": "control == lever", "parts": [
+      { "kind": "print", "region": "front", "note": "the needle", "at": [0, "middle - 0.020", "print"], "turn": [0, 0, "way"], "shapes": [{ "poly": [[0, -0.0055], [0.076, -0.0055], [0.076, 0.0055], [0, 0.0055]], "color": "#3b475b", "layer": 4 }] },
+      { "kind": "print", "region": "front", "note": "its round ends", "repeat": [{ "far": 0, "r": 0.014 }, { "far": 0.076, "r": 0.0055 }], "at": ["cos(way) * far", "middle - 0.020 + sin(way) * far", "print"], "shapes": [{ "disc": [0, 0, "r"], "color": "#3b475b", "layer": 4 }] },
+      { "kind": "print", "region": "front", "note": "the left lamp is on below half, the right one above", "repeat": { "side": [-1, 1], "on": [true, false] }, "if": "((side > 0) == high) == on", "at": [0, 0, "print"], "shapes": [{ "disc": ["side * 0.118", "middle + 0.052", 0.0125], "color": "on ? #f5b93f : #7f93ad", "layer": 2 }] },
+      { "kind": "box", "look": "slot", "size": [0.20, 0.016, 0.075], "at": [0, "top + 0.004", 0] },
+      { "kind": "group", "name": "stick", "at": [0, "top - 0.02", 0], "turn": [0, 0, "(value - 0.5) * -56"], "parts": [
+        { "kind": "tube", "look": "metal", "radius": 0.013, "path": [[0, 0, 0], [0, 0.20, 0]] },
+        { "kind": "ball", "look": "knob", "radius": 0.036, "at": [0, 0.225, 0] }
+      ] },
+      { "kind": "print", "region": "front", "note": "half-round scale with three coloured fields, and the two dark lamps", "at": [0, 0, "print"], "shapes": [
+        { "poly": [{ "arc": [0, "middle - 0.020", 0.096, 0, 180] }, [-0.096, "middle - 0.040"], [0.096, "middle - 0.040"]], "color": "#f7f3ea" },
+        { "line": [{ "arc": [0, "middle - 0.020", 0.070, "from + 6", "from + 54"], "steps": 25 }], "repeat": [{ "from": 0, "tone": "#ee6b4d" }, { "from": 60, "tone": "#f5b93f" }, { "from": 120, "tone": "#2fa9a4" }], "width": 0.018, "color": "tone", "layer": 2 },
+        { "disc": ["side * 0.118", "middle + 0.052", 0.017], "repeat": { "side": [-1, 1] }, "color": "#3b475b" }
+      ] }
+    ] },
+    { "kind": "group", "if": "control == dial", "parts": [
+      { "kind": "print", "region": "front", "note": "nine lamps round the dial", "repeat": { "i": 9, "on": [true, false] }, "if": "(i / 8 <= needle + 0.01) == on", "at": [0, 0, "print"], "shapes": [{ "disc": ["cos(225 - 270 * i / 8) * 0.098", "middle - 0.020 + sin(225 - 270 * i / 8) * 0.098", 0.0085], "color": "on ? (i > 6 ? #ee6b4d : #2fa9a4) : #c3ccd6", "layer": 2 }] },
+      { "kind": "group", "name": "dial", "at": [0, "middle - 0.020", "d / 2"], "turn": [0, 0, "135 - 270 * value"], "parts": [
+        { "kind": "lathe", "look": "knob", "turn": [90, 0, 0], "profile": [[0, 0], [0.074, 0], [0.074, 0.012], [0.0666, 0.046], [0.06068, 0.052], [0, 0.052]] },
+        { "kind": "box", "look": "mark", "size": [0.022, 0.04884, 0.012], "at": [0, 0.03404, 0.053] }
+      ] },
+      { "kind": "print", "region": "front", "at": [0, 0, "print"], "shapes": [
+        { "disc": [0, "middle - 0.020", 0.112], "color": "#f7f3ea" },
+        { "box": [-0.05, "h - 0.022", 0.05, 0.020], "round": 0.01, "color": "#f5b93f" },
+        { "box": [0.03, "h - 0.022", 0.07, 0.020], "round": 0.01, "color": "#3b475b" }
+      ] }
+    ] },
+    { "kind": "group", "if": "control == lock", "parts": [
+      { "kind": "group", "name": "shackle", "note": "it makes the whole box a padlock", "at": [0, "top + value * 0.075", 0], "parts": [
+        { "kind": "group", "note": "closed, and with its right leg out of the box: the one that is not in use shrinks to nothing", "repeat": { "free": [true, false] }, "scale": "open == free ? 1 : 0", "parts": [
+          { "kind": "tube", "look": "metal", "radius": 0.020, "path": [[-0.082, -0.05, 0], [-0.082, 0.07, 0], { "arc": [0, 0.07, 0.082, 165, 15], "steps": 8 }, [0.082, 0.07, 0], [0.082, "free ? 0.045 : -0.05", 0]] }
+        ] }
+      ] },
+      { "kind": "print", "region": "front", "note": "the keyhole", "at": [0, 0, "print"], "shapes": [
+        { "disc": [0, "middle", 0.074], "color": "#f7f3ea" },
+        { "disc": [0, "middle + 0.016", 0.026], "color": "#3b475b", "layer": 2 },
+        { "poly": [[-0.012, "middle + 0.01"], [0.012, "middle + 0.01"], [0.022, "middle - 0.046"], [-0.022, "middle - 0.046"]], "color": "#3b475b", "layer": 2 }
+      ] },
+      { "kind": "print", "region": "front", "repeat": { "on": [true, false] }, "if": "open == on", "at": [0, 0, "print"], "shapes": [{ "disc": [0.118, "h - 0.022", 0.013], "color": "on ? #f5b93f : #7f93ad", "layer": 2 }] }
+    ] }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "card": {
+    "what": "Laptop with its keys towards +Z: whoever uses it faces -Z. Its middle is at the origin.",
+    "when": "work, typing, a late fix, carrying work along",
+    "words": ["computer", "notebook computer", "typing", "screen", "remote work"],
+    "size": [0.42, 0.29, 0.37],
+    "front": "the keys and the screen",
+    "stands": ["table", "hand"],
+    "tops": [{ "if": "open < 5", "height": "base + lid + 0.003", "size": ["w", "d"] }],
+    "grip": { "at": [0, "base * 0.8", "d / 2 - 0.022"], "thumb": "right", "fingers": "back" },
+    "contacts": {
+      "keys": { "at": [0, "base", 0], "faces": "up", "area": [0.12, 0.05] },
+      "lid": { "in": "lid", "at": [0, "d - 0.006", 0], "faces": "front", "area": [0.16, 0] }
+    }
+  },
+  "options": {
+    "open": { "type": "number", "min": 0, "max": 150, "default": 108, "moving": true, "about": "Degrees between lid and keys: 0 is closed." },
+    "design": { "type": "choice", "of": ["line", "falling", "bars", "nodes", "flow", "notes", "terminal", "off"], "default": "terminal" },
+    "paper": { "type": "choice", "of": ["light", "dark"], "default": "dark" },
+    "body": { "type": "choice", "of": ["steel", "pale", "slate", "coral", "blue"], "default": "steel" },
+    "drawn": { "type": "number", "min": 0, "max": 2, "default": 1, "moving": true, "about": "How far the screen has drawn itself: 0 = blank, 1 = finished, 2 = wiped off again." }
+  },
+  "values": { "w": 0.42, "d": 0.29, "base": 0.017, "lid": 0.011, "key": "(w - 0.06) / 11", "lift": "open < 5 ? lid + 0.001 : 0" },
+  "lines": { "outline": 0.0125, "edge": "medium", "fold": "medium" },
+  "looks": {
+    "body": { "tone": "body" },
+    "lid": { "tone": "body" }
+  },
+  "parts": [
+    { "kind": "plate", "look": "body", "shape": { "rect": ["w", "d"], "round": 0.022 }, "thick": "base", "bevel": 0.004, "turn": [-90, 0, 0], "at": [0, "base / 2", 0] },
+    { "kind": "print", "region": "body", "note": "a dark field cut into rows of keys, and a pad", "if": "open > 5", "at": [0, "base + 0.0004", 0], "turn": [-90, 0, 0], "shapes": [
+      { "box": [0, 0.045, "w - 0.048", 0.140], "round": 0.008, "color": "#3f4a5c" },
+      { "box": ["(i - 5) * key", "0.093 - row * 0.032", "key - 0.006", 0.025], "round": 0.004, "repeat": { "row": 3, "i": 11 }, "color": "#6b788e", "layer": 2 },
+      { "box": ["x * key", -0.003, "wide * key - 0.006", 0.025], "round": 0.004, "repeat": [{ "x": -4.7, "wide": 1.6 }, { "x": -3.3, "wide": 1.2 }, { "x": 0, "wide": 5.4 }, { "x": 3.3, "wide": 1.2 }, { "x": 4.7, "wide": 1.6 }], "color": "#6b788e", "layer": 2 },
+      { "box": [0, -0.088, 0.13, 0.066], "round": 0.008, "color": "#98a4b5" }
+    ] },
+    { "kind": "group", "name": "lid", "note": "turns about the far edge; its own front is the side with the screen", "at": [0, "base + 0.002", "-d / 2 + 0.008"], "turn": ["90 - open", 0, 0], "parts": [
+      { "kind": "group", "note": "closed, it lies lower: of the two, the one that is not in use shrinks to nothing inside the other", "repeat": { "shut": [true, false] }, "scale": "(open < 5) == shut ? 1 : 0", "at": [0, "(open < 5) == shut ? 0 : d / 2", "(open < 5) == shut ? 0 : 0.005"], "parts": [
+        { "kind": "plate", "look": "lid", "shape": { "rect": ["w", "d"], "round": 0.022 }, "thick": "lid", "bevel": 0.004, "at": [0, "d / 2 - 0.004", "-lid / 2 + (shut ? lid + 0.001 : 0)"] }
+      ] },
+      { "kind": "print", "region": "lid", "note": "two plain stickers and the line of the hinge tell a closed or turned lid from a sheet of card", "at": [0, "d - 0.008", "-lid - 0.0006 + lift"], "turn": [180, 0, 0], "shapes": [
+        { "disc": [-0.135, 0.075, 0.026], "color": "#f5b93f" },
+        { "box": [-0.080, 0.068, 0.040, 0.040], "round": 0.008, "tilt": 12, "color": "body == coral ? #3b86d6 : #ee6b4d" },
+        { "box": [0, "d - 0.030", "w - 0.10", 0.006], "color": "dark(body)" }
+      ] },
+      { "kind": "behaviour", "do": "drawing", "if": "open > 5", "at": [0, "d / 2 - 0.002", 0.0006], "with": { "design": "design", "paper": "paper", "width": "w - 0.032", "height": "d - 0.038", "drawn": "drawn" } }
+    ] },
+    { "kind": "shadow", "shape": { "rect": ["w + 0.035", "d + 0.035"], "round": 0.03 }, "at": [0.004, 0, 0.006] }
+  ]
+}

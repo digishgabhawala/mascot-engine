@@ -1,0 +1,71 @@
+{
+  "card": {
+    "what": "One toothed wheel to hold by its rim, or a small train on a board with a crank. They face +Z.",
+    "when": "how things work together, a process, a machine, cause and effect",
+    "words": ["cog", "wheel", "machine", "process", "automation", "mechanism", "settings"],
+    "size": [0.22, 0.22, 0.05],
+    "front": "the wheels, and the crank of a train",
+    "stands": ["table", "both hands", "hand"],
+    "grip": { "if": "loose", "in": "wheel", "at": [0, "-flat * 0.82", 0], "thumb": "up", "fingers": "front" },
+    "contacts": {
+      "left": { "if": "loose", "in": "wheel", "at": ["-flat", 0, 0], "faces": "left" },
+      "right": { "if": "loose", "in": "wheel", "at": ["flat", 0, 0], "faces": "right" },
+      "under": { "if": "loose", "in": "wheel", "at": [0, "-flat", 0], "faces": "down" },
+      "crank": { "if": "not loose", "in": "handle", "at": [0, 0, 0], "faces": "front" },
+      "board": { "if": "not loose", "at": ["left", 0.24, -0.030], "faces": "left", "area": [0, 0.08] }
+    }
+  },
+  "options": {
+    "wheels": { "type": "number", "whole": true, "min": 1, "max": 3, "default": 1, "about": "1 = a loose wheel, standing on its teeth. 2 or 3 = a train on a board." },
+    "turn": { "type": "number", "default": 0, "moving": true, "about": "Rounds the first wheel has made; the others follow, slower or faster, in turn left and right." },
+    "color": { "type": "choice", "of": ["yellow", "coral", "blue", "steel", "terracotta"], "default": "yellow" },
+    "size": { "type": "number", "min": 0.10, "max": 0.42, "default": 0.22, "about": "The loose wheel: how far across, in metres. 0.12 fits between the fingertips." },
+    "wood": { "type": "choice", "of": ["birch", "oak", "walnut"], "default": "birch" }
+  },
+  "values": {
+    "loose": "wheels == 1", "thin": "loose ? min(0.0115, max(0.0078, size * 0.055)) : 0.0115",
+    "teeth": "max(7, min(16, round(size * 48.3321946706122)))", "tip": "teeth * 0.008276057040778557 + 0.0108", "flat": "tip - 0.01125", "k": "size / 2 / tip",
+    "x1": "wheels == 2 ? -0.075 : -0.125", "y1": 0.225, "x2": "x1 + 0.18327325489712827 * cos(18)", "y2": "y1 + 0.18327325489712827 * sin(18)", "x3": "x2 + 0.15016902673401404 * cos(-26)", "y3": "y2 + 0.15016902673401404 * sin(-26)",
+    "left": "x1 - 0.1608647985708998", "right": "wheels == 2 ? x2 + 0.11120845632622846 : x3 + 0.12776057040778557", "wide": "right - left", "mid": "(left + right) / 2",
+    "a1": "-turn * 360", "a2": "220.5 - (a1 - 18) * 1.75", "a3": "172 - (a2 + 26) * 0.8"
+  },
+  "lines": { "outline": "thin", "edge": 0.0055, "fold": 0.0055 },
+  "looks": {
+    "wheel1": { "tone": "color", "fold": "none", "shadowAt": 0.3 },
+    "hub1": { "tone": "color == steel ? slate : steel" },
+    "board": { "tone": "wood" },
+    "foot": { "tone": "wood" },
+    "screws": { "tone": "steel", "edge": 0.0040 },
+    "wheel2": { "tone": "color == blue ? coral : blue", "fold": "none", "shadowAt": 0.3 },
+    "hub2": { "tone": "steel" },
+    "pins": { "tone": "dark" },
+    "wheel3": { "tone": "color == blue or color == coral ? yellow : coral", "fold": "none", "shadowAt": 0.3 },
+    "hub3": { "tone": "steel" },
+    "crank": { "tone": "slate", "casts": true },
+    "handle": { "tone": "red" },
+    "nut": { "tone": "steel", "edge": 0.0042 }
+  },
+  "parts": [
+    { "kind": "group", "name": "wheel", "if": "loose", "note": "stands on two teeth", "at": [0, "(tip * cos(180 / teeth) + 0.000675) * k", 0], "scale": "k", "parts": [
+      { "kind": "behaviour", "do": "gear", "with": { "teeth": "teeth", "thick": 0.036, "look": "wheel1", "hub": "hub1", "turn": "180 / teeth - turn * 360", "both": true } }
+    ] },
+    { "kind": "shadow", "if": "loose", "shape": { "ellipse": ["size * 0.36", 0.040] }, "at": [0.006, 0, 0.004] },
+    { "kind": "group", "if": "not loose", "parts": [
+      { "kind": "box", "look": "board", "size": ["wide", 0.355, 0.026], "round": 0.012, "at": ["mid", 0.2075, -0.030] },
+      { "kind": "box", "look": "foot", "size": ["wide + 0.030", 0.034, 0.150], "at": ["mid", 0.017, -0.018] },
+      { "kind": "shadow", "shape": { "rect": ["wide + 0.070", 0.190], "round": 0.03 }, "at": ["mid + 0.005", 0, -0.012] },
+      { "kind": "pen", "look": "board", "note": "the grain", "repeat": [{ "from": 0.10, "to": 0.52, "up": 0.352, "dip": 0.006 }, { "from": 0.62, "to": 0.90, "up": 0.330, "dip": -0.004 }, { "from": 0.30, "to": 0.66, "up": 0.066, "dip": 0.005 }, { "from": 0.72, "to": 0.93, "up": 0.090, "dip": 0.003 }], "points": [["left + wide * from", "up", -0.0168], ["left + wide * (from + to) / 2", "up + dip", -0.0168], ["left + wide * to", "up", -0.0168]], "out": [0, 0, 1], "width": 0.0036, "color": "dark(wood)" },
+      { "kind": "group", "repeat": { "x": ["left + 0.020", "right - 0.020"], "y": [0.056, 0.363] }, "at": ["x", "y", -0.016], "parts": [{ "kind": "disc", "look": "screws", "radius": 0.0078, "thick": 0.004, "sides": 24, "turn": [90, 0, 0] }] },
+      { "kind": "behaviour", "do": "gear", "at": ["x1", "y1", 0.010], "with": { "teeth": 14, "thick": 0.038, "look": "wheel1", "hub": "hub1", "turn": "a1" } },
+      { "kind": "behaviour", "do": "gear", "at": ["x2", "y2", 0.010], "with": { "teeth": 8, "thick": 0.038, "look": "wheel2", "hub": "hub2", "turn": "a2" } },
+      { "kind": "behaviour", "do": "gear", "if": "wheels == 3", "at": ["x3", "y3", 0.010], "with": { "teeth": 10, "thick": 0.038, "look": "wheel3", "hub": "hub3", "turn": "a3" } },
+      { "kind": "group", "repeat": [{ "n": 1, "x": "x1", "y": "y1" }, { "n": 2, "x": "x2", "y": "y2" }, { "n": 3, "x": "x3", "y": "y3" }], "if": "n <= wheels", "at": ["x", "y", -0.016], "parts": [{ "kind": "disc", "look": "pins", "radius": 0.012, "thick": 0.03, "sides": 20, "turn": [90, 0, 0] }] },
+      { "kind": "group", "note": "an arm from the hub, and a wooden handle that stays level in the hand", "at": ["x1", "y1", 0.010], "turn": [0, 0, "a1 - 38"], "parts": [
+        { "kind": "group", "at": [0, 0, 0.041], "parts": [{ "kind": "plate", "look": "crank", "shape": { "polygon": [{ "arc": [0, 0, 0.0205, 180, 360], "steps": 14 }, { "arc": [0, 0.082, 0.0155, 0, 180], "steps": 14 }] }, "thick": 0.013, "bevel": 0.003 }] },
+        { "kind": "group", "at": [0, 0.082, 0.046], "parts": [{ "kind": "lathe", "look": "handle", "turn": [90, 0, 0], "profile": [[0, 0], [0.0125, 0], [0.0125, 0.006], [0.0165, 0.012], [0.0175, 0.060], [0.0190, 0.098], [0.0215, 0.108], [0.0215, 0.122], [0.0170, 0.130], [0, 0.132]] }] },
+        { "kind": "group", "at": [0, 0, 0.049], "parts": [{ "kind": "disc", "look": "nut", "radius": 0.0085, "thick": 0.005, "sides": 6, "turn": [90, 0, 0] }] },
+        { "kind": "group", "name": "handle", "at": [0, 0.082, 0.093], "turn": [0, 0, "38 - a1"], "parts": [] }
+      ] }
+    ] }
+  ]
+}

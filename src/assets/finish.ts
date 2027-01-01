@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import { shadowPatch, surface, type Ink, type LineWeight, type Surface } from '../../engine/kit.ts';
-import { inkLine } from '../../shapes/index.ts';
+import { shadowPatch, surface, type Ink, type LineWeight, type Surface } from '../engine/kit.ts';
+import { inkLine } from '../shapes/index.ts';
 import { mix } from './looks.ts';
 
 // The last tenth of the work: what makes a clean model look drawn. Shapes for light and shadow that swell and run out
-// to a point, pen lines that do the same, and small signs of how a thing is made. See docs/NEW-PROP.md.
+// to a point, pen lines that do the same, and small signs of how a thing is made. See docs/ASSETS.md.
 
 export type P2 = readonly [number, number];
 export type P3 = readonly [number, number, number];

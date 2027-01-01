@@ -1,0 +1,100 @@
+{
+  "card": {
+    "what": "Balance on a wooden foot, its front towards +Z. The beam tips, and the pans hang straight down from it.",
+    "when": "weighing two things, a trade-off, fairness, a decision between two options",
+    "words": ["balance", "compare", "trade-off", "justice", "decision", "weight"],
+    "size": [0.57, 0.47, 0.26],
+    "front": "the dial and the red needle",
+    "stands": ["table"],
+    "grip": { "at": [0, 0.215, 0], "thumb": "up", "fingers": "back" },
+    "contacts": {
+      "left": { "in": "pan 1", "at": [-0.082, 0, 0], "faces": "left" },
+      "right": { "in": "pan 2", "at": [0.082, 0, 0], "faces": "right" },
+      "ring": { "in": "beam", "at": [0, 0.045, 0], "faces": "front" },
+      "inLeft": { "in": "pan 1", "at": [0, 0.045, 0], "faces": "up", "area": [0.03, 0.03] },
+      "inRight": { "in": "pan 2", "at": [0, 0.045, 0], "faces": "up", "area": [0.03, 0.03] },
+      "underLeft": { "in": "pan 1", "at": [0, -0.040, 0], "faces": "down" },
+      "underRight": { "in": "pan 2", "at": [0, -0.040, 0], "faces": "down" }
+    }
+  },
+  "options": {
+    "tip": { "type": "number", "min": -1.2, "max": 1.2, "default": -0.6, "moving": true, "about": "Which side is heavier: -1 = the left one in the picture, 0 = level, 1 = the right one." },
+    "metal": { "type": "choice", "of": ["brass", "steel", "slate"], "default": "brass" },
+    "left": { "type": "choice", "of": ["weights", "block", "coins", "ball", "none"], "default": "weights", "about": "What lies in the pans, as seen from the front." },
+    "right": { "type": "choice", "of": ["weights", "block", "coins", "ball", "none"], "default": "block" },
+    "wood": { "type": "choice", "of": ["walnut", "oak", "birch"], "default": "walnut" }
+  },
+  "values": { "high": 0.405, "reach": 0.204, "lean": "-tip * 13.46450818557434" },
+  "lines": { "outline": 0.0115, "edge": 0.0058, "fold": 0.0058 },
+  "looks": {
+    "metal": { "tone": "metal" },
+    "foot": { "tone": "wood" },
+    "pan": { "tone": "steel", "shadowAt": 0.3 },
+    "step": { "tone": "wood" },
+    "dial": { "tone": "cream" },
+    "knob": { "tone": "metal" },
+    "ring": { "tone": "metal", "inside": 0.25 },
+    "needle": { "tone": "red", "edge": 0.0036, "inside": 0.1, "shadowAt": -1 },
+    "chain": { "tone": "dark", "outline": 0.0068, "edge": 0.0045, "fold": 0.0045, "inside": 0.5 },
+    "heavy": { "tone": "slate", "edge": 0.0055, "fold": "medium" },
+    "light": { "tone": "terracotta", "edge": 0.0055, "fold": "medium" },
+    "block": { "tone": "blue", "edge": 0.0055, "fold": "medium" },
+    "coin": { "tone": "yellow", "edge": 0.0042, "fold": "medium", "apart": "x + i" },
+    "ball": { "tone": "coral", "edge": 0.0055, "fold": "medium" }
+  },
+  "parts": [
+    { "kind": "lathe", "look": "foot", "profile": [[0, 0], [0.108, 0], [0.112, 0.006], [0.112, 0.022], [0.106, 0.028], [0, 0.028]] },
+    { "kind": "lathe", "look": "step", "profile": [[0, 0.028], [0.078, 0.028], [0.080, 0.032], [0.076, 0.044], [0.050, 0.050], [0, 0.050]] },
+    { "kind": "shadow", "shape": { "ellipse": [0.150, 0.130] }, "at": [0.010, 0, 0.008] },
+    { "kind": "lathe", "look": "metal", "note": "turned column: a bulb, a slim waist, a ring, and the fork that carries the beam", "profile": [[0, 0.048], { "flow": [[0.034, 0.048], [0.0365, 0.054], [0.030, 0.061], [0.019, 0.068]], "steps": 10 }, { "flow": [[0.0195, 0.070], [0.0265, 0.084], [0.0275, 0.098], [0.0205, 0.122], [0.0140, 0.150], [0.0120, 0.205], [0.0115, 0.260], [0.0130, "high - 0.090"]], "steps": 44 }, [0.021, "high - 0.084"], [0.021, "high - 0.074"], [0.013, "high - 0.068"], [0.013, "high - 0.020"], [0, "high - 0.020"]] },
+    { "kind": "patch", "look": "metal", "lit": 0.62, "shape": { "brush": [[-0.0135, 0.082], [-0.0145, 0.097], [-0.0135, 0.112]], "width": 0.010 }, "at": [0, 0, 0.02222048604328897] },
+    { "kind": "patch", "look": "metal", "lit": 0.62, "shape": { "brush": [[-0.0055, 0.160], [-0.0065, 0.225], [-0.0055, 0.290]], "width": 0.0055 }, "at": [0, 0, 0.0108880381612116] },
+    { "kind": "pen", "look": "metal", "repeat": [{ "up": 0.0655, "wide": 0.0215 }, { "up": "high - 0.066", "wide": 0.0135 }], "points": [{ "arc": [0, 0, "wide", 0, 360], "steps": 24, "point": ["x", "up", "y"] }], "width": 0.0036, "closed": true, "taper": [0, 0] },
+    { "kind": "group", "note": "a small scale behind the needle, so that a slight tip can be read", "at": [0, "high", 0.011], "parts": [
+      { "kind": "plate", "look": "dial", "shape": { "polygon": [{ "arc": [0, 0, 0.074, 226, 314], "steps": 20 }, { "arc": [0, 0, 0.034, 314, 226], "steps": 20 }] }, "thick": 0.006, "bevel": 0.0015 },
+      { "kind": "pen", "look": "dial", "repeat": { "a": [236, 253, 270, 287, 304], "in": ["a == 270 ? 0.054 : 0.058"] }, "points": [["cos(a) * 0.066", "sin(a) * 0.066", 0.0032], ["cos(a) * in", "sin(a) * in", 0.0032]], "out": [0, 0, 1], "width": 0.0034, "taper": [0, 0], "color": "#6b5a44" }
+    ] },
+    { "kind": "group", "name": "beam", "at": [0, "high", 0], "turn": [0, 0, "lean"], "parts": [
+      { "kind": "plate", "look": "metal", "note": "a drawn curve: strong in the middle, thin and curled up at the ends", "thick": 0.017, "bevel": 0.004, "shape": { "polygon": [
+        { "flow": [[0, 0.026], [0.050, 0.019], [0.110, 0.0125], [0.165, 0.0100], [0.188, 0.0110], [0.200, 0.0115]], "steps": 40, "even": false },
+        { "flow": [[0.200, -0.0055], [0.188, -0.004], [0.165, -0.0025], [0.110, -0.0035], [0.050, -0.010], [0, -0.016]], "steps": 40, "even": false },
+        { "flow": [[0, -0.016], [-0.050, -0.010], [-0.110, -0.0035], [-0.165, -0.0025], [-0.188, -0.004], [-0.200, -0.0055]], "steps": 40, "even": false },
+        { "flow": [[-0.200, 0.0115], [-0.188, 0.0110], [-0.165, 0.0100], [-0.110, 0.0125], [-0.050, 0.019], [0, 0.026]], "steps": 40, "even": false }
+      ] } },
+      { "kind": "ball", "look": "metal", "repeat": { "side": [-1, 1] }, "radius": 0.0125, "sides": [24, 16], "at": ["side * reach", 0.004, 0] },
+      { "kind": "patch", "look": "metal", "lit": 0.6, "repeat": { "side": [-1, 1] }, "shape": { "brush": [["side * 0.030", 0.0145], ["side * 0.090", 0.0085], ["side * 0.160", 0.0055]], "width": 0.0062 }, "at": [0, 0, 0.0088] },
+      { "kind": "patch", "look": "metal", "dim": true, "repeat": { "side": [-1, 1] }, "shape": { "brush": [["side * 0.026", -0.0075], ["side * 0.080", -0.0030], ["side * 0.140", 0.0002]], "width": 0.0058 }, "at": [0, 0, 0.0088] },
+      { "kind": "patch", "look": "metal", "note": "a hole in each arm keeps the beam from being a plain bar", "tint": "dark(metal)", "layer": 2, "repeat": { "side": [-1, 1] }, "shape": { "polygon": [{ "arc": [0, 0, 1, 0, 360], "steps": 24, "point": ["side * 0.040 + x * 0.0085", "0.0045 + y * 0.0052"] }] }, "at": [0, 0, 0.0088] },
+      { "kind": "lathe", "look": "knob", "turn": [90, 0, 0], "profile": [[0, -0.018], [0.0235, -0.018], [0.0235, 0.016], [0.020, 0.0195], [0, 0.0205]] },
+      { "kind": "patch", "look": "knob", "lit": 0.65, "shape": { "sickle": 0.0145, "from": 105, "to": 200, "width": 0.0060 }, "at": [0, 0, 0.0208] },
+      { "kind": "plate", "look": "needle", "thick": 0.004, "shape": { "polygon": [[-0.0085, -0.012], [0.0085, -0.012], [0.0022, -0.064], [-0.0022, -0.064]] }, "at": [0, 0, 0.0175] },
+      { "kind": "ring", "look": "ring", "note": "to lift it by", "radius": 0.0195, "thick": 0.0062, "at": [0, 0.045, 0] }
+    ] },
+    { "kind": "group", "repeat": { "side": [-1, 1], "load": ["side < 0 ? left : right"] }, "at": ["side * reach * cos(lean) - 0.004 * sin(lean)", "high + side * reach * sin(lean) + 0.004 * cos(lean)", 0], "parts": [
+      { "kind": "ring", "look": "chain", "radius": 0.0075, "thick": 0.0026, "sides": [10, 24], "at": [0, -0.012, 0] },
+      { "kind": "tube", "look": "chain", "repeat": { "a": [30, 150, 270] }, "radius": 0.0021, "sides": 8, "path": [[0, -0.018, 0], ["cos(a) * 0.078", -0.176, "sin(a) * 0.078"]] },
+      { "kind": "group", "name": "pan", "at": [0, -0.180, 0], "parts": [
+        { "kind": "lathe", "name": "bowl", "look": "pan", "profile": [[0, -0.034], { "flow": [[0.012, -0.034], [0.036, -0.0305], [0.058, -0.0195], [0.074, -0.005], [0.082, 0.0045]], "steps": 26 }, [0.078, 0.005], { "flow": [[0.068, -0.006], [0.046, -0.019], [0.018, -0.0265]], "steps": 14 }, [0, -0.027]] },
+        { "kind": "patch", "look": "pan", "on": "bowl", "wrap": 0.066, "lit": 0.8, "shape": { "brush": [[-0.075, -0.0125], [-0.052, -0.0190], [-0.022, -0.0235]], "width": 0.0060 } },
+        { "kind": "patch", "look": "pan", "on": "bowl", "wrap": 0.066, "dim": true, "shape": { "brush": [[-0.050, -0.0285], [0.010, -0.0245], [0.085, -0.0085]], "width": 0.0085 } },
+        { "kind": "group", "note": "what lies in the pan", "at": [0, -0.024, 0], "parts": [
+          { "kind": "group", "if": "load == weights", "repeat": [{ "side": -0.022, "ahead": 0.004, "k": 1.16 }, { "side": 0.027, "ahead": 0.010, "k": 0.86 }], "parts": [
+            { "kind": "group", "at": ["side", 0, "ahead"], "parts": [
+              { "kind": "lathe", "look": "k > 1 ? heavy : light", "stretch": ["k", "k", "k"], "profile": [[0, 0], [0.024, 0], [0.026, 0.004], [0.023, 0.040], [0.018, 0.045], [0.008, 0.047], [0.007, 0.053], [0.012, 0.059], [0.012, 0.066], [0.007, 0.071], [0, 0.072]] }
+            ] },
+            { "kind": "patch", "look": "k > 1 ? heavy : light", "lit": 0.45, "shape": { "brush": [["side - 0.013 * k", "0.010 * k"], ["side - 0.0125 * k", "0.024 * k"], ["side - 0.011 * k", "0.038 * k"]], "width": 0.0055 }, "at": [0, 0, "ahead + 0.0212 * k"] }
+          ] },
+          { "kind": "group", "if": "load == block", "at": [0, 0.031, 0.002], "turn": [0, -24, 0], "parts": [
+            { "kind": "box", "look": "block", "size": [0.062, 0.062, 0.062], "round": 0.006 },
+            { "kind": "patch", "look": "block", "tint": "#f5b93f", "repeat": { "a": [0, 90, 180, 270] }, "shape": { "polygon": [{ "arc": [0, 0, 0.0165, 0, 360], "steps": 32 }] }, "turn": [0, "a", 0], "at": ["sin(a) * 0.0313", 0, "cos(a) * 0.0313"] }
+          ] },
+          { "kind": "group", "if": "load == coins", "repeat": [{ "x": -0.026, "z": 0.004, "count": 5 }, { "x": 0.028, "z": 0, "count": 3 }], "parts": [
+            { "kind": "disc", "look": "coin", "repeat": { "i": "count" }, "radius": 0.0265, "thick": 0.0105, "at": ["x + i * 7 % 3 * 0.0012", "0.006 + i * 0.0110", "z"] }
+          ] },
+          { "kind": "ball", "if": "load == ball", "look": "ball", "radius": 0.036, "sides": [40, 28], "at": [0, 0.034, 0] },
+          { "kind": "patch", "if": "load == ball", "look": "ball", "lit": 0.6, "shape": { "sickle": 0.022, "from": 110, "to": 175, "width": 0.008 }, "at": [0, 0.034, 0.028] }
+        ] }
+      ] }
+    ] }
+  ]
+}

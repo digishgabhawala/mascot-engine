@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { defineProp, z, type Contact, type Surface } from '../engine/kit.ts';
 import { ACCENT } from '../drawings/index.ts';
 import { Chance, ellipse, roundedBox } from '../shapes/index.ts';
-import { clamp01, decal, group, lit, mesh, pen, put, shapeOf, swash, tint } from './parts/finish.ts';
-import { TONE, footShadow, marker, mix, plate, solidOf, type Tone } from './parts/looks.ts';
+import { clamp01, decal, group, lit, mesh, pen, put, shapeOf, swash, tint } from '../assets/finish.ts';
+import { TONE, footShadow, marker, mix, plate, solidOf, type Tone } from '../assets/looks.ts';
 
 const RAD = Math.PI / 180;
 /** Plain signs for the faces. None can be taken for a letter or a digit, however the block is turned. */

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { defineProp, wrap, z } from '../engine/kit.ts';
 import { Chance, roundedBox } from '../shapes/index.ts';
-import { SMALL, solidOf, type Tone } from './parts/looks.ts';
+import { SMALL, solidOf, type Tone } from '../assets/looks.ts';
 
 /** Paper falling around whoever stands at its origin. In a moving scene it keeps falling: what leaves at the bottom comes in again at the top. */
 export default defineProp({

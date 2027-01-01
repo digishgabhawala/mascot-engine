@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { defineProp, z } from '../engine/kit.ts';
 import { ACCENT } from '../drawings/index.ts';
 import { Chance, ellipse, extrude } from '../shapes/index.ts';
-import { clamp01, decal, group, lit, mesh, pen, put, soft, swash, tint } from './parts/finish.ts';
-import { TONE, footShadow, marker, mix, plate, solidOf } from './parts/looks.ts';
+import { clamp01, decal, group, lit, mesh, pen, put, soft, swash, tint } from '../assets/finish.ts';
+import { TONE, footShadow, marker, mix, plate, solidOf } from '../assets/looks.ts';
 
 const RAD = Math.PI / 180;
 /** Width, height and thickness of a piece: far larger than real ones, for his big hands and so that the dots can be read in a small picture. */

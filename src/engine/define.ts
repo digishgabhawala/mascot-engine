@@ -1,6 +1,7 @@
 import type * as THREE from 'three';
 import { z } from 'zod';
 import type { Moment, Stance } from './moment.ts';
+import type { Recipe } from '../assets/recipe.ts';
 import type { Chance } from '../shapes/chance.ts';
 import type { Clock } from './time.ts';
 import type { Character, FaceState, Pose, Side } from './types.ts';
@@ -54,6 +55,8 @@ export interface Prop {
 export interface PropDef {
   kind: 'prop';
   id: string;
+  /** The file it was read from, with its card. */
+  recipe?: Recipe;
   /** What a scene may set, with defaults. */
   options: z.ZodType;
   /** Options that `change` can show while the scene moves. */

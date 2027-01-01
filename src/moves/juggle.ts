@@ -1,5 +1,5 @@
 import { curve, defineMove, type Side, type Vec3 } from '../engine/kit.ts';
-import { ROUND, ballAt, handAt, scoop } from '../props/parts/juggling.ts';
+import { ROUND, ballAt, handAt, scoop } from '../assets/juggling.ts';
 
 /** The wrist on the scoop: it gives when a ball lands and flicks when one leaves. Degrees the fingers go up. */
 const FLICK = curve([[-0.3, 0], [0, -4], [0.42, -9], [1, 15], [1.2, 18], [1.7, 0], [2, -4], [2.42, -9]]);

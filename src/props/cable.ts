@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { defineProp, z, type HandAt, type Surface } from '../engine/kit.ts';
 import { Chance, roundedBox, tube } from '../shapes/index.ts';
-import { SMALL, footShadow, solidOf } from './parts/looks.ts';
+import { SMALL, footShadow, solidOf } from '../assets/looks.ts';
 
 type P = readonly [number, number, number];
 /** Half the thickness of the cord. */

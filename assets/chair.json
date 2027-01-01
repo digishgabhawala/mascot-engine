@@ -1,0 +1,51 @@
+{
+  "card": {
+    "what": "Chair facing +Z.",
+    "when": "sitting at a desk, a meeting, a waiting place",
+    "words": ["seat", "office", "furniture", "sit"],
+    "size": [0.57, 0.85, 0.57],
+    "front": "the seat, open towards the viewer",
+    "stands": ["floor"],
+    "contacts": {
+      "seat": { "at": [0, "seat", -0.01], "faces": "up" },
+      "back": { "at": [0, "seat + 0.50", -0.23], "faces": "front" }
+    }
+  },
+  "options": {
+    "kind": { "type": "choice", "of": ["office", "wood"], "default": "office", "about": "`office` rolls on castors, `wood` has four legs." },
+    "color": { "type": "choice", "of": ["blue", "coral", "yellow", "slate", "pale"], "default": "blue" },
+    "seat": { "type": "number", "min": 0.2, "max": 0.6, "default": 0.28, "about": "Top of the seat. Dev sits best at 0.28." },
+    "wood": { "type": "choice", "of": ["oak", "walnut", "birch"], "default": "oak" }
+  },
+  "values": { "low": 0.055 },
+  "looks": {
+    "frame": { "tone": "wood" },
+    "cloth": { "tone": "color" },
+    "shell": { "tone": "dark" },
+    "base": { "tone": "steel" }
+  },
+  "parts": [
+    { "kind": "group", "if": "kind == wood", "parts": [
+      { "kind": "box", "look": "frame", "size": [0.42, 0.035, 0.40], "round": 0.014, "at": [0, "seat - 0.0475", 0] },
+      { "kind": "box", "name": "cushion", "look": "cloth", "size": [0.38, 0.045, 0.36], "round": 0.02, "at": [0, "seat - 0.018", 0.005] },
+      { "kind": "tube", "look": "frame", "note": "front legs", "repeat": { "side": [-1, 1] }, "radius": 0.017, "path": [["side * 0.17", "seat - 0.05", 0.16], ["side * 0.185", 0.012, 0.185]] },
+      { "kind": "tube", "look": "frame", "note": "back legs, up to the top of the rest", "repeat": { "side": [-1, 1] }, "radius": 0.017, "path": [["side * 0.185", 0.012, -0.21], ["side * 0.18", "seat - 0.02", -0.18], ["side * 0.18", "seat + 0.26", -0.205], ["side * 0.175", "seat + 0.50", -0.245]] },
+      { "kind": "box", "name": "bars", "look": "frame", "note": "two bars to lean on", "repeat": [{ "up": 0.42, "tall": 0.10 }, { "up": 0.24, "tall": 0.065 }], "size": [0.36, "tall", 0.022], "round": 0.01, "bend": -0.5, "at": [0, "seat + up", "-0.205 - (up - 0.24) * 0.14"] },
+      { "kind": "shadow", "shape": { "ellipse": [0.27, 0.26] } }
+    ] },
+    { "kind": "group", "if": "kind == office", "parts": [
+      { "kind": "plate", "look": "cloth", "shape": { "rect": [0.47, 0.45], "round": 0.12 }, "thick": 0.075, "bevel": 0.028, "turn": [-90, 0, 0], "at": [0, "seat - 0.0375", 0] },
+      { "kind": "pen", "look": "cloth", "note": "the seam round the seat", "plain": true, "points": [{ "edge": { "rect": [0.455, 0.435], "round": 0.115 }, "steps": 160, "point": ["x + sign(x) * 0.006", "seat - 0.026", "y + sign(y) * 0.006"] }], "out": ["x", 0, "y"] },
+      { "kind": "plate", "look": "shell", "shape": { "rect": [0.36, 0.34], "round": 0.08 }, "thick": 0.03, "bevel": 0.008, "turn": [-90, 0, 0], "at": [0, "seat - 0.082", 0] },
+      { "kind": "group", "at": [0, "seat + 0.33", -0.245], "turn": [-6.875493541569878, 0, 0], "parts": [
+        { "kind": "plate", "look": "cloth", "note": "the back", "shape": { "smooth": [[-0.19, -0.19], [0, -0.215], [0.19, -0.19], [0.215, 0.02], [0.185, 0.21], [0, 0.245], [-0.185, 0.21], [-0.215, 0.02]] }, "thick": 0.065, "bevel": 0.028, "bend": 0.45 }
+      ] },
+      { "kind": "tube", "look": "shell", "radius": 0.020, "path": [[0, "seat - 0.085", -0.05], [0, "seat - 0.085", -0.24], [0, "seat - 0.02", -0.285], [0, "seat + 0.24", -0.285]] },
+      { "kind": "lathe", "look": "base", "profile": [[0.022, "low"], [0.022, "seat - 0.08"]] },
+      { "kind": "lathe", "look": "base", "profile": [[0, "low - 0.012"], [0.036, "low - 0.012"], [0.036, "low + 0.03"], [0.022, "low + 0.045"]] },
+      { "kind": "tube", "look": "base", "note": "five feet", "repeat": { "i": 5, "x": ["cos(126 + i * 72)"], "z": ["sin(126 + i * 72)"] }, "radius": "0.019 - 0.006 * t", "path": [[0, "low + 0.008", 0], ["x * 0.14", "low + 0.004", "z * 0.14"], ["x * 0.25", "low - 0.004", "z * 0.25"]] },
+      { "kind": "ball", "look": "shell", "note": "castors", "repeat": { "i": 5 }, "radius": 0.028, "sides": [24, 16], "at": ["cos(126 + i * 72) * 0.255", 0.028, "sin(126 + i * 72) * 0.255"] },
+      { "kind": "shadow", "shape": { "ellipse": [0.31, 0.29] } }
+    ] }
+  ]
+}

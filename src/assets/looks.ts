@@ -1,13 +1,13 @@
 import * as THREE from 'three';
-import { surface, type Surface, type SurfaceOptions } from '../../engine/kit.ts';
-import { creases, ellipse, roundedBox } from '../../shapes/index.ts';
+import { surface, type Surface, type SurfaceOptions } from '../engine/kit.ts';
+import { creases, ellipse, roundedBox } from '../shapes/index.ts';
 
 /** Colours that props share, chosen to sit beside Dev's green shirt, skin and dark hair without matching any of them. */
 export const TONE = {
   steel: ['#b9c4d1', '#8c98a8'], pale: ['#e8edf3', '#bcc7d4'], slate: ['#5b687c', '#414c5e'], dark: ['#3c4557', '#2a3140'],
   oak: ['#d39a5f', '#a87343'], walnut: ['#a56a45', '#7d4c30'], birch: ['#e6c493', '#c09a68'],
   red: ['#dd5144', '#a93730'], blue: ['#4b86c6', '#33629a'], coral: ['#ee7a5c', '#bd5540'], yellow: ['#f3bb45', '#c48d2a'],
-  cream: ['#f7f3ea', '#cfc8bb'], terracotta: ['#d9805a', '#a95a3c'], leaf: ['#6fae97', '#4b8573'], cork: ['#dcae7c', '#b48655'],
+  cream: ['#f7f3ea', '#cfc8bb'], terracotta: ['#d9805a', '#a95a3c'], leaf: ['#6fae97', '#4b8573'], cork: ['#dcae7c', '#b48655'], brass: ['#e9b14a', '#b27a24'],
 } as const;
 export type Tone = keyof typeof TONE;
 
