@@ -10,7 +10,11 @@
       "piece": { "in": "busy", "at": [-0.018, 0.17372, 0], "faces": "left" },
       "first": { "in": "first", "at": [-0.036, 0.1616, 0], "faces": "left", "area": [0.0312, 0.0202] },
       "last": { "in": "last", "at": [0, 0.1616, 0], "faces": "right", "area": [0.0312, 0.0202] }
-    }
+    },
+    "ways": [
+      { "name": "the first one pushed", "pose": "nudge", "gaze": [-0.002, -0.006], "on": "desk", "rotation": [0, -6, 0], "meet": { "to": "fingerR", "at": "first" }, "options": { "count": 6, "row": "straight", "fall": 0.3 }, "with": [{ "id": "desk", "position": [0.1, 0, 0.67], "options": { "width": 1.6, "depth": 0.7 } }], "camera": { "angle": 40, "framing": "waist", "zoom": 0.72, "shift": [-0.02, 0.05] } },
+      { "name": "on a table" }
+    ]
   },
   "options": {
     "count": { "type": "number", "whole": true, "min": 3, "max": 12, "default": 8 },

@@ -10,7 +10,11 @@
     "contacts": {
       "glass": { "in": "case", "at": [0, 0, "front"], "faces": "front", "area": ["r * 0.5", "r * 0.5"] },
       "rim": { "in": "case", "at": ["r", 0, 0], "faces": "right" }
-    }
+    },
+    "ways": [
+      { "name": "held and read", "pose": "consult", "gaze": [-0.0045, -0.007], "hand": "R", "position": [0, 0.045, 0], "options": { "state": "held", "needle": 40, "size": 0.22 }, "camera": { "angle": [-14, 20], "framing": "waist", "pitch": 6, "shift": [0.1, 0] } },
+      { "name": "on a table" }
+    ]
   },
   "options": {
     "state": { "type": "choice", "of": ["leaning", "held"], "default": "leaning", "about": "`leaning`: on a table or the ground, propped up by its open lid. `held`: upright for a hand, lid folded away behind it." },

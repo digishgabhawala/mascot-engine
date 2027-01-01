@@ -9,7 +9,11 @@
     "contacts": {
       "lens": { "in": "camera", "at": [0, 0.007, 0.168], "faces": "front" },
       "pole": { "if": "pole", "at": [0, "height - 0.68", 0], "faces": "front" }
-    }
+    },
+    "ways": [
+      { "name": "a hand on its pole", "pose": "holdMug", "reach": { "handR": [-0.56, 1.02, 0.18] }, "headTurn": -14, "gaze": [-0.0055, 0.0045], "meet": { "to": "handR", "at": "pole" }, "options": { "height": 1.75, "pan": 32, "tilt": 18 }, "camera": { "angle": 0, "pitch": 7, "zoom": 0.88, "shift": [0.13, -0.03] } },
+      { "name": "stood beside him" }
+    ]
   },
   "options": {
     "mount": { "type": "choice", "of": ["pole", "wall"], "default": "pole", "about": "`wall`: put it at z = -1.84, the wall of `homeDesk`." },

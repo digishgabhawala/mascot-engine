@@ -5,7 +5,10 @@
     "words": ["bridge", "wood", "planks", "path"],
     "size": [1.3, 0.06, 4.1],
     "front": "the near end",
-    "stands": ["floor"]
+    "stands": ["floor"],
+    "ways": [
+      { "name": "crawled on", "pose": "crawl", "position": [0, 0, 0.3], "camera": { "angle": 45, "zoom": 0.92, "shift": [0.1, 0.02] } }
+    ]
   },
   "lines": { "edge": "medium", "fold": "medium" },
   "looks": {

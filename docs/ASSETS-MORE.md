@@ -1,0 +1,38 @@
+# Assets: the rare things
+
+What [ASSETS.md](ASSETS.md) leaves out. Most assets need none of it.
+
+## Formulas
+
+Also `and or not == !=`, `sin cos sqrt pow abs sign round floor min max`, `soft` (0 to 1, slow at both ends), `chance` (a number from 0 to 1 that looks random, the same for the same input), and for colours `light(oak)`, `dark(oak)`, `mix(#a, #b, 0.5)`.
+
+- `t` runs from 0 to 1 along a tube's `radius` and a band's `width`.
+- `around`, the degrees from the front, stands in the profile of a `lathe`: `"0.1 - 0.02 * abs(sin(around * 4))"` makes crowns, scalloped edges and pleats.
+- Inside a run of points, `point` says what to make of each: it knows `x`, `y`, `i`, `t` and the names of its `repeat`: `{ "repeat": { "i": 14, "u": ["i / 13"] }, "point": ["0.1 * u", "0.2 * u * u"] }`. `if` leaves points out. `edge` takes the points round a shape.
+- A default may be a formula too; it holds for as long as nobody sets the option.
+
+## Parts
+
+- `band`: `path`, `out`, `width`; a strip of colour on a curved surface. Its `out` may use `x y i t`, and so may that of a `pen` with `"plain": true`. Any other pen line has one `out`: for a line round a corner write several, or lay it `on` the part.
+- `behaviour`: `do`, `with`; what shapes cannot say, such as `steam`, `water`, `cable` or `drawing`. See `src/assets/behaviours`.
+- `pen`: `taper` [start, end], `dash` [long, gap], `layer`, `color`. `box`: `lines` (pen lines on its edges), `bend`. `plate`: `bend`.
+- `print`: give `layer` 1 to 9 to what lies over something else, and lift the print 0.0006 off its surface. Each shape may have `repeat`, `if`, `round`, `tilt`; `line` has a `width`.
+- `wrap`: what is `on` a part is bent round a thing of this radius.
+- `sickle`: a mark along a circle of this radius, with `from`, `to` in degrees and `width`. `peak` says where a mark is widest, `middle` moves any shape.
+- `"edge"` of a part's look is the line towards other looks, `"fold"` the one where the same look passes in front of itself.
+
+## Looks
+
+- `region`: looks of one region join without a line. `apart`: copies of a repeated part get a line between them, one for each value, as in `"apart": "i"`.
+- `layer` lifts a whole look over what it lies on, `opacity` makes glass, `casts` lets a part shade others nearby.
+
+## Cards
+
+- A thing that hangs on a wall starts well above y = 0, so that a scene need not lift it. One whose top is y = 0 is a floor.
+- `tops`, `grip` and `contacts` may be lists with `if`, of which the first that applies counts.
+- A way may also have `scale`. What stands on the thing, such as scales on a counter, goes into `with` and says `"on": "counter"`.
+- A way says nothing about mood, colours, place or movement: those belong to the scene. It names at most 6 poses and 6 angles, and a pose that needs another hand or `reach` is a way of its own.
+
+## Why it is like this
+
+Shapes are data, so people and small models can write them, and mistakes give messages. A small parser reads formulas, they are never run as code; counts and sizes have limits (6 metres, 8 groups in each other, 40 values of options, 230,000 triangles), and `check` says when something is too much. What bends, flows or draws itself stays code, as behaviours: as parts it would make the format large. Moving options may stand in few places, so every moment can be drawn by itself. Ways use the words of a scene file, so there is nothing new to learn, and the scene check can judge them.

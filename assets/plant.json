@@ -5,7 +5,10 @@
     "words": ["green", "leaves", "pot", "office", "growth", "nature"],
     "size": [0.91, 0.90, 0.99],
     "front": "any side",
-    "stands": ["floor", "table"]
+    "stands": ["floor", "table"],
+    "ways": [
+      { "name": "stood beside him" }
+    ]
   },
   "options": {
     "kind": { "type": "choice", "of": ["leafy", "sword", "small"], "default": "leafy" },

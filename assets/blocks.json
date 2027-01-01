@@ -14,7 +14,11 @@
       "topRight": { "in": "top", "at": ["size / 2", "-size * 0.05", 0], "faces": "right", "area": ["size * 0.25", "size * 0.25"] },
       "left": { "in": "left", "at": ["-size / 2", 0, 0], "faces": "left", "area": ["size * 0.25", "size * 0.25"] },
       "right": { "in": "right", "at": ["size / 2", 0, 0], "faces": "right", "area": ["size * 0.25", "size * 0.25"] }
-    }
+    },
+    "ways": [
+      { "name": "a tower he builds", "pose": { "name": "point", "joints": { "spine": [4, 0, 0], "shoulderL": [-47.9, -54.4, 46.2], "elbowL": [-41.8, 0, 0], "wristL": [-41.2, 7.3, -19.1], "head": [6, 0, 0] }, "handTwist": { "L": 25.3 } }, "headTurn": 14, "gaze": [0.002, -0.002], "on": "desk", "rotation": [0, 30, 0], "meet": { "to": "fingerL", "at": "right" }, "options": { "wobble": 1, "sway": 0.6 }, "with": [{ "id": "desk", "position": [0.1, 0, 0.62], "options": { "width": 1.4 } }], "camera": { "angle": 40, "framing": "waist", "pitch": 9, "zoom": 0.72, "shift": [-0.08, 0.04] } },
+      { "name": "one block held up", "pose": "holdUp", "hand": "R", "position": [0.014, 0, 0.02], "rotation": [-40, 0, -90], "options": { "count": 1, "size": 0.26 }, "camera": { "angle": 14, "framing": "waist", "pitch": 6, "zoom": 0.92 } }
+    ]
   },
   "options": {
     "build": { "type": "choice", "of": ["tower", "pyramid"], "default": "tower" },

@@ -15,7 +15,11 @@
       "inRight": { "in": "pan 2", "at": [0, 0.045, 0], "faces": "up", "area": [0.03, 0.03] },
       "underLeft": { "in": "pan 1", "at": [0, -0.040, 0], "faces": "down" },
       "underRight": { "in": "pan 2", "at": [0, -0.040, 0], "faces": "down" }
-    }
+    },
+    "ways": [
+      { "name": "one pan lifted", "pose": "weigh", "gaze": [-0.006, -0.005], "on": "desk", "rotation": [0, 16, 0], "meet": { "to": "handR", "at": "underLeft" }, "options": { "tip": 0.5 }, "with": [{ "id": "desk", "position": [0.05, 0, 0.54], "options": { "width": 1.3 } }], "camera": { "angle": 17, "framing": "waist", "pitch": 9, "zoom": 0.82, "shift": [-0.03, 0.05] } },
+      { "name": "on a table" }
+    ]
   },
   "options": {
     "tip": { "type": "number", "min": -1.2, "max": 1.2, "default": -0.6, "moving": true, "about": "Which side is heavier: -1 = the left one in the picture, 0 = level, 1 = the right one." },

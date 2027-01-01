@@ -9,7 +9,12 @@
     "grip": { "in": "body", "at": [-0.003, -0.088, -0.009], "thumb": "up", "fingers": "left" },
     "contacts": {
       "screen": { "in": "body", "at": [0, 0, "t / 2 + 0.003"], "faces": "front", "area": ["w / 2 - 0.025", "h / 2 - 0.03"] }
-    }
+    },
+    "ways": [
+      { "name": "held and read", "pose": "holdMug", "hands": { "R": "cup" }, "headTurn": 24, "gaze": [-0.0052, -0.0062], "hand": "R", "camera": { "angle": [66, 50], "framing": "waist", "pitch": 8, "zoom": 1.08, "shift": [0.08, 0] } },
+      { "name": "leaning on a table", "options": { "state": "leaning" } },
+      { "name": "lying on a table", "on": "desk", "rotation": [0, -14, 0], "options": { "state": "lying" }, "with": [{ "id": "desk", "position": [0.66, 0, 0.1], "options": { "width": 0.7 } }], "camera": { "framing": "waist", "pitch": 24, "zoom": 0.72, "shift": [-0.2, 0.12] } }
+    ]
   },
   "options": {
     "state": { "type": "choice", "of": ["held", "leaning", "lying"], "default": "held", "about": "`held`: for a hand of the shape `cup`, the screen faces as the palm does. `leaning`: on a flap of its case." },

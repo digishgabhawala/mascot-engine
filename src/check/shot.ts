@@ -24,6 +24,9 @@ export interface Item {
   meet?: { to: string; side?: Side; contact: Contact; spot: readonly [number, number] };
 }
 
+/** Made to be walked on: all of it lies in the ground that it was made for, such as planks with their tops at y = 0. */
+export const isFloor = ({ place, thing }: Item): boolean => { const own = place.matrixWorld.clone().invert(), p = new THREE.Vector3(); return thing.faces.length > 0 && thing.faces.every(({ points }) => { for (let i = 0; i < points.length; i += 3) if (p.fromArray(points, i).applyMatrix4(own).y > 0.012) return false; return true; }); };
+
 /** Everything the rules need to know about one moment of a scene. */
 export interface Shot {
   spec: SceneSpec; stage: BuiltStage;

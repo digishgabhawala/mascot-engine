@@ -1,6 +1,6 @@
 import { propOf } from '../src/assets/build.ts';
 import { RecipeError } from '../src/assets/recipe.ts';
-import { checkAsset } from '../src/check/asset.ts';
+import { checkWhole } from '../src/check/ways.ts';
 
 // A good small recipe to break, for the tests of assets.
 export type Json = Record<string, unknown>;
@@ -12,4 +12,4 @@ export const create = (input: unknown, options: Json = {}) => { const def = prop
 /** What the file alone shows, as `place: problem -> what to write`. */
 export const mistakes = (input: unknown): string[] => { try { propOf('test', input); return []; } catch (e) { if (!(e instanceof RecipeError)) throw e; return e.mistakes.map((m) => `${m.what}: ${m.problem} -> ${m.try}`); } };
 /** All that `asset check` says. */
-export const found = (input: unknown): string => checkAsset('test', input).map((f) => `${f.level} ${f.check} ${f.what}: ${f.problem} -> ${f.try}`).join('\n');
+export const found = (input: unknown): string => checkWhole('test', input).map((f) => `${f.level} ${f.check} ${f.what}: ${f.problem} -> ${f.try}`).join('\n');

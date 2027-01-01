@@ -37,7 +37,7 @@ const poseField = z.union([z.string(), z.strictObject({
   name: z.string().optional(), joints: jointsSchema.optional(), handTwist: bySide(finite).optional(),
   forearmStretch: bySide(finite.min(0.8).max(1.3)).optional(), offset: vec3.optional(), ground: z.boolean().optional(),
 })]);
-const gazeField = z.tuple([finite.min(-0.05).max(0.05), finite.min(-0.05).max(0.05)]);
+export const gazeField = z.tuple([finite.min(-0.05).max(0.05), finite.min(-0.05).max(0.05)]);
 const faceField = z.union([z.string(), z.strictObject({
   name: z.string().optional(), browL: brow.optional(), browR: brow.optional(), lidL: lid, lidR: lid, gaze: gazeField.optional(),
   mouth: z.strictObject({ kind: z.enum(['line', 'open']).optional(), width: share, curve: share, open: share }).optional(),

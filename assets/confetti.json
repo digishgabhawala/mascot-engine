@@ -5,7 +5,10 @@
     "words": ["celebration", "party", "success", "launch", "win"],
     "size": [2.6, 2.7, 1.0],
     "front": "any side",
-    "stands": ["air"]
+    "stands": ["air"],
+    "ways": [
+      { "name": "falls around him", "pose": ["cheer", "fistPump"], "position": [0, 0, 0], "camera": { "zoom": 0.9 } }
+    ]
   },
   "options": {
     "count": { "type": "number", "whole": true, "min": 4, "max": 120, "default": 54 },

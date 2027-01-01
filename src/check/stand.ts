@@ -3,7 +3,7 @@ import { registry } from '../engine/registry.ts';
 import { set, the, type Finding } from './finding.ts';
 import { moveTo, onDesk } from './hands.ts';
 import type { Item, Shot } from './shot.ts';
-import { SKIN } from './shot.ts';
+import { SKIN, isFloor } from './shot.ts';
 import { heightsAt, overlap, type Thing } from './solid.ts';
 
 const cm = (v: number): number => Math.round(v * 1000) / 10;
@@ -47,7 +47,7 @@ const isForTables = (id: string): boolean => { const stands = registry.props.get
 export function checkProps({ items, floor }: Shot): Finding[] {
   const out: Finding[] = [];
   for (const item of items) {
-    if (item.held || (item.both && item.on === undefined) || item.name === 'confetti') continue; // confetti falls
+    if (item.held || (item.both && item.on === undefined) || item.name === 'confetti' || (!item.on && isFloor(item))) continue; // confetti falls, and a floor lies in the ground
     const { thing, name, on } = item, own = new THREE.Matrix4().copy(item.place.matrixWorld).invert(), p = new THREE.Vector3();
     let least = Infinity;
     for (const { points } of thing.faces) for (let i = 0; i < points.length; i += 3) least = Math.min(least, p.fromArray(points, i).applyMatrix4(own).y);

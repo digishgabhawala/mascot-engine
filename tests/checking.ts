@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { checkScene, type Check, type Finding } from '../src/check/index.ts';
+import { checkWays } from '../src/check/ways.ts';
 
 export const read = (file: string): unknown => JSON.parse(readFileSync(file, 'utf8'));
 const text = (found: Finding[]): string => found.map((f) => `${f.level} ${f.check}: ${f.problem} -> ${f.try}`).join('\n');
@@ -9,6 +10,11 @@ const text = (found: Finding[]): string => found.map((f) => `${f.level} ${f.chec
 export function checkApproved(kind: 'lib' | 'loop', part = 0, parts = 1): void {
   const files = readdirSync('scenes').filter((f) => f.startsWith(`${kind}-`)).filter((_, i) => i % parts === part);
   test.each(files)('%s has no errors', (file) => expect(text(checkScene(read(`scenes/${file}`)).filter((f) => f.level === 'error'))).toBe(''));
+}
+
+/** Every way, pose and angle on the card of each asset gives a scene without errors. */
+export function checkWaysOf(part: number, parts: number): void {
+  test.each(readdirSync('assets').filter((_, i) => i % parts === part))('the ways of %s have no errors', (file) => expect(checkWays(file.slice(0, -5), read(`assets/${file}`)).map((f) => `${f.what}: ${f.problem} -> ${f.try}`)).toEqual([]));
 }
 
 interface Broken { from: string; check: Check; wrong: string; level?: Finding['level'] }

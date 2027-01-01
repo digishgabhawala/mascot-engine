@@ -23,8 +23,8 @@ const HELP = `Usage: npm run <command> -- <arguments> [options]
   strip <scene.json>                pictures of a moving scene side by side, to judge it without watching
   slides <list.json>                a list of scenes to numbered PNGs and one PDF
   check <scene.json> [more...]      what is wrong with scenes, measured without drawing them; ends with 1 if there are errors
-  asset check [file.json...]        what is wrong with assets: the file, floating or hidden parts, size, grip and contacts; without a file, all
-  asset show <file.json>            an asset from three sides, small, and with Dev. See docs/ASSETS.md
+  asset check [file.json...]        what is wrong with assets: the file, floating or hidden parts, size, grip, contacts and the ways to use it; without a file, all
+  asset show <file.json>            an asset from three sides, small, and with Dev as its card says. See docs/ASSETS.md
   draw <words>                      a picture from words: a text model picks an approved scene and changes its details
   menu                              one page with everything a scene may use, for a text model; -o writes it to a file
   moves                             the menu of named moves, as JSON: what each is for, what it needs, how long it takes
@@ -49,7 +49,7 @@ strip        --every <n> (3)  --cell <px> (260)  --columns <n> (8)  --from <s>  
              --paths   pictures laid over each other, with the paths and speeds of head and hands
 slides       -o <folder> (out/<name>)
 check        --json   for programs: { ok, scenes, findings }. Also for asset check
-asset show   --with '{"color":"blue"}'  options of the asset   --cell <px> (420)
+asset show   --with '{"color":"blue"}'  options of the asset   --cell <px> (420)   --ways  Dev in every way on its card
 draw         --model <name>  --llm <url> (http://127.0.0.1:11434)  an Ollama model
              --seed <n>  another number gives another try. Also writes the scene, next to the picture`;
 
@@ -60,7 +60,7 @@ const { values: o, positionals } = parseArgs({
     crop: { type: 'string' }, zoom: { type: 'string' }, quality: { type: 'string' }, pose: { type: 'string' }, face: { type: 'string' },
     height: { type: 'string' }, angles: { type: 'string' }, columns: { type: 'string' }, cell: { type: 'string' }, fit: { type: 'boolean' },
     model: { type: 'string' }, llm: { type: 'string' }, seed: { type: 'string' },
-    json: { type: 'boolean' }, with: { type: 'string' }, title: { type: 'string' },
+    json: { type: 'boolean' }, with: { type: 'string' }, ways: { type: 'boolean' }, title: { type: 'string' },
     gif: { type: 'boolean' }, 'gif-size': { type: 'string' }, fps: { type: 'string' }, strip: { type: 'boolean' }, twos: { type: 'boolean' }, every: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, paths: { type: 'boolean' },
     mascot: { type: 'string' }, poses: { type: 'string' }, faces: { type: 'string' }, hands: { type: 'string' }, help: { type: 'boolean', short: 'h' },
   },
@@ -140,10 +140,10 @@ async function save(name: string, work: (engine: Engine) => Promise<Result>): Pr
 async function check(files: string[], kind: 'scenes' | 'assets' = 'scenes'): Promise<void> {
   const findings: (Finding & { scene: string })[] = [], counted = (n: number, what: string) => (n ? [`${n} ${what}${n > 1 ? 's' : ''}`] : []);
   await withLibrary(async (load) => {
-    const test = kind === 'scenes' ? (await load<typeof import('../src/check/index.ts')>('/src/check/index.ts')).checkScene : undefined, measure = test ? undefined : (await load<typeof import('../src/check/asset.ts')>('/src/check/asset.ts')).checkAsset;
+    const test = kind === 'scenes' ? (await load<typeof import('../src/check/index.ts')>('/src/check/index.ts')).checkScene : undefined, whole = test ? undefined : (await load<typeof import('../src/check/ways.ts')>('/src/check/ways.ts')).checkWhole;
     for (const scene of files) {
       const broken = (e: Error): Finding[] => [{ level: 'error', check: 'file', what: 'file', problem: `the check could not finish: ${e.message}`, try: 'leave out the last thing that was added' }];
-      const own = await readJson(scene).then((v) => { try { return test ? test(change(v as SceneInput)) : measure!(nameOf(scene), v); } catch (e) { return broken(e as Error); } }, (e: Error): Finding[] => [{ level: 'error', check: 'file', what: 'scene', problem: e.message.replace(`${scene} is`, 'the file is'), try: /^Cannot read/.test(e.message) ? 'check the name of the file' : /too large/.test(e.message) ? 'use repeat and values, or make two files' : test ? 'write one JSON object, such as {"mascot": "dev", "pose": "stand"}' : 'write one JSON object, as in docs/ASSETS.md' }]);
+      const own = await readJson(scene).then((v) => { try { return test ? test(change(v as SceneInput)) : whole!(nameOf(scene), v); } catch (e) { return broken(e as Error); } }, (e: Error): Finding[] => [{ level: 'error', check: 'file', what: 'scene', problem: e.message.replace(`${scene} is`, 'the file is'), try: /^Cannot read/.test(e.message) ? 'check the name of the file' : /too large/.test(e.message) ? 'use repeat and values, or make two files' : test ? 'write one JSON object, such as {"mascot": "dev", "pose": "stand"}' : 'write one JSON object, as in docs/ASSETS.md' }]);
       findings.push(...own.map((f) => ({ scene, ...f })));
       if (o.json) continue;
       const errors = own.filter((f) => f.level === 'error').length;
@@ -264,7 +264,7 @@ async function main(): Promise<void> {
     else if (what === 'show') {
       const file = need('an asset file', files[0]), id = nameOf(file), recipe = await readJson(file);
       await withLibrary(async (load) => (await load<typeof import('../src/assets/recipe.ts')>('/src/assets/recipe.ts')).readRecipe(id, recipe)); // mistakes show before a browser opens
-      await save(`asset-${id}`, ({ page }) => page.evaluate(([name, r, opt, l, n]) => window.mascot.asset(name, r, opt, l, n), [id, recipe, { options: o.with ? readOptions(o.with) : {}, cell: number('cell', o.cell, 420) }, look, quality] as const));
+      await save(`asset-${id}`, ({ page }) => page.evaluate(([name, r, opt, l, n]) => window.mascot.asset(name, r, opt, l, n), [id, recipe, { options: o.with ? readOptions(o.with) : {}, cell: number('cell', o.cell, 420), ways: o.ways ?? false }, look, quality] as const));
     } else throw new Error(`asset needs "check" or "show", got "${what ?? ''}"`);
   } else if (command === 'draw') {
     const wanted = need('words that describe the picture', args.join(' ').trim()), model = need('--model', o.model), out = resolve(o.out ?? 'out/draw.png');

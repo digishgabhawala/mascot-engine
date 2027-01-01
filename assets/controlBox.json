@@ -11,7 +11,11 @@
       "knob": { "if": "control == lever", "in": "stick", "at": [0, 0.225, 0], "faces": "front" },
       "dial": { "if": "control == dial", "in": "dial", "at": [0, 0, 0.052], "faces": "front" },
       "shackle": { "if": "control == lock", "in": "shackle", "at": [0, 0.152, 0], "faces": "front" }
-    }
+    },
+    "ways": [
+      { "name": "its lever moved", "pose": "adjust", "gaze": [0.004, -0.002], "on": "desk", "rotation": [0, -30, 0], "meet": { "to": "handR", "at": "lever" }, "options": { "value": 0.8 }, "with": [{ "id": "desk", "position": [0.12, 0, 0.55], "options": { "width": 1.5 } }], "camera": { "angle": -40, "framing": "waist", "pitch": 11, "zoom": 0.76, "shift": [-0.18, 0.06] } },
+      { "name": "on a table" }
+    ]
   },
   "options": {
     "control": { "type": "choice", "of": ["lever", "dial", "lock"], "default": "lever" },

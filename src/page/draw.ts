@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { MascotRenderer, buildStage, parseScene, type Quality, type SceneInput } from '../engine/index.ts';
 import { propOf } from '../assets/build.ts';
+import { sceneOf } from '../assets/ways.ts';
 import { pick, registry } from '../engine/registry.ts';
 import { parseOptions } from '../engine/scene.ts';
 import { markObject } from '../engine/surface.ts';
@@ -117,18 +118,12 @@ export function drawSheet(cells: Cell[], { columns, cell, title }: { columns?: n
   return { canvas, buildMs: sum('buildMs'), drawMs: sum('drawMs') };
 }
 
-/** An asset that need not be in the library yet: from three sides, small as in a wide scene, and with Dev. */
-export function drawAsset(id: string, recipe: unknown, { options = {}, cell }: { options?: Record<string, unknown>; cell: number }, quality?: Quality) {
-  const def = propOf(id, recipe), { stands, size: [wide, high] } = def.recipe!.card, prop = { id, options }, table = stands.includes('table');
+/** An asset that need not be in the library yet: from three sides, small as in a wide scene, and with Dev in the first way on its card, or in every way. */
+export function drawAsset(id: string, recipe: unknown, { options = {}, cell, ways: all = false }: { options?: Record<string, unknown>; cell: number; ways?: boolean }, quality?: Quality) {
+  const def = propOf(id, recipe), { card } = def.recipe!, prop = { id, options }, ways = all && card.ways.length ? card.ways : [card.ways[0]];
   registry.props.set(id, def);
-  // To his left, on a desk if it belongs on one. The picture grows until both are in it.
-  const room = table ? Math.max(0.6, wide + 0.2) : wide, x = 0.42 + room / 2, across = Math.max(2, high + 0.15, room + 1.2);
-  const together: SceneInput = { mascot: 'dev', face: 'smile', ...(stands.includes('hand') ? { pose: 'hold', props: [{ ...prop, hand: 'R' }] } : {
-    pose: 'stand', camera: { zoom: 2 / across, shift: [-(room / 2) / across, 0] },
-    props: table ? [{ id: 'desk', position: [x, 0, 0], options: { width: room } }, { ...prop, on: 'desk', position: [0, 0, 0] }] : [{ ...prop, position: [x, 0, 0] }],
-  }) };
-  const cells: Cell[] = [...[0, 35, 90].map((angle) => ({ label: `${angle}°`, prop: { ...prop, angle } })), { label: 'small', prop: { ...prop, angle: 20, size: 96 } }, { label: 'with Dev', scene: together }];
-  return drawSheet(cells, { columns: cells.length, cell, title: id }, quality);
+  const cells: Cell[] = [...[0, 35, 90].map((angle) => ({ label: `${angle}°`, prop: { ...prop, angle } })), { label: 'small', prop: { ...prop, angle: 20, size: 96 } }, ...ways.map((way) => ({ label: way?.name ?? 'with Dev', scene: sceneOf(id, card, way, { options }) }))];
+  return drawSheet(cells, { columns: all ? 5 : cells.length, cell, title: id }, quality);
 }
 
 /** Bounding box of everything that differs from the picture's corner colour. */

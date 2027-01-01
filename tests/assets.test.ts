@@ -1,9 +1,11 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import * as THREE from 'three';
+import type { z } from 'zod';
 import { describe, expect, test } from 'vitest';
 import { Formula } from '../src/assets/formula.ts';
-import { LIMITS } from '../src/assets/recipe.ts';
+import { LIMITS, recipeSchema } from '../src/assets/recipe.ts';
 import { checkAsset } from '../src/check/asset.ts';
+import { HAND_SHAPES } from '../src/engine/types.ts';
 import { fingerprint } from './made.ts';
 import { box, create, found, mistakes, recipe, type Json } from './recipes.ts';
 
@@ -121,6 +123,11 @@ describe('the guide', () => {
     expect(text.split(/\s+/).length).toBeLessThan(1300);
     expect(examples).toHaveLength(2);
     for (const example of examples) expect(found(example)).toBe('');
+  });
+  test('names everything one can write, here or on the page with the rare things', () => {
+    const both = text + readFileSync('docs/ASSETS-MORE.md', 'utf8'), names = (v: z.ZodType): string[] => { const { shape, innerType, element, options, getter } = v.def as unknown as { shape?: Record<string, z.ZodType>; innerType?: z.ZodType; element?: z.ZodType; options?: z.ZodType[]; getter?: () => z.ZodType }; return shape ? Object.keys(shape) : [innerType, element, getter?.(), ...(options ?? [])].flatMap((w) => (w ? names(w) : [])); };
+    const { card, looks } = recipeSchema.shape, kinds = ['lathe', 'box', 'plate', 'tube', 'ball', 'disc', 'ring', 'pen', 'patch', 'band', 'print', 'shadow', 'behaviour', 'group'];
+    for (const word of [...kinds, ...HAND_SHAPES, ...names(card.shape.ways), ...Object.keys(card.shape), ...names((looks.def.innerType.def as unknown as { valueType: z.ZodType }).valueType)]) expect(both, word).toMatch(new RegExp('[`"]' + word + '[`":]'));
   });
 });
 

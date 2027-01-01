@@ -11,7 +11,11 @@
       "armL": { "at": [0.352, 0.530, 0.16], "faces": "up", "area": [0.03, 0.10] },
       "armR": { "at": [-0.352, 0.530, 0.16], "faces": "up", "area": [0.03, 0.10] },
       "back": { "at": [0, 1.018, -0.255], "faces": "up", "area": [0.18, 0] }
-    }
+    },
+    "ways": [
+      { "name": "sat in", "pose": "lounge", "meet": "seat", "camera": { "angle": [26, -26], "pitch": 9, "zoom": 0.98 } },
+      { "name": "stood beside him" }
+    ]
   },
   "options": {
     "color": { "type": "choice", "of": ["blue", "coral", "yellow", "slate", "terracotta", "red"], "default": "blue" },

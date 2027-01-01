@@ -13,7 +13,11 @@
       "under": { "if": "wheels == 1", "in": "wheel", "at": [0, "-flat", 0], "faces": "down" },
       "crank": { "if": "wheels > 1", "in": "handle", "at": [0, 0, 0], "faces": "front" },
       "board": { "if": "wheels > 1", "at": ["left", 0.24, -0.030], "faces": "left", "area": [0, 0.08] }
-    }
+    },
+    "ways": [
+      { "name": "turned by its crank", "pose": "crank", "gaze": [0.003, -0.006], "on": "desk", "rotation": [0, -85, 0], "meet": { "to": "handR", "at": "crank" }, "options": { "wheels": 3 }, "with": [{ "id": "desk", "position": [0.06, 0, 0.615], "options": { "width": 1.4, "depth": 0.9 } }], "camera": { "angle": -35, "framing": "waist", "pitch": 9, "zoom": 0.8, "shift": [-0.15, 0.04] } },
+      { "name": "one wheel held", "pose": "hold", "hand": "R", "camera": { "angle": -12, "framing": "waist" } }
+    ]
   },
   "options": {
     "wheels": { "type": "number", "whole": true, "min": 1, "max": 3, "default": 1, "about": "1 = a loose wheel, standing on its teeth. 2 or 3 = a train on a board." },

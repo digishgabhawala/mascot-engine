@@ -11,7 +11,12 @@
     "contacts": {
       "keys": { "at": [0, "base", 0], "faces": "up", "area": [0.12, 0.05] },
       "lid": { "in": "lid", "at": [0, "d - 0.006", 0], "faces": "front", "area": [0.16, 0] }
-    }
+    },
+    "ways": [
+      { "name": "typed on", "pose": "typing", "reach": { "handL": [0.1, 0.676, 0.4], "handR": [-0.1, 0.676, 0.43] }, "headTurn": 22, "gaze": [-0.0035, -0.005], "on": "desk", "position": [-0.03, 0, -0.13], "rotation": [0, 180, 0], "options": { "open": 118 }, "with": [{ "id": "chair", "meet": "seat", "options": { "seat": 0.31 } }, { "id": "desk", "position": [0.05, 0, 0.62], "options": { "height": 0.61, "width": 1.4 } }], "camera": { "angle": 64, "framing": "waist", "pitch": 14, "zoom": 0.86, "shift": [0.14, 0.045] } },
+      { "name": "carried shut under his arm", "pose": "carry", "hands": { "L": "cup" }, "hand": "L", "position": [0.002, 0.072, -0.087], "rotation": [118, 0, -6], "options": { "open": 0 }, "camera": { "angle": [60, 38], "pitch": 9, "zoom": 0.92, "shift": [0.05, -0.01] } },
+      { "name": "on a table" }
+    ]
   },
   "options": {
     "open": { "type": "number", "min": 0, "max": 150, "default": 108, "moving": true, "about": "Degrees between lid and keys: 0 is closed." },

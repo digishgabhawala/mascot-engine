@@ -45,8 +45,8 @@ npm run slides -- scenes/slides/tangle-to-launch.json
 | `strip <scene>` | Pictures of a moving scene side by side: `--every 3`, `--from 1 --to 2`. `--paths` lays them over each other and plots how fast head and hands move |
 | `slides <list>` | Numbered PNGs and one PDF, 1080 x 1350 |
 | `check <scenes...>` | What is wrong with scenes, measured from their geometry: no picture, no browser, under two seconds for a still scene and about four for a moving one. `--json` for programs. Ends with 1 if there are errors |
-| `asset check [files...]` | The same for assets: mistakes in the file, floating, sunk or hidden parts, size, grip and contacts, with every option. Without files, the whole library |
-| `asset show <file>` | An asset from three sides, small, and with Dev. `--with '{"color":"blue"}'` |
+| `asset check [files...]` | The same for assets: mistakes in the file, floating, sunk or hidden parts, size, grip, contacts and the ways to use it, with every option. Without files, the whole library |
+| `asset show <file>` | An asset from three sides, small, and with Dev. `--with '{"color":"blue"}'`, `--ways` for every way on its card |
 | `draw "<words>" --model <name>` | A picture from words. An Ollama model picks the approved scene that says the same, using the one-line descriptions in `scenes/cards.json`, and changes only its backdrop, face and colours; `check` must pass, else the approved scene is used as it is. Prints the choice and what the library lacks as JSON. A new `lib-*` scene needs a card |
 | `menu` | One page with everything a scene may use, and five examples, for a text model. Made from the code; `-o docs/SCENE-MENU.md` brings the saved copy up to date |
 | `moves` | The menu of named moves, as JSON |
@@ -289,7 +289,7 @@ The engine sets the lowest point of the body on the floor. For sitting or jumpin
 A prop is a recipe in JSON, without code: what it is, its options and a list of simple parts. [`docs/ASSETS.md`](docs/ASSETS.md) explains it with two complete examples.
 
 ```sh
-npm run asset -- check assets/torch.json     # mistakes, floating or hidden parts, size, grip and contacts
+npm run asset -- check assets/torch.json     # mistakes, floating or hidden parts, size, grip, contacts and the ways to use it
 npm run asset -- show assets/torch.json      # three sides, small, and with Dev
 ```
 

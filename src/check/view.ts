@@ -2,16 +2,16 @@ import * as THREE from 'three';
 import { set, the, type Finding } from './finding.ts';
 import { moveTo } from './hands.ts';
 import { look, type Seen } from './picture.ts';
-import { SIDES, handOf, type Item, type Shot } from './shot.ts';
+import { SIDES, handOf, isFloor, type Item, type Shot } from './shot.ts';
 import type { Side } from '../engine/types.ts';
 
 const share = (v: number): number => Math.round(v * 100);
 const two = (v: number): number => Math.round(v * 100) / 100;
 
-/** What the scene is about: what he holds or touches. Without that, what stands there by itself. */
+/** What the scene is about: what he holds or touches. Without that, what stands there by itself, but not a floor. */
 function mainOf(items: readonly Item[]): Item[] {
   const busy = items.filter((i) => i.held || i.meet?.side || i.both);
-  return busy.length ? busy : items.filter((i) => !i.prop.contacts?.seat && !items.some((o) => o.on === i));
+  return busy.length ? busy : items.filter((i) => !i.prop.contacts?.seat && !isFloor(i) && !items.some((o) => o.on === i));
 }
 
 /** The change of a track that goes furthest from the still picture. -1 without a track. */

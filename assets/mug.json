@@ -7,7 +7,12 @@
     "front": "the handle",
     "stands": ["table", "hand"],
     "grip": { "at": [0, 0.070, 0.112], "thumb": "up", "fingers": "back" },
-    "contacts": { "rim": { "at": [0, 0.127, 0], "faces": "front", "area": [0.0545, 0.0545] } }
+    "contacts": { "rim": { "at": [0, 0.127, 0], "faces": "front", "area": [0.0545, 0.0545] } },
+    "ways": [
+      { "name": "held", "pose": "holdMug", "hand": "R", "camera": { "angle": [-12, -40, 15], "framing": "waist", "pitch": 6, "zoom": 1.06, "shift": [0.13, -0.02] } },
+      { "name": "carried on the way", "pose": "strollMug", "hand": "R", "camera": { "angle": [40, 15], "pitch": 9, "zoom": 0.98, "shift": [-0.1, 0] } },
+      { "name": "on a table" }
+    ]
   },
   "options": {
     "color": { "type": "choice", "of": ["cream", "coral", "yellow", "blue", "slate"], "default": "cream" },

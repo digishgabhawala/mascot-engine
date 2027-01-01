@@ -9,7 +9,12 @@
     "contacts": {
       "seat": { "at": [0, "seat", -0.01], "faces": "up" },
       "back": { "at": [0, "seat + 0.50", -0.23], "faces": "front" }
-    }
+    },
+    "ways": [
+      { "name": "sat on, to type", "pose": "typing", "reach": { "handL": [0.1, 0.676, 0.4], "handR": [-0.1, 0.676, 0.43] }, "headTurn": 22, "gaze": [-0.0035, -0.005], "meet": "seat", "options": { "seat": 0.31 }, "with": [{ "id": "desk", "position": [0.05, 0, 0.62], "options": { "height": 0.61, "width": 1.4 } }, { "id": "laptop", "on": "desk", "position": [-0.03, 0, -0.13], "rotation": [0, 180, 0], "options": { "open": 118 } }], "camera": { "angle": 64, "framing": "waist", "pitch": 14, "zoom": 0.86, "shift": [0.14, 0.045] } },
+      { "name": "sat on", "pose": "sit", "meet": "seat", "camera": { "angle": [30, -30], "pitch": 9 } },
+      { "name": "stood beside him" }
+    ]
   },
   "options": {
     "kind": { "type": "choice", "of": ["office", "wood"], "default": "office", "about": "`office` rolls on castors, `wood` has four legs." },

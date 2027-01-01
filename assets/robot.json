@@ -11,7 +11,11 @@
       "shoulder": { "at": [-0.19, 0.80, 0], "faces": "left" },
       "page": { "if": "holds == page", "in": "page", "at": [0, 0, 0.0062], "faces": "front", "area": [0.16, 0.20] },
       "pen": { "if": "holds == page and pen", "in": "pencil", "at": [0, 0.080, 0], "faces": "front" }
-    }
+    },
+    "ways": [
+      { "name": "its page marked", "pose": "mark", "headTurn": 6, "gaze": [0.006, -0.006], "meet": { "to": "handL", "at": "pen" }, "rotation": [0, -22, 0], "options": { "pen": true }, "camera": { "angle": [-20, 0], "framing": "waist", "pitch": 8, "zoom": 0.78, "shift": [-0.17, 0.02] } },
+      { "name": "stood beside him" }
+    ]
   },
   "options": {
     "color": { "type": "choice", "of": ["pale", "yellow", "coral", "blue"], "default": "pale" },

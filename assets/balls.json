@@ -7,7 +7,11 @@
     "front": "any side",
     "stands": ["floor", "table", "hand", "air"],
     "grip": { "if": "state == resting", "in": "top", "at": [0, 0, 0], "thumb": "up", "fingers": "front" },
-    "contacts": { "ball": { "if": "state == resting", "in": "top", "at": [0, "size / 2", 0], "faces": "up" } }
+    "contacts": { "ball": { "if": "state == resting", "in": "top", "at": [0, "size / 2", 0], "faces": "up" } },
+    "ways": [
+      { "name": "juggled", "pose": { "name": "juggle", "joints": { "wristL": [20.4, 8.7, 45.8] }, "handTwist": { "L": 97.6 } }, "reach": { "handL": [0.345, 1.005, 0.27], "handR": [-0.425, 0.915, 0.255] }, "headTurn": 4, "gaze": [0.002, 0.005], "position": [0, 0, 0], "options": { "state": "juggled", "height": 1, "round": 0.045 }, "camera": { "angle": 0, "framing": "waist", "pitch": 5, "zoom": 0.72 } },
+      { "name": "on a table" }
+    ]
   },
   "options": {
     "state": { "type": "choice", "of": ["resting", "juggled"], "default": "resting", "about": "`juggled` needs a pose with both palms up, 0.7 to 0.85 m apart to clear his head. In a moving scene the move `juggle` swings his arms with the balls." },

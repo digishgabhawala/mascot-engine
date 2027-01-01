@@ -7,7 +7,10 @@
     "front": "the same all round; the hook of its handle points right",
     "stands": ["hand"],
     "grip": { "at": [0, 0.160, 0], "thumb": "up", "fingers": "left" },
-    "contacts": { "handle": { "at": [0, 0.160, 0.016], "faces": "front" } }
+    "contacts": { "handle": { "at": [0, 0.160, 0.016], "faces": "front" } },
+    "ways": [
+      { "name": "held over him", "pose": "holdMug", "reach": { "handR": [-0.25, 1.13, 0.2] }, "hand": "R", "rotation": [20, 0, 6], "camera": { "angle": [18, -20], "framing": "all", "pitch": 5 } }
+    ]
   },
   "options": {
     "open": { "type": "number", "min": 0, "max": 1, "default": 1, "moving": true, "about": "0 = rolled up." },

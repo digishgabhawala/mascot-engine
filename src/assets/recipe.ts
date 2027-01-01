@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { nearest, pathOf, set, type Finding } from '../check/finding.ts';
 import { MOST, against, andMore, isObject, say, type Path } from '../check/mistakes.ts';
+import { gazeField, sceneSchema } from '../engine/scene.ts';
 import { BEHAVIOURS } from './behaviours/index.ts';
 import { Formula, REACH, WORDS, Wrong, exampleFor, formulas, read } from './formula.ts';
 import { TONE, mix } from './looks.ts';
@@ -135,6 +136,21 @@ const way = z.enum(WAYS), spot = {
   in: z.string().optional(), if: yes.optional(), at: far3,
 };
 const text = z.string().min(1).max(400);
+const { pose, hands, reach, headTurn, props, camera } = sceneSchema.shape, poses = pose.unwrap(), { angle, framing, pitch, zoom, shift } = camera.unwrap().shape, angles = angle.unwrap();
+/** Another prop, as a scene names it. */
+const thing = props.unwrap().element.extend({ options: z.record(z.string(), z.unknown()).optional() }), { hand, position, rotation, scale, on, meet, options: set_ } = thing.shape;
+/** One way to use it: a scene without mood and place, in the words of a scene file. Only what differs from a scene that says nothing. `ways.ts` makes the scene. */
+const use = z.strictObject({
+  /** In plain words: "carried by its handle". */
+  name: z.string().min(1).max(LIMITS.word),
+  /** Of several poses or angles each will do, and the first is the best. */
+  pose: z.union([...poses.options, z.array(poses).min(1).max(6)]).optional(),
+  hands: hands.unwrap().optional(), reach: reach.unwrap().optional(), headTurn, gaze: gazeField.optional(),
+  hand, position, rotation, scale, on, meet, options: set_,
+  /** What else the scene needs, such as the desk it stands on. */
+  with: z.array(thing).max(6).optional(),
+  camera: z.strictObject({ angle: z.union([...angles.options, z.array(angles).min(1).max(6)]).optional(), framing: framing.unwrap().optional(), pitch: pitch.unwrap().optional(), zoom: zoom.unwrap().optional(), shift: shift.unwrap().optional() }).optional(),
+});
 /** One thing, or a list of which the first that applies counts. */
 const first = <T extends z.ZodType>(of: T) => z.union([of, z.array(of).min(1).max(8)]);
 /** Places and sizes may depend on moving options too, but count as they are at the start, unless a place is `in` a group that moves. */
@@ -150,6 +166,8 @@ const card = z.strictObject({
   grip: first(z.strictObject({ ...spot, thumb: way, fingers: way })).optional(),
   /** Places to touch, on the surface. `area`: half the width and height of a place where anywhere will do. */
   contacts: named(first(z.strictObject({ ...spot, faces: way, area: size2.optional() }))).default({}),
+  /** How he uses it. The first is the usual one. */
+  ways: z.array(use).max(8).default([]),
 }).meta({ example: { what: 'A wooden box.', when: 'something to keep things in', words: ['box', 'chest'], size: [0.2, 0.1, 0.2], front: 'the side with the lock', stands: ['floor', 'table'] } });
 export const recipeSchema = z.strictObject({
   card, options: named(option, LIMITS.options).default({}), values: named(any).default({}),
@@ -158,6 +176,8 @@ export const recipeSchema = z.strictObject({
   looks: named(look).default({}), parts: many(part).min(1).meta({ example: [{ kind: 'box', look: 'wood', size: [0.2, 0.1, 0.2], at: [0, 0.05, 0] }] }),
 });
 export type Recipe = z.output<typeof recipeSchema>;
+export type Card = Recipe['card'];
+export type Use = z.output<typeof use>;
 
 /** A file that cannot be used, with all that is wrong with it. */
 export class RecipeError extends Error {

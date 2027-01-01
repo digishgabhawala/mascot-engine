@@ -5,7 +5,10 @@
     "words": ["wire", "tangle", "knot", "plug", "connection", "mess", "debugging"],
     "size": [0.39, 0.11, 0.35],
     "front": "any side",
-    "stands": ["table", "both hands"]
+    "stands": ["table", "both hands"],
+    "ways": [
+      { "name": "untangled on a desk", "pose": "holdCable", "headTurn": 24, "on": "desk", "position": [-0.02, 0, 0], "options": { "state": "tangled" }, "with": [{ "id": "desk", "position": [0, 0, 0.6], "options": { "width": 1.4 } }], "camera": { "angle": 60, "framing": "waist", "pitch": 13, "zoom": 0.78, "shift": [0.16, 0.04] } }
+    ]
   },
   "options": {
     "state": { "type": "choice", "of": ["tangled", "free", "straight"], "default": "tangled", "about": "`tangled`: a knot of loops. `free`: fewer loops, one strand out. `straight`: one clean line between the hands." },
