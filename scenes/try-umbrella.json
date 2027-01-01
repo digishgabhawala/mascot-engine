@@ -1,0 +1,12 @@
+{
+  "mascot": "dev",
+  "pose": "holdMug",
+  "face": "bigSmile",
+  "props": [
+    { "id": "umbrella", "hand": "R", "rotation": [20, 0, 6], "options": { "color": "yellow" } }
+  ],
+  "reach": { "handR": [-0.25, 1.13, 0.20] },
+  "backdrop": { "id": "studio", "seed": 3, "options": { "shape": "hills" } },
+  "seed": 2,
+  "camera": { "angle": 18, "framing": "all", "pitch": 5 }
+}

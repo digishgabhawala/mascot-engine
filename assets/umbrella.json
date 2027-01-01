@@ -1,0 +1,55 @@
+{
+  "card": {
+    "what": "Umbrella with a wooden J handle, open or rolled up.",
+    "when": "rain, protection, a safety net, insurance, being prepared, a shield from trouble",
+    "words": ["rain", "protect", "parasol", "cover", "weather", "shelter"],
+    "size": [1.12, 1.17, 1.12],
+    "front": "the same all round; the hook of its handle points right",
+    "stands": ["hand"],
+    "grip": { "at": [0, 0.160, 0], "thumb": "up", "fingers": "left" },
+    "contacts": { "handle": { "at": [0, 0.160, 0.016], "faces": "front" } }
+  },
+  "options": {
+    "open": { "type": "number", "min": 0, "max": 1, "default": 1, "moving": true, "about": "0 = rolled up." },
+    "color": { "type": "choice", "of": ["yellow", "red", "blue", "slate"], "default": "yellow" }
+  },
+  "values": { "R": 0.55, "H": 0.30, "top": 1.095 },
+  "lines": { "outline": 0.0115, "edge": 0.006, "fold": 0.006 },
+  "looks": {
+    "cloth": { "tone": "color", "shadowAt": 0.42 },
+    "under": { "tone": "color", "shadowAt": 0.9 },
+    "rolled": { "tone": "color" },
+    "strap": { "tone": "color", "outline": 0.008 },
+    "wood": { "tone": "oak" },
+    "metal": { "tone": "steel", "outline": 0.008 },
+    "rib": { "tone": "steel", "outline": 0.0055, "inside": 0.25 }
+  },
+  "parts": [
+    { "kind": "tube", "look": "wood", "note": "the J", "radius": 0.0175, "path": [[0, 0.255, 0], [0, 0.160, 0], [0, 0.095, 0], { "arc": [0.056, 0.0735, 0.056, 180, 360], "steps": 14 }, [0.112, 0.096, 0]] },
+    { "kind": "lathe", "look": "metal", "note": "collar", "profile": [[0, 0.240], [0.0225, 0.240], [0.0225, 0.262], [0.014, 0.276], [0, 0.276]] },
+    { "kind": "tube", "look": "metal", "note": "shaft", "radius": 0.0110, "path": [[0, 0.25, 0], [0, 0.6, 0], [0, "top - 0.01", 0]], "straight": true },
+    { "kind": "lathe", "look": "metal", "note": "tip", "profile": [[0, "top - 0.012"], [0.020, "top - 0.012"], [0.020, "top + 0.004"], { "flow": [[0.011, "top + 0.012"], [0.009, "top + 0.050"], [0.005, "top + 0.066"]], "steps": 12 }, [0, "top + 0.068"]] },
+    { "kind": "group", "name": "canopy", "note": "folds down along the shaft", "if": "open > 0.06", "at": [0, "top", 0], "scale": ["0.12 + 0.88 * soft(open)", "2.2 - 1.2 * soft(open)", "0.12 + 0.88 * soft(open)"], "parts": [
+      { "kind": "lathe", "name": "dome", "look": "cloth", "note": "eight panels: pointed at the ribs, arched between them", "sides": 96, "profile": [
+        { "repeat": { "i": 14, "u": ["i / 13"], "v": ["70 * u"], "w": ["abs(sin(around * 4))"] }, "point": ["(R - 0.004) * sin(v) / sin(70) * (1 - 0.06 * u * w)", "H * (cos(v) - 1) / (1 - cos(70)) + 0.060 * w * u * u * u - 0.006"] },
+        { "repeat": { "i": 16, "u": ["1 - i / 15"], "v": ["70 * u"], "w": ["abs(sin(around * 4))"] }, "point": ["R * sin(v) / sin(70) * (1 - 0.06 * u * w)", "H * (cos(v) - 1) / (1 - cos(70)) + 0.060 * w * u * u * u"] }
+      ] },
+      { "kind": "lathe", "look": "under", "note": "its lining", "sides": 96, "profile": [
+        { "repeat": { "i": 14, "u": ["i / 13"], "v": ["70 * u"], "w": ["abs(sin(around * 4))"] }, "point": ["(R - 0.005) * sin(v) / sin(70) * (1 - 0.06 * u * w)", "H * (cos(v) - 1) / (1 - cos(70)) + 0.060 * w * u * u * u - 0.011"] },
+        { "repeat": { "i": 14, "u": ["1 - i / 13"], "v": ["70 * u"], "w": ["abs(sin(around * 4))"] }, "point": ["(R - 0.002) * sin(v) / sin(70) * (1 - 0.06 * u * w)", "H * (cos(v) - 1) / (1 - cos(70)) + 0.060 * w * u * u * u - 0.0065"] }
+      ] },
+      { "kind": "pen", "look": "cloth", "note": "seams over the ribs", "repeat": { "g": 8 }, "points": [{ "repeat": { "i": 14, "u": ["0.05 + 0.94 * i / 13"], "v": ["70 * u"], "r": ["(R + 0.001) * sin(v) / sin(70)"] }, "point": ["r * sin(g * 45)", "H * (cos(v) - 1) / (1 - cos(70)) + 0.001", "r * cos(g * 45)"] }], "out": ["sin(g * 45)", 1, "cos(g * 45)"], "width": 0.0055, "taper": [0, 0] },
+      { "kind": "pen", "look": "under", "note": "ribs on the lining", "repeat": { "g": 8 }, "points": [{ "repeat": { "i": 14, "u": ["0.05 + 0.92 * i / 13"], "v": ["70 * u"], "r": ["(R - 0.006) * sin(v) / sin(70)"] }, "point": ["r * sin(g * 45)", "H * (cos(v) - 1) / (1 - cos(70)) - 0.0125", "r * cos(g * 45)"] }], "out": ["-sin(g * 45)", -1, "-cos(g * 45)"], "width": 0.007, "taper": [0, 0] },
+      { "kind": "patch", "look": "cloth", "on": "dome", "lit": 0.4, "shape": { "brush": [[-0.178, -0.135], [-0.132, -0.072], [-0.082, -0.033]], "width": 0.022 } },
+      { "kind": "ball", "look": "metal", "note": "ends of the ribs", "repeat": { "g": 8 }, "radius": 0.011, "at": ["(R + 0.004) * sin(g * 45)", "-H - 0.002", "(R + 0.004) * cos(g * 45)"] },
+      { "kind": "tube", "look": "rib", "note": "stretchers", "repeat": { "g": 8 }, "radius": 0.005, "path": [["0.012 * sin(g * 45)", "-H - 0.02", "0.012 * cos(g * 45)"], ["0.30 * sin(g * 45)", "H * (cos(31.2) - 1) / (1 - cos(70)) - 0.012", "0.30 * cos(g * 45)"]], "straight": true },
+      { "kind": "lathe", "look": "metal", "note": "runner", "profile": [[0, "-H - 0.045"], [0.020, "-H - 0.045"], [0.020, "-H - 0.010"], [0, "-H - 0.010"]] }
+    ] },
+    { "kind": "group", "note": "rolled up", "if": "open <= 0.06", "parts": [
+      { "kind": "lathe", "look": "rolled", "note": "pleats, wound round the shaft", "sides": 96, "profile": [[0, 0.372], { "repeat": { "i": 24, "u": ["i / 23"], "w": ["abs(sin(around * 3 + 110 * u))"] }, "point": ["(0.020 + 0.046 * soft(1.12 - u * 1.12) - 0.008 * pow(1 - u, 6)) * (1 - 0.10 * w * (1 - u))", "0.362 + 0.024 * w * pow(1 - u, 8) + (top - 0.372) * u"] }, [0, "top - 0.008"]] },
+      { "kind": "pen", "look": "rolled", "note": "the edge of each pleat", "repeat": { "g": 6 }, "points": [{ "repeat": { "i": 18, "u": ["0.80 * i / 17"], "r": ["0.0212 + 0.046 * soft(1.12 - u * 1.12) - 0.008 * pow(1 - u, 6)"], "a": ["g * 60 - 110 * u / 3"] }, "point": ["r * sin(a)", "0.362 + (top - 0.372) * u", "r * cos(a)"] }], "out": ["sin(g * 60 - 15)", 0, "cos(g * 60 - 15)"], "width": 0.005, "taper": [0, 1] },
+      { "kind": "lathe", "look": "strap", "profile": [[0, 0.560], [0.060, 0.560], [0.062, 0.566], [0.060, 0.600], [0.058, 0.606], [0, 0.606]] },
+      { "kind": "ball", "look": "metal", "note": "its button", "radius": 0.012, "stretch": [1, 1, 0.5], "at": [0.012, 0.583, 0.060] }
+    ] }
+  ]
+}

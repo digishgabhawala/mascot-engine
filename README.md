@@ -202,6 +202,7 @@ A **track** is a list of changes: `{ "at": 1.5, "to": ..., "take": 0.5, "ease": 
 | `pipe` | `leak`, `patch` 0 to 1; `flow` and `valve` in rounds |
 | `cctv` | `pan` and `tilt` in degrees; `on`: its red lamp |
 | `toolbox` | `open` from 0 to 1 |
+| `umbrella` | `open` from 0 (rolled up) to 1 |
 
 Feet stay on the floor and hands stay on what they touch: they are fixed to that spot after everything else has moved, and only a move may lift them.
 

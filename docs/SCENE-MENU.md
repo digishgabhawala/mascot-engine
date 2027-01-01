@@ -77,6 +77,7 @@ Size: width, height, depth. In square brackets: only with these options. The fir
 - **robot** (65x136x53 cm; touch: head, shoulder, page [holds == page], pen [holds == page and pen]). Friendly robot on a round foot, 1.35 m tall, facing +Z. Options: color=pale|yellow|coral|blue; marked=0 (0..1)~ (corrected in red: 0 = clean, 1 = fully); pen=false (a red pen, for a hand that meets `pen`); also holds, mood.
 - **scales** (57x48x22 cm; holdable; touch: left, right, ring, inLeft, inRight, underLeft, underRight). Balance on a wooden foot, its front towards +Z. Options: tip=-0.6 (-1.2..1.2)~ (which side is heavier: -1 = the left one in the picture, 0 = level, 1 = the right one); left=weights|block|coins|ball|none (what lies in the pans, as seen from the front); right=block|weights|coins|ball|none; also metal, wood.
 - **toolbox** (47x30x22 cm; holdable; touch: handle, lid). Metal toolbox with two latches; its lid opens and shows hammer, spanner and screwdriver. Options: open=0 (0..1)~ (0 = shut, 1 = wide open); color=red|blue|yellow|slate.
+- **umbrella** (112x117x112 cm; holdable; touch: handle). Umbrella with a wooden J handle, open or rolled up. Options: open=1 (0..1)~ (0 = rolled up); color=yellow|red|blue|slate.
 - **whiteboard** (140x175x54 cm; touch: surface). Whiteboard facing +Z, on a rolling stand or as a framed panel. Options: design=flow|line|falling|bars|nodes|notes|terminal|off; width=1.4 (0.6..2); height=0.95 (0.5..1.3); bottom=0.8 (0..1.4); dim=false; also stand, wiped, frame, drawn~, pulse~, pulseAt~.
 
 ## Places
