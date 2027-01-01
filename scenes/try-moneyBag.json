@@ -1,0 +1,12 @@
+{
+  "mascot": "dev",
+  "pose": "nudge",
+  "face": { "name": "bigSmile", "gaze": [-0.002, -0.006] },
+  "props": [
+    { "id": "desk", "position": [0.1, 0, 0.74], "options": { "width": 1.5, "depth": 0.7 } },
+    { "id": "moneyBag", "on": "desk", "rotation": [0, -6, 0], "meet": { "to": "fingerR", "at": "coin" }, "options": { "coins": 10 } }
+  ],
+  "backdrop": { "id": "studio", "seed": 3, "options": { "mood": "mist", "shape": "arch" } },
+  "seed": 2,
+  "camera": { "angle": 20, "framing": "waist", "pitch": 10, "zoom": 0.8, "shift": [-0.03, 0.05] }
+}
