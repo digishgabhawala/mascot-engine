@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { registry } from '../engine/registry.ts';
 import { set, the, type Finding } from './finding.ts';
 import { moveTo, onDesk } from './hands.ts';
 import type { Item, Shot } from './shot.ts';
@@ -39,8 +40,8 @@ const surfaceUnder = (things: readonly Thing[], [x, z]: P, below: number, floor:
 };
 const standsOn = (item: Item, other: Item): boolean => item.on === other || (!!item.on && standsOn(item.on, other));
 
-/** Nobody puts these on the floor. */
-const FOR_TABLES: readonly string[] = ['laptop', 'monitor', 'mug', 'controlBox', 'scales'];
+/** Nobody puts these on the floor, as their cards say. */
+const isForTables = (id: string): boolean => { const stands = registry.props.get(id)?.recipe?.card.stands; return !!stands?.includes('table') && !stands.includes('floor'); };
 
 /** Props that hang in the air, have sunk into something, or stand half beside it. */
 export function checkProps({ items, floor }: Shot): Finding[] {
@@ -60,7 +61,7 @@ export function checkProps({ items, floor }: Shot): Finding[] {
     const middle: P = [(thing.box.min.x + thing.box.max.x) / 2, (thing.box.min.z + thing.box.max.z) / 2];
     const table = others.find((o) => o.prop.top !== undefined && o.thing.box.min.x < middle[0] && o.thing.box.max.x > middle[0] && o.thing.box.min.z < middle[1] && o.thing.box.max.z > middle[1]);
     const ontoTable = (t: Item): string => { const q = t.place.worldToLocal(thing.box.getCenter(new THREE.Vector3())); return `${set(['props', item.index, 'on'], t.spec.id)} and ${set(['props', item.index, 'position'], [Math.round(q.x * 100) / 100, 0, Math.round(q.z * 100) / 100])}`; };
-    if (!on && !table && !item.meet && FOR_TABLES.includes(item.spec.id) && low < floor + 0.02) {
+    if (!on && !table && !item.meet && isForTables(item.spec.id) && low < floor + 0.02) {
       const desk = items.find((o) => o.spec.id === 'desk' && o.index < item.index);
       out.push({ level: 'error', check: 'stand', what: name, problem: `${the(name, 'stands')} on the floor, where nobody puts one`, try: desk ? `${set(['props', item.index, 'on'], 'desk')} and ${set(['props', item.index, 'position'], [desk.thing.box.getCenter(new THREE.Vector3()).x < 0 ? 0.3 : -0.3, 0, 0])}` : `remove props[${item.index}]` });
       continue;
