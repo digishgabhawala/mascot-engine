@@ -58,7 +58,10 @@ function baseOf({ does, things = [] }: Plan, angle: number): Base {
     if (mine) { mine.options = { ...mine.options, ...options }; return; }
     const desk = props.find((p) => p.id === 'desk');
     if (t.asset === 'counter' && desk && t.on === undefined && (t.place === undefined || t.place === 'in front of him')) {
-      const { height, width = 1.2 } = (desk.options ?? {}) as { height?: number; width?: number };
+      const deep = (id: string): number => recipeOf(id).card.size[2], { height, width = 1.2, depth = deep('desk') } = (desk.options ?? {}) as { height?: number; width?: number; depth?: number };
+      // It is not as deep as a desk. Its edge comes to where that of the desk was, as his hands are there.
+      const [x, y, z] = desk.position ?? [0, 0, 0];
+      desk.position = [x, y, Math.round((z - (depth - deep('counter')) / 2) * 100) / 100];
       Object.assign(desk, { id: 'counter', options: { ...(height ? { height } : {}), width: Math.min(1.6, width), ...options } });
       for (const p of props) if (p.on === 'desk') p.on = 'counter';
       // Its front is what makes it a shop, so the picture shows all of it.

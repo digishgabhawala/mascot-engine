@@ -47,6 +47,9 @@ describe('the rules', () => {
     const scene = made({ does: { asset: 'scales', way: 'one pan lifted' }, things: [{ asset: 'counter', place: 'in front of him', choices: { bell: true } }] });
     expect(scene.props!.map((p) => p.id)).toEqual(['counter', 'scales']);
     expect(prop(scene, 'scales').on).toBe('counter');
+    // Its edge is where that of the desk was, as in the approved scene: what stands there does not hang over.
+    expect(prop(scene, 'counter').position).toEqual(prop(read('scenes/try-counter.json'), 'counter').position);
+    expect(checkScene(scene)).toEqual([]);
   });
 
   test('what belongs on a table gets one', () => {
