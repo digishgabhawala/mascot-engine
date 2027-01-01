@@ -107,6 +107,11 @@ test('what is made for the air may float, a mug may not', () => {
   expect(floating('lightBulb')).toEqual([]);
   expect(floating('mug')).toHaveLength(1);
 });
+test('what stands on a palm that faces up is held, what an open hand hangs onto is not', () => {
+  const shape = (scene: object) => checkScene({ mascot: 'dev', hands: { R: 'open' }, ...scene }).filter((f) => /its shape is/.test(f.problem)).length;
+  expect(shape({ pose: 'holdUp', props: [{ id: 'rocket', hand: 'R', scale: 0.45, position: [0.055, 0.01, 0.02] }] })).toBe(0);
+  expect(shape({ pose: 'holdMug', props: [{ id: 'mug', hand: 'R' }] })).toBe(1);
+});
 test('confetti falls, whatever the seed: it never hangs in the air', () => {
   for (const seed of [2, 7, 9]) {
     const found = checkScene({ mascot: 'dev', pose: 'cheer', props: [{ id: 'confetti', options: { count: 60, height: 2.5 } }], seed });

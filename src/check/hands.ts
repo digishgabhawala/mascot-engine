@@ -74,13 +74,15 @@ export function checkHands(shot: Shot): Finding[] {
     if (!ok) out.push({ level: 'error', check: 'reach', what: `${handOf(side)} and ${item.name}`, problem: `the ${handOf(side)} should hold the ${item.name}, but its shape is "${shape}"`, try: shown(item, set(['hands', side], 'grip')) });
     return !ok;
   };
+  /** Degrees between his palm and straight up. */
+  const palmOff = (side: Side): number => Math.round(Math.acos(Math.max(-1, Math.min(1, new THREE.Vector3(side === 'L' ? -1 : 1, 0, 0).transformDirection(character.grips[side].matrixWorld).y))) * 180 / Math.PI);
 
   for (const item of items) {
     const { held, meet } = item, { scale = 1 } = item.spec;
     if (held && scale > 1.25) out.push({ level: scale > 1.5 ? 'error' : 'warning', check: 'reach', what: item.name, problem: `${the(item.name, 'is')} enlarged to ${Math.round(scale * 100)}%, too large for the hand that holds it`, amount: Math.round(scale * 100), unit: '%', try: `remove props[${item.index}].scale` });
     if (held) {
-      // Something flat and broad may also lie on an open hand.
-      if (hands[held] !== 'open' || !item.prop.top) loose(held, item);
+      // Something flat and broad may also lie on an open hand, and anything may stand on a palm that faces up.
+      if (hands[held] !== 'open' || (!item.prop.top && palmOff(held) > 40)) loose(held, item);
       const into = overlap(item.thing, parts[handOf(held)]);
       if (into && into.thick > 0.028) out.push({ level: 'error', check: 'reach', what: `${handOf(held)} and ${item.name}`, problem: `the hand that holds the ${item.name} is ${(into.thick * 100).toFixed(1)} cm inside it`, amount: Math.round(into.thick * 1000) / 10, unit: 'cm', try: shown(item, set(['props', item.index, 'rotation'], [0, 0, -90])) });
       const up = new THREE.Vector3(0, 1, 0).transformDirection(item.place.children[0]!.matrixWorld), tip = Math.acos(Math.min(1, Math.max(-1, up.y))) * 180 / Math.PI;
@@ -90,7 +92,7 @@ export function checkHands(shot: Shot): Finding[] {
         const name = handOf(side), far = wayTo(parts[name], item.thing).length();
         if (item.spec.options.state === 'juggled') {
           // Balls are thrown from hand to hand, so they need not be in it now, but they must be able to lie there.
-          const palm = new THREE.Vector3(side === 'L' ? -1 : 1, 0, 0).transformDirection(character.grips[side].matrixWorld), turned = Math.round(Math.acos(Math.max(-1, Math.min(1, palm.y))) * 180 / Math.PI);
+          const turned = palmOff(side);
           if (turned > 60) out.push({ level: 'error', check: 'reach', what: `${name} and ${item.name}`, problem: `the palm of the ${name} is turned ${turned} degrees away from up, so no ball can lie in it`, amount: turned, unit: 'degrees', try: shown(item, set(['pose'], 'juggle')) });
         } else if (far > 0.02) short(`${name} and ${item.name}`, `the ${name} is ${cm(far)} cm away from the ${item.name} it should hold`, far, shown(item, set(['pose'], 'holdCable')));
         else loose(side, item);

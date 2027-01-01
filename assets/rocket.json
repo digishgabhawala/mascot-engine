@@ -1,0 +1,64 @@
+{
+  "card": {
+    "what": "Rocket that stands or lifts off.",
+    "when": "a launch, a release, a start, growth, speed, an ambitious goal",
+    "words": ["launch", "release", "start", "startup", "space", "fast", "growth", "deploy", "ship"],
+    "size": [0.54, 1.10, 0.48],
+    "front": "the window",
+    "stands": ["floor", "air", "hand"],
+    "grip": { "if": "lift < 1", "at": [0, 0.115, 0], "thumb": "left", "fingers": "front" },
+    "contacts": {
+      "window": { "in": "rocket", "at": [0, 0.585, 0.19], "faces": "front" },
+      "nose": { "in": "rocket", "at": [0, 1.09, 0], "faces": "up" }
+    },
+    "ways": [
+      { "name": "lifting off beside him", "pose": ["cheer", "fistPump"], "position": [1.0, 0, 0.1], "options": { "flame": 1, "lift": 0.35 }, "camera": { "angle": [0, 20], "framing": "all" } },
+      { "name": "shown before the start", "pose": ["present", "point"], "position": [0.80, 0, 0.2], "camera": { "angle": [0, 20], "framing": "all" } },
+      { "name": "a small one starting from his palm", "pose": "holdUp", "reach": { "handR": [-0.36, 0.92, 0.28] }, "headTurn": -16, "gaze": [-0.004, 0], "hand": "R", "position": [0.055, 0.01, 0.02], "rotation": [6, -20, 11], "scale": 0.45, "options": { "flame": 1, "lift": 0.38 }, "camera": { "angle": [4, 14], "framing": "waist", "shift": [-0.04, 0] } }
+    ]
+  },
+  "options": {
+    "flame": { "type": "number", "min": 0, "max": 1, "default": 0, "moving": true },
+    "lift": { "type": "number", "min": 0, "max": 3, "default": 0, "moving": true, "about": "metres." },
+    "smoke": { "type": "yes/no", "default": true },
+    "color": { "type": "choice", "of": ["red", "blue", "coral", "yellow"], "default": "red" }
+  },
+  "lines": { "outline": 0.0130, "edge": 0.0065, "fold": 0.0065 },
+  "looks": {
+    "hull": { "tone": "cream", "shadowAt": 0.3 },
+    "nose": { "tone": "color" },
+    "fin": { "tone": "color" },
+    "band": { "tone": "color" },
+    "metal": { "tone": "steel" },
+    "pipe": { "tone": "slate" },
+    "glass": { "tone": "blue", "shadowAt": -1 },
+    "fire": { "color": "#f0782c", "shade": "#d95a1c", "layer": 1, "shadowAt": -1 },
+    "core": { "color": "#ffd25a", "shadowAt": -1, "outline": 0.008 },
+    "smoke": { "color": "#f4f6fa", "shade": "#cfd6e2", "shadowAt": 0.3 }
+  },
+  "parts": [
+    { "kind": "group", "name": "rocket", "note": "the flame alone lifts it a little", "at": [0, "lift + 0.12 * flame", 0], "parts": [
+      { "kind": "lathe", "name": "hull", "look": "hull", "profile": [[0, 0.205], [0.118, 0.205], { "flow": [[0.122, 0.212], [0.164, 0.34], [0.184, 0.50], [0.174, 0.66], [0.140, 0.80]], "steps": 30 }, [0, 0.80]] },
+      { "kind": "lathe", "name": "nose", "look": "nose", "profile": [[0, 0.795], [0.146, 0.795], { "flow": [[0.146, 0.805], [0.112, 0.90], [0.066, 1.00], [0.022, 1.075], [0, 1.090]], "steps": 24 }] },
+      { "kind": "lathe", "look": "pipe", "note": "nozzle", "profile": [[0, 0.120], [0.092, 0.120], [0.094, 0.130], [0.070, 0.215], [0, 0.215]] },
+      { "kind": "group", "note": "fins", "repeat": { "a": [-28, 90, 208] }, "turn": [0, "a", 0], "parts": [
+        { "kind": "plate", "look": "fin", "thick": 0.030, "bevel": 0.008, "shape": { "polygon": [{ "flow": [[0.130, 0.500], [0.215, 0.410], [0.276, 0.270], [0.288, 0.090], [0.284, 0.020]], "steps": 20 }, [0.276, 0.008], [0.258, 0.008], { "flow": [[0.250, 0.020], [0.222, 0.120], [0.170, 0.185], [0.090, 0.215]], "steps": 14 }, [0.090, 0.480]] } }
+      ] },
+      { "kind": "pen", "look": "hull", "note": "seams of its plates, in quarters", "repeat": { "side": [0, 90, 180, 270], "low": [0, 1] }, "on": "hull", "facing": "side", "points": [{ "repeat": { "i": 9 }, "point": ["(0.112 + 0.010 * low) * (i / 4 - 1)", "0.745 - 0.370 * low"] }], "width": 0.0045 },
+      { "kind": "ring", "look": "metal", "note": "window", "radius": 0.078, "thick": 0.019, "turn": [-4, 0, 0], "at": [0, 0.585, 0.176] },
+      { "kind": "disc", "look": "glass", "radius": 0.072, "thick": 0.020, "turn": [86, 0, 0], "at": [0, 0.585, 0.176] },
+      { "kind": "patch", "look": "glass", "lit": 0.5, "shape": { "brush": [[-0.036, 0.004], [-0.026, 0.030], [-0.002, 0.042]], "width": 0.013 }, "turn": [-4, 0, 0], "at": [0, 0.585, 0.1866] },
+      { "kind": "lathe", "look": "band", "note": "ring round its foot", "profile": [[0, 0.198], [0.119, 0.198], [0.129, 0.205], [0.144, 0.250], [0.140, 0.256], [0, 0.256]] },
+      { "kind": "patch", "look": "hull", "on": "hull", "lit": 0.7, "shape": { "brush": [[-0.118, 0.72], [-0.140, 0.60], [-0.145, 0.48]], "width": 0.020 } },
+      { "kind": "patch", "look": "nose", "on": "nose", "lit": 0.45, "shape": { "brush": [[-0.040, 0.985], [-0.068, 0.920], [-0.088, 0.850]], "width": 0.018 } },
+      { "kind": "group", "note": "flame, no longer than the room below it", "if": "flame > 0.04", "at": [0, 0.125, 0], "scale": ["0.7 + 0.3 * flame", "min(flame, (0.115 + lift + 0.12 * flame) / 0.36)", "0.7 + 0.3 * flame"], "parts": [
+        { "kind": "lathe", "look": "fire", "note": "only its far side, so the core shows", "profile": [[0, 0], [0.060, 0], { "flow": [[0.066, -0.010], [0.086, -0.090], [0.070, -0.190], [0.034, -0.290], [0, -0.360]], "steps": 24 }] },
+        { "kind": "lathe", "look": "core", "profile": [{ "flow": [[0, -0.225], [0.026, -0.170], [0.048, -0.090], [0.040, -0.010]], "steps": 18 }, [0, 0]] }
+      ] }
+    ] },
+    { "kind": "group", "note": "smoke on the ground", "if": "smoke and flame > 0.04", "scale": "0.5 + 0.5 * flame", "parts": [
+      { "kind": "ball", "look": "smoke", "repeat": [{ "x": -0.30, "r": 0.085, "z": 0.02 }, { "x": -0.18, "r": 0.110, "z": 0.06 }, { "x": -0.03, "r": 0.090, "z": 0.10 }, { "x": 0.13, "r": 0.115, "z": 0.05 }, { "x": 0.28, "r": 0.090, "z": 0.00 }, { "x": 0.05, "r": 0.120, "z": -0.10 }, { "x": -0.14, "r": 0.100, "z": -0.12 }], "radius": "r", "at": ["x", "r + 0.007", "z"] }
+    ] },
+    { "kind": "shadow", "shape": { "ellipse": [0.30, 0.26] } }
+  ]
+}
