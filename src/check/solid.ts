@@ -6,17 +6,18 @@ export interface Faces { points: Float32Array; box: THREE.Box3 }
 /** One thing in the scene, such as his head or a desk. */
 export interface Thing { name: string; faces: Faces[]; box: THREE.Box3 }
 
-/** Reads the shapes below `roots` as they are now. Lines, drawings and shades lie on something else, so they do not count; `flat` keeps them, for walls. */
-export function thingOf(name: string, roots: readonly THREE.Object3D[], { skip, flat = false }: { skip?: ReadonlySet<THREE.Object3D>; flat?: boolean } = {}): Thing {
+/** Reads the shapes below `roots` as they are now. Lines, drawings and shades lie on something else, so they do not count; `flat` keeps them, for walls, and `clear` what one can look through. */
+export function thingOf(name: string, roots: readonly THREE.Object3D[], { skip, flat = false, clear = false }: { skip?: ReadonlySet<THREE.Object3D>; flat?: boolean; clear?: boolean } = {}): Thing {
   const faces: Faces[] = [], box = new THREE.Box3(), p = new THREE.Vector3();
   const walk = (n: THREE.Object3D): void => {
     if (!n.visible || skip?.has(n)) return;
     const { geometry, material } = n as THREE.Mesh;
-    if (geometry && material instanceof Surface && (material.options.opacity ?? 1) === 1 && (flat || !material.options.layer)) {
+    if (geometry && material instanceof Surface && (clear || (material.options.opacity ?? 1) === 1) && (flat || !material.options.layer)) {
       const at = geometry.getAttribute('position'), { index, drawRange } = geometry, from = drawRange.start, count = Math.min((index ?? at).count - from, drawRange.count);
       const points = new Float32Array(count * 3), own = new THREE.Box3();
       for (let i = 0; i < count; i++) {
-        p.fromBufferAttribute(at, index ? index.getX(from + i) : from + i).applyMatrix4(n.matrixWorld).toArray(points, i * 3);
+        p.fromBufferAttribute(at, index ? index.getX(from + i) : from + i).applyMatrix4(n.matrixWorld);
+        points[i * 3] = p.x; points[i * 3 + 1] = p.y; points[i * 3 + 2] = p.z;
         own.expandByPoint(p);
       }
       if (count) { faces.push({ points, box: own }); box.union(own); }
@@ -98,6 +99,8 @@ export function heightsAt(thing: Thing, x: number, z: number): number[] {
   return out;
 }
 
+/** Do all three lie farther than `far` from `p`, on the same side? */
+const beyond = (a: number, b: number, c: number, p: number, far: number): boolean => (a > p ? a - p > far && b - p > far && c - p > far : p - a > far && p - b > far && p - c > far);
 /** The point of a thing's surface that is nearest to `p`. */
 export function nearestOn({ faces }: Thing, p: THREE.Vector3): THREE.Vector3 {
   const triangle = new THREE.Triangle(), spot = new THREE.Vector3(), best = new THREE.Vector3(Infinity, 0, 0);
@@ -105,6 +108,7 @@ export function nearestOn({ faces }: Thing, p: THREE.Vector3): THREE.Vector3 {
   for (const { points, box } of faces) {
     if (box.distanceToPoint(p) >= far) continue;
     for (let i = 0; i < points.length; i += 9) {
+      if (beyond(points[i]!, points[i + 3]!, points[i + 6]!, p.x, far) || beyond(points[i + 1]!, points[i + 4]!, points[i + 7]!, p.y, far) || beyond(points[i + 2]!, points[i + 5]!, points[i + 8]!, p.z, far)) continue;
       triangle.a.fromArray(points, i); triangle.b.fromArray(points, i + 3); triangle.c.fromArray(points, i + 6);
       const d = triangle.closestPointToPoint(p, spot).distanceTo(p);
       if (d < far) { far = d; best.copy(spot); }

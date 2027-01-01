@@ -10,6 +10,8 @@ export const TONE = {
   cream: ['#f7f3ea', '#cfc8bb'], terracotta: ['#d9805a', '#a95a3c'], leaf: ['#6fae97', '#4b8573'], cork: ['#dcae7c', '#b48655'], brass: ['#e9b14a', '#b27a24'],
 } as const;
 export type Tone = keyof typeof TONE;
+/** Light and shade of a tone that somebody else names. */
+export const toneOf = (name: unknown): readonly [string, string] => { if (!Object.hasOwn(TONE, String(name))) throw new Error(`there is no tone "${String(name)}"; there are: ${Object.keys(TONE).join(', ')}`); return TONE[name as Tone]; };
 
 /** Outline for things smaller than a hand or two: a line as heavy as Dev's would swallow them. */
 export const SMALL = 0.0105;

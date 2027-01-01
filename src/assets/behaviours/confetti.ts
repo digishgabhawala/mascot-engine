@@ -2,11 +2,11 @@ import * as THREE from 'three';
 import { wrap, z } from '../../engine/kit.ts';
 import { Chance, roundedBox } from '../../shapes/index.ts';
 import { SMALL, solidOf, type Tone } from '../looks.ts';
-import { behaviour } from './behaviour.ts';
+import { behaviour, length } from './behaviour.ts';
 
 export default behaviour({
   says: 'Paper that falls through the air, and keeps falling in a moving scene.',
-  settings: z.strictObject({ count: z.int().min(1).max(200), width: z.number().min(0.7), height: z.number().positive() }),
+  settings: z.strictObject({ count: z.int().min(1).max(200), width: length.min(0.7), height: length }),
   create({ count, width, height }, { seed }) {
     const root = new THREE.Group(), chance = new Chance(seed, 'confetti'), tones: Tone[] = ['coral', 'yellow', 'blue', 'cream', 'terracotta', 'steel'];
     const looks = tones.map((t, i) => solidOf(t, `paper ${i}`, { outline: SMALL * 0.75, inside: 0.1 })), shape = roundedBox(0.046, 0.026, 0.004, 0.002);

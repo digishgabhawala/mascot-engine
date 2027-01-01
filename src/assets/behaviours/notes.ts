@@ -3,18 +3,18 @@ import { surface, z } from '../../engine/kit.ts';
 import { ACCENT, PAPER, Sketch, drawing } from '../../drawings/index.ts';
 import { Chance, tube } from '../../shapes/index.ts';
 import { solidOf } from '../looks.ts';
-import { behaviour } from './behaviour.ts';
+import { behaviour, length, place } from './behaviour.ts';
 
 const NOTES = [['#f9d25f', '#d9ac3a'], ['#8fc6f0', '#649fcd'], ['#f6a08a', '#d37b66'], ['#94d8d0', '#68b3aa']] as const;
 
 export default behaviour({
   says: 'Notes, printed charts, or notes joined by threads, pinned to a board in a loose order that the seed decides.',
   settings: z.strictObject({
-    content: z.enum(['notes', 'charts', 'threads']), count: z.int().min(1).max(40), width: z.number(), height: z.number(),
+    content: z.enum(['notes', 'charts', 'threads']), count: z.int().min(1).max(40), width: length, height: length,
     /** Look of the board, and whether it has the flecks of cork. */
     look: z.string(), cork: z.boolean().default(false),
     /** Keeps notes away from the middle of this circle: x, y, radius. */
-    free: z.tuple([z.number(), z.number(), z.number()]).optional(),
+    free: z.tuple([place, place, place]).optional(),
   }),
   looks: ['look'],
   create({ content, count, width: w, height: h, look, cork, free }, { seed, look: lookOf }) {

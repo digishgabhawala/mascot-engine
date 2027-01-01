@@ -4,7 +4,7 @@ import { arc } from '../../drawings/index.ts';
 import { extrude, lathe } from '../../shapes/index.ts';
 import { decal, dim, group, lit, mesh, pen, put, shapeOf, sickle, type P2 } from '../finish.ts';
 import { solidOf } from '../looks.ts';
-import { behaviour } from './behaviour.ts';
+import { behaviour, length } from './behaviour.ts';
 
 /** Arc length of one tooth and one gap on the rolling circle, the same for all wheels, so that they mesh. */
 const PITCH = 0.052, TALL = 0.0225;
@@ -12,7 +12,7 @@ const PITCH = 0.052, TALL = 0.0225;
 export default behaviour({
   says: 'A toothed wheel facing +Z that turns under a light that stays. Two of them mesh when their middles are (teeth + teeth) * 0.008276 + 0.0012 apart. With its teeth it reaches teeth * 0.008276 + 0.0108 from the middle.',
   settings: z.strictObject({
-    teeth: z.int().min(6).max(40), thick: z.number().positive(), look: z.string(), hub: z.string(),
+    teeth: z.int().min(6).max(40), thick: length, look: z.string(), hub: z.string(),
     /** Degrees against the clock. At 0 a tooth points to the right. */
     turn: z.number().default(0),
     /** Light on the back too, for a wheel that is seen from both sides. */

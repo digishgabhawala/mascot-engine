@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { surface, wrap, z } from '../../engine/kit.ts';
 import { tube } from '../../shapes/index.ts';
-import { behaviour } from './behaviour.ts';
+import { behaviour, place } from './behaviour.ts';
 
 export default behaviour({
   says: 'Steam over something hot. In a moving scene it rises.',
   settings: z.strictObject({
     /** Height at which it begins. */
-    from: z.number(),
+    from: place,
     /** How much rises: 0 to 1. */
     heat: z.number().default(1),
   }),

@@ -5,7 +5,7 @@ import { SurfaceProjector } from '../../shapes/index.ts';
 import { band, group, lit, mesh, put, sickle, swash, tint, type P3 } from '../finish.ts';
 import { ROUND, ballAt, handAt, scoop } from '../juggling.ts';
 import { TONE, footShadow, mix, solidOf, type Tone } from '../looks.ts';
-import { behaviour } from './behaviour.ts';
+import { behaviour, length, place } from './behaviour.ts';
 
 /** Juggling ball: four panels in two colours, sewn together, with the seam shown as short stitches. */
 function sewn(r: number, tone: Tone, second: string, name: string): THREE.Group {
@@ -42,9 +42,9 @@ function sewn(r: number, tone: Tone, second: string, name: string): THREE.Group 
 export default behaviour({
   says: 'Juggling balls that lie together, or go round between his hands.',
   settings: z.strictObject({
-    juggled: z.boolean(), count: z.int().min(1).max(5), size: z.number().positive(),
+    juggled: z.boolean(), count: z.int().min(1).max(5), size: length,
     /** Where they are on their way, in rounds; the highest point above the hands; how far one throw goes wrong, 0 to 1; how far his hands go with them, 0 to 1. */
-    round: z.number(), height: z.number(), slip: z.number(), swing: z.number(),
+    round: z.number(), height: place, slip: z.number(), swing: z.number(),
   }),
   parts: ['top'],
   create({ juggled, count, round, height, slip, size }) {

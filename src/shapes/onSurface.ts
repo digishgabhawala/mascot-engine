@@ -2,6 +2,13 @@ import * as THREE from 'three';
 import { Ink, type Surface } from '../engine/surface.ts';
 import { lineWidth, type LineWeight } from '../engine/style.ts';
 
+/** No side of a triangle of a shape on a surface is longer, in metres, unless it is told so. */
+export const FINE = 0.004;
+/** Triangles that one projector may sort and look through, far more than any drawing on a sound part needs. */
+const MOST = 1e8;
+/** Triangles of one shape on a surface. The largest on his shirt has 112,000. */
+const FULL = 300_000;
+
 type P2 = readonly [number, number];
 type P3 = readonly [number, number, number];
 
@@ -42,6 +49,8 @@ export class SurfaceProjector {
   private readonly corners: Float64Array; // u, v, depth, x, y, z, nx, ny, nz per corner, in local space
   private readonly bins = new Map<number, number[]>();
   private readonly bin: number;
+  private readonly extent = new THREE.Box2();
+  private looked = 0;
 
   constructor(geometry: THREE.BufferGeometry, { kind = 'flat', origin = [0, 0, 0], facing = 0, radius = 0.1 }: ProjectorOptions = {}) {
     this.toModel = new THREE.Matrix4().makeRotationY((facing * Math.PI) / 180).setPosition(...origin);
@@ -65,11 +74,13 @@ export class SurfaceProjector {
       const a = t * 9, b = a + 9, d = b + 9;
       if (kind === 'round' && Math.max(c[a]!, c[b]!, c[d]!) - Math.min(c[a]!, c[b]!, c[d]!) > lap / 2) continue; // straight behind
       const twice = (c[b]! - c[a]!) * (c[d + 1]! - c[a + 1]!) - (c[d]! - c[a]!) * (c[b + 1]! - c[a + 1]!);
-      if (twice > 1e-14) { facingOut.push(t); area += twice / 2; }
+      if (twice > 1e-14) { facingOut.push(t); area += twice / 2; for (const i of [a, b, d]) this.extent.expandByPoint(new THREE.Vector2(c[i]!, c[i + 1]!)); }
     }
     this.bin = Math.max(1e-4, Math.sqrt(area / Math.max(1, facingOut.length)) * 2);
     for (const t of facingOut) {
       const a = t * 9, b = a + 9, d = b + 9;
+      // A sliver across the whole part would lie in millions of squares.
+      this.look((Math.max(c[a]!, c[b]!, c[d]!) - Math.min(c[a]!, c[b]!, c[d]!)) / this.bin * (Math.max(c[a + 1]!, c[b + 1]!, c[d + 1]!) - Math.min(c[a + 1]!, c[b + 1]!, c[d + 1]!)) / this.bin * 20);
       for (let i = Math.floor(Math.min(c[a]!, c[b]!, c[d]!) / this.bin); i <= Math.floor(Math.max(c[a]!, c[b]!, c[d]!) / this.bin); i++) {
         for (let j = Math.floor(Math.min(c[a + 1]!, c[b + 1]!, c[d + 1]!) / this.bin); j <= Math.floor(Math.max(c[a + 1]!, c[b + 1]!, c[d + 1]!) / this.bin); j++) {
           const key = i * 1e6 + j;
@@ -80,11 +91,17 @@ export class SurfaceProjector {
     }
   }
 
+  private look(triangles: number): void { if ((this.looked += triangles) > MOST) throw new Error('The surface is too fine or too uneven to draw on'); }
+  /** How far the surface goes, as seen from the side it is drawn on. */
+  get reach(): string { const { min, max } = this.extent, at = (p: THREE.Vector2): string => `[${p.toArray().map((v) => Math.round(v * 1000) / 1000 + 0).join(', ')}]`; return `from this side the surface reaches from ${at(min)} to ${at(max)}`; }
+
   /** The surface point under (x, y), or null when the surface does not reach there. */
   point(x: number, y: number): { position: THREE.Vector3; normal: THREE.Vector3 } | null {
     const c = this.corners;
     let bestDepth = -Infinity, best: [number, number, number, number] | null = null;
-    for (const t of this.bins.get(Math.floor(x / this.bin) * 1e6 + Math.floor(y / this.bin)) ?? []) {
+    const near = this.bins.get(Math.floor(x / this.bin) * 1e6 + Math.floor(y / this.bin)) ?? [];
+    this.look(near.length);
+    for (const t of near) {
       const a = t * 9, b = a + 9, d = b + 9;
       const area = (c[b]! - c[a]!) * (c[d + 1]! - c[a + 1]!) - (c[d]! - c[a]!) * (c[b + 1]! - c[a + 1]!);
       const wb = ((x - c[a]!) * (c[d + 1]! - c[a + 1]!) - (c[d]! - c[a]!) * (y - c[a + 1]!)) / area;
@@ -107,7 +124,7 @@ export class SurfaceProjector {
    * A filled flat shape on the surface. Give the surface a `layer` so it lies on top. With its own
    * `region` it gets a line around it (weight `edge`); with the host's region it is just a patch of colour.
    */
-  shape(shape: THREE.Shape, surface: Surface, { at = [0, 0] as P2, turn = 0, scale = [1, 1] as P2, fineness = 0.004 } = {}): THREE.Mesh<THREE.BufferGeometry, Surface> {
+  shape(shape: THREE.Shape, surface: Surface, { at = [0, 0] as P2, turn = 0, scale = [1, 1] as P2, fineness = FINE } = {}): THREE.Mesh<THREE.BufferGeometry, Surface> {
     if (!surface.options.layer) throw new Error('A shape on a surface needs `layer: 1` or higher in its surface()');
     const flat = new THREE.ShapeGeometry(shape, 32);
     const r = (turn * Math.PI) / 180, cos = Math.cos(r), sin = Math.sin(r);
@@ -129,7 +146,7 @@ export class SurfaceProjector {
       position.push(hit?.position.x ?? 0, hit?.position.y ?? 0, hit?.position.z ?? 0);
       normal.push(hit?.normal.x ?? 0, hit?.normal.y ?? 0, hit?.normal.z ?? 1);
     });
-    if (missing.size === points.length) throw new Error(`A shape at (${at[0]}, ${at[1]}) misses the surface completely`);
+    if (missing.size === points.length) throw new Error(`A shape at (${at[0]}, ${at[1]}) misses the surface completely; ${this.reach}`);
     const index: number[] = [];
     for (let i = 0; i < triangles.length; i += 3) {
       if (!missing.has(triangles[i]!) && !missing.has(triangles[i + 1]!) && !missing.has(triangles[i + 2]!)) index.push(triangles[i]!, triangles[i + 1]!, triangles[i + 2]!);
@@ -147,7 +164,7 @@ export class SurfaceProjector {
   stroke(points: readonly P2[], options: StrokeOptions & { closed?: boolean; straight?: boolean }): THREE.LineSegments<THREE.BufferGeometry, Ink> {
     const path = flatPath(points, options.closed ?? false, options.straight ?? false);
     const hits = path.map(([x, y]) => this.point(x, y));
-    if (hits.every((h) => !h)) throw new Error(`A stroke starting at (${points[0]![0]}, ${points[0]![1]}) misses the surface completely`);
+    if (hits.every((h) => !h)) throw new Error(`A stroke starting at (${points[0]![0]}, ${points[0]![1]}) misses the surface completely; ${this.reach}`);
     return inkLine(hits.map((h) => (h ? { at: h.position, normal: h.normal } : null)), options);
   }
 }
@@ -212,11 +229,11 @@ function flatPath(points: readonly P2[], closed: boolean, straight: boolean): P2
 /** Splits triangles until no side is longer than `max`, without leaving cracks. */
 function refine(points: P2[], triangles: number[], max: number): number[] {
   for (let round = 0; round < 12; round++) {
-    const middle = new Map<string, number>();
+    const middle = new Map<number, number>();
     const split = (a: number, b: number): number => {
       const [ax, ay] = points[a]!, [bx, by] = points[b]!;
       if (Math.hypot(ax - bx, ay - by) <= max) return -1;
-      const key = a < b ? `${a},${b}` : `${b},${a}`;
+      const key = Math.min(a, b) * 67108864 + Math.max(a, b);
       let m = middle.get(key);
       if (m === undefined) { m = points.length; points.push([(ax + bx) / 2, (ay + by) / 2]); middle.set(key, m); }
       return m;
@@ -236,6 +253,7 @@ function refine(points: P2[], triangles: number[], max: number): number[] {
       }
     }
     if (!middle.size) return triangles;
+    if (out.length > FULL * 3) throw new Error('a shape is too large to be laid on a surface; use a smaller one');
     triangles = out;
   }
   return triangles;

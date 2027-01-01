@@ -39,6 +39,7 @@ export default behaviour({
     fall: z.number(), swing: z.number(),
   }),
   looks: ['look'],
+  groups: ['net'],
   create({ net: name, look: fabric, held, upper, pieces, caught, fall, swing }, { look, part }) {
     // The bag: cloth sewn to the hoop. It narrows to a round end, hangs, and trails when the net moves.
     const root = new THREE.Group(), net = part(name)!, cloth = look(fabric), bag = mesh(new THREE.BufferGeometry(), cloth), seams = new THREE.Group();

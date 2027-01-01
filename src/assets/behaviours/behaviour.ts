@@ -1,5 +1,9 @@
 import type * as THREE from 'three';
-import type { Prop, Surface, z } from '../../engine/kit.ts';
+import { z, type Prop, type Surface } from '../../engine/kit.ts';
+import { REACH } from '../formula.ts';
+
+/** For settings in metres: a place, and a length. What a behaviour makes grows with them, so each has a limit. */
+export const place = z.number().min(-REACH).max(REACH).meta({ example: 0.1 }), length = z.number().positive().max(REACH).meta({ example: 0.1 });
 
 /** What a behaviour may ask of the recipe it is used in. */
 export interface Kit {
@@ -27,6 +31,8 @@ export interface Behaviour<S extends z.ZodObject = z.ZodObject> {
   settings: S;
   /** Settings that name a look of the recipe. */
   looks?: readonly string[];
+  /** Settings that name a group of the recipe without which it cannot work. */
+  groups?: readonly string[];
   /** Names of the groups it makes. */
   parts?: readonly string[];
   create(settings: z.output<S>, kit: Kit): Made<z.output<S>>;

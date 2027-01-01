@@ -1,18 +1,18 @@
 import { z } from '../../engine/kit.ts';
 import { ACCENT, DESIGNS, Sketch, livingDrawing, ripple } from '../../drawings/index.ts';
 import { Chance } from '../../shapes/index.ts';
-import { behaviour } from './behaviour.ts';
+import { behaviour, length, place } from './behaviour.ts';
 
 export default behaviour({
   says: 'A drawing on a screen or a board that can draw itself, with a ring that runs out from a touch.',
   settings: z.strictObject({
-    design: z.enum(DESIGNS), width: z.number().min(0.05), height: z.number().min(0.05), paper: z.enum(['light', 'dark']).default('light'),
+    design: z.enum(DESIGNS), width: length.min(0.05), height: length.min(0.05), paper: z.enum(['light', 'dark']).default('light'),
     /** Colour of the sheet, instead of the paper's own. */
     sheet: z.string().optional(),
     /** 0 = blank, 1 = finished, and on to 2 = wiped off again from where it began. */
     drawn: z.number().default(1),
     /** The ring, 0 to 1, where it starts, and how large it grows. */
-    pulse: z.number().default(0), pulseAt: z.tuple([z.number(), z.number()]).default([0, 0]), ring: z.number().default(0.05),
+    pulse: z.number().default(0), pulseAt: z.tuple([place, place]).default([0, 0]), ring: length.default(0.05),
     /** Share wiped off by hand, from the right, with the marks that leaves. */
     wiped: z.number().default(0),
   }),

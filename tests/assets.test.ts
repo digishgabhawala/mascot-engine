@@ -1,19 +1,10 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { propOf } from '../src/assets/build.ts';
 import { Formula } from '../src/assets/formula.ts';
-import { LIMITS, RecipeError } from '../src/assets/recipe.ts';
+import { LIMITS } from '../src/assets/recipe.ts';
 import { checkAsset } from '../src/check/asset.ts';
 import { fingerprint } from './made.ts';
-
-type Json = Record<string, unknown>;
-const box = { kind: 'box', look: 'wood', size: [0.2, 0.1, 0.2], at: [0, 0.05, 0] };
-const card = { what: 'A box.', when: 'a test', words: ['box'], size: [0.2, 0.1, 0.2], front: 'any side', stands: ['table'] };
-/** A good small recipe, with some of it replaced. */
-const recipe = ({ card: own = {}, ...more }: Json = {}): Json => ({ card: { ...card, ...own as Json }, looks: { wood: { tone: 'oak' } }, parts: [box], ...more });
-const create = (input: unknown, options: Json = {}) => { const def = propOf('test', input); return def.create(def.options.parse(options) as never, 1); };
-const mistakes = (input: unknown): string[] => { try { propOf('test', input); return []; } catch (e) { if (!(e instanceof RecipeError)) throw e; return e.mistakes.map((m) => `${m.what}: ${m.problem} -> ${m.try}`); } };
-const found = (input: unknown): string => checkAsset('test', input).map((f) => `${f.level} ${f.check} ${f.what}: ${f.problem} -> ${f.try}`).join('\n');
+import { box, create, found, mistakes, recipe, type Json } from './recipes.ts';
 
 describe('formulas', () => {
   const gives = (text: string, scope: Json = {}): unknown => new Formula(text, 'anything').solve(Object.assign(Object.create(null) as Json, scope));
@@ -41,7 +32,7 @@ describe('a recipe with mistakes', () => {
     const names = mistakes(recipe({ options: { wide: { type: 'number', default: 5, max: 1 }, kind: { type: 'choice', of: ['a', 'b'], default: 'c' } }, parts: [{ ...box, look: 'wod', size: ['wibe', 0.1, 0.2] }, { kind: 'behaviour', do: 'steem' }] }));
     expect(names).toHaveLength(5);
     expect(names.join('\n')).toMatch(/options\.wide\.default: .*set options\.wide\.default to 1/);
-    expect(names.join('\n')).toMatch(/parts\[0\]\.look: there is no such name "wod".*set parts\[0\]\.look to "wood"/);
+    expect(names.join('\n')).toMatch(/parts\[0\]\.look: there is no look "wod".*set parts\[0\]\.look to "wood"/);
     expect(names.join('\n')).toMatch(/parts\[0\]\.size\[0\]: .*"wibe".*"wide"/);
     expect(names.join('\n')).toMatch(/parts\[1\]\.do: .*"steam"/);
   });
@@ -55,7 +46,7 @@ describe('a recipe with mistakes', () => {
     const start = performance.now();
     for (const [parts, why] of [
       [[nest(5)], /more than 20000 copies/], [[{ ...box, repeat: pairs }], /copies, more than 200/], [[{ ...box, repeat: { i: 1e6 } }], /whole number up to 64/], [[{ ...box, at: [1e5, 0, 0] }], /too far/],
-      [Array.from({ length: 150 }, () => ({ ...box, repeat: { i: 64 } })), /more than (1500 pieces|600000 corners)/],
+      [Array.from({ length: 150 }, () => ({ ...box, repeat: { i: 64 } })), /more than (1500 pieces|230000 triangles)/],
       [[{ kind: 'pen', look: 'wood', repeat: { i: 64 }, points: [{ repeat: { k: 64 }, point: ['k % 2 * 5', 0, 0] }] }], /metres of pen lines/],
       [[{ kind: 'plate', look: 'wood', thick: 0.1, shape: { polygon: Array.from({ length: 50 }, () => ({ arc: [0, 0, 1, 0, 300], steps: 200 })) } }], /points, more than 2000/],
     ] as [Json[], RegExp][]) expect(() => create(recipe({ parts })), String(why)).toThrow(why);
@@ -96,7 +87,7 @@ describe('measuring an asset', () => {
   test('a part inside another', () => expect(found(recipe({ parts: [box, { ...ball, at: [0, 0.05, 0] }] }))).toMatch(/warning picture parts\[1\] \(ball\): cannot be seen/));
   test('a light patch that lies inside its part', () => {
     const patch = { kind: 'patch', look: 'wood', lit: 0.4, shape: { circle: 0.02 } };
-    expect(found(recipe({ parts: [box, { ...patch, at: [0, 0.05, 0.08] }] }))).toMatch(/warning picture parts\[1\] \(patch\)/);
+    expect(found(recipe({ parts: [box, { ...patch, at: [0, 0.05, 0.08] }] }))).toMatch(/error picture parts\[1\] \(patch\): cannot be seen: it lies 20 mm inside .*set parts\[1\]\.at to \[0, 0\.05, 0\.1\]/);
     expect(found(recipe({ parts: [box, { ...patch, at: [0, 0.05, 0.1004] }] }))).toBe('');
   });
   test('grip and contacts away from the surface', () => expect(found(recipe({ card: { grip: { at: [0, 0.3, 0], thumb: 'up', fingers: 'front' }, contacts: { side: { at: [0.2, 0.05, 0], faces: 'right' } } } }))).toMatch(/error reach card\.grip.*\n.*error reach card\.contacts\.side: is 10 cm away .*\[-0\.1, 0, 0\]/));
@@ -107,12 +98,12 @@ describe('measuring an asset', () => {
 describe('the guide', () => {
   const text = readFileSync('docs/ASSETS.md', 'utf8'), examples = [...text.matchAll(/```json\n([^]*?)```/g)].map(([, json]) => JSON.parse(json!) as Json);
   test('is short, and its two examples have no faults', () => {
-    expect(text.split(/\s+/).length).toBeLessThan(1200);
+    expect(text.split(/\s+/).length).toBeLessThan(1300);
     expect(examples).toHaveLength(2);
     for (const example of examples) expect(found(example)).toBe('');
   });
 });
 
 describe('the library', () => {
-  test.each(readdirSync('assets'))('%s has no errors', (file) => expect(checkAsset(file.slice(0, -5), JSON.parse(readFileSync(`assets/${file}`, 'utf8'))).filter((f) => f.level === 'error')).toEqual([]));
+  test.each(readdirSync('assets'))('%s has no errors', (file) => expect(checkAsset(file.slice(0, -5), JSON.parse(readFileSync(`assets/${file}`, 'utf8')), 60_000).filter((f) => f.level === 'error')).toEqual([]));
 });

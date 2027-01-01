@@ -4,7 +4,7 @@ import { ACCENT } from '../../drawings/index.ts';
 import { Chance, ellipse, roundedBox } from '../../shapes/index.ts';
 import { clamp01, decal, group, lit, mesh, pen, put, shapeOf, swash, tint } from '../finish.ts';
 import { TONE, footShadow, mix, plate, solidOf, type Tone } from '../looks.ts';
-import { behaviour } from './behaviour.ts';
+import { behaviour, length, place } from './behaviour.ts';
 
 const RAD = Math.PI / 180;
 /** Plain signs for the faces. None can be taken for a letter or a digit, however the block is turned. */
@@ -25,9 +25,9 @@ const turnsOf = (chance: Chance): Tone[] => {
 export default behaviour({
   says: 'Toy blocks in a tower that sways, or in a small pyramid.',
   settings: z.strictObject({
-    build: z.enum(['tower', 'pyramid']), count: z.int().min(1).max(12), size: z.number().positive(), wobble: z.number(),
+    build: z.enum(['tower', 'pyramid']), count: z.int().min(1).max(12), size: length, wobble: z.number(),
     /** How far the tower leans, -1 to 1, and metres between the top block and the one below it. */
-    sway: z.number(), lift: z.number(),
+    sway: z.number(), lift: place,
   }),
   parts: ['top', 'left', 'right'],
   create({ build, count, size: a, wobble, sway, lift }, { seed }) {

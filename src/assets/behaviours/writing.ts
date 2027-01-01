@@ -28,8 +28,11 @@ export default behaviour({
     /** 0 = nothing, 1 = all. */
     done: z.number(),
   }),
+  groups: ['lines'],
   create({ lines, pen, done }, { part }) {
-    const show = reveal(part(lines)!.children as THREE.LineSegments[]), tip = pen ? part(pen) : undefined, rest = tip?.position.clone();
+    const strokes = part(lines)!.children.filter((c): c is THREE.LineSegments => c instanceof THREE.LineSegments);
+    if (!strokes.length) throw new Error(`the group "${lines}" holds no pen lines; use a group with parts of the kind "pen"`);
+    const show = reveal(strokes), tip = pen ? part(pen) : undefined, rest = tip?.position.clone();
     const change = (now: { done: number }): void => { const at = show(now.done); if (tip) tip.position.copy(rest!).add(at); };
     change({ done });
     return { change };

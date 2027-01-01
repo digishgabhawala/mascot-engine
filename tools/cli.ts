@@ -100,8 +100,12 @@ function viewOf(text: string): Pick<SceneInput, 'camera' | 'headTurn'> {
   return { camera: { angle: body }, ...(head === undefined ? {} : { headTurn: body - head }) };
 }
 
+/** Bytes of a scene or an asset. They are written by hand or by a model, so more is a mistake. */
+const LARGEST = 1e6;
 async function readJson(file: string): Promise<unknown> {
-  const text = await readFile(file, 'utf8').catch(() => { throw new Error(`Cannot read the file ${file}`); });
+  const lost = (): never => { throw new Error(`Cannot read the file ${file}`); }, { size } = await stat(file).catch(lost);
+  if (size > LARGEST) throw new Error(`${file} is ${(size / 1e6).toFixed(1)} MB, too large: at most ${LARGEST / 1e6} MB`);
+  const text = await readFile(file, 'utf8').catch(lost);
   try { return JSON.parse(text) as unknown; } catch (e) { throw new Error(`${file} is not valid JSON: ${(e as Error).message}`); }
 }
 const readScene = async (file: string): Promise<SceneInput> => change(await readJson(file) as SceneInput);
@@ -138,7 +142,8 @@ async function check(files: string[], kind: 'scenes' | 'assets' = 'scenes'): Pro
   await withLibrary(async (load) => {
     const test = kind === 'scenes' ? (await load<typeof import('../src/check/index.ts')>('/src/check/index.ts')).checkScene : undefined, measure = test ? undefined : (await load<typeof import('../src/check/asset.ts')>('/src/check/asset.ts')).checkAsset;
     for (const scene of files) {
-      const own = await readJson(scene).then((v) => (test ? test(change(v as SceneInput)) : measure!(nameOf(scene), v)), (e: Error): Finding[] => [{ level: 'error', check: 'file', what: 'scene', problem: e.message.replace(`${scene} is`, 'the file is'), try: /^Cannot read/.test(e.message) ? 'check the name of the file' : test ? 'write one JSON object, such as {"mascot": "dev", "pose": "stand"}' : 'write one JSON object, as in docs/ASSETS.md' }]);
+      const broken = (e: Error): Finding[] => [{ level: 'error', check: 'file', what: 'file', problem: `the check could not finish: ${e.message}`, try: 'leave out the last thing that was added' }];
+      const own = await readJson(scene).then((v) => { try { return test ? test(change(v as SceneInput)) : measure!(nameOf(scene), v); } catch (e) { return broken(e as Error); } }, (e: Error): Finding[] => [{ level: 'error', check: 'file', what: 'scene', problem: e.message.replace(`${scene} is`, 'the file is'), try: /^Cannot read/.test(e.message) ? 'check the name of the file' : /too large/.test(e.message) ? 'use repeat and values, or make two files' : test ? 'write one JSON object, such as {"mascot": "dev", "pose": "stand"}' : 'write one JSON object, as in docs/ASSETS.md' }]);
       findings.push(...own.map((f) => ({ scene, ...f })));
       if (o.json) continue;
       const errors = own.filter((f) => f.level === 'error').length;
@@ -258,6 +263,7 @@ async function main(): Promise<void> {
     if (what === 'check') await check(files.length ? files : (await readdir('assets')).filter((f) => f.endsWith('.json')).map((f) => `assets/${f}`), 'assets');
     else if (what === 'show') {
       const file = need('an asset file', files[0]), id = nameOf(file), recipe = await readJson(file);
+      await withLibrary(async (load) => (await load<typeof import('../src/assets/recipe.ts')>('/src/assets/recipe.ts')).readRecipe(id, recipe)); // mistakes show before a browser opens
       await save(`asset-${id}`, ({ page }) => page.evaluate(([name, r, opt, l, n]) => window.mascot.asset(name, r, opt, l, n), [id, recipe, { options: o.with ? readOptions(o.with) : {}, cell: number('cell', o.cell, 420) }, look, quality] as const));
     } else throw new Error(`asset needs "check" or "show", got "${what ?? ''}"`);
   } else if (command === 'draw') {
@@ -284,6 +290,6 @@ async function main(): Promise<void> {
 
 main().catch((e: Error) => {
   // Errors from the page arrive with the browser's stack; only the message helps the reader.
-  console.error(e.message.replace(/^page\.evaluate: (Scene|Recipe)?Error: /, '').replace(/\n\s+at .*/g, ''));
+  console.error(e.message.replace(/^page\.evaluate: \w*Error: /, '').replace(/\n\s+at .*/g, ''));
   process.exitCode = 1;
 });

@@ -20,18 +20,37 @@ export interface Finding {
 /** `props[1].position` for ['props', 1, 'position']. */
 export const pathOf = (path: readonly PropertyKey[]): string => path.map((p, i) => (typeof p === 'number' ? `[${p}]` : i ? `.${String(p)}` : String(p))).join('');
 const round = (v: unknown): unknown => (typeof v === 'number' ? Math.round(v * 1000) / 1000 + 0 : Array.isArray(v) ? v.map(round) : v);
+/** As a person would write it on one line. */
+export const json = (v: unknown): string => (Array.isArray(v) ? `[${v.map(json).join(', ')}]` : v && typeof v === 'object' ? `{${Object.entries(v).map(([k, w]) => `${JSON.stringify(k)}: ${json(w)}`).join(', ')}}` : JSON.stringify(v));
 /** The usual form of a suggestion. */
-export const set = (path: readonly PropertyKey[], to: unknown): string => `set ${pathOf(path)} to ${JSON.stringify(round(to)).replaceAll(',', ', ')}`;
+export const set = (path: readonly PropertyKey[], to: unknown): string => `set ${pathOf(path)} to ${json(round(to))}`;
 
 /** "the mug runs", but "the blocks run". */
 export const the = (name: string, verb: string): string => `the ${name} ${/[^s]s( \d+)?$/.test(name) ? (verb === 'is' ? 'are' : verb.slice(0, -1)) : verb}`;
 
-/** How many letters must change to get from one word to the other. */
+/** Longer words are compared by their first letters. */
+const LETTERS = 40;
+/** How many letters must change to get from one word to the other. Two that changed places count once: "widht". */
 function distance(a: string, b: string): number {
-  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i++) row = row.reduce<number[]>((next, up, j) => [...next, j ? Math.min(up + 1, next[j - 1]! + 1, row[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1)) : i], []);
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i), before = row;
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next.push(Math.min(row[j]! + 1, next[j - 1]! + 1, row[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1), i > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1] ? before[j - 2]! + 1 : Infinity));
+    [before, row] = [row, next];
+  }
   return row[b.length]!;
 }
+
+/** Fields and kinds by the names that other programs give them. The first that fits the place counts. */
+const MEANT: Readonly<Record<string, readonly string[]>> = {
+  at: ['position', 'pos', 'location', 'translate', 'translation', 'offset', 'origin', 'center', 'centre'], size: ['dimensions', 'dimension', 'dims', 'extents'], turn: ['rotation', 'rotate', 'angle', 'angles', 'orientation'],
+  look: ['material', 'color', 'colour', 'tone', 'style', 'texture'], tone: ['color', 'colour', 'material'], color: ['colour', 'fill', 'hex'], kind: ['type'], type: ['kind'], parts: ['children', 'elements', 'members'], if: ['visible', 'when', 'condition', 'show'],
+  thick: ['thickness', 'depth'], round: ['radius', 'corner', 'corners', 'cornerRadius', 'bevel', 'rounding'], profile: ['points', 'outline', 'path'], path: ['points', 'curve'], points: ['path', 'vertices'], repeat: ['copies', 'count', 'instances'],
+  of: ['options', 'choices', 'values', 'enum'], with: ['options', 'settings', 'params', 'arguments'], do: ['behaviour', 'behavior', 'action'], what: ['title', 'name', 'description', 'label'], words: ['tags', 'keywords', 'synonyms'], about: ['description'], default: ['value', 'initial'],
+  box: ['cube', 'cuboid', 'block'], ball: ['sphere'], disc: ['cylinder', 'circle'], ring: ['torus', 'donut'], lathe: ['cone', 'revolve', 'vase'], tube: ['pipe', 'cable', 'wire'], plate: ['extrude', 'slab', 'panel', 'polygon'], pen: ['line', 'stroke'], patch: ['decal', 'highlight'],
+  table: ['desk', 'tabletop', 'counter'], floor: ['ground'], air: ['sky'],
+  'yes/no': ['boolean', 'bool', 'toggle'], choice: ['string', 'enum', 'select'], number: ['float', 'int', 'integer', 'range'], numbers: ['array', 'vector'],
+};
 
 /** Moods people and models ask for by another word than the library uses. The first match counts, so the finer moods come first; the broad ones at the end also serve a mascot with few faces. */
 const MOODS: Readonly<Record<string, readonly string[]>> = {
@@ -58,11 +77,11 @@ const MOODS: Readonly<Record<string, readonly string[]>> = {
 
 /** The names most like `word`, best first. Shared parts count too: "holdingMug" is like "holdMug", and "coffeeMug" like "mug". */
 export function nearest(word: string, names: readonly string[], count = 3): string[] {
-  const mood = Object.keys(MOODS).find((m) => names.includes(m) && MOODS[m]!.includes(word.toLowerCase()));
-  if (mood) return [mood];
+  for (const other of [MOODS, MEANT]) { const meant = Object.keys(other).find((m) => names.includes(m) && other[m]!.some((o) => o.toLowerCase() === word.toLowerCase())); if (meant) return [meant]; }
+  word = word.slice(0, LETTERS);
   const w = word.toLowerCase(), parts = (s: string) => s.split(/(?=[A-Z])|[^A-Za-z]+/).map((p) => p.toLowerCase()).filter((p) => p.length > 2);
   const far = (name: string): number => {
-    const n = name.toLowerCase(), shared = parts(name).filter((p) => parts(word).some((q) => q.startsWith(p) || p.startsWith(q))).length;
+    const n = name.slice(0, LETTERS).toLowerCase(), shared = parts(name.slice(0, LETTERS)).filter((p) => parts(word).some((q) => q.startsWith(p) || p.startsWith(q))).length;
     return distance(w, n) / Math.max(w.length, n.length) - 0.35 * shared - (w.includes(n) || n.includes(w) ? 0.3 : 0);
   };
   return names.map((name) => ({ name, d: far(name) })).filter(({ d }) => d < 0.6).sort((a, b) => a.d - b.d).slice(0, count).map(({ name }) => name);

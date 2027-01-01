@@ -1,19 +1,29 @@
-import { TONE, mix, type Tone } from './looks.ts';
+import { mix, toneOf } from './looks.ts';
 
 /** What a formula may use: options, values and the counters of repeats, by name. A repeat looks up what it does not know in the scope around it. */
 export type Scope = Record<string, unknown>;
-type Wants = 'number' | 'word' | 'yes/no' | 'line' | 'anything';
+type Wants = 'number' | 'length' | 'size' | 'times' | 'share' | 'word' | 'yes/no' | 'line' | 'anything';
 type Run = (s: Scope) => unknown;
 
-const LONGEST = 200, NUMBER = 1e6;
-const WEIGHTS = ['none', 'fine', 'medium', 'heavy'];
-/** What each kind of place in a recipe takes, for messages. */
-const SAYS: Record<Wants, string> = { number: 'a number, or a formula such as "width / 2 - 0.1"', word: 'a word', 'yes/no': 'true, false, or a question such as "kind == wood"', line: `a width in metres or one of: ${WEIGHTS.join(', ')}`, anything: 'a number, a word or a formula' };
-const fits = (wants: Wants, v: unknown): boolean => (wants === 'number' ? typeof v === 'number' && Math.abs(v) <= NUMBER : wants === 'word' ? typeof v === 'string' : wants === 'yes/no' ? typeof v === 'boolean'
-  : wants === 'line' ? (typeof v === 'number' && v >= 0 && v <= 0.1) || WEIGHTS.includes(v as string) : typeof v !== 'number' || Math.abs(v) <= NUMBER);
+const LONGEST = 200, WEIGHTS = ['none', 'fine', 'medium', 'heavy'];
+/** Metres that a thing may be long, or away from the middle of its group. */
+export const REACH = 6;
+/** The lowest and highest number for each kind of place that takes one. */
+const RANGE: Partial<Record<Wants, readonly [low: number, high: number]>> = { number: [-1e6, 1e6], length: [-REACH, REACH], size: [0, REACH], times: [0, REACH], share: [0, 1], line: [0, 0.1], anything: [-1e6, 1e6] };
+/** What each kind of place in a recipe takes, and a right example, for messages. */
+const SAYS: Record<Wants, readonly [takes: string, right: unknown]> = {
+  number: ['a number, or a formula such as "width / 2 - 0.1"', 1], length: [`a number of metres from -${REACH} to ${REACH}, or a formula`, 0.1], size: [`a number of metres from 0 to ${REACH}, or a formula`, 0.1], times: [`a number from 0 to ${REACH}, or a formula`, 1], share: ['a number from 0 to 1, or a formula', 0.5],
+  word: ['a word', 'name'], 'yes/no': ['true, false, or a question such as "kind == wood"', true], line: [`a width in metres up to 0.1, or one of: ${WEIGHTS.join(', ')}`, 'fine'], anything: ['a number, a word or a formula', 1],
+};
+export const exampleFor = (wants: Wants): unknown => SAYS[wants][1];
+const fits = (wants: Wants, v: unknown): boolean => {
+  if (typeof v === 'number') { const range = RANGE[wants]; return !!range && v >= range[0] && v <= range[1]; }
+  return wants === 'word' ? typeof v === 'string' : wants === 'yes/no' ? typeof v === 'boolean' : wants === 'line' ? WEIGHTS.includes(v as string) : wants === 'anything';
+};
+/** Something that cannot stand in a recipe, with what could stand there instead. */
+export class Wrong extends Error { readonly right: unknown; constructor(message: string, right: unknown) { super(message); this.right = right; } }
 
 const RAD = Math.PI / 180;
-const tone = (name: unknown, i: 0 | 1): string => { if (!Object.hasOwn(TONE, String(name))) throw new Error(`there is no tone "${String(name)}"; there are: ${Object.keys(TONE).join(', ')}`); return TONE[name as Tone][i]; };
 /** Name, how many things stand in its brackets, and what it does. Angles are degrees. */
 const FUNCTIONS: Record<string, [takes: number, run: (...a: never[]) => unknown]> = {
   sin: [1, (a: number) => Math.sin(a * RAD)], cos: [1, (a: number) => Math.cos(a * RAD)], sqrt: [1, Math.sqrt], pow: [2, Math.pow], abs: [1, Math.abs], sign: [1, Math.sign], round: [1, Math.round], floor: [1, Math.floor], min: [2, Math.min], max: [2, Math.max],
@@ -21,7 +31,11 @@ const FUNCTIONS: Record<string, [takes: number, run: (...a: never[]) => unknown]
   soft: [1, (v: number) => { const t = Math.max(0, Math.min(1, v)); return t * t * (3 - 2 * t); }],
   /** A number from 0 to 1 that looks left to chance, but is always the same for the same `n`. */
   chance: [1, (n: number) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); }],
-  light: [1, (name: string) => tone(name, 0)], dark: [1, (name: string) => tone(name, 1)], mix: [3, mix],
+  light: [1, (name: string) => toneOf(name)[0]], dark: [1, (name: string) => toneOf(name)[1]],
+  mix: [3, (a: string, b: string, share: number) => {
+    for (const c of [a, b]) if (!/^#[0-9a-f]{6}$/i.test(c)) throw new Error(`mix takes two colours, such as #3fa45b or light(steel), not "${c}"`);
+    return mix(a, b, Math.max(0, Math.min(1, share)));
+  }],
 };
 /** Words that cannot be a name. */
 export const WORDS = ['and', 'or', 'not', 'true', 'false'];
@@ -45,7 +59,7 @@ export class Formula<T = unknown> {
     if (text.length > LONGEST) throw new Error(`is longer than ${LONGEST} letters; give parts of it a name in "values"`);
     for (const token = /\s*(?:(\d+(?:\.\d+)?|\.\d+|#[0-9a-fA-F]{6}\b|[A-Za-z]\w*|[=!<>]=|[-+*/%<>()?:,])|(\S))/y; token.lastIndex < text.trimEnd().length;) {
       const [, good, odd] = token.exec(text)!;
-      if (odd) throw new Error(`"${text}" cannot be read at "${odd}"`);
+      if (odd) throw new Error(`"${text}" cannot be read at "${odd}"${odd === '#' ? '; a colour has six digits, such as #3fa45b' : ''}`);
       this.tokens.push(good!);
     }
     this.run = this.choice();
@@ -54,7 +68,7 @@ export class Formula<T = unknown> {
 
   solve(scope: Scope): T {
     const v = this.run(scope);
-    if (!fits(this.wants, v)) throw new Error(`"${this.text}" gives ${typeof v === 'number' || typeof v === 'string' ? `"${v}"` : typeof v}, but this must be ${SAYS[this.wants].split(',')[0]}`);
+    if (!fits(this.wants, v)) throw new Error(`"${this.text}" gives ${typeof v === 'number' || typeof v === 'string' ? `"${v}"` : typeof v}, but this must be ${SAYS[this.wants][0].split(', or')[0]}`);
     return v as T;
   }
 
@@ -118,11 +132,21 @@ export class Formula<T = unknown> {
   }
 }
 
+const UNITS: Record<string, number> = { mm: 1000, cm: 100, m: 1 };
 /** Reads what stands in a recipe: a fixed value, or a formula. */
 export function read<T>(wants: Wants, v: unknown): T | Formula<T> {
-  if (typeof v !== 'string' && v !== null && typeof v !== 'object' && fits(wants, v)) return v as T;
-  if (typeof v !== 'string') throw new Error(`must be ${SAYS[wants]}`);
-  return new Formula<T>(v, wants);
+  const [takes, right] = SAYS[wants], [low, high] = RANGE[wants] ?? [0, 0];
+  if (typeof v === 'string') {
+    const [, amount, unit] = /^\s*(-?[\d.]+)\s*(mm|cm|m)\s*$/.exec(v) ?? [];
+    if (unit) throw new Wrong(`"${v}" has a unit, but all lengths are metres, written as a number`, Number(amount) / UNITS[unit]!);
+    return new Formula<T>(v, wants);
+  }
+  if (typeof v === 'object' || !fits(wants, v)) {
+    if (typeof v !== 'number' || !RANGE[wants]) throw new Wrong(`must be ${takes}`, right);
+    // Somebody who writes 20 for a length means centimetres.
+    throw new Wrong(`${v} is too ${v < low ? 'low' : 'far or too large'}: this must be ${takes}`, v < low && -v <= high ? -v : (wants === 'length' || wants === 'size') && Math.abs(v) <= high * 100 ? v / 100 : Math.max(low, Math.min(high, v)));
+  }
+  return v as T;
 }
 
 /** The same thing with every formula in it replaced by what it gives. */

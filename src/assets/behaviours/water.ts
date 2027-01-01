@@ -3,7 +3,7 @@ import { z } from '../../engine/kit.ts';
 import { lathe, tube } from '../../shapes/index.ts';
 import { clamp01, flow, group, lit, mesh, put, shapeOf, swash, type P2, type P3 } from '../finish.ts';
 import { solidOf } from '../looks.ts';
-import { behaviour } from './behaviour.ts';
+import { behaviour, length, place } from './behaviour.ts';
 
 /** [sideways, up, forward] speed, share of the fall that is drawn as a jet, thickness. */
 const JETS: readonly (readonly [number, number, number, number, number])[] = [[-0.50, 0.66, 0.30, 0.44, 0.032], [0.54, 0.54, 0.30, 0.42, 0.032], [-0.24, 1.00, 0.22, 0.46, 0.024], [0.27, 0.88, 0.24, 0.44, 0.023]];
@@ -12,7 +12,7 @@ export default behaviour({
   says: 'Water from a leak: jets that run out to a point, drops that fly on from there, and a stream that falls into a puddle on the ground.',
   settings: z.strictObject({
     /** Where it leaks: across, how high, and how far in front of the middle the surface is. */
-    x: z.number(), height: z.number().positive(), front: z.number(),
+    x: place, height: length, front: place,
     /** How strong it leaks, 0 to 1, how much of that gets out, and the rounds the water has run. */
     leak: z.number(), out: z.number(), rounds: z.number(),
   }),

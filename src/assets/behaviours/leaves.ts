@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { lineScale, surface, z } from '../../engine/kit.ts';
 import { Chance, inkLine } from '../../shapes/index.ts';
 import { TONE } from '../looks.ts';
-import { behaviour } from './behaviour.ts';
+import { behaviour, length } from './behaviour.ts';
 
 /** One leaf that rises from the origin and bends over towards +Z: its two halves, and the rib between them. */
 function leaf(long: number, wide: number, bend: number, shape: (t: number) => number): { halves: THREE.BufferGeometry[]; rib: { at: THREE.Vector3; normal: THREE.Vector3 }[] } {
@@ -40,7 +40,7 @@ export default behaviour({
   settings: z.strictObject({
     kind: z.enum(['leafy', 'sword', 'small']),
     /** Length of the longest leaves, the radius of the soil they stand in, and their outline. */
-    long: z.number().positive(), radius: z.number().positive(), line: z.number().positive(),
+    long: length, radius: length, line: length.max(0.1),
   }),
   create({ kind, long: room, radius, line }, { seed }) {
     const root = new THREE.Group(), chance = new Chance(seed, `plant ${kind}`), n = { leafy: 10, sword: 7, small: 9 }[kind];
