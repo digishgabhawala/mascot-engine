@@ -7,8 +7,10 @@
     "front": "the page",
     "stands": ["table", "wall"],
     "as": { "wall": { "place": "wall" } },
+    "heart": "day",
     "contacts": {
       "page": { "in": "page", "at": [0, "h * 0.4", 0.0066], "faces": "front", "area": ["w * 0.4", "h * 0.3"] },
+      "day": { "in": "page", "at": ["ringX", "ringY", 0.0066], "faces": "front" },
       "pen": { "if": "pen", "in": "pencil", "at": [0, 0.080, 0], "faces": "front" }
     },
     "ways": [

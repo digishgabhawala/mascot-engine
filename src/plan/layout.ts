@@ -15,6 +15,8 @@ export interface Body {
   clear?: Shape;
   /** Only for props: where it stands, how it is turned, and its flat top. */
   at: THREE.Vector3; yaw: number; top?: Top;
+  /** The part of it that matters most. */
+  heart?: THREE.Vector3;
   /** What it stands on. */
   on?: Body;
 }
@@ -28,20 +30,21 @@ const GAP = 2;
 const HIDES: Record<Body['part'], number> = { head: 0.01, hand: 0.06, arm: 0.3, body: 0.35, leg: 0.8, main: 0.08, thing: 0.15 };
 
 /** A prop by itself, turned, with its foot at the origin. */
-export function propThing({ id, options, seed, scale = 1 }: New, yaw: number): { thing: Thing; top?: number } {
+export function propThing({ id, options, seed, scale = 1 }: New, yaw: number): { thing: Thing; top?: number; heart: THREE.Vector3 } {
   const def = registry.props.get(id)!, prop = def.create(def.options.parse(options) as never, seed), place = new THREE.Group();
   place.rotation.y = yaw * RAD;
   place.scale.setScalar(scale);
   place.add(prop.root);
   place.updateMatrixWorld(true);
-  return { thing: thingOf(id, [place]), ...(prop.top === undefined ? {} : { top: prop.top * scale }) };
+  const thing = thingOf(id, [place]), heart = prop.contacts?.[def.recipe?.card.heart ?? '']?.at.getWorldPosition(new THREE.Vector3()) ?? thing.box.getCenter(new THREE.Vector3());
+  return { thing, heart, ...(prop.top === undefined ? {} : { top: prop.top * scale }) };
 }
-export function bodyOf(eye: Eye, name: string, part: Body['part'], thing: Thing, { at = new THREE.Vector3(), yaw = 0, top, on }: { at?: THREE.Vector3; yaw?: number; top?: number | undefined; on?: Body | undefined } = {}): Body {
+export function bodyOf(eye: Eye, name: string, part: Body['part'], thing: Thing, { at = new THREE.Vector3(), yaw = 0, top, on, heart }: { at?: THREE.Vector3; yaw?: number; top?: number | undefined; on?: Body | undefined; heart?: THREE.Vector3 } = {}): Body {
   const plot = plotOf(thing);
   // Nothing is put under a table.
   if (top !== undefined) for (let i = 0; i < plot.low.length; i++) if (plot.high[i]! > -Infinity) plot.low[i] = Math.min(plot.low[i]!, at.y);
   const shape = shapeOf(eye, [thing]);
-  return { name, part, thing, plot, wide: grown(plot, GAP), shape, ...(top === undefined && ['head', 'main', 'thing'].includes(part) ? { clear: wider(shape, 2) } : {}), at, yaw, ...(top === undefined ? {} : { top: topOf(thing, at.y + top) }), ...(on ? { on } : {}) };
+  return { name, part, thing, plot, wide: grown(plot, GAP), shape, ...(top === undefined && ['head', 'main', 'thing'].includes(part) ? { clear: wider(shape, 2) } : {}), at, yaw, ...(top === undefined ? {} : { top: topOf(thing, at.y + top) }), ...(on ? { on } : {}), ...(heart ? { heart } : {}) };
 }
 
 export interface Region {
@@ -57,11 +60,23 @@ export interface Region {
   first?: boolean;
 }
 export interface Put { body: Body; cost: number }
+export interface Wishes {
+  /** What of the picture is to be used. */
+  frame?: Frame | undefined;
+  /** Or, where the picture grows with what is in it: from where to where it goes so far, and how wide it may be for nothing. */
+  wide?: { left: number; right: number; free: number } | undefined;
+  /** Spots that proved wrong. */
+  taken?: readonly (readonly [number, number])[];
+  /** What a spot costs for a reason of its own, or nothing where it will not do: told its outline, how many cells that moves, and where its heart then is. */
+  judge?: ((shape: Shape, dx: number, dy: number, heart: readonly [number, number]) => number | undefined) | undefined;
+  /** How much of it his left arm and hand may hide. */
+  arm?: number | undefined;
+}
 
 /** The best free spot of a region. */
-export function place(eye: Eye, bodies: readonly Body[], item: New, { spots, y, yaw, hidden = 0.25, behind = hidden, gap = 0, on, first = false }: Region, { frame, taken = [] }: { frame?: Frame | undefined; taken?: readonly (readonly [number, number])[] } = {}): Put | undefined {
+export function place(eye: Eye, bodies: readonly Body[], item: New, { spots, y, yaw, hidden = 0.25, behind = hidden, gap = 0, on, first = false }: Region, { frame, wide, taken = [], judge, arm = 1 }: Wishes = {}): Put | undefined {
   if (!spots.length) return undefined;
-  const { thing, top } = propThing(item, yaw), flat = plotOf(thing), room = gap ? grown(flat, gap) : flat, mid = thing.box.getCenter(new THREE.Vector3());
+  const { thing, top, heart: core } = propThing(item, yaw), flat = plotOf(thing), room = gap ? grown(flat, gap) : flat, mid = thing.box.getCenter(new THREE.Vector3());
   // Seen from the middle of the region; from there it only shifts.
   const from = new THREE.Vector3(spots.reduce((s, p) => s + p[0], 0) / spots.length, y, spots.reduce((s, p) => s + p[1], 0) / spots.length);
   const shape = shapeOf(eye, [moved(thing, from)]), middle = seen(eye, mid.clone().add(from)), own = frameOf(shape), heart = middleOf(shape), under = new Set<Body>();
@@ -75,7 +90,9 @@ export function place(eye: Eye, bodies: readonly Body[], item: New, { spots, y, 
     if (on && !restsOn(flat, on.top!, dx, dz)) continue;
     if (others.some((b) => touch(room, b.wide, dx, dz, y))) continue;
     const now = seen(eye, mid.clone().add(new THREE.Vector3(x, y, z))), sx = Math.round((now[0] - middle[0]) / CELL), sy = Math.round((now[1] - middle[1]) / CELL), near = shape.near + now[2] - middle[2];
-    let cost = want, covered = 0, heartless = 0, byHim = 0, bad = false;
+    const fee = judge?.(shape, sx, sy, seen(eye, core.clone().add(new THREE.Vector3(x, y, z))).slice(0, 2) as [number, number]) ?? (judge ? undefined : 0);
+    if (fee === undefined) continue;
+    let cost = want + fee, covered = 0, heartless = 0, byHim = 0, byArm = 0, bad = false;
     for (const b of others) {
       const both = shared(shape, b.shape, sx, sy);
       // Two of a kind, one before the other, look like one.
@@ -83,18 +100,19 @@ export function place(eye: Eye, bodies: readonly Body[], item: New, { spots, y, 
       // Outlines that only just meet look like one thing: clearly beside, or clearly behind.
       if (b.clear && both < 0.1 * Math.min(shape.count, b.shape.count) && shared(shape, b.clear, sx, sy)) cost += 0.15;
       if (!both) continue;
-      if (near > b.shape.near) { const share = both / b.shape.count; if (share > HIDES[b.part] && !first) { bad = true; break; } cost += share * (b.part === 'leg' ? 0.05 : 0.4); } else { covered += both / shape.count; heartless += shared(heart, b.shape, sx, sy) / heart.count; if (b.part === 'head' || b.part === 'body') byHim += both / shape.count; }
+      if (near > b.shape.near) { const share = both / b.shape.count; if (share > HIDES[b.part] && !first) { bad = true; break; } cost += share * (b.part === 'leg' ? 0.05 : 0.4); } else { covered += both / shape.count; heartless += shared(heart, b.shape, sx, sy) / heart.count; if (b.part === 'head' || b.part === 'body') byHim += both / shape.count; if (b.name === 'left arm' || b.name === 'left hand') byArm += both / shape.count; }
     }
-    if (bad || ((covered > hidden || byHim > behind) && !first)) continue;
+    if (bad || ((covered > hidden || byHim > behind || byArm > arm) && !first)) continue;
     // What is hollow, such as a bent pipe, shows little of itself in its middle, but that is where one looks.
     cost += covered * 1.5 + heartless * 0.6;
     if (frame) cost += 1.2 * (Math.max(0, frame.left - own.left - sx * CELL) + Math.max(0, own.right + sx * CELL - frame.right) + Math.max(0, frame.low - own.low - sy * CELL) + Math.max(0, own.high + sy * CELL - frame.high));
+    if (wide) cost += 1.2 * Math.max(0, Math.max(wide.right, own.right + sx * CELL) - Math.min(wide.left, own.left + sx * CELL) - Math.max(wide.free, wide.right - wide.left));
     if (!best || cost < best.cost) best = { x, z, cost };
     if (first) break;
   }
   if (!best) return undefined;
   const at = new THREE.Vector3(best.x, y, best.z);
-  return { body: bodyOf(eye, item.id, 'thing', moved(thing, at), { at, yaw, top, on }), cost: best.cost };
+  return { body: bodyOf(eye, item.id, 'thing', moved(thing, at), { at, yaw, top, on, heart: core.clone().add(at) }), cost: best.cost };
 }
 
 /** Ground directions of the picture: to its right, and towards the viewer. */
@@ -125,7 +143,7 @@ export function onTop(base: Body, at: Spot | undefined, angle: number, faces: 'v
 }
 
 /** Spots on the ground, or on the wall. One region for each side of him that will do. */
-export function onGround(word: PlaceWord, { size, top, yaw: own }: { size: THREE.Vector3; top: boolean; yaw?: number }, angle: number, { at, likes, faces, only, wall = -1, body }: { at?: Spot | undefined; likes?: 'left' | 'right' | undefined; faces?: 'viewer' | 'him' | undefined; only?: 1 | -1 | undefined; wall?: number; body: THREE.Vector3 }): Region[] {
+export function onGround(word: PlaceWord, { size, top, yaw: own }: { size: THREE.Vector3; top: boolean; yaw?: number }, angle: number, { at, likes, faces, wall = -1, body }: { at?: Spot | undefined; likes?: 'left' | 'right' | undefined; faces?: 'viewer' | 'him' | undefined; wall?: number; body: THREE.Vector3 }): Region[] {
   const { right, near } = ground(angle), spot = (u: number, d: number, cost: number): [number, number, number] => [body.x + right.x * u + near.x * d, body.z + right.z * u + near.z * d, cost], half = Math.max(size.x, size.z * 0.6) / 2;
   if (word === 'in front of him') {
     // His own front, not the viewer's: that is where his hands are. Furniture comes as close as his body lets it.
@@ -133,12 +151,12 @@ export function onGround(word: PlaceWord, { size, top, yaw: own }: { size: THREE
     const spots = steps(-0.6, 0.6).flatMap((x) => steps(0.3, 1).map((z): [number, number, number] => [x, z, Math.abs(z - 0.55) + Math.abs(x) * 0.5]));
     return [{ spots, y: 0, yaw: own ?? yawOf(faces, angle, 0, 0.6, 0) }];
   }
-  const sides = ([1, -1] as const).filter((s) => (at === 'left' ? s < 0 : at === 'right' ? s > 0 : only === undefined || s === only));
+  const sides = ([1, -1] as const).filter((s) => (at === 'left' ? s < 0 : at === 'right' ? s > 0 : true));
   return sides.flatMap((s): Region | Region[] => {
     // `likes`: the side that would be nicer.
     const more = likes === (s > 0 ? 'left' : 'right') ? 0.3 : 0, away = (from: number, to: number, depths: number[], cost: (u: number, d: number) => number) => steps(from, to).flatMap((u) => depths.map((d) => spot(s * u, d, cost(u, d) + more)));
     const turned = (d: number) => { const [x, z] = spot(s * (0.4 + half), d, 0); return own ?? yawOf(faces, angle, x, z, s, size.x > 1 ? 12 : 20); };
-    if (word === 'on the wall') return [0.1, 0.25].map((hidden, i) => ({ spots: away(0, 2.2, [wall], (u) => u * 0.5 + i * 0.5), y: 0, yaw: Math.round(angle), hidden }));
+    if (word === 'on the wall') return [0.1, 0.25].map((hidden, i) => ({ spots: away(0, i ? 2.2 : 1.5, [wall], (u) => u * 0.5 + i * 0.5), y: 0, yaw: Math.round(angle), hidden }));
     // Big things stand behind small ones, and behind his arm. A low one is lost behind a table, so it does that only where nothing else is free.
     if (word === 'behind him') return (size.y > 0.9 ? [0.3] : [0.1, 0.3]).map((hidden, i) => ({ spots: away(0, 1.5, steps(-1.5, -0.45, 0.08), (u, d) => u * 0.35 + Math.abs(d + 0.7) * 0.3 + i * 0.5), y: 0, yaw: turned(-0.7), hidden, gap: 2 }));
     const deep = size.y > 0.9 ? -0.15 : 0.08;

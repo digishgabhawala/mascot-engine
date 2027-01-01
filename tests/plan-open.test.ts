@@ -44,6 +44,7 @@ describe('large things', () => {
   test.each<[string, Plan, string[]]>([
     ['a board and a rack', { does: { pose: 'points' }, things: [{ asset: 'whiteboard', place: 'beside him', at: 'right' }, { asset: 'serverRack', place: 'beside him', at: 'left' }], backdrop: 'office' }, ['whiteboard', 'serverRack']],
     ['a rack beside a desk', { does: { asset: 'dominoes', way: 'the first one pushed' }, things: [{ asset: 'serverRack', place: 'beside him', at: 'right', faces: 'him' }], backdrop: 'office' }, ['serverRack']],
+    ['a board and a plant', { does: { pose: 'points' }, things: [{ asset: 'whiteboard', place: 'beside him', choices: { design: 'bars' } }, { asset: 'plant', place: 'behind him', at: 'left' }], backdrop: 'office' }, ['whiteboard', 'plant']],
     ['two pin boards behind him', { does: { asset: 'calendar', way: 'a day ringed on the wall' }, things: [{ asset: 'noteWall', place: 'behind him', at: 'left' }, { asset: 'noteWall', place: 'behind him', at: 'right' }], backdrop: 'office' }, ['noteWall', 'noteWall 2']],
   ])('%s: no side edge of the picture cuts them', (_, plan, names) => {
     const v = viewed(plan);
@@ -59,6 +60,16 @@ test('many things do not make him tiny', () => {
   const stack = { asset: 'paperStack' }, v = viewed({ does: { pose: 'holds his head' }, things: [{ ...stack, on: 'desk', at: 'left' }, { ...stack, on: 'desk', at: 'right' }, { ...stack, place: 'beside him', at: 'left' }, { ...stack, place: 'beside him', at: 'right' }, { ...stack, place: 'behind him' }], backdrop: 'office' });
   const { low, high } = v.box('head');
   expect(high - low).toBeGreaterThan(0.18);
+});
+
+test('a thing on a table beside him does not make a waist picture a whole one', () => {
+  const { low, high } = viewed({ does: { pose: 'thinks' }, things: [{ asset: 'scales', on: 'desk' }, { asset: 'calendar', place: 'on the wall' }], backdrop: 'homeDesk' }).box('head');
+  expect(high - low).toBeGreaterThan(0.3);
+});
+test('a counter beside him shows its front, and he stays large', () => {
+  const v = viewed({ does: { pose: 'thinks' }, things: [{ asset: 'counter', place: 'in front of him' }, { asset: 'parcel', on: 'counter', at: 'right' }, { asset: 'clock', place: 'on the wall' }] }), { low, high } = v.box('head'), front = v.box('counter');
+  expect(high - low).toBeGreaterThan(0.27);
+  expect(front.high).toBeGreaterThan(0.2);
 });
 
 test('things of one kind stand clear of each other', () => {

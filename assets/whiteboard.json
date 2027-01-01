@@ -7,6 +7,7 @@
     "front": "the white side",
     "stands": ["floor", "wall"],
     "as": { "floor": { "width": 1.2, "height": 0.86, "bottom": 0.84 }, "wall": { "stand": false } },
+    "heart": "surface",
     "contacts": { "surface": { "in": "board", "at": [0, 0, 0.018], "faces": "front", "area": ["width / 2 - 0.082", "height / 2 - 0.082"] } },
     "ways": [
       { "name": "shown", "pose": "present", "position": [0.98, 0, -0.2], "rotation": [0, -12, 0], "options": { "width": 1.2, "height": 0.86, "bottom": 0.84 }, "camera": { "angle": [-6, 10], "pitch": 8, "zoom": 0.9, "shift": [-0.235, 0] } },

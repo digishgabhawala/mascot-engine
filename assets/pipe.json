@@ -6,6 +6,7 @@
     "size": [1.14, 1.03, 0.41],
     "front": "the crack and the hand wheel",
     "stands": ["floor"],
+    "heart": "patch",
     "contacts": {
       "patch": { "at": [-0.02, "height", 0.075], "faces": "front", "area": [0.06, 0.02] },
       "top": { "at": [-0.02, "height + R", 0], "faces": "up", "area": [0.16, 0.02] },

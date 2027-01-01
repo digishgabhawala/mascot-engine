@@ -76,7 +76,7 @@ Fix the worst thing, look again, three times. Rare things, imports, sketches: [A
 - Metres and degrees. x runs to the right, y up, z towards the viewer. The ground is y = 0, the middle x = z = 0. Dev is 1.75 tall, his fist 0.12 wide; draw things for the hand 1.5 times their real size.
 - Any number may be a formula: `"width / 2 - 0.1"`, `"open > 0.5 ? 1 : 0"`. Words stand plain: `"kind == wood"`. `values` gives formulas a name; each may use those before it.
 - Options: `choice`, `number`, `yes/no`, `numbers`; each has a `default` and may have an `about`. `words` names values for plans: `{"shut": 0, "open": 1}`. One with `"moving": true` may stand only in `at`, `turn`, `scale`, `if` and a behaviour's `with`.
-- `stands` takes floor, table, hand, both hands, wall, air. `tops` lists flat tops: `{"height", "size": [w, d]}`. `contacts` lie on the surface; `in` ties them, and the grip, to a named group, not to a box.
+- `stands` takes floor, table, hand, both hands, wall, air. `tops` lists flat tops: `{"height", "size": [w, d]}`. `contacts` lie on the surface, he points at the one named `heart`; `in` ties them, and the grip, to a named group, not to a box.
 
 ## Hands and ways
 

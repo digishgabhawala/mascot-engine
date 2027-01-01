@@ -6,6 +6,7 @@
     "size": [0.66, 1.62, 0.66],
     "front": "the units with their lamps",
     "stands": ["floor"],
+    "heart": "unit",
     "contacts": {
       "unit": { "at": [0.02, 1.205, 0.323], "faces": "front", "area": [0.16, 0.05] },
       "handle": { "in": "drawer", "at": [0, 0, 0.322], "faces": "front" }

@@ -9,9 +9,10 @@ import { buildStage } from '../engine/stage.ts';
 import type { Character } from '../engine/types.ts';
 import { sceneOf } from '../assets/ways.ts';
 import type { Use } from '../assets/recipe.ts';
-import { bodyOf, onGround, onTop, place, propThing, type Body, type New, type Region } from './layout.ts';
+import { aimAt, armOf, covers, type Arm } from './arm.ts';
+import { bodyOf, onGround, onTop, place, propThing, type Body, type New, type Region, type Wishes } from './layout.ts';
 import { readPlan, wayOf } from './read.ts';
-import { CELL, seen, type Eye, type Frame } from './spots.ts';
+import { CELL, frameOf, seen, type Eye, type Frame } from './spots.ts';
 import { COLOURS, POSES, a, hanging, inWords, mayStandOn, needsTable, optionsFor, recipeOf, within, type Free, type Plan, type PlaceWord, type Spot } from './words.ts';
 
 type Props = NonNullable<SceneInput['props']>;
@@ -34,11 +35,18 @@ export function withOneDev<T>(work: () => T): T {
 
 /** One thing still to be placed. `i`: its number in the plan; furniture that the engine adds has none. `under`: what it stands on, where that is also still to be placed. */
 interface Rest { id: string; i?: number; options: Record<string, unknown>; on?: string; under?: Rest; place: PlaceWord; at?: Spot; faces?: 'viewer' | 'him' }
-interface Base { scene: SceneInput; main?: string; rest: Rest[]; free?: Free; way?: Use | undefined }
+/** `about`: the number of the thing that the picture is about. `shown`: that thing and what it stands on, where he shows or points at it. */
+interface Base { scene: SceneInput; main?: string; rest: Rest[]; free?: Free; way?: Use | undefined; about: number; shown: Rest[] }
 
 const ROOMS = ['desk', 'counter'];
 const isTable = (id: string): boolean => ROOMS.includes(id);
 const nameIn = (props: Props, index: number): string => { const { id } = props[index]!, same = props.slice(0, index).filter((p) => p.id === id).length; return same ? `${id} ${same + 1}` : id; };
+
+/** The first thing of a plan is what it is about, unless that is only a table. With `right` it must be able to stand on that side. */
+function aboutOf(things: readonly { asset: string; on?: string; at?: Spot }[], right: boolean): number {
+  const all = things.map((t, i) => ({ ...t, i })).filter((t) => t.asset !== 'confetti'), some = all.filter((t) => !isTable(t.asset));
+  return ((right ? some.find((t) => t.on !== undefined || t.at !== 'left') : undefined) ?? some[0] ?? all[0])?.i ?? -1;
+}
 
 /** Rule 1: what he does gives pose, hands and camera, and brings what it needs. What the plan says about those things is taken over. `spilt`: for which things the plan's table has no room. */
 function baseOf({ does, things = [] }: Plan, angle: number, spilt: ReadonlySet<number>): Base {
@@ -73,7 +81,15 @@ function baseOf({ does, things = [] }: Plan, angle: number, spilt: ReadonlySet<n
   });
   const all = tables(rest, props, things.map((t) => t.place !== undefined), spilt);
   for (const r of all) r.options = { ...recipeOf(r.id).card.as[r.on !== undefined ? 'table' : r.place === 'on the wall' ? 'wall' : r.place === 'in the air' ? 'air' : 'floor'], ...r.options };
-  return { scene, rest: all, ...(main ? { main } : {}), ...(free ? { free } : {}), way };
+  const about = aboutOf(things, !!free?.shows), shown: Rest[] = [];
+  if (free?.shows) for (let r = all.find((o) => o.i === about); r && !shown.includes(r); r = r.under) {
+    shown.push(r);
+    // His left arm shows it, so there it is, and beyond his finger.
+    if (r.on !== undefined || r.place === 'in the air') continue;
+    if (r.place === 'in front of him') r.place = 'beside him';
+    r.at = 'right';
+  }
+  return { scene, rest: all, about, shown, ...(main ? { main } : {}), ...(free ? { free } : {}), way };
 }
 
 /** Rule 2: what belongs on a table stands on the one that is there, or gets one. So does what is too small to be seen on the floor. What a full table has no room for stands beside him. */
@@ -102,20 +118,22 @@ function tables(rest: Rest[], props: Props, placed: readonly boolean[], spilt: R
 }
 
 /** What is known about him and the things of the base, seen from the chosen side. */
-interface Measured { shot: Shot; eye: Eye; bodies: Body[]; ref: Eye; frame?: Frame; tall: number; angle: number }
+interface Measured { shot: Shot; eye: Eye; bodies: Body[]; ref: Eye; frame?: Frame; tall: number; angle: number; arm?: Arm }
+const isShowing = ({ name }: Body): boolean => name === 'left arm' || name === 'left hand';
 const HALF = Math.tan((18 * Math.PI) / 360);
 const tallOf = (eye: Eye): number => 2 * eye.far * HALF;
 const eyeAt = ({ right, up, back }: Eye, middle: THREE.Vector3, tall: number): Eye => ({ right, up, back, middle, far: tall / (2 * HALF) });
 const frameAt = (eye: Eye): Frame => { const x = eye.middle.dot(eye.right), y = eye.middle.dot(eye.up), h = tallOf(eye) / 2; return { left: x - h, right: x + h, low: y - h, high: y + h }; };
 
-function measure({ scene, main, free }: Base, angle: number): Measured {
+/** `given`: to be seen as before. */
+function measure({ scene, main, free }: Base, angle: number, given?: Eye): Measured {
   const own = scene.camera ?? {}, framing = own.framing === undefined || own.framing === 'all' ? 'full' : own.framing;
   const spec = parseScene({ ...scene, camera: { ...own, angle, framing, zoom: 1, shift: [0, 0] } }), stage = buildStage(spec), { camera } = stage;
   const axis = (n: 0 | 1 | 2) => new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, n), back = axis(2);
   const ref: Eye = { right: axis(0), up: axis(1), back, middle: camera.position.clone().addScaledVector(back, -stage.focus), far: stage.focus };
   // The approved picture, where the way has one.
   const { zoom = 1, shift = [0, 0] } = own, approved = scene.camera?.framing !== 'all' && (own.zoom !== undefined || own.shift !== undefined || own.framing !== undefined), tall = tallOf(ref) / zoom;
-  const eye = approved ? eyeAt(ref, ref.middle.clone().addScaledVector(ref.right, -shift[0] * tall).addScaledVector(ref.up, -shift[1] * tall), tall) : ref;
+  const eye = given ?? (approved ? eyeAt(ref, ref.middle.clone().addScaledVector(ref.right, -shift[0] * tall).addScaledVector(ref.up, -shift[1] * tall), tall) : ref);
   const shot = shotOf(spec, stage, {}), bodies: Body[] = [];
   // A hand that does nothing counts as a part of its arm.
   const works = (side: 'L' | 'R') => !!free || !!spec.reach[`hand${side}`] || shot.items.some((i) => i.held === side || i.meet?.side === side || i.both);
@@ -124,76 +142,106 @@ function measure({ scene, main, free }: Base, angle: number): Measured {
     const at = item.place.getWorldPosition(new THREE.Vector3()), z = new THREE.Vector3(0, 0, 1).transformDirection(item.place.matrixWorld);
     bodies.push(bodyOf(eye, item.name, item.spec.id === main ? 'main' : 'thing', item.thing, { at, yaw: (Math.atan2(z.x, z.z) * 180) / Math.PI, top: item.held ? undefined : item.prop.top }));
   }
+  const arm = free?.shows && armOf(stage.character, eye, bodies.filter(isShowing).map((b) => b.shape));
   stage.dispose();
-  return { shot, eye, bodies, ref, ...(approved ? { frame: frameAt(eye) } : {}), tall: tallOf(eye), angle };
+  return { shot, eye, bodies, ref, ...(arm ? { arm } : {}), ...(approved ? { frame: frameAt(eye) } : {}), tall: tallOf(eye), angle };
 }
 
 /** `full`: a table has no room for the thing of this number. */
-interface Laid { props: Props; placed: { rest: Rest; body: Body; name: string }[]; failed?: Finding; full?: number | undefined }
-/** How wide a picture is in which he still is large. */
-const NARROW = 2;
+interface Laid { m: Measured; pose?: SceneInput['pose']; props: Props; placed: { rest: Rest; body: Body; name: string }[]; failed?: Finding; full?: number | undefined }
 const size = (r: Rest): number => { const [w, h, d] = recipeOf(r.id).card.size; return w * h * d; };
-/** What stands behind him comes last. Else tables before what stands on them, things with a spot of their own before the others, and the big ones first. */
-function inOrder(rest: readonly Rest[]): Rest[] {
+/** What he shows comes first, and what stands behind him last. Else tables before what stands on them, things with a spot of their own before the others, and the big ones first. */
+function inOrder(rest: readonly Rest[], shown: readonly Rest[]): Rest[] {
   const deep = (r: Rest, seen = 0): number => { return r.under && seen < 9 ? 1 + deep(r.under, seen + 1) : 0; };
   const back = (r: Rest): boolean => r.place === 'behind him' && r.on === undefined && !rest.some((o) => o.under === r);
-  return [...rest].sort((p, q) => Number(back(p)) - Number(back(q)) || deep(p) - deep(q) || Number(!p.at) - Number(!q.at) || size(q) - size(p) || (p.i ?? 99) - (q.i ?? 99));
+  return [...rest].sort((p, q) => Number(shown.includes(q)) - Number(shown.includes(p)) || Number(back(p)) - Number(back(q)) || deep(p) - deep(q) || Number(!p.at) - Number(!q.at) || size(q) - size(p) || (p.i ?? 99) - (q.i ?? 99));
 }
 
 /** Rule 3: each thing takes the best free spot of its place. */
-function layOut({ rest, scene, free }: Base, m: Measured, seed: number, grow: number, taken: ReadonlyMap<Rest, [number, number][]>): Laid {
-  const bodies = [...m.bodies], props: Props = [...scene.props!], placed: Laid['placed'] = [], head = m.shot.parts.head.box.getCenter(new THREE.Vector3()), feet = new THREE.Vector3(head.x * 0.5, 0, 0);
+function layOut(base: Base, m: Measured, seed: number, grow: number, taken: ReadonlyMap<Rest, [number, number][]>): Laid {
+  const { rest, scene, free, shown } = base, arm = shown.length ? m.arm : undefined;
+  // The arm follows what it shows, so until that has its place only the rest of him is in the way.
+  const bodies = m.bodies.filter((b) => !arm || !isShowing(b)), props: Props = [...scene.props!], placed: Laid['placed'] = [], head = m.shot.parts.head.box.getCenter(new THREE.Vector3()), feet = new THREE.Vector3(head.x * 0.5, 0, 0);
   const hands = (['left hand', 'right hand'] as const).map((h) => m.shot.parts[h].box.getCenter(new THREE.Vector3()));
   const sits = m.shot.items.some((i) => i.meet?.to === 'seat');
   // Without a picture of its own the scene stays narrow, or he becomes tiny in it.
-  const middle = m.shot.parts.body.box.getCenter(new THREE.Vector3()).dot(m.eye.right), compact: Frame = { left: middle - NARROW / 2, right: middle + NARROW / 2, low: -Infinity, high: Infinity };
+  const all = rest.some((r) => r.on === undefined && /him$/.test(r.place) && !isTable(r.id)), wide = (): Wishes['wide'] => { const { left, right } = join(bodies.map((b) => frameOf(b.shape))); return { left, right, free: all ? 2 : 1.3 }; };
   // A table that the plan does not name stands on the side where the plan puts what is on it.
   const likes = (r: Rest): 'left' | 'right' | undefined => { const sides = r.i === undefined ? [...new Set(rest.filter((o) => o.under === r).map((o) => o.at))] : []; return sides.length === 1 && (sides[0] === 'left' || sides[0] === 'right') ? sides[0] : undefined; };
-  // Two wide things share the room.
-  const wide = (r: Rest): boolean => r.on === undefined && /him$/.test(r.place) && 'width' in (recipeOf(r.id).card.as.floor ?? {}), crowd = rest.filter(wide).length > 1;
-  for (const r of inOrder(rest)) {
+  // Two big things share the room.
+  const broad = (r: Rest): boolean => r.on === undefined && /him$/.test(r.place) && !isTable(r.id) && recipeOf(r.id).card.size[0] > 0.6 && recipeOf(r.id).card.size[1] > 1.2, crowd = rest.filter(broad).length > 1;
+  let pose: SceneInput['pose'];
+  for (const r of inOrder(rest, shown)) {
     // A second one of a kind is no exact copy of the first.
-    const copy = r.i === undefined ? 0 : props.filter((p) => p.id === r.id).length, item: New = { id: r.id, options: { ...r.options }, seed: seed + copy }, wall = r.place === 'on the wall' ? -1.2 : 0;
+    const copy = r.i === undefined ? 0 : props.filter((p) => p.id === r.id).length, item: New = { id: r.id, options: { ...r.options }, seed: seed + copy };
     if (r.id === 'desk' || r.id === 'counter') {
       const load = rest.filter((o) => o.under === r).reduce((s, o) => s + Math.max(recipeOf(o.id).card.size[0], 0.2) + 0.14, 0), facing = r.place === 'in front of him';
       item.options = { ...(sits && facing ? { height: 0.61 } : {}), width: within(r.id, 'width', Math.min(1.6, Math.max(facing ? 1.3 : 0.6, load)) + grow * 0.2), ...item.options };
     }
-    if (crowd && wide(r)) item.options.width = within(r.id, 'width', Number(item.options.width) * 0.8);
+    if (crowd && broad(r) && 'width' in item.options) item.options.width = within(r.id, 'width', Number(item.options.width) * 0.8);
     const fixed: Props[number] = { id: r.id, ...(Object.keys(item.options).length ? { options: item.options } : {}), ...(copy ? { seed: seed + copy } : {}) };
     const put = (body: Body, entry: Props[number]): void => { bodies.push(body); props.push(entry); body.name = nameIn(props, props.length - 1); placed.push({ rest: r, body, name: body.name }); };
+    const goal = arm && r === shown[0] ? arm : undefined;
     let regions: Region[];
     if (r.on !== undefined) {
       const base = r.under ? placed.find((p) => p.rest === r.under)?.body : bodies.find((b) => b.name === r.on);
-      if (!base?.top) return { props, placed, failed: say(`things[${r.i}]`, `nothing can stand on ${a(r.on)} here`, `set things[${r.i}].on to "desk"`) };
+      if (!base?.top) return { m, props, placed, failed: say(`things[${r.i}]`, `nothing can stand on ${a(r.on)} here`, `set things[${r.i}].on to "desk"`) };
       regions = [onTop(base, r.at, m.angle, r.faces, hands)];
     } else if (r.place === 'in the air') {
       const way = hanging(r.id)!, [x, , z] = way.position!, around = x === 0 && z === 0;
       item.options = { ...way.options, ...item.options };
-      if (around || way.position![1] > 1) {
-        const pointed = !!free && [way.pose].flat().includes(free.pose);
+      const pointed = !!free && [way.pose].flat().includes(free.pose);
+      if (goal && !around && !pointed && way.position![1] > 1) {
+        // At the height of his eyes, where the arm can show it.
+        item.scale = way.scale ?? 1;
+        const { thing } = propThing(item, 0);
+        regions = ground(r, item, 'on the wall', 0).map((region) => ({ ...region, y: head.y - thing.box.getCenter(new THREE.Vector3()).y }));
+      } else if (around || way.position![1] > 1) {
         // Around him, or a sign over his head.
         const { thing } = propThing({ ...item, scale: way.scale ?? 1 }, 0), top = m.shot.parts.head.box.max.y, at = around ? new THREE.Vector3() : pointed ? new THREE.Vector3(...way.position!) : new THREE.Vector3(head.x, top + 0.07 - thing.box.min.y, head.z);
         const body = bodyOf(m.eye, r.id, 'thing', { ...thing, ...(around ? { faces: [] } : {}), box: thing.box.clone().translate(at) }, { at });
         put(around ? body : bodyOf(m.eye, r.id, 'thing', shift(thing, at), { at }), { ...fixed, options: item.options, position: round(at), ...(way.rotation ? { rotation: way.rotation } : {}), ...(way.scale ? { scale: way.scale } : {}) });
+        if (goal) follow(goal, body);
         continue;
-      }
-      regions = ground(r, item, 'beside him');
+      } else regions = ground(r, item, 'beside him');
     } else regions = ground(r, item, r.place);
-    const tries = regions.map((region) => place(m.eye, bodies, item, region, { ...(r.on !== undefined || r.place === 'beside him' || r.place === 'behind him' ? { frame: m.frame ?? compact } : {}), taken: taken.get(r) ?? [] })).filter((t) => t !== undefined), best = tries.sort((p, q) => p.cost - q.cost)[0];
-    if (!best) return { props, placed, ...noRoom(r, rest, m, bodies, item, hands, regions[0]?.on) };
+    const tries = regions.map((region) => place(m.eye, bodies, item, region, { ...(r.on !== undefined || r.place === 'beside him' || r.place === 'behind him' ? (m.frame ? { frame: m.frame } : { wide: wide() }) : {}), taken: taken.get(r) ?? [], judge: goal ? judgeOf(goal) : arm && shown.includes(r) ? beyond(arm, shown[0]!, Number(item.options.width ?? 0)) : undefined, ...(arm && !isTable(r.id) ? { arm: CROSSED } : {}) })).filter((t) => t !== undefined), best = tries.sort((p, q) => p.cost - q.cost)[0];
+    if (!best) return { m, props, placed, ...noRoom(r, rest, m, bodies, item, hands, regions[0]?.on) };
     const { body } = best, { on } = body;
-    if (!on) put(body, { ...fixed, options: item.options, position: round(body.at), ...(body.yaw ? { rotation: [0, body.yaw, 0] } : {}) });
+    if (!on) put(body, { ...fixed, options: item.options, position: round(body.at), ...(body.yaw ? { rotation: [0, body.yaw, 0] } : {}), ...(item.scale && item.scale !== 1 ? { scale: item.scale } : {}) });
     else {
       const local = body.at.clone().sub(on.at).applyAxisAngle(new THREE.Vector3(0, 1, 0), (-on.yaw * Math.PI) / 180), yaw = Math.round(body.yaw - on.yaw);
       put(body, { ...fixed, on: on.name, position: round(local.setY(0)), ...(yaw ? { rotation: [0, yaw, 0] } : {}) });
     }
-    function ground(r: Rest, item: New, word: PlaceWord): Region[] {
-      const { thing, top } = propThing(item, 0), only = free?.shows && word === 'beside him' && !placed.some((p) => p.rest.on === undefined && p.rest.place === 'beside him') ? 1 : undefined;
-      return onGround(word, { size: thing.box.getSize(new THREE.Vector3()), top: top !== undefined && isTable(r.id) }, m.angle, { at: r.at, likes: likes(r), faces: r.faces, only, wall, body: feet });
+    if (goal) follow(goal, body);
+    function ground(r: Rest, item: New, word: PlaceWord, wall = -1.2): Region[] {
+      const { thing, top } = propThing(item, 0);
+      return onGround(word, { size: thing.box.getSize(new THREE.Vector3()), top: top !== undefined && isTable(r.id) }, m.angle, { at: r.at, likes: likes(r), faces: r.faces, wall, body: feet });
     }
   }
-  return { props, placed };
+  return { m, ...(pose ? { pose } : {}), props, placed };
+  /** His arm turns to where the thing now is, and from here on is in the way of others. */
+  function follow(arm: Arm, body: Body): void {
+    const aimed = aimAt(arm, flat(m.eye, body.heart ?? body.thing.box.getCenter(new THREE.Vector3())));
+    if (aimed && Math.abs(aimed.turn) >= 1) {
+      pose = { name: free!.pose, joints: { shoulderL: arm.turned(aimed.turn) } };
+      m = measure({ ...base, scene: { ...scene, pose } }, m.angle, m.eye);
+    }
+    bodies.push(...m.bodies.filter(isShowing));
+  }
 }
+const flat = (eye: Eye, p: THREE.Vector3): [number, number] => { const [x, y] = seen(eye, p); return [x, y]; };
+/** How much of anything his showing arm may hide. */
+const CROSSED = 0.03;
+/** About so many cells has his hand. */
+const HAND = 40;
+/** A table stands where what he shows on it can lie beyond his hand. */
+const beyond = (arm: Arm, { id, at }: Rest, width: number): Wishes['judge'] => (_, __, ___, [x, y]) => (aimAt(arm, [x + (at === 'left' ? -0.3 : at === 'right' ? 0.3 : 0) * width - recipeOf(id).card.size[0] / 2, y + 0.5]) ? 0 : undefined);
+/** What he shows lies beyond his hand, and where the arm need not turn far. */
+const judgeOf = (arm: Arm): Wishes['judge'] => (shape, dx, dy, heart) => {
+  const aimed = aimAt(arm, heart), hidden = aimed && covers(arm, aimed.turn, shape, dx, dy);
+  return aimed === undefined || hidden! > CROSSED * shape.count ? undefined : hidden! / HAND / 6 + aimed.missed / 30 + Math.abs(aimed.turn) / 300;
+};
 const round = (v: THREE.Vector3): [number, number, number] => v.toArray().map((n) => Math.round(n * 100) / 100 + 0) as [number, number, number];
 const shift = (thing: Solid, by: THREE.Vector3): Solid => ({ ...thing, box: thing.box.clone().translate(by), faces: thing.faces.map((f) => ({ ...f, box: f.box.clone().translate(by), points: f.points.map((v, i) => v + [by.x, by.y, by.z][i % 3]!) })) });
 
@@ -218,11 +266,11 @@ function frameOfThing(eye: Eye, { faces }: Solid): Frame {
 /** The share of the picture that stays empty at each side. */
 const EDGE = 0.06;
 /** Rule 4: the camera shows his face, his hands and all things; of big ones enough to know them. What he works with stays large. */
-function aim(base: Base, m: Measured, { placed }: Laid, edge: number): Camera {
+function aim(base: Base, { m, placed }: Laid, edge: number): Camera {
   const own = base.scene.camera ?? {}, { parts } = m.shot;
   if (!placed.length && base.way) return own;
-  const main = m.bodies.find((b) => b.part === 'main'), stands = placed.some((p) => p.body.on === undefined && p.rest.place !== 'on the wall' && p.rest.place !== 'in the air' && !isTable(p.rest.id)), whole = !m.frame && (stands || placed.every((p) => p.rest.place === 'in the air') || [...m.bodies, ...placed.map((p) => p.body)].some((b) => b.name === 'counter'));
-  const shown = placed.filter((p) => p.rest.id !== 'confetti' && (whole || !isTable(p.rest.id))), small = shown.filter((p) => isTable(p.rest.id) || p.body.thing.box.getSize(new THREE.Vector3()).y <= 0.9), big = shown.filter((p) => !small.includes(p));
+  const main = m.bodies.find((b) => b.part === 'main'), stands = placed.some((p) => p.body.on === undefined && p.rest.place !== 'on the wall' && p.rest.place !== 'in the air' && !isTable(p.rest.id)), whole = !m.frame && (stands || placed.every((p) => p.rest.place === 'in the air') || m.bodies.some((b) => b.name === 'counter'));
+  const shown = placed.filter((p) => p.rest.id !== 'confetti' && (whole || p.rest.id !== 'desk')), small = shown.filter((p) => p.rest.id === 'desk' || (!isTable(p.rest.id) || whole) && p.body.thing.box.getSize(new THREE.Vector3()).y <= 0.9), big = shown.filter((p) => !small.includes(p));
   // What he works with must still be seen well, and the smallest thing be known. Big ones may be cut for that.
   const upTo = (body: Body, share: number): number => Math.sqrt((body.shape.count * CELL * CELL) / share), most = Math.min(2.9, ...(main ? [upTo(main, 0.01)] : []), ...small.map((p) => upTo(p.body, 0.006)));
   const tables = [...m.bodies, ...placed.map((p) => p.body)].filter((b) => isTable(b.name)).map((b) => b.thing), feet: Solid = { ...parts['left leg'], faces: [...parts['left leg'].faces, ...parts['right leg'].faces] };
@@ -232,7 +280,7 @@ function aim(base: Base, m: Measured, { placed }: Laid, edge: number): Camera {
     const his = [parts.head, parts['left hand'], parts['right hand'], ...(whole ? [parts.body, parts['left leg'], parts['right leg']] : []), ...(main ? [main.thing] : []), ...m.bodies.filter((b) => !main && b.part === 'thing' && !b.top && !/chair/.test(b.name)).map((b) => b.thing)].map((t) => inOwn(frameOfThing(eye, t)));
     const hard = join([...his, ...small.map((p) => frameOfThing(eye, p.body.thing))]);
     // Of a big thing on the ground the upper part says enough, where the picture ends at his waist. At the sides it is never cut.
-    const soft = join([hard, ...big.map((p) => { const f = frameOfThing(eye, p.body.thing); return whole || p.body.on ? f : { ...f, low: f.high - 0.55 * (f.high - f.low) }; })]);
+    const soft = join([hard, ...big.map((p) => { const f = frameOfThing(eye, p.body.thing); return whole || p.body.on ? f : { ...f, low: f.high - (isTable(p.rest.id) ? 0.4 : 0.55) * (f.high - f.low) }; })]);
     const need = (f: Frame): number => Math.max(f.right - f.left, f.high - f.low) / (1 - 2 * edge), least = m.frame ? m.tall : whole ? 0 : 1.3;
     let tall = Math.max(need(hard), least, Math.min(need(soft), Math.max(most, least)));
     const pick = (low: number, high: number, now: number, must: readonly [number, number]): number => { const h = tall / 2 - edge * tall, into = (v: number, [p, q]: readonly [number, number]) => (q - p > 2 * h ? (p + q) / 2 : Math.max(q - h, Math.min(p + h, v))); return into(into(now, [low, high]), must); };
@@ -258,11 +306,11 @@ function backdropOf({ backdrop, mood }: Plan, props: Props, laid: Laid, angle: n
 }
 
 /** Rule 6: with empty hands he turns to what the picture is about. */
-function lookAt({ free, scene, main }: Base, m: Measured, { placed }: Laid, name: string): Pick<SceneInput, 'face' | 'headTurn'> {
-  const own = typeof scene.face === 'object' ? scene.face.gaze : undefined, first = placed.filter((p) => p.rest.i !== undefined && p.rest.id !== 'confetti').sort((p, q) => p.rest.i! - q.rest.i!)[0];
+function lookAt({ free, scene, main, about }: Base, { m, placed }: Laid, name: string): Pick<SceneInput, 'face' | 'headTurn'> {
+  const own = typeof scene.face === 'object' ? scene.face.gaze : undefined, first = placed.find((p) => p.rest.i === about) ?? placed.filter((p) => p.rest.i !== undefined && p.rest.id !== 'confetti').sort((p, q) => p.rest.i! - q.rest.i!)[0];
   if (!free?.looks || !first || main) return { face: own ? { name, gaze: own } : name, ...(scene.headTurn === undefined ? {} : { headTurn: scene.headTurn }) };
-  const to = first.body.thing.box.getCenter(new THREE.Vector3()).sub(m.shot.parts.head.box.getCenter(new THREE.Vector3())), turned = (Math.atan2(to.x, to.z) * 180) / Math.PI, turn = Math.round(Math.max(-20, Math.min(20, turned * 0.25)));
-  return { face: { name, gaze: [Math.sign(turn) * 0.003, to.y < -0.3 ? -0.003 : 0] }, ...(turn ? { headTurn: turn } : {}) };
+  const to = (first.body.heart?.clone() ?? first.body.thing.box.getCenter(new THREE.Vector3())).sub(m.shot.parts.head.box.getCenter(new THREE.Vector3())), turned = (Math.atan2(to.x, to.z) * 180) / Math.PI, [most, part] = free.shows ? [30, 0.4] : [20, 0.25], turn = Math.round(Math.max(-most, Math.min(most, turned * part)));
+  return { face: { name, gaze: [Math.sign(turn) * 0.003, to.y < -0.3 ? -0.003 : to.y > 0.25 ? 0.003 : 0] }, ...(turn ? { headTurn: turn } : {}) };
 }
 
 /** What is tried one after another when something is wrong: a wider table, then another angle. */
@@ -302,9 +350,9 @@ function tryAll(plan: Plan, seed: number, spilt: ReadonlySet<number>): Made & { 
     for (let round = 0; round <= MOVES; round++) {
       const laid = layOut(base, m, seed, grow, taken);
       if (laid.failed) { failed ??= laid.failed; full ??= laid.full; break; }
-      const { scene: own } = base, camera = aim(base, m, laid, EDGE + 0.02 * round);
+      const { scene: own } = base, camera = aim(base, laid, EDGE + 0.02 * round);
       const scene: SceneInput = {
-        mascot: 'dev', pose: own.pose!, ...(own.hands ? { hands: own.hands } : {}), ...(own.reach ? { reach: own.reach } : {}), ...lookAt(base, m, laid, plan.face ?? 'smile'),
+        mascot: 'dev', pose: laid.pose ?? own.pose!, ...(own.hands ? { hands: own.hands } : {}), ...(own.reach ? { reach: own.reach } : {}), ...lookAt(base, laid, plan.face ?? 'smile'),
         props: laid.props, backdrop: backdropOf(plan, laid.props, laid, angle)!, seed, camera,
       };
       if (!laid.props.length) delete scene.props;

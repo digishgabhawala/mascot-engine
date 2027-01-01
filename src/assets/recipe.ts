@@ -177,6 +177,8 @@ const card = z.strictObject({
   grip: first(z.strictObject({ ...spot, thumb: way, fingers: way })).optional(),
   /** Places to touch, on the surface. `area`: half the width and height of a place where anywhere will do. */
   contacts: named(first(z.strictObject({ ...spot, faces: way, area: size2.optional() }))).default({}),
+  /** The one of them that matters most: he points at it. Default: the middle of the thing. */
+  heart: z.string().optional(),
   /** How he uses it. The first is the usual one. */
   ways: z.array(use).max(8).default([]),
 }).meta({ example: { what: 'A wooden box.', when: 'something to keep things in', words: ['box', 'chest'], size: [0.2, 0.1, 0.2], front: 'the side with the lock', stands: ['floor', 'table'] } });
@@ -370,6 +372,7 @@ function faultsIn({ card, options, values, looks, parts }: Recipe): Finding[] {
     if (part) wrong([...path, 'in'], `"${inside}" is a ${part.kind}, and only a named group will do`, `put ${pathOf(part.path)} into a group: {"kind": "group", "name": "${inside}", "parts": [...]}`);
     else missing([...path, 'in'], 'group called', c.in!, groups, `remove ${pathOf([...path, 'in'])}, or give a group this name`);
   });
+  if (card.heart !== undefined && !Object.hasOwn(card.contacts, card.heart)) missing(['card', 'heart'], 'place to touch', card.heart, Object.keys(card.contacts), 'remove card.heart');
   check(card.tops, ['card', 'tops'], known, true);
   return [...out, ...andMore(more)];
 }

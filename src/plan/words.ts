@@ -20,8 +20,8 @@ export interface Free {
   /** The best first: by himself, and with things around him. */
   alone: number[]; among: number[];
   pitch: number;
-  /** His arm shows something on this side, so that is where it must be. */
-  shows?: 'L';
+  /** His left arm shows something, so that is where it must be. */
+  shows?: true;
   /** He turns his head to what the picture is about. */
   looks?: true;
   props?: NonNullable<SceneInput['props']>;
@@ -30,13 +30,13 @@ const SEATED: Free['props'] = [{ id: 'chair', meet: 'seat', options: { seat: 0.3
 /** The free poses, by the word a plan uses. Angles come from the approved scenes. */
 export const POSES: Readonly<Record<string, Free>> = {
   stands: { pose: 'stand', says: 'at ease, one hand in his pocket', alone: [0, 16, -16], among: [0, 14, -14], pitch: 8, looks: true },
-  shows: { pose: 'present', says: 'an open hand towards something beside him', alone: [-20, 0], among: [-6, 8, 16], pitch: 8, shows: 'L' },
-  points: { pose: 'point', says: 'a finger at something beside him', alone: [-35, -20], among: [0, 12, -12], pitch: 8, shows: 'L' },
-  'points up': { pose: 'pointUp', says: 'a finger at something high up', alone: [0, 14], among: [5, 14, -8], pitch: 8, shows: 'L' },
+  shows: { pose: 'present', says: 'an open hand towards something beside him', alone: [-20, 0], among: [-6, 8, 16], pitch: 8, shows: true, looks: true },
+  points: { pose: 'point', says: 'a finger at something beside him', alone: [-35, -20], among: [-20, -10, -30], pitch: 8, shows: true, looks: true },
+  'points up': { pose: 'pointUp', says: 'a finger at something high up', alone: [0, 14], among: [5, 14, -8], pitch: 8, shows: true, looks: true },
   thinks: { pose: 'think', says: 'a finger at his chin', alone: [42, 20], among: [0, -10, 10], pitch: 8, looks: true },
   waves: { pose: 'wave', says: 'hello or goodbye, one hand open beside his head', alone: [0, 12], among: [0, 12, -12], pitch: 6 },
-  cheers: { pose: 'cheer', says: 'a fist straight up, the other arm flung wide, one foot off the ground', alone: [0, 14], among: [0, 14, -14], pitch: 6 },
-  'pumps his fist': { pose: 'fistPump', says: 'got it: a fist beside his head', alone: [0, 14], among: [0, 14, -14], pitch: 8 },
+  cheers: { pose: 'cheer', says: 'a fist straight up, the other arm flung wide, one foot off the ground', alone: [0, 14], among: [0, 14, -14], pitch: 6, looks: true },
+  'pumps his fist': { pose: 'fistPump', says: 'got it: a fist beside his head', alone: [0, 14], among: [0, 14, -14], pitch: 8, looks: true },
   'holds his head': { pose: 'headInHands', says: 'seated at a desk, his head in both hands', alone: [38, 20], among: [20, 30, 12], pitch: 10, props: SEATED },
   crawls: { pose: 'crawl', says: 'on hands and feet, carefully', alone: [45, 30], among: [45, 30, 60], pitch: 10 },
 };
