@@ -185,7 +185,7 @@ A **track** is a list of changes: `{ "at": 1.5, "to": ..., "take": 0.5, "ease": 
 
 | Prop | Options that can move |
 |---|---|
-| `monitor`, `laptop`, `whiteboard` | `drawn` 0 to 1: the picture draws itself. `monitor` and `whiteboard` also `pulse` |
+| `monitor`, `laptop`, `whiteboard`, `phone` | `drawn` 0 to 1: the picture draws itself, in a chat bubble by bubble. All but `laptop` also `pulse` |
 | `laptop` | `open` |
 | `controlBox` | `value`, `needle` |
 | `cable` | `pull` |

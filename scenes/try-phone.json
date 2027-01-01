@@ -1,0 +1,11 @@
+{
+  "mascot": "dev",
+  "pose": "holdMug",
+  "hands": { "R": "cup" },
+  "face": { "name": "smile", "gaze": [-0.0052, -0.0062] },
+  "headTurn": 24,
+  "props": [{ "id": "phone", "hand": "R", "options": { "design": "chat", "color": "coral" } }],
+  "backdrop": { "id": "homeDesk", "options": { "wall": "sky", "cupboard": false } },
+  "seed": 3,
+  "camera": { "angle": 66, "framing": "waist", "pitch": 8, "zoom": 1.08, "shift": [0.08, 0.0] }
+}
