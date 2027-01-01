@@ -1,0 +1,49 @@
+{
+  "card": {
+    "what": "Hand net with jigsaw pieces that drop into it. By itself it leans upright with the end of its handle at the origin. With `held` the handle runs through both fists, from the right one up to the left one, and the hoop opens to the front.",
+    "when": "catching something, collecting pieces, finding what is missing",
+    "words": ["catch", "collect", "puzzle", "jigsaw", "pieces", "safety net"],
+    "size": [0.53, 1.26, 0.52],
+    "front": "the opening of the hoop",
+    "stands": ["hand", "both hands"],
+    "grip": { "in": "net", "at": [0, 0.135, 0], "thumb": "up", "fingers": "back" },
+    "contacts": {
+      "low": { "in": "net", "at": [0, 0.105, 0], "faces": "front" },
+      "high": { "in": "net", "at": [0, 0.260, 0], "faces": "front" },
+      "hoop": { "in": "net", "at": [0.160, 0.812, 0], "faces": "right" }
+    }
+  },
+  "options": {
+    "held": { "type": "yes/no", "default": false },
+    "upper": { "type": "choice", "of": ["L", "R"], "default": "L", "about": "Which fist is nearer to the hoop, when held." },
+    "pieces": { "type": "number", "whole": true, "min": 0, "max": 5, "default": 3, "about": "Pieces in the air." },
+    "caught": { "type": "yes/no", "default": true, "about": "One piece already lies in the bag." },
+    "fall": { "type": "number", "default": 0, "moving": true, "about": "How far the pieces have come: they start above the picture and end in the hoop. A whole number looks like 0." },
+    "swing": { "type": "number", "min": -1, "max": 1, "default": 0.15, "moving": true, "about": "The bag trails behind: -1 to 1." },
+    "color": { "type": "choice", "of": ["wood", "blue", "coral"], "default": "wood" }
+  },
+  "values": { "main": "color == wood ? #8a5f41 : light(color)", "shade": "color == wood ? #5f3f2a : dark(color)" },
+  "lines": { "outline": 0.0118, "edge": 0.0058, "fold": 0.0058 },
+  "looks": {
+    "handle": { "color": "main", "shade": "shade" },
+    "hoop": { "color": "main", "shade": "shade", "casts": true },
+    "tape": { "tone": "dark" },
+    "collar": { "tone": "steel" },
+    "cloth": { "color": "#e9f6fa", "shade": "#bcd9e4", "shadowAt": 0.16 }
+  },
+  "parts": [
+    { "kind": "group", "name": "net", "parts": [
+      { "kind": "lathe", "look": "handle", "profile": [[0, 0], [0.0125, 0.001], [0.0165, 0.006], [0.0165, 0.018], [0.0135, 0.030], [0.0130, 0.32], [0.0122, 0.60], [0, 0.60]] },
+      { "kind": "lathe", "look": "tape", "note": "round the lower part, wound at a slant", "profile": [[0.0145, 0.050], [0.0152, 0.053], [0.0152, 0.217], [0.0145, 0.220]] },
+      { "kind": "pen", "look": "tape", "repeat": { "k": 7 }, "points": [{ "arc": [0, 0, 0.0154, -10, 190], "steps": 14, "point": ["x", "0.066 + k * 0.022 + i * 0.0009", "y"] }], "width": 0.0030, "taper": [0, 0], "color": "#1d2331" },
+      { "kind": "patch", "look": "handle", "lit": 0.45, "shape": { "brush": [[-0.0050, 0.25], [-0.0046, 0.39], [-0.0050, 0.57]], "width": 0.0050 }, "at": [0, 0, 0.0121] },
+      { "kind": "lathe", "look": "collar", "profile": [[0, 0.565], [0.0165, 0.565], [0.0180, 0.570], [0.0180, 0.610], [0.0160, 0.616], [0, 0.616]] },
+      { "kind": "tube", "look": "hoop", "note": "the fork between handle and hoop", "radius": 0.0095, "path": [[-0.030, 0.634, 0], [-0.010, 0.622, 0], [0, 0.608, 0], [0.010, 0.622, 0], [0.030, 0.634, 0]] },
+      { "kind": "tube", "look": "hoop", "radius": 0.0118, "closed": true, "steps": 144, "path": [{ "arc": [0, 0, 1, 0, 355], "steps": 71, "point": ["0.150 * x", "0.812 + 0.180 * y", 0] }] },
+      { "kind": "group", "at": [0, 0.812, 0], "parts": [
+        { "kind": "pen", "look": "hoop", "repeat": [{ "from": 104, "to": 168, "pale": 0.55 }, { "from": 196, "to": 226, "pale": 0.45 }], "points": [{ "repeat": { "i": 16, "a": ["from + (to - from) * i / 15"] }, "point": ["0.149 * cos(a)", "0.179 * sin(a)", 0.0112] }], "width": 0.0052, "color": "mix(main, #ffffff, pale)" }
+      ] }
+    ] },
+    { "kind": "behaviour", "do": "net", "with": { "net": "net", "look": "cloth", "held": "held", "upper": "upper", "pieces": "pieces", "caught": "caught", "fall": "fall", "swing": "swing" } }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "card": {
+    "what": "Wooden toy blocks: a tower that can sway, or a small pyramid. The top one can be lifted off, to be put on by hand.",
+    "when": "building something up, a stack that may fall, a base, a next step",
+    "words": ["tower", "stack", "build", "toy", "foundation", "legacy", "fragile"],
+    "size": [0.17, 0.60, 0.16],
+    "front": "the signs on the faces",
+    "stands": ["table", "floor", "hand"],
+    "tops": [{ "if": "single", "height": "size", "size": ["size", "size"] }],
+    "grip": { "if": "single", "in": "top", "at": [0, "-size / 2 + 0.01", 0], "thumb": "up", "fingers": "front" },
+    "contacts": {
+      "top": { "in": "top", "at": [0, "size / 2", 0], "faces": "up", "area": ["size * 0.25", "size * 0.25"] },
+      "topLeft": { "in": "top", "at": ["-size / 2", "-size * 0.05", 0], "faces": "left", "area": ["size * 0.25", "size * 0.25"] },
+      "topRight": { "in": "top", "at": ["size / 2", "-size * 0.05", 0], "faces": "right", "area": ["size * 0.25", "size * 0.25"] },
+      "left": { "in": "left", "at": ["-size / 2", 0, 0], "faces": "left", "area": ["size * 0.25", "size * 0.25"] },
+      "right": { "in": "right", "at": ["size / 2", 0, 0], "faces": "right", "area": ["size * 0.25", "size * 0.25"] }
+    }
+  },
+  "options": {
+    "build": { "type": "choice", "of": ["tower", "pyramid"], "default": "tower" },
+    "count": { "type": "number", "whole": true, "min": 1, "max": 7, "default": 5, "about": "How many in the tower." },
+    "size": { "type": "number", "min": 0.08, "max": 0.30, "default": 0.12, "about": "Edge of a block. One of 0.26 fills both hands." },
+    "wobble": { "type": "number", "min": 0, "max": 1, "default": 0.35, "about": "How badly the tower is stacked: 0 = neat, 1 = it only just stands." },
+    "sway": { "type": "number", "min": -1, "max": 1, "default": 0, "moving": true, "about": "The tower leans now: -1 = far to the left of the picture, 1 = far to the right." },
+    "lift": { "type": "number", "min": 0, "max": 0.4, "default": 0, "moving": true, "about": "Metres between the top block and the one it goes on." }
+  },
+  "values": { "single": "build == tower and count == 1" },
+  "parts": [{ "kind": "behaviour", "do": "blocks", "with": { "build": "build", "count": "count", "size": "size", "wobble": "wobble", "sway": "sway", "lift": "lift" } }]
+}

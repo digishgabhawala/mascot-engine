@@ -1,41 +1,30 @@
 import * as THREE from 'three';
-import { defineProp, paintShadow, z, type Contact, type HandAt, type Prop, type Surface } from '../engine/kit.ts';
-import { ACCENT } from '../drawings/index.ts';
-import { SurfaceProjector, ellipse, extrude, lathe, mirrored, tube } from '../shapes/index.ts';
-import { clamp01, decal, dim, group, lit, mesh, pen, put, swash, tint, type P2 } from '../assets/finish.ts';
-import { TONE, footShadow, marker, mix, plate, solidOf, type Tone } from '../assets/looks.ts';
+import { paintShadow, z, type HandAt, type Surface } from '../../engine/kit.ts';
+import { ACCENT } from '../../drawings/index.ts';
+import { SurfaceProjector, ellipse, extrude, lathe, mirrored, tube } from '../../shapes/index.ts';
+import { decal, dim, group, lit, mesh, pen, put, swash, tint, type P2 } from '../finish.ts';
+import { TONE, footShadow, mix, plate, solidOf } from '../looks.ts';
+import { behaviour } from './behaviour.ts';
+import { reveal } from './writing.ts';
 
-const LINE = 0.0115, PAPER = ['#fcf7eb', '#dccfb6'] as const, EDGE = '#b7a684';
+const EDGE = '#b7a684';
 
-/**
- * Book lying at the origin, its lower edge towards +Z: whoever reads it faces -Z, as with the laptop.
- * With `held` the open book lies in both hands instead, wherever they are, and tilts towards the reader.
- */
-export default defineProp({
-  id: 'book',
-  options: z.strictObject({
-    /** `notebook` is open, wire-bound, with a sketch on its left page. */
-    state: z.enum(['open', 'closed', 'notebook']).default('open'),
-    color: z.enum(['coral', 'blue', 'yellow', 'red', 'slate', 'terracotta']).default('coral'),
-    /** The open book lies in both hands. They hold it by the lower half of its outer edges, 0.3 to 0.4 m apart. */
-    held: z.boolean().default(false),
-    /** The page that turns: 0 = on the right, 1 = on the left. */
-    turn: z.number().min(0).max(1).default(0),
-    /** How many closed books lie on each other. */
-    pile: z.number().int().min(1).max(4).default(1),
-    /** Notebook: the pen lies on the page, or stands on the line it draws, for a hand that meets `pen`. */
-    pen: z.enum(['lying', 'writing', 'none']).default('lying'),
-    /** Notebook: how much of the sketch on the right page is there. */
-    drawn: z.number().min(0).max(1).default(1),
+export default behaviour({
+  says: 'An open book whose page turns, or a notebook with a sketch that draws itself. It can lie in both hands.',
+  settings: z.strictObject({
+    /** Names of two looks. */
+    cover: z.string(), paper: z.string(),
+    notebook: z.boolean(), held: z.boolean(), pen: z.enum(['lying', 'writing', 'none']),
+    /** 0 = the page lies on the right, 1 = on the left, and how much of the sketch is there. */
+    turn: z.number(), drawn: z.number(),
   }),
-  moving: ['turn', 'drawn'],
-  create({ state, color, held, turn, pile, pen: tool, drawn }): Prop {
-    if (state === 'closed') return closed(color, pile);
-    const root = new THREE.Group(), body = new THREE.Group(), note = state === 'notebook';
+  looks: ['cover', 'paper'],
+  parts: ['body', 'right', 'left', 'pen'],
+  create({ cover: binding, paper: leaves, notebook: note, held, pen: pencil, turn, drawn }, { look }) {
+    const root = new THREE.Group(), body = new THREE.Group(), cover = look(binding), paper = look(leaves), color = cover.options.color;
     root.add(body);
     // Each half is built as a page seen from the front (x across, y up the page, z out of it) and then laid down.
     const w = 0.205, d = 0.285, over = note ? 0.004 : 0.010, thick = 0.011;
-    const cover = solidOf(color, 'cover', { outline: LINE, edge: 0.006 }), paper = solidOf(PAPER, 'paper', { outline: LINE, edge: 0.006 });
     const height = note ? (x: number) => thick + 0.009 + 0.004 * Math.sin(Math.min(1, x / 0.05) * Math.PI / 2) : pageCurve(thick);
     const across = Array.from({ length: 25 }, (_, i) => (w * i) / 24);
     const block = paintShadow(extrude(new THREE.Shape([[0.001, thick - 0.002], [w + 0.003, thick - 0.002], ...across.toReversed().map((x) => [Math.max(0.001, x), height(x)] as P2)].map(([x, y]) => new THREE.Vector2(x, y))), d).rotateX(Math.PI / 2),
@@ -68,12 +57,12 @@ export default defineProp({
         }
       } else for (let i = 0; i < 8; i++) half.add(face.stroke([[s * 0.036, d / 2 - 0.040 - i * 0.030], [s * (w - 0.012), d / 2 - 0.040 - i * 0.030]], { host: paper, color: '#cfe0ea', width: 0.0028, layer: 1 }));
       // Outside, seen when somebody reads: a frame and a round mark on the front, plain bands at the back.
-      const back = put(new THREE.Group(), [s * (w + over) / 2, 0, -0.0012], [0, 180, 0]), gold = tint(cover, mix(TONE[color][0], '#ffe2a0', 0.62));
+      const back = put(new THREE.Group(), [s * (w + over) / 2, 0, -0.0012], [0, 180, 0]), gold = tint(cover, mix(color, '#ffe2a0', 0.62));
       if (!note) {
         const rim = plate(w - 0.030, d - 0.020, 0.008), hole = new THREE.Path(plate(w - 0.040, d - 0.030, 0.005).getPoints(4));
         rim.holes.push(hole);
         back.add(decal(rim, gold));
-        if (s < 0) back.add(decal(diamond(0.042, 0.058), gold), decal(diamond(0.024, 0.034), tint(cover, TONE[color][0], 2)));
+        if (s < 0) back.add(decal(diamond(0.042, 0.058), gold), decal(diamond(0.024, 0.034), tint(cover, color, 2)));
         back.add(decal(swash([[-s * 0.088, 0.11], [-s * 0.092, 0], [-s * 0.088, -0.11]], 0.012), lit(cover, 0.3)));
       }
       half.add(back);
@@ -99,7 +88,7 @@ export default defineProp({
     }
 
     // One leaf on its way over. It bends, because the hand pulls it by the corner.
-    const leaf = mesh(new THREE.BufferGeometry(), solidOf(PAPER, 'leaf', { outline: LINE, edge: 0.006, fold: 0.006, inside: 0.2, shadowAt: -1 })), under = mesh(leaf.geometry, dim(leaf.material as Surface));
+    const leaf = mesh(new THREE.BufferGeometry(), solidOf([paper.options.color, paper.options.shade!], 'leaf', { outline: 0.0115, edge: 0.006, fold: 0.006, inside: 0.2, shadowAt: -1 })), under = mesh(leaf.geometry, dim(leaf.material as Surface));
     body.add(leaf, under);
     const showLeaf = (share: number): void => {
       leaf.visible = under.visible = !note && share > 0.004 && share < 0.996;
@@ -132,7 +121,7 @@ export default defineProp({
       under.geometry.computeVertexNormals();
     };
 
-    const contacts: Record<string, Contact> = {}, tray = halves[0]!.half; // the reader's right page
+    const tray = halves[0]!.half, tool = new THREE.Group(); // the reader's right page
     let showSketch = (_share: number): void => {};
     if (note) {
       const { face } = halves[0]!, other = halves[1]!, ink = '#3b475b', blue = ACCENT.blue;
@@ -147,49 +136,30 @@ export default defineProp({
       const strokes = ([[[[0.040, -0.070], [0.066, -0.028], [0.086, -0.046], [0.112, 0.014], [0.130, -0.002], [0.160, 0.058]], blue], [[[0.134, 0.056], [0.160, 0.058], [0.164, 0.032]], blue],
         [Array.from({ length: 13 }, (_, i): P2 => { const a = 2.2 + (i / 12) * 6.7; return [0.152 + 0.034 * Math.cos(a), 0.047 + 0.030 * Math.sin(a)]; }), ACCENT.coral]] as [P2[], string][]).map(([points, tone], i) => face.stroke(points, { host: paper, color: tone, width: 0.0062, layer: 3, taper: [0.03, 0.05], straight: i === 1 }));
       tray.add(...strokes);
-      const counts = strokes.map((s) => s.geometry.getAttribute('position').count / 2), all = counts.reduce((a, b) => a + b, 0), long = 0.172;
+      const long = 0.172;
       const barrel = solidOf('blue', 'pen', { outline: 0.0085, edge: 0.0045, inside: 0.25 }), steel = solidOf('steel', 'pen metal', { outline: 0.0085, edge: 0.0045, inside: 0.25 });
-      const tool3 = group(mesh(lathe([[0, 0], [0.0022, 0.003], [0.0062, 0.020], [0, 0.020]], { segments: 24 }), steel), mesh(lathe([[0, 0.020], [0.0076, 0.020], [0.0086, 0.050], [0.0086, long - 0.030], [0, long - 0.030]], { segments: 24 }), barrel),
+      tool.add(mesh(lathe([[0, 0], [0.0022, 0.003], [0.0062, 0.020], [0, 0.020]], { segments: 24 }), steel), mesh(lathe([[0, 0.020], [0.0076, 0.020], [0.0086, 0.050], [0.0086, long - 0.030], [0, long - 0.030]], { segments: 24 }), barrel),
         mesh(lathe([[0, long - 0.030], [0.0074, long - 0.030], [0.0074, long - 0.003], [0.0050, long], [0, long]], { segments: 24 }), steel), mesh(tube([[0.0074, long - 0.012, 0], [0.013, long - 0.014, 0], [0.012, long - 0.056, 0]], 0.0022, { sides: 8 }), steel));
-      if (tool !== 'none') tray.add(tool3);
-      const hold = marker(tool3, [0, 0.058, 0]);
-      contacts.pen = { at: hold };
-      if (tool === 'lying') put(tool3, [0.070, -0.120, height(0.1) + 0.0085], [0, 0, -62]);
-      const at = new THREE.Vector3(), next = new THREE.Vector3();
+      if (pencil !== 'none') tray.add(tool);
+      if (pencil === 'lying') put(tool, [0.070, -0.120, height(0.1) + 0.0085], [0, 0, -62]);
+      const show = reveal(strokes);
       showSketch = (share) => {
-        const done = clamp01(share) * all;
-        let before = 0;
-        strokes.forEach((s, i) => {
-          const mine = Math.max(0, Math.min(counts[i]!, done - before)), p = s.geometry.getAttribute('position'), whole = Math.floor(mine);
-          s.geometry.setDrawRange(0, whole * 2);
-          s.visible = whole > 0;
-          if (mine > 0 || i === 0) {
-            const k = Math.min(whole, counts[i]! - 1);
-            at.fromBufferAttribute(p, k * 2).lerp(next.fromBufferAttribute(p, k * 2 + 1), Math.min(1, mine - k));
-          }
-          before += counts[i]!;
-        });
-        if (tool === 'writing') put(tool3, [at.x, at.y, at.z + 0.0005], [123, 0, -25]); // leans back over the writer's right hand
+        const at = show(share);
+        if (pencil === 'writing') put(tool, [at.x, at.y, at.z + 0.0005], [123, 0, -25]); // leans back over the writer's right hand
       };
       showSketch(drawn);
     }
+    // Both hands hold it this far below its middle, and this far from the fold.
     const y = -0.06, edgeAt = w - 0.010;
-    contacts.right = { at: put(marker(tray, [w + over, y, thick]), [w + over, y, thick], [0, 90, 0]), area: [0, 0.05] };
-    contacts.left = { at: put(marker(halves[1]!.half, [-w - over, y, thick]), [-w - over, y, thick], [0, -90, 0]), area: [0, 0.05] };
-    contacts.page = { at: marker(tray, [0.11, -0.02, height(0.11)]), area: [0.06, 0.08] };
     showLeaf(turn);
 
     const shade = footShadow(plate(w * 2 + 0.045, d + 0.035, 0.03), [0.004, 0.008]);
     root.add(shade);
-    // In one hand: held at the lower end of the spine, the thumb in the fold, the fingers behind the cover. The pages face him.
-    const grip = put(new THREE.Object3D(), [0, -0.004, d / 2 - 0.022]);
-    grip.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, -1, 0)));
-    body.add(grip);
     return {
-      root, grip, contacts,
-      change(now: { turn: number; drawn: number }) { showLeaf(now.turn); showSketch(now.drawn); },
+      root, parts: { body, right: tray, left: halves[1]!.half, pen: tool },
+      change(now) { showLeaf(now.turn); showSketch(now.drawn); },
       ...(held ? {
-        follow({ L, R }: { L: HandAt; R: HandAt }) {
+        follow({ L, R }: Record<'L' | 'R', HandAt>) {
           shade.visible = false;
           const right = R.at.clone().sub(L.at), far = right.length(), lift = Math.acos(Math.max(0.5, Math.min(0.99, far / 2 / edgeAt)));
           right.normalize();
@@ -212,66 +182,3 @@ function pageCurve(low: number): (x: number) => number {
 
 /** Four soft points: a mark that is no letter from any side. */
 const diamond = (w: number, h: number): THREE.Shape => new THREE.Shape().moveTo(0, h).quadraticCurveTo(w * 0.28, h * 0.28, w, 0).quadraticCurveTo(w * 0.28, -h * 0.28, 0, -h).quadraticCurveTo(-w * 0.28, -h * 0.28, -w, 0).quadraticCurveTo(-w * 0.28, h * 0.28, 0, h) as THREE.Shape;
-
-function closed(color: Tone, pile: number): Prop {
-  const root = new THREE.Group(), others: Tone[] = (['blue', 'yellow', 'terracotta', 'slate', 'coral'] as Tone[]).filter((t) => t !== color);
-  const sizes = [[0.225, 0.305, 0.054, 0, 0, 0], [0.210, 0.285, 0.044, 9, 0.004, 0.004], [0.225, 0.300, 0.036, -7, -0.006, 0], [0.190, 0.262, 0.046, 14, 0.006, 0.006]] as const;
-  // The largest lies at the bottom and the chosen colour on top.
-  const row = pile === 1 ? [sizes[0]] : sizes.slice(0, pile);
-  let y = 0, last: { group: THREE.Group; w: number; d: number; h: number } | undefined;
-  row.forEach(([w, d, h, turn, dx, dz], i) => {
-    const tone = i === row.length - 1 ? color : others[i]!, name = `book ${i}`;
-    const cover = solidOf(tone, name, { outline: LINE, edge: 0.006, fold: 0.006 }), paper = solidOf(PAPER, `${name} pages`, { outline: LINE, edge: 0.006 }), t = 0.0105, x0 = -w / 2, x1 = w / 2;
-    // The cover in one bent piece, open on the right: boards, and a back that bulges.
-    const c = new THREE.Shape();
-    c.moveTo(x1, h).lineTo(x0 + 0.016, h).bezierCurveTo(x0 - 0.012, h, x0 - 0.012, 0, x0 + 0.016, 0).lineTo(x1, 0).lineTo(x1, t).lineTo(x0 + 0.018, t).bezierCurveTo(x0 - 0.002, t, x0 - 0.002, h - t, x0 + 0.018, h - t).lineTo(x1, h - t).closePath();
-    const g = group(mesh(extrude(c, d, 0.0015), cover)), pw = w - 0.018, ph = h - t * 2 + 0.002, pd = d - 0.016;
-    const block = new THREE.Shape();
-    // The fore edge is hollow, as in a bound book.
-    block.moveTo(-pw / 2, -ph / 2).lineTo(pw / 2, -ph / 2).quadraticCurveTo(pw / 2 - 0.010, 0, pw / 2, ph / 2).lineTo(-pw / 2, ph / 2).closePath();
-    g.add(put(mesh(extrude(block, pd), paper), [0.001, h / 2, 0]));
-    for (const [k, from, to] of [[0.30, -0.42, 0.40], [0.52, -0.30, 0.46], [0.72, -0.44, 0.22]] as const) {
-      const ly = t + (h - t * 2) * k, bow = 0.010 * (1 - (2 * k - 1) ** 2);
-      for (const e of [-1, 1]) g.add(pen(paper, [[pw * from, ly, (e * pd) / 2], [pw * to, ly, (e * pd) / 2]], { out: [0, 0, e], width: 0.0036, color: EDGE, taper: [0.4, 0.45] }));
-      g.add(pen(paper, [[pw / 2 - bow * 0.5 + 0.001, ly, pd * from], [pw / 2 - bow * 0.5 + 0.001, ly, pd * to]], { out: [1, 0, 0], width: 0.0036, color: EDGE, taper: [0.4, 0.45] }));
-    }
-    // The upper board shades the pages below it, deeper towards the back.
-    const band0 = ph * 0.30, under = new THREE.Shape([[-pw / 2 + 0.004, 0], [pw / 2, 0], [pw / 2, -band0 * 0.7], [0, -band0], [-pw / 2 + 0.004, -band0 * 1.5]].map(([px, py]) => new THREE.Vector2(px, py))), sideOn = plate(pd, band0 * 0.8, 0);
-    g.add(decal(under, dim(paper), [0.001, h - t, pd / 2 + 0.0003]), put(decal(sideOn, dim(paper)), [pw / 2 - 0.0005, h - t - band0 * 0.4, 0], [0, 90, 0]));
-    // On the cover: the groove of the hinge, a frame, a round mark, and light along the edge.
-    const top = put(new THREE.Group(), [0, h + 0.0003, 0], [-90, 0, 0]), gold = tint(cover, mix(TONE[tone as keyof typeof TONE][0], '#ffe2a0', 0.62)), rim = plate(w - 0.062, d - 0.040, 0.010);
-    rim.holes.push(new THREE.Path(plate(w - 0.074, d - 0.052, 0.006).getPoints(4)));
-    top.add(decal(rim, gold, [0.012, 0, 0]), decal(diamond(0.042, 0.058), gold, [0.012, 0, 0]), decal(diamond(0.024, 0.034), tint(cover, TONE[tone as keyof typeof TONE][0], 2), [0.012, 0, 0]));
-    g.add(top, pen(cover, [[x0 + 0.026, h, -d / 2 + 0.004], [x0 + 0.026, h, d / 2 - 0.004]], { out: [0, 1, 0], width: 0.0042, taper: [0.1, 0.1] }));
-    // Bands on the back.
-    const band = solidOf([mix(TONE[tone as keyof typeof TONE][0], '#ffe2a0', 0.62), mix(TONE[tone as keyof typeof TONE][1], '#e0b86a', 0.5)], name, { outline: LINE });
-    for (const z0 of [-d * 0.33, d * 0.33]) {
-      const s = new THREE.Shape();
-      s.moveTo(x0 + 0.016, h - 0.0002).bezierCurveTo(x0 - 0.0125, h - 0.0002, x0 - 0.0125, 0.0002, x0 + 0.016, 0.0002).closePath();
-      g.add(mesh(extrude(s, 0.016).translate(0, 0, z0), band));
-    }
-    if (i === row.length - 1) {
-      const ribbon = solidOf(tone === 'yellow' ? 'coral' : 'yellow', 'ribbon', { outline: 0.0075, edge: 0.0045, inside: 0.2 });
-      g.add(mesh(tube([[0.03, h * 0.62, pd / 2 - 0.02], [0.03, h * 0.62, pd / 2 + 0.004], [0.033, h * 0.40, pd / 2 + 0.013], [0.040, h * 0.05 + 0.004, pd / 2 + 0.020]], 0.0044, { sides: 8 }), ribbon));
-    }
-    put(g, [dx, y, dz], [0, turn, 0]);
-    root.add(g);
-    y += h;
-    last = { group: g, w, d, h };
-  });
-  root.add(footShadow(plate(0.225 + 0.05, 0.305 + 0.035, 0.03), [0.004, 0.008]));
-  const { group: g, w, d, h } = last!;
-  // Picked up by its back: the fingers go under it and the thumb lies on the cover.
-  const grip = new THREE.Object3D();
-  grip.position.set(-w / 2 + 0.030, h / 2, 0.02);
-  grip.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(1, 0, 0)));
-  g.add(grip);
-  return {
-    root, grip, top: y,
-    contacts: {
-      cover: { at: marker(g, [0.01, h, 0], [-90, 0]), area: [w / 2 - 0.05, d / 2 - 0.05] },
-      right: { at: marker(g, [w / 2, h * 0.4, 0.03], [0, 90]), area: [0.08, 0] },
-      left: { at: marker(g, [-w / 2 - 0.004, h * 0.4, 0.03], [0, -90]), area: [0.08, 0] },
-    },
-  };
-}

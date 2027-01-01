@@ -76,7 +76,7 @@ const common = {
 const surfaced = { ...common, look: word };
 /** `stretch`: how much longer it is along x, y and z, before it is turned. */
 const solid = { ...surfaced, stretch: p3.optional() };
-/** Lies on the part with this name, in the same group: its points are then flat, as seen from the side it is `facing` (0 = front, 90 = its right in the picture). `wrap`: bent round a thing of this radius. */
+/** Lies on the part with this name, in the same group, or around a group that has no place of its own: its points are then flat, as seen from the side it is `facing` (0 = front, 90 = its right in the picture). `wrap`: bent round a thing of this radius. */
 const laid = { on: name.optional(), facing: num.optional(), wrap: num.optional() };
 /** Another colour on the look: lighter by a share, in its shadow colour, or any other. Higher layers cover lower ones. */
 const toned = { lit: num.optional(), dim: z.literal(true).optional(), tint: word.optional(), layer: z.int().min(1).max(9).optional() };
@@ -221,7 +221,7 @@ function faultsIn({ card, options, values, looks, parts }: Recipe): Finding[] {
     if (p.kind === 'group') {
       check(p.scale, [...at, 'scale'], names, true);
       if (p.name) groups.push(p.name);
-      visit(p.parts, [...at, 'parts'], names, [], deep + 1);
+      visit(p.parts, [...at, 'parts'], names, isPlaced(p) ? [] : [...solids], deep + 1);
       return;
     }
     if (p.kind === 'behaviour') {
@@ -232,6 +232,7 @@ function faultsIn({ card, options, values, looks, parts }: Recipe): Finding[] {
       for (const key of does.looks ?? []) check(p.with[key], [...at, 'with', key], names, true, LOOKS);
       check(p.with, [...at, 'with'], names, true);
       groups.push(...does.parts ?? [], ...(p.name ? [p.name] : []));
+      if (p.name) solids.push(p.name);
       return;
     }
     if (p.kind === 'print') { p.shapes.forEach(({ repeat, ...s }, k) => { checkRepeat(repeat, [...at, 'shapes', k, 'repeat'], names); checkPoints(s, [...at, 'shapes', k], new Set([...names, ...namesIn(repeat)])); }); return; }
@@ -260,4 +261,6 @@ function faultsIn({ card, options, values, looks, parts }: Recipe): Finding[] {
   check(card.tops, ['card', 'tops'], known, true);
   return out;
 }
+/** A group that is moved, turned, scaled or mirrored. What is in it cannot lie `on` a part around it. */
+export const isPlaced = ({ at, turn, scale, mirror }: Group): boolean => [at, turn, scale, mirror].some((v) => v !== undefined);
 export const namesIn = (repeat: Repeat | undefined): string[] => (!repeat ? [] : Array.isArray(repeat) ? [...new Set(repeat.flatMap((row) => Object.keys(row)))] : Object.keys(repeat));

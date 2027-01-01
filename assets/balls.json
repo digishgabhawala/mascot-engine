@@ -1,0 +1,22 @@
+{
+  "card": {
+    "what": "Three balls. At rest they lie together on the ground; juggled, they go round between his hands, wherever those are.",
+    "when": "many tasks at once, balance, playfulness, one thing that slips",
+    "words": ["juggling", "multitasking", "balance", "play", "priorities"],
+    "size": [0.20, 0.18, 0.18],
+    "front": "any side",
+    "stands": ["floor", "table", "hand", "air"],
+    "grip": { "if": "state == resting", "in": "top", "at": [0, 0, 0], "thumb": "up", "fingers": "front" },
+    "contacts": { "ball": { "if": "state == resting", "in": "top", "at": [0, "size / 2", 0], "faces": "up" } }
+  },
+  "options": {
+    "state": { "type": "choice", "of": ["resting", "juggled"], "default": "resting", "about": "`juggled` needs a pose with both palms up, 0.7 to 0.85 m apart to clear his head. In a moving scene the move `juggle` swings his arms with the balls." },
+    "count": { "type": "number", "whole": true, "min": 1, "max": 5, "default": 3 },
+    "round": { "type": "number", "default": 0, "moving": true, "about": "Where they are on their way, in rounds: each ball has been in both hands after 1." },
+    "height": { "type": "number", "min": 0.25, "max": 1, "default": 0.62, "about": "Highest point above the hands." },
+    "slip": { "type": "number", "min": 0, "max": 1, "default": 0, "moving": true, "about": "One throw goes wrong: 0 = fine, 1 = that ball is far out of reach." },
+    "swing": { "type": "number", "min": 0, "max": 1.5, "default": 0, "moving": true, "about": "How far his hands go with them, 1 = the whole scoop. The move `juggle` sets it." },
+    "size": { "type": "number", "min": 0.07, "max": 0.16, "default": 0.10 }
+  },
+  "parts": [{ "kind": "behaviour", "do": "balls", "with": { "juggled": "state == juggled", "count": "count", "round": "round", "height": "height", "slip": "slip", "swing": "swing", "size": "size" } }]
+}

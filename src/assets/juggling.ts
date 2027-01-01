@@ -1,7 +1,7 @@
 import { curve, wrap, type Side, type Vec3 } from '../engine/kit.ts';
 
 /*
- * The timing of a juggled cascade, shared by the balls (`behaviours/juggling.ts`) and the arms (`moves/juggle.ts`),
+ * The timing of a juggled cascade, shared by the balls (`behaviours/balls.ts`) and the arms (`moves/juggle.ts`),
  * so that a hand is always where its ball needs it. Time is counted in rounds: after 1, each ball has
  * been in both hands once.
  */

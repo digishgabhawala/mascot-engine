@@ -1,0 +1,17 @@
+{
+  "card": {
+    "what": "Cable whose pile lies at the origin, on whatever it stands on. Its raised ends run through both fists wherever they are, so hold it with a pose such as `holdCable`. Put it `on` the desk.",
+    "when": "a tangle, untangling a hard problem, connecting two things",
+    "words": ["wire", "tangle", "knot", "plug", "connection", "mess", "debugging"],
+    "size": [0.43, 0.11, 0.35],
+    "front": "any side",
+    "stands": ["table", "both hands"]
+  },
+  "options": {
+    "state": { "type": "choice", "of": ["tangled", "free", "straight"], "default": "tangled", "about": "`tangled`: a knot of loops. `free`: fewer loops, one strand out. `straight`: one clean line between the hands." },
+    "color": { "type": "choice", "of": ["pale", "yellow", "coral", "blue", "slate"], "default": "pale" },
+    "second": { "type": "choice", "of": ["pale", "yellow", "coral", "blue", "slate"], "default": "coral", "about": "Colour of the second cable in the tangle." },
+    "pull": { "type": "number", "min": -0.2, "max": 1.2, "default": 0, "moving": true, "about": "How hard the pile is pulled at: 0 = it lies there, 1 = its loops rise and draw together." }
+  },
+  "parts": [{ "kind": "behaviour", "do": "cable", "with": { "state": "state", "color": "color", "second": "second", "pull": "pull" } }]
+}

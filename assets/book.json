@@ -1,0 +1,85 @@
+{
+  "card": {
+    "what": "Book lying at the origin, its lower edge towards +Z: whoever reads it faces -Z, as with the laptop. With `held` the open book lies in both hands instead, wherever they are, and tilts towards the reader.",
+    "when": "reading, learning, looking something up, taking notes, documentation",
+    "words": ["read", "notebook", "notes", "learn", "documentation", "knowledge", "study", "manual"],
+    "size": [0.43, 0.06, 0.33],
+    "front": "the lower edge of the page, so its picture faces up",
+    "stands": ["table", "floor", "hand", "both hands"],
+    "tops": [{ "if": "state == closed", "height": "high + tall", "size": ["wide", "deep"] }],
+    "grip": [
+      { "if": "state == closed", "in": "book", "at": ["-wide / 2 + 0.030", "tall / 2", 0.02], "thumb": "back", "fingers": "right" },
+      { "in": "body", "at": [0, -0.004, 0.1205], "thumb": "back", "fingers": "down" }
+    ],
+    "contacts": {
+      "pen": { "if": "state == notebook and pen != none", "in": "pen", "at": [0, 0.058, 0], "faces": "front" },
+      "cover": { "if": "state == closed", "in": "book", "at": [0.01, "tall", 0], "faces": "up", "area": ["wide / 2 - 0.05", "deep / 2 - 0.05"] },
+      "right": [
+        { "if": "state == closed", "in": "book", "at": ["wide / 2", "tall * 0.4", 0.03], "faces": "right", "area": [0.08, 0] },
+        { "in": "right", "at": ["state == notebook ? 0.209 : 0.215", -0.06, 0.011], "faces": "right", "area": [0, 0.05] }
+      ],
+      "left": [
+        { "if": "state == closed", "in": "book", "at": ["-wide / 2 - 0.004", "tall * 0.4", 0.03], "faces": "left", "area": [0.08, 0] },
+        { "in": "left", "at": ["state == notebook ? -0.209 : -0.215", -0.06, 0.011], "faces": "left", "area": [0, 0.05] }
+      ],
+      "page": { "if": "state != closed", "in": "right", "at": [0.11, -0.02, "state == notebook ? 0.024 : 0.045673914"], "faces": "front", "area": [0.06, 0.08] }
+    }
+  },
+  "options": {
+    "state": { "type": "choice", "of": ["open", "closed", "notebook"], "default": "open", "about": "`notebook` is open, wire-bound, with a sketch on its left page." },
+    "color": { "type": "choice", "of": ["coral", "blue", "yellow", "red", "slate", "terracotta"], "default": "coral" },
+    "held": { "type": "yes/no", "default": false, "about": "The open book lies in both hands. They hold it by the lower half of its outer edges, 0.3 to 0.4 m apart." },
+    "turn": { "type": "number", "min": 0, "max": 1, "default": 0, "moving": true, "about": "The page that turns: 0 = on the right, 1 = on the left." },
+    "pile": { "type": "number", "whole": true, "min": 1, "max": 4, "default": 1, "about": "How many closed books lie on each other." },
+    "pen": { "type": "choice", "of": ["lying", "writing", "none"], "default": "lying", "about": "Notebook: the pen lies on the page, or stands on the line it draws, for a hand that meets `pen`." },
+    "drawn": { "type": "number", "min": 0, "max": 1, "default": 1, "moving": true, "about": "Notebook: how much of the sketch on the right page is there." }
+  },
+  "values": {
+    "wide": "pile == 2 ? 0.210 : pile == 4 ? 0.190 : 0.225",
+    "deep": "pile == 1 ? 0.305 : pile == 2 ? 0.285 : pile == 3 ? 0.300 : 0.262",
+    "tall": "pile == 1 ? 0.054 : pile == 2 ? 0.044 : pile == 3 ? 0.036 : 0.046",
+    "high": "pile == 1 ? 0 : pile == 2 ? 0.054 : pile == 3 ? 0.098 : 0.134"
+  },
+  "lines": { "outline": 0.0115, "edge": 0.006 },
+  "looks": {
+    "cover": { "tone": "color" },
+    "paper": { "color": "#fcf7eb", "shade": "#dccfb6" },
+    "binding": { "tone": "dye", "apart": "n", "fold": 0.006 },
+    "pages": { "color": "#fcf7eb", "shade": "#dccfb6", "apart": "n" },
+    "bands": { "color": "mix(light(dye), #ffe2a0, 0.62)", "shade": "mix(dark(dye), #e0b86a, 0.5)", "region": "binding", "apart": "n", "edge": "medium" },
+    "ribbon": { "tone": "color == yellow ? coral : yellow", "outline": 0.0075, "edge": 0.0045, "inside": 0.2 }
+  },
+  "parts": [
+    { "kind": "behaviour", "if": "state != closed", "do": "openBook", "with": { "cover": "cover", "paper": "paper", "notebook": "state == notebook", "held": "held", "pen": "pen", "turn": "turn", "drawn": "drawn" } },
+    { "kind": "group", "if": "state == closed", "note": "the largest lies at the bottom, and the chosen colour on top", "parts": [
+      { "kind": "group", "name": "book", "if": "n <= pile", "at": ["x", "y", "z"], "turn": [0, "twist", 0], "repeat": [
+        { "n": 1, "w": 0.225, "d": 0.305, "h": 0.054, "twist": 0, "x": 0, "y": 0, "z": 0, "other": "color == blue ? yellow : blue" },
+        { "n": 2, "w": 0.210, "d": 0.285, "h": 0.044, "twist": 9, "x": 0.004, "y": 0.054, "z": 0.004, "other": "color == blue or color == yellow ? terracotta : yellow" },
+        { "n": 3, "w": 0.225, "d": 0.300, "h": 0.036, "twist": -7, "x": -0.006, "y": 0.098, "z": 0, "other": "color == blue or color == yellow or color == terracotta ? slate : terracotta" },
+        { "n": 4, "w": 0.190, "d": 0.262, "h": 0.046, "twist": 14, "x": 0.006, "y": 0.134, "z": 0.006, "other": "color" }
+      ], "parts": [
+        { "kind": "group", "repeat": { "dye": ["n == pile ? color : other"], "gold": ["mix(light(dye), #ffe2a0, 0.62)"], "left": ["-w / 2"], "right": ["w / 2"], "fore": ["(w - 0.018) / 2"], "half": ["(h - 0.019) / 2"], "pd": ["d - 0.016"], "under": ["h - 0.0105"] }, "parts": [
+          { "kind": "plate", "look": "binding", "note": "the cover in one bent piece, open on the right: boards, and a back that bulges", "thick": "d", "bevel": 0.0015, "shape": { "polygon": [["right", "h"], ["left + 0.016", "h"], ["left - 0.012", "h", "left - 0.012", 0, "left + 0.016", 0], ["right", 0], ["right", 0.0105], ["left + 0.018", 0.0105], ["left - 0.002", 0.0105, "left - 0.002", "under", "left + 0.018", "under"], ["right", "under"]] } },
+          { "kind": "group", "at": [0.001, "h / 2", 0], "parts": [
+            { "kind": "plate", "look": "pages", "note": "the fore edge is hollow", "thick": "pd", "shape": { "polygon": [["-fore", "-half"], ["fore", "-half"], ["fore - 0.010", 0, "fore", "half"], ["-fore", "half"]] } }
+          ] },
+          { "kind": "group", "note": "lines between the leaves", "repeat": [{ "k": 0.30, "from": -0.42, "to": 0.40 }, { "k": 0.52, "from": -0.30, "to": 0.46 }, { "k": 0.72, "from": -0.44, "to": 0.22 }], "parts": [
+            { "kind": "pen", "look": "pages", "repeat": { "end": [-1, 1], "up": ["0.0105 + (h - 0.021) * k"] }, "points": [["fore * 2 * from", "up", "end * pd / 2"], ["fore * 2 * to", "up", "end * pd / 2"]], "out": [0, 0, "end"], "width": 0.0036, "color": "#b7a684", "taper": [0.4, 0.45] },
+            { "kind": "pen", "look": "pages", "repeat": { "up": ["0.0105 + (h - 0.021) * k"], "out": ["fore - 0.005 * (1 - pow(2 * k - 1, 2)) + 0.001"] }, "points": [["out", "up", "pd * from"], ["out", "up", "pd * to"]], "out": [1, 0, 0], "width": 0.0036, "color": "#b7a684", "taper": [0.4, 0.45] }
+          ] },
+          { "kind": "patch", "look": "pages", "note": "the upper board shades the pages below it, deeper towards the back", "dim": true, "shape": { "polygon": [["0.004 - fore", 0], ["fore", 0], ["fore", "-half * 0.42"], [0, "-half * 0.6"], ["0.004 - fore", "-half * 0.9"]] }, "at": [0.001, "under", "pd / 2 + 0.0003"] },
+          { "kind": "patch", "look": "pages", "dim": true, "shape": { "rect": ["pd", "half * 0.48"] }, "at": ["fore - 0.0005", "under - half * 0.24", 0], "turn": [0, 90, 0] },
+          { "kind": "group", "note": "on the cover: a frame and a round mark", "at": [0, "h + 0.0003", 0], "turn": [-90, 0, 0], "parts": [
+            { "kind": "patch", "look": "binding", "tint": "gold", "shape": { "rect": ["w - 0.062", "d - 0.040"], "round": 0.010, "holes": [{ "rect": ["w - 0.074", "d - 0.052"], "round": 0.006, "sides": 4 }] }, "at": [0.012, 0, 0] },
+            { "kind": "patch", "look": "binding", "tint": "gold", "shape": { "polygon": [[0, 0.058], [0.01176, 0.01624, 0.042, 0], [0.01176, -0.01624, 0, -0.058], [-0.01176, -0.01624, -0.042, 0], [-0.01176, 0.01624, 0, 0.058]] }, "at": [0.012, 0, 0] },
+            { "kind": "patch", "look": "binding", "tint": "light(dye)", "layer": 2, "shape": { "polygon": [[0, 0.034], [0.00672, 0.00952, 0.024, 0], [0.00672, -0.00952, 0, -0.034], [-0.00672, -0.00952, -0.024, 0], [-0.00672, 0.00952, 0, 0.034]] }, "at": [0.012, 0, 0] }
+          ] },
+          { "kind": "pen", "look": "binding", "note": "the groove of the hinge", "points": [["left + 0.026", "h", "-d / 2 + 0.004"], ["left + 0.026", "h", "d / 2 - 0.004"]], "out": [0, 1, 0], "width": 0.0042, "taper": [0.1, 0.1] },
+          { "kind": "plate", "look": "bands", "note": "bands on the back", "repeat": { "side": [-1, 1] }, "thick": 0.016, "shape": { "polygon": [["left + 0.016", "h - 0.0002"], ["left - 0.0125", "h - 0.0002", "left - 0.0125", 0.0002, "left + 0.016", 0.0002]] }, "at": [0, 0, "side * d * 0.33"] },
+          { "kind": "tube", "if": "n == pile", "look": "ribbon", "radius": 0.0044, "sides": 8, "path": [[0.03, "h * 0.62", "pd / 2 - 0.02"], [0.03, "h * 0.62", "pd / 2 + 0.004"], [0.033, "h * 0.40", "pd / 2 + 0.013"], [0.040, "h * 0.05 + 0.004", "pd / 2 + 0.020"]] }
+        ] }
+      ] },
+      { "kind": "shadow", "shape": { "rect": [0.275, 0.340], "round": 0.03 }, "at": [0.004, 0, 0.008] }
+    ] }
+  ]
+}

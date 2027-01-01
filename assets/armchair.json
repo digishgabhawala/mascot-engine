@@ -1,0 +1,63 @@
+{
+  "card": {
+    "what": "Deep armchair facing +Z, with rolled arms, a buttoned back and wooden feet. He sits in it by its contact `seat`.",
+    "when": "reading, resting, a calm talk, the end of the day",
+    "words": ["sofa", "relax", "sit", "living room", "cosy", "reading"],
+    "size": [0.87, 1.01, 0.75],
+    "front": "the seat, open towards the viewer",
+    "stands": ["floor"],
+    "contacts": {
+      "seat": { "at": [0, 0.31, 0.075], "faces": "up" },
+      "armL": { "at": [0.352, 0.530, 0.16], "faces": "up", "area": [0.03, 0.10] },
+      "armR": { "at": [-0.352, 0.530, 0.16], "faces": "up", "area": [0.03, 0.10] },
+      "back": { "at": [0, 0.97, -0.255], "faces": "front", "area": [0.18, 0] }
+    }
+  },
+  "options": {
+    "color": { "type": "choice", "of": ["blue", "coral", "yellow", "slate", "terracotta", "red"], "default": "blue" },
+    "blanket": { "type": "yes/no", "default": true, "about": "A striped blanket over the arm on his left." },
+    "wood": { "type": "choice", "of": ["oak", "walnut", "birch"], "default": "walnut" }
+  },
+  "lines": { "outline": 0.0150, "edge": 0.0075, "fold": 0.0075 },
+  "looks": {
+    "frame": { "tone": "color", "shadowAt": 0.3 },
+    "arms": { "tone": "color", "shadowAt": 0.3, "casts": true },
+    "cushion": { "tone": "color", "shadowAt": 0.26 },
+    "back": { "tone": "color", "shadowAt": 0.26 },
+    "feet": { "tone": "wood" },
+    "buttons": { "tone": "color", "edge": 0.0050, "shadowAt": 0.5 },
+    "studs": { "tone": "color", "region": "buttons", "edge": 0.0050 },
+    "wool": { "color": "#f6ead2", "shade": "#d3bf9c", "shadowAt": 0.22, "casts": true }
+  },
+  "parts": [
+    { "kind": "plate", "look": "frame", "note": "the body below the cushion", "shape": { "rect": [0.60, 0.150], "round": 0.02 }, "thick": 0.565, "bevel": 0.012, "at": [0, 0.150, -0.0375] },
+    { "kind": "pen", "look": "frame", "points": [[-0.27, 0.098, 0.2455], [0, 0.094, 0.2455], [0.27, 0.098, 0.2455]], "out": [0, 0, 1], "width": 0.0045, "color": "mix(dark(color), #000000, 0.45)", "taper": [0.06, 0.06] },
+    { "kind": "behaviour", "name": "rest", "do": "pad", "with": { "shape": "back", "look": "back" } },
+    { "kind": "group", "note": "each button pulls the cloth in: short folds run out of it and fade", "repeat": [{ "x": -0.135, "y": 0.80 }, { "x": 0, "y": 0.835 }, { "x": 0.135, "y": 0.80 }, { "x": -0.070, "y": 0.665 }, { "x": 0.070, "y": 0.665 }, { "x": -0.135, "y": 0.530 }, { "x": 0, "y": 0.530 }, { "x": 0.135, "y": 0.530 }], "parts": [
+      { "kind": "ball", "look": "buttons", "on": "rest", "radius": 0.0135, "sides": [20, 14], "stretch": [1, 1, 0.55], "at": ["x", "y", 0] },
+      { "kind": "patch", "look": "back", "on": "rest", "dim": true, "shape": { "brush": [["x - 0.020", "y + 0.018"], ["x + 0.002", "y + 0.025"], ["x + 0.024", "y + 0.014"]], "width": 0.013 } },
+      { "kind": "pen", "look": "back", "on": "rest", "repeat": { "up": [1, -1], "side": [-1, 1] }, "points": [["x + side * 0.011", "y + up * 0.013"], ["x + side * (up > 0 ? 0.021 : 0.018)", "y + up * (up > 0 ? 0.019 : 0.030)"], ["x + side * 0.032", "y + up * (up > 0 ? 0.021 : 0.052)"]], "width": 0.0046, "taper": [0, 0.9] }
+    ] },
+    { "kind": "pen", "look": "back", "note": "piping just inside the edge, and the plain back sewn on", "on": "rest", "points": [{ "edge": { "rect": [0.545, 0.70], "round": 0.09 }, "steps": 90, "if": "y > -0.215", "point": ["x", "0.615 + y + 0.040 * max(0, 1 - pow(x / 0.30, 2)) * max(0, y / 0.35)"] }], "width": 0.0048, "taper": [0.05, 0.05] },
+    { "kind": "patch", "look": "back", "on": "rest", "lit": 0.32, "shape": { "brush": [[-0.245, 0.62], [-0.243, 0.80], [-0.205, 0.895], [-0.110, 0.930]], "width": 0.017, "peak": 0.6 } },
+    { "kind": "pen", "look": "back", "on": "rest", "facing": 180, "closed": true, "points": [{ "edge": { "rect": [0.545, 0.70], "round": 0.09 }, "steps": 90, "point": ["x", "0.615 + y + 0.040 * max(0, 1 - pow(x / 0.30, 2)) * max(0, y / 0.35)"] }], "width": 0.0048 },
+    { "kind": "patch", "look": "back", "on": "rest", "facing": 180, "dim": true, "shape": { "brush": [[0.10, 0.45], [0.13, 0.62], [0.11, 0.82]], "width": 0.03 } },
+    { "kind": "behaviour", "name": "pillow", "do": "pad", "with": { "shape": "seat", "look": "cushion" } },
+    { "kind": "pen", "look": "cushion", "on": "pillow", "repeat": { "y": [0.284, 0.202] }, "points": [[-0.245, "y"], [0, "y - 0.003"], [0.245, "y"]], "width": 0.0048, "taper": [0.04, 0.04] },
+    { "kind": "pen", "look": "cushion", "on": "pillow", "points": [[-0.09, 0.278], [-0.075, 0.256], [-0.082, 0.240]], "width": 0.0055, "taper": [0, 0.8] },
+    { "kind": "pen", "look": "cushion", "on": "pillow", "points": [[0.115, 0.278], [0.122, 0.254]], "width": 0.0055, "taper": [0, 0.8] },
+    { "kind": "patch", "look": "cushion", "on": "pillow", "lit": 0.30, "shape": { "brush": [[-0.225, 0.260], [-0.10, 0.264], [0.02, 0.262]], "width": 0.0095 } },
+    { "kind": "group", "note": "arms: one outline, rolled over at the top, from front to back", "repeat": { "side": [-1, 1] }, "parts": [
+      { "kind": "plate", "name": "arm", "look": "arms", "thick": 0.605, "bevel": 0.007, "at": [0, 0, 0.005], "shape": { "polygon": [["side * 0.283", 0.085], ["side * 0.402", 0.085], ["side * 0.404", 0.24], ["side * 0.408", 0.345], { "arc": [0.352, 0.448, 0.082, -48, 200], "steps": 26, "point": ["side * x", "y"] }, ["side * 0.283", 0.36]] } },
+      { "kind": "pen", "look": "arms", "note": "a line up the front that ends in a scroll", "points": [["side * 0.306", 0.125, 0.3078], ["side * 0.305", 0.30, 0.3078], ["side * 0.304", 0.40, 0.3078], { "repeat": { "i": 26, "a": ["200 - i * 17.5"], "r": ["0.050 - 0.0014 * i"] }, "point": ["side * (0.352 + r * cos(a))", "0.448 + r * sin(a)", 0.3078] }], "out": [0, 0, 1], "width": 0.0065, "taper": [0.10, 0.30] },
+      { "kind": "pen", "look": "arms", "points": [["side * 0.380", 0.125, 0.3078], ["side * 0.381", 0.24, 0.3078], ["side * 0.383", 0.340, 0.3078], ["side * 0.392", 0.385, 0.3078]], "out": [0, 0, 1], "width": 0.0050, "taper": [0.15, 0.6] },
+      { "kind": "ball", "look": "studs", "radius": 0.0125, "sides": [20, 14], "stretch": [1, 1, 0.6], "at": ["side * 0.352", 0.448, 0.3078] },
+      { "kind": "patch", "look": "arms", "lit": 0.42, "shape": { "sickle": 0.064, "from": 100, "to": 165, "width": 0.0105 }, "at": ["side * 0.352", 0.448, 0.3076] },
+      { "kind": "pen", "look": "arms", "note": "folds where the cloth turns under the roll", "on": "arm", "facing": "side * 90", "repeat": [{ "z": 0.14, "long": 0.09 }, { "z": -0.02, "long": 0.06 }, { "z": -0.17, "long": 0.08 }], "points": [["-side * z", 0.375], ["-side * z - 0.006", "0.375 - long * 0.5"], ["-side * z + 0.004", "0.375 - long"]], "width": 0.0055, "taper": [0, 0.8] },
+      { "kind": "patch", "look": "arms", "on": "arm", "facing": "side * 90", "lit": 0.32, "shape": { "brush": [[-0.22, 0.478], [-0.05, 0.482], [0.18, 0.478]], "width": 0.012 } },
+      { "kind": "lathe", "look": "feet", "repeat": { "z": [0.235, -0.240] }, "profile": [[0, 0], [0.017, 0], [0.020, 0.006], [0.030, 0.052], [0.034, 0.062], [0.034, 0.092], [0, 0.092]], "at": ["side * 0.335", 0, "z"] }
+    ] },
+    { "kind": "behaviour", "if": "blanket", "do": "blanket", "with": { "look": "wool" } },
+    { "kind": "shadow", "shape": { "rect": [0.90, 0.72], "round": 0.12 }, "at": [0.012, 0, -0.02] }
+  ]
+}

@@ -9,7 +9,7 @@ import { BEHAVIOURS } from './behaviours/index.ts';
 import { band, dim, flow, lit, mesh, pen, sickle, stitches, swash, tint, type P2, type P3 } from './finish.ts';
 import { Formula, formulas, solve, type Scope } from './formula.ts';
 import { footShadow, marker, plate, slab, solidOf, type Tone } from './looks.ts';
-import { LIMITS, readRecipe, type Part, type Points, type Recipe, type Repeat, type ShapeOf, type Way } from './recipe.ts';
+import { LIMITS, isPlaced, readRecipe, type Part, type Points, type Recipe, type Repeat, type ShapeOf, type Way } from './recipe.ts';
 
 // Reads a recipe and builds the prop. Whatever has a formula with a moving option in its place, turn, scale or `if` is set anew by `change`.
 
@@ -59,6 +59,7 @@ class Builder {
   private readonly seed: number;
   private pieces = 0;
   private corners = 0;
+  private readonly seen = new Set<THREE.BufferGeometry>();
 
   constructor(id: string, recipe: Recipe, options: Record<string, unknown>, seed: number) {
     this.id = id;
@@ -69,7 +70,7 @@ class Builder {
     this.moving = moving;
     this.set(options);
     for (const [n, { apart }] of Object.entries(recipe.looks)) if (apart === undefined) this.look(n, this.scope);
-    this.add(recipe.parts, this.root, this.scope, ['parts']);
+    this.add(recipe.parts, this.root, this.scope, ['parts'], new Map());
   }
 
   /** Takes new values of the options. Formulas as defaults come after what is given, then the named values. */
@@ -82,8 +83,7 @@ class Builder {
   private keep(name: string, object: THREE.Object3D): void { let i = 1; while (this.groups.has(`${name} ${i}`)) i++; this.groups.set(name, object).set(`${name} ${i}`, object); }
   private moves(...from: unknown[]): boolean { return this.moving.size > 0 && [...formulas(from)].some(([f]) => f.names.some(({ name }) => this.moving.has(name))); }
 
-  private add(parts: readonly Part[], into: THREE.Object3D, scope: Scope, path: PropertyKey[]): void {
-    const solids = new Map<string, Solid>();
+  private add(parts: readonly Part[], into: THREE.Object3D, scope: Scope, path: PropertyKey[], solids: Map<string, Solid>): void {
     parts.forEach((part, i) => {
       try { for (const s of copies(part.repeat, scope)) this.one(part, into, s, solids, [...path, i]); } catch (e) {
         throw e instanceof PartError ? e : new PartError(`${pathOf([...path, i])}: ${(e as Error).message}`);
@@ -109,7 +109,7 @@ class Builder {
       if (part.mirror) { if (this.movers.length > before) throw new Error('a mirrored group cannot hold what moves; write both sides'); into.add(mirroredPart(object)); }
       return;
     }
-    object.traverse((n) => { const g = (n as THREE.Mesh).geometry; if (g) { this.pieces++; this.corners += g.getAttribute('position')?.count ?? 0; } });
+    object.traverse((n) => { const g = (n as THREE.Mesh).geometry; if (g) { this.pieces++; if (!this.seen.has(g)) this.corners += g.getAttribute('position')?.count ?? 0; this.seen.add(g); } });
     if (this.pieces > LIMITS.pieces || this.corners > LIMITS.corners) throw new Error(`the asset has more than ${this.pieces > LIMITS.pieces ? `${LIMITS.pieces} pieces` : `${LIMITS.corners} corners`}; use fewer copies, points or sides`);
   }
 
@@ -128,7 +128,7 @@ class Builder {
     const along = (v: number | Formula<number>): number | ((t: number) => number) => (v instanceof Formula && v.names.some((m) => m.name === 't') ? (t) => v.solve(Object.assign(Object.create(s) as Scope, { t })) : n(v));
     const n = (v: number | Formula<number>): number => metres([solve(v, s)])[0]!, or = <T, U>(v: T | undefined, otherwise: U) => (v === undefined ? otherwise : solve(v, s));
     switch (part.kind) {
-      case 'group': { const g = new THREE.Group(); this.add(part.parts, g, s, [...path, 'parts']); return { object: g }; }
+      case 'group': { const g = new THREE.Group(); this.add(part.parts, g, s, [...path, 'parts'], new Map(isPlaced(part) ? [] : solids)); return { object: g }; }
       case 'lathe': return shaped(lathe(this.points<P2>(part.profile, s, 2), { segments: part.sides ?? 64 }), this.look(part.look, s));
       case 'box': {
         const size = metres(solve(part.size, s)) as P3, round = or(part.round, 0.008), look = this.look(part.look, s);

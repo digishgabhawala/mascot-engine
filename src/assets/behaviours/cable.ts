@@ -1,30 +1,23 @@
 import * as THREE from 'three';
-import { defineProp, z, type HandAt, type Surface } from '../engine/kit.ts';
-import { Chance, roundedBox, tube } from '../shapes/index.ts';
-import { SMALL, footShadow, solidOf } from '../assets/looks.ts';
+import { z, type HandAt, type Surface } from '../../engine/kit.ts';
+import { Chance, roundedBox, tube } from '../../shapes/index.ts';
+import { SMALL, footShadow, solidOf } from '../looks.ts';
+import { behaviour } from './behaviour.ts';
 
 type P = readonly [number, number, number];
 /** Half the thickness of the cord. */
 const R = 0.0115;
 const COLOURS = { pale: ['#e4e8ec', '#aab3be'], yellow: ['#f3bb45', '#c48d2a'], coral: ['#ee7a5c', '#bd5540'], blue: ['#5b9ad8', '#3a72ab'], slate: ['#66748a', '#475267'] } as const;
 
-/**
- * Cable whose pile lies at the origin, on whatever it stands on. Its raised ends run through both
- * fists wherever they are, so hold it with a pose such as `holdCable`. Put it `on` the desk.
- */
-export default defineProp({
-  id: 'cable',
-  options: z.strictObject({
-    /** `tangled`: a knot of loops. `free`: fewer loops, one strand out. `straight`: one clean line between the hands. */
-    state: z.enum(['tangled', 'free', 'straight']).default('tangled'),
-    color: z.enum(['pale', 'yellow', 'coral', 'blue', 'slate']).default('pale'),
-    /** Colour of the second cable in the tangle. */
-    second: z.enum(['pale', 'yellow', 'coral', 'blue', 'slate']).default('coral'),
-    /** How hard the pile is pulled at: 0 = it lies there, 1 = its loops rise and draw together. */
-    pull: z.number().min(-0.2).max(1.2).default(0),
+const COLOUR = z.enum(['pale', 'yellow', 'coral', 'blue', 'slate']);
+export default behaviour({
+  says: 'A cable in a pile, whose ends run through both fists.',
+  settings: z.strictObject({
+    state: z.enum(['tangled', 'free', 'straight']), color: COLOUR, second: COLOUR,
+    /** 0 = the pile lies there, 1 = its loops rise and draw together. */
+    pull: z.number(),
   }),
-  moving: ['pull'],
-  create({ state, color, second, pull }, seed) {
+  create({ state, color, second, pull }, { seed }) {
     const root = new THREE.Group(), pile = new THREE.Group(), chance = new Chance(seed, 'cable');
     let count = 0;
     // Every length of cable is a region of its own, so there is a line wherever two cross.

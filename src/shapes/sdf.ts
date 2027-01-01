@@ -68,8 +68,6 @@ export const place = (f: Field, at: P, degrees: P = [0, 0, 0]): Field => {
     return f(m[0]! * px + m[4]! * py + m[8]! * pz, m[1]! * px + m[5]! * py + m[9]! * pz, m[2]! * px + m[6]! * py + m[10]! * pz);
   };
 };
-/** The same field on both sides of x = 0. */
-export const bothSides = (f: Field): Field => (x, y, z) => Math.min(f(x, y, z), f(-x, y, z));
 
 export interface SolidOptions {
   /** Box that contains the whole shape. */

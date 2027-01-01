@@ -143,6 +143,7 @@ export const defineFace = (id: string, face: FaceState): FaceDef => ({ kind: 'fa
 /** Leave `options` out when there is nothing to set. */
 type With<Def, S extends z.ZodType> = Omit<Def, 'kind' | 'options' | 'create' | 'moving'> & { options?: S; moving?: readonly (keyof z.output<S> & string)[] };
 const NONE = z.strictObject({});
+/** A prop written as code. Those of the library are recipes, see docs/ASSETS.md; this is for tests and trials. */
 export const defineProp = <S extends z.ZodType = typeof NONE>(d: With<PropDef, S> & { create(options: z.output<S>, seed: number): Prop }): PropDef =>
   ({ kind: 'prop', options: NONE, ...d });
 export const defineBackdrop = <S extends z.ZodType = typeof NONE>(

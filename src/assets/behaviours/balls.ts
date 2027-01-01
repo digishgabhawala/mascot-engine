@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import { defineProp, z, type HandAt, type Side } from '../engine/kit.ts';
-import { ACCENT } from '../drawings/index.ts';
-import { SurfaceProjector } from '../shapes/index.ts';
-import { band, group, lit, mesh, put, sickle, swash, tint, type P3 } from '../assets/finish.ts';
-import { ROUND, ballAt, handAt, scoop } from '../assets/juggling.ts';
-import { TONE, footShadow, marker, mix, solidOf, type Tone } from '../assets/looks.ts';
+import { z, type HandAt, type Side } from '../../engine/kit.ts';
+import { ACCENT } from '../../drawings/index.ts';
+import { SurfaceProjector } from '../../shapes/index.ts';
+import { band, group, lit, mesh, put, sickle, swash, tint, type P3 } from '../finish.ts';
+import { ROUND, ballAt, handAt, scoop } from '../juggling.ts';
+import { TONE, footShadow, mix, solidOf, type Tone } from '../looks.ts';
+import { behaviour } from './behaviour.ts';
 
 /** Juggling ball: four panels in two colours, sewn together, with the seam shown as short stitches. */
 function sewn(r: number, tone: Tone, second: string, name: string): THREE.Group {
@@ -38,25 +39,15 @@ function sewn(r: number, tone: Tone, second: string, name: string): THREE.Group 
   return g;
 }
 
-/** Three balls. At rest they lie together on the ground; juggled, they go round between his hands, wherever those are. */
-export default defineProp({
-  id: 'balls',
-  options: z.strictObject({
-    /** `juggled` needs a pose with both palms up, 0.7 to 0.85 m apart to clear his head. In a moving scene the move `juggle` swings his arms with the balls. */
-    state: z.enum(['resting', 'juggled']).default('resting'),
-    count: z.number().int().min(1).max(5).default(3),
-    /** Where they are on their way, in rounds: each ball has been in both hands after 1. */
-    round: z.number().default(0),
-    /** Highest point above the hands. */
-    height: z.number().min(0.25).max(1).default(0.62),
-    /** One throw goes wrong: 0 = fine, 1 = that ball is far out of reach. */
-    slip: z.number().min(0).max(1).default(0),
-    /** How far his hands go with them, 1 = the whole scoop. The move `juggle` sets it. */
-    swing: z.number().min(0).max(1.5).default(0),
-    size: z.number().min(0.07).max(0.16).default(0.10),
+export default behaviour({
+  says: 'Juggling balls that lie together, or go round between his hands.',
+  settings: z.strictObject({
+    juggled: z.boolean(), count: z.int().min(1).max(5), size: z.number().positive(),
+    /** Where they are on their way, in rounds; the highest point above the hands; how far one throw goes wrong, 0 to 1; how far his hands go with them, 0 to 1. */
+    round: z.number(), height: z.number(), slip: z.number(), swing: z.number(),
   }),
-  moving: ['round', 'slip', 'swing'],
-  create({ state, count, round, height, slip, size }) {
+  parts: ['top'],
+  create({ juggled, count, round, height, slip, size }) {
     const root = new THREE.Group(), r = size / 2, tones: [Tone, string][] = [['coral', TONE.cream[0]], ['blue', ACCENT.yellow], ['yellow', ACCENT.coral], ['cream', ACCENT.teal], ['terracotta', TONE.cream[0]]];
     const balls = Array.from({ length: count }, (_, i) => {
       const turning = sewn(r, tones[i]![0], tones[i]![1], `ball ${i}`), host = (turning.children[0] as THREE.Mesh).material as ReturnType<typeof solidOf>, g = group(turning);
@@ -66,15 +57,14 @@ export default defineProp({
       root.add(g);
       return { g, turning };
     });
-    if (state === 'resting') {
+    if (!juggled) {
       // Two side by side, one in front, one on top of them.
       const h = r * 0.99, places: P3[] = [[-r * 1.02, h, -r * 0.30], [r * 1.02, h, -r * 0.42], [r * 0.10, h, r * 1.36], [0.0, h + r * 1.60, r * 0.22], [-r * 2.5, h, r * 1.1]];
       const turns: P3[] = [[14, 24, 20], [-18, -38, -24], [10, 62, 34], [30, 10, -12], [0, 30, 60]];
       balls.forEach(({ g, turning }, i) => { g.position.set(...(count === 1 ? [0, h, 0] as P3 : places[i]!)); put(turning, [0, 0, 0], turns[i]!); });
       if (count === 1) root.add(footShadow([r * 0.92, r * 0.7], [r * 0.12, r * 0.05]));
       else for (const [i, { g }] of balls.entries()) if (i !== 3) root.add(footShadow([r * 0.92, r * 0.7], [g.position.x + r * 0.12, g.position.z + r * 0.05]));
-      const ball = balls[count === 1 ? 0 : Math.min(3, count - 1)]!.g, hold = marker(ball, [0, 0, 0]);
-      return { root, grip: hold, contacts: { ball: { at: marker(ball, [0, r, 0], [-90, 0]) } } };
+      return { root, parts: { top: balls[count === 1 ? 0 : Math.min(3, count - 1)]!.g } };
     }
 
     const still = (x: number): HandAt => ({ at: new THREE.Vector3(x, 0.02, 0), along: new THREE.Vector3(0, 0, 1), fingers: new THREE.Vector3(Math.sign(x), 0, 0), palm: new THREE.Vector3(0, 1, 0) });
@@ -108,8 +98,8 @@ export default defineProp({
     place();
     return {
       root,
-      change(next: { round: number; slip: number; swing: number }) { Object.assign(now, { round: next.round, slip: next.slip, swing: next.swing }); place(); },
-      follow({ L, R }: Record<Side, HandAt>) { hands.L = L; hands.R = R; place(); },
+      change(next) { Object.assign(now, { round: next.round, slip: next.slip, swing: next.swing }); place(); },
+      follow({ L, R }) { hands.L = L; hands.R = R; place(); },
       // Unless the move `juggle` drives them, they go round by themselves, over hands that hold still.
       live(clock) { if (now.swing > 0) return; const from = now.round; now.round = from + clock.rounds(ROUND); place(); now.round = from; },
     };

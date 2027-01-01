@@ -5,8 +5,8 @@ import { registry } from './engine/registry.ts';
 import { sceneSchema, type SceneInput } from './engine/scene.ts';
 import type { Pose } from './engine/types.ts';
 
-/** The sources as text: what stands in a comment above a prop, an option or a pose is what the menu says about it. */
-const SOURCES = import.meta.glob<string>(['./props/*.ts', './props/parts/screen.ts', './backdrops/*.ts', './characters/dev/dev-poses.ts'], { eager: true, import: 'default', query: '?raw' });
+/** The sources as text: what stands in a comment above a place, its options or a pose is what the menu says about it. What it says about props comes from their cards. */
+const SOURCES = import.meta.glob<string>(['./backdrops/*.ts', './characters/dev/dev-poses.ts'], { eager: true, import: 'default', query: '?raw' });
 const source = (file: string): string => SOURCES[`./${file}.ts`] ?? '';
 /** The comment right above the first place where `code` begins a line: at most `sentences` of it, not counting a mere "Yes!". */
 function said(text: string, code: string, sentences = 9): string {
@@ -58,11 +58,12 @@ const handsOf = ({ hands = {} }: Pose): string => (['L', 'R'] as const).flatMap(
 const fromSource = (text: string) => (name: string): string => said(text, `${name}: z\\.`);
 
 function props(): string[] {
-  return [...registry.props.values()].filter(({ id }) => !id.startsWith('dev-')).map((def) => {
-    const text = source(`props/${def.id}`), card = def.recipe?.card, prop = def.create(def.options.parse({}) as never, 1), box = new THREE.Box3().setFromObject(prop.root), size = box.getSize(new THREE.Vector3());
+  return [...registry.props.values()].flatMap((def) => {
+    if (!def.recipe || def.id.startsWith('dev-')) return [];
+    const { card, options } = def.recipe, prop = def.create(def.options.parse({}) as never, 1), box = new THREE.Box3().setFromObject(prop.root), size = box.getSize(new THREE.Vector3());
     const spots = Object.keys(prop.contacts ?? {}), cm = (v: number) => Math.round(v * 100);
     const facts = [`${cm(size.x)}x${cm(size.y)}x${cm(size.z)} cm`, ...(prop.grip || Object.values(EXAMPLES).some((s) => s.props?.some((p) => p.id === def.id && p.hand)) ? ['holdable'] : []), ...(prop.top === undefined ? [] : ['has a top']), ...(spots.length ? [`touch: ${spots.join(', ')}`] : [])];
-    return `- **${def.id}** (${facts.join('; ')}). ${card ? card.what.split(/(?<=\.) /)[0] : said(text, 'export default', 1)} ${choices(def.options, card ? (name) => def.recipe!.options[name]!.about ?? '' : fromSource(text), (name) => name === 'color' || USED.has(`${def.id}.${name}`) || ![...USED].some((u) => u.startsWith(`${def.id}.`)), def.moving)}`;
+    return [`- **${def.id}** (${facts.join('; ')}). ${card.what.split(/(?<=\.) /)[0]} ${choices(def.options, (name) => options[name]!.about ?? '', (name) => name === 'color' || USED.has(`${def.id}.${name}`) || ![...USED].some((u) => u.startsWith(`${def.id}.`)), def.moving)}`];
   });
 }
 

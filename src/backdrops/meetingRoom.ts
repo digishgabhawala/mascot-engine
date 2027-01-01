@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { asset } from '../assets/index.ts';
 import { defineBackdrop, surface, z } from '../engine/kit.ts';
-import book from '../props/book.ts';
 import { mix } from '../assets/looks.ts';
 import { extrude, lathe } from '../shapes/index.ts';
 import { PlaceSet, placeOptions, quiet } from './parts/set.ts';
@@ -9,6 +8,7 @@ import { PlaceSet, placeOptions, quiet } from './parts/set.ts';
 const plant = asset('plant');
 const chair = asset('chair');
 const mug = asset('mug');
+const book = asset('book');
 
 interface Tone { wall: string; panel: string; glow: string; low: string; floor: string; rug: string; frame: string; glass: readonly [string, string, string]; wood: string; ink: string; leaves: readonly [string, string, string] }
 const DAY: Record<'clay' | 'sand' | 'mist' | 'lilac', Tone> = {

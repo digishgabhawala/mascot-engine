@@ -1,0 +1,23 @@
+{
+  "card": {
+    "what": "A row of dominoes from left to right, in a gentle bow so that their faces show from the front. They fall in a wave, each leaning on the next exactly as real ones do, and can be stood up again one by one.",
+    "when": "a chain reaction, a small cause with a large effect, an outage that spreads",
+    "words": ["chain reaction", "knock-on", "cascade", "effect", "risk", "fall"],
+    "size": [0.79, 0.20, 0.22],
+    "front": "the faces with the dots",
+    "stands": ["table", "floor"],
+    "contacts": {
+      "piece": { "in": "busy", "at": [-0.018, 0.17372, 0], "faces": "left" },
+      "first": { "in": "first", "at": [-0.036, 0.1616, 0], "faces": "left", "area": [0.0312, 0.0202] },
+      "last": { "in": "last", "at": [0, 0.1616, 0], "faces": "right", "area": [0.0312, 0.0202] }
+    }
+  },
+  "options": {
+    "count": { "type": "number", "whole": true, "min": 3, "max": 12, "default": 8 },
+    "fall": { "type": "number", "min": 0, "max": 1, "default": 0, "moving": true, "about": "0 = all stand, 1 = all lie." },
+    "raised": { "type": "number", "min": 0, "max": 12, "default": 0, "moving": true, "about": "How many of the fallen ones stand again, from the left: 1.5 = one stands and the second is half way up." },
+    "color": { "type": "choice", "of": ["cream", "mixed", "slate"], "default": "cream" },
+    "row": { "type": "choice", "of": ["bow", "straight"], "default": "bow", "about": "Straight across, or bowed towards the front." }
+  },
+  "parts": [{ "kind": "behaviour", "do": "dominoes", "with": { "count": "count", "fall": "fall", "raised": "raised", "color": "color", "bow": "row == bow" } }]
+}

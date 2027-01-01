@@ -22,7 +22,7 @@ export const registry = {
   poses: collect<PoseDef>('pose', import.meta.glob('../poses/**/*.ts', { eager: true, import: 'default' })),
   faces: collect<FaceDef>('face', import.meta.glob('../faces/**/*.ts', { eager: true, import: 'default' })),
   moves: collect<MoveDef>('move', import.meta.glob('../moves/**/*.ts', { eager: true, import: 'default' })),
-  props: new Map([...collect<PropDef>('prop', import.meta.glob(['../props/*.ts'], { eager: true, import: 'default' })), ...assets]),
+  props: new Map<string, PropDef>(assets),
   backdrops: collect<BackdropDef>('backdrop', import.meta.glob(['../backdrops/*.ts', '../backdrops/*/index.ts'], { eager: true, import: 'default' })),
 };
 

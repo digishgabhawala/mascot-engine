@@ -1,9 +1,10 @@
 import * as THREE from 'three';
-import { defineProp, z } from '../engine/kit.ts';
-import { ACCENT } from '../drawings/index.ts';
-import { Chance, ellipse, extrude } from '../shapes/index.ts';
-import { clamp01, decal, group, lit, mesh, pen, put, soft, swash, tint } from '../assets/finish.ts';
-import { TONE, footShadow, marker, mix, plate, solidOf } from '../assets/looks.ts';
+import { z } from '../../engine/kit.ts';
+import { ACCENT } from '../../drawings/index.ts';
+import { Chance, ellipse, extrude } from '../../shapes/index.ts';
+import { clamp01, decal, group, lit, mesh, pen, put, soft, swash, tint } from '../finish.ts';
+import { TONE, footShadow, mix, plate, solidOf } from '../looks.ts';
+import { behaviour } from './behaviour.ts';
 
 const RAD = Math.PI / 180;
 /** Width, height and thickness of a piece: far larger than real ones, for his big hands and so that the dots can be read in a small picture. */
@@ -13,27 +14,20 @@ const DOTS: Record<number, readonly (readonly [number, number])[]> = {
   1: [[0, 0]], 2: [[-1, 1], [1, -1]], 3: [[-1, 1], [0, 0], [1, -1]], 4: [[-1, 1], [1, 1], [-1, -1], [1, -1]], 5: [[-1, 1], [1, 1], [0, 0], [-1, -1], [1, -1]],
 };
 
-/**
- * A row of dominoes from left to right, in a gentle bow so that their faces show from the front. `fall` runs a wave
- * through them, each leaning on the next exactly as real ones do. `raised` then stands them up again, one by one.
- */
-export default defineProp({
-  id: 'dominoes',
-  options: z.strictObject({
-    count: z.number().int().min(3).max(12).default(8),
-    /** 0 = all stand, 1 = all lie. */
-    fall: z.number().min(0).max(1).default(0),
-    /** How many of the fallen ones stand again, from the left: 1.5 = one stands and the second is half way up. */
-    raised: z.number().min(0).max(12).default(0),
-    color: z.enum(['cream', 'mixed', 'slate']).default('cream'),
-    /** Straight across, or bowed towards the front. */
-    row: z.enum(['bow', 'straight']).default('bow'),
+export default behaviour({
+  says: 'A row of dominoes that fall in a wave, each leaning on the next exactly as real ones do.',
+  settings: z.strictObject({
+    count: z.int().min(2).max(30), color: z.enum(['cream', 'mixed', 'slate']),
+    /** The row is bowed towards the front, not straight. */
+    bow: z.boolean(),
+    /** 0 = all stand, 1 = all lie, and how many of them stand again, from the left. */
+    fall: z.number(), raised: z.number(),
   }),
-  moving: ['fall', 'raised'],
-  create({ count, fall, raised, color, row }, seed) {
+  parts: ['busy', 'first', 'last'],
+  create({ count, fall, raised, color, bow }, { seed }) {
     const root = new THREE.Group(), chance = new Chance(seed, 'dominoes'), gap = 0.102, long = gap * (count - 1);
     // The row follows part of a circle. Each piece falls along it, towards the next.
-    const bend = row === 'bow' ? Math.min(1.25, long * 1.4) : 0, r = bend ? long / bend : 0;
+    const bend = bow ? Math.min(1.25, long * 1.4) : 0, r = bend ? long / bend : 0;
     const places = Array.from({ length: count }, (_, i) => {
       const s = (i / (count - 1) - 0.5) * bend;
       return bend ? { x: r * Math.sin(s), z: r * (Math.cos(s) - Math.cos(bend / 2)) - 0.03, turn: s } : { x: (i / (count - 1) - 0.5) * long, z: 0, turn: 0 };
@@ -83,15 +77,8 @@ export default defineProp({
       });
     };
     change({ fall, raised });
-    // The piece that a hand works on: held from above, by the upper third of its two faces.
-    const busy = Math.max(0, Math.min(count - 1, Math.ceil(raised) - 1)), last = count - 1;
-    return {
-      root, change,
-      contacts: {
-        piece: { at: marker(pieces[busy]!.tilt, [-T / 2, H * 0.86, 0], [0, -90]) },
-        first: { at: marker(pieces[0]!.tilt, [-T, H * 0.80, 0], [0, -90]), area: [W * 0.3, H * 0.1] },
-        last: { at: marker(pieces[last]!.tilt, [0, H * 0.80, 0], [0, 90]), area: [W * 0.3, H * 0.1] },
-      },
-    };
+    // `busy` is the piece that a hand works on.
+    const named = (i: number): THREE.Object3D => pieces[Math.max(0, Math.min(count - 1, i))]!.tilt;
+    return { root, change, parts: { busy: named(Math.ceil(raised) - 1), first: named(0), last: named(count - 1) } };
   },
 });

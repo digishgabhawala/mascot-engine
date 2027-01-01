@@ -1,18 +1,13 @@
 import * as THREE from 'three';
-import { defineProp, wrap, z } from '../engine/kit.ts';
-import { Chance, roundedBox } from '../shapes/index.ts';
-import { SMALL, solidOf, type Tone } from '../assets/looks.ts';
+import { wrap, z } from '../../engine/kit.ts';
+import { Chance, roundedBox } from '../../shapes/index.ts';
+import { SMALL, solidOf, type Tone } from '../looks.ts';
+import { behaviour } from './behaviour.ts';
 
-/** Paper falling around whoever stands at its origin. In a moving scene it keeps falling: what leaves at the bottom comes in again at the top. */
-export default defineProp({
-  id: 'confetti',
-  options: z.strictObject({
-    count: z.number().int().min(4).max(120).default(54),
-    /** Width and height of the air it falls through, in metres. */
-    width: z.number().min(0.8).max(5).default(2.6),
-    height: z.number().min(1).max(4).default(2.7),
-  }),
-  create({ count, width, height }, seed) {
+export default behaviour({
+  says: 'Paper that falls through the air, and keeps falling in a moving scene.',
+  settings: z.strictObject({ count: z.int().min(1).max(200), width: z.number().min(0.7), height: z.number().positive() }),
+  create({ count, width, height }, { seed }) {
     const root = new THREE.Group(), chance = new Chance(seed, 'confetti'), tones: Tone[] = ['coral', 'yellow', 'blue', 'cream', 'terracotta', 'steel'];
     const looks = tones.map((t, i) => solidOf(t, `paper ${i}`, { outline: SMALL * 0.75, inside: 0.1 })), shape = roundedBox(0.046, 0.026, 0.004, 0.002);
     const pieces = Array.from({ length: count }, (_, i) => {

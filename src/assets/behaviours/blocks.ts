@@ -1,9 +1,10 @@
 import * as THREE from 'three';
-import { defineProp, z, type Contact, type Surface } from '../engine/kit.ts';
-import { ACCENT } from '../drawings/index.ts';
-import { Chance, ellipse, roundedBox } from '../shapes/index.ts';
-import { clamp01, decal, group, lit, mesh, pen, put, shapeOf, swash, tint } from '../assets/finish.ts';
-import { TONE, footShadow, marker, mix, plate, solidOf, type Tone } from '../assets/looks.ts';
+import { z, type Surface } from '../../engine/kit.ts';
+import { ACCENT } from '../../drawings/index.ts';
+import { Chance, ellipse, roundedBox } from '../../shapes/index.ts';
+import { clamp01, decal, group, lit, mesh, pen, put, shapeOf, swash, tint } from '../finish.ts';
+import { TONE, footShadow, mix, plate, solidOf, type Tone } from '../looks.ts';
+import { behaviour } from './behaviour.ts';
 
 const RAD = Math.PI / 180;
 /** Plain signs for the faces. None can be taken for a letter or a digit, however the block is turned. */
@@ -21,24 +22,15 @@ const turnsOf = (chance: Chance): Tone[] => {
   return [a!, d!, 'yellow', e!, b!, f!, c!];
 };
 
-/** Wooden toy blocks: a tower that can sway, or a small pyramid. The top one can be lifted off, to be put on by hand. */
-export default defineProp({
-  id: 'blocks',
-  options: z.strictObject({
-    build: z.enum(['tower', 'pyramid']).default('tower'),
-    /** How many in the tower. */
-    count: z.number().int().min(1).max(7).default(5),
-    /** Edge of a block. One of 0.26 fills both hands. */
-    size: z.number().min(0.08).max(0.30).default(0.12),
-    /** How badly the tower is stacked: 0 = neat, 1 = it only just stands. */
-    wobble: z.number().min(0).max(1).default(0.35),
-    /** The tower leans now: -1 = far to the left of the picture, 1 = far to the right. */
-    sway: z.number().min(-1).max(1).default(0),
-    /** Metres between the top block and the one it goes on. */
-    lift: z.number().min(0).max(0.4).default(0),
+export default behaviour({
+  says: 'Toy blocks in a tower that sways, or in a small pyramid.',
+  settings: z.strictObject({
+    build: z.enum(['tower', 'pyramid']), count: z.int().min(1).max(12), size: z.number().positive(), wobble: z.number(),
+    /** How far the tower leans, -1 to 1, and metres between the top block and the one below it. */
+    sway: z.number(), lift: z.number(),
   }),
-  moving: ['sway', 'lift'],
-  create({ build, count, size: a, wobble, sway, lift }, seed) {
+  parts: ['top', 'left', 'right'],
+  create({ build, count, size: a, wobble, sway, lift }, { seed }) {
     const root = new THREE.Group(), chance = new Chance(seed, 'blocks'), tones = turnsOf(chance), signs = chance.shuffle(SIGNS.map((_, i) => i));
     const line = a > 0.2 ? 0.0145 : 0.0115, solid = roundedBox(a, a, a, a * 0.075);
     const block = (i: number): THREE.Group => {
@@ -65,7 +57,7 @@ export default defineProp({
       root.add(footShadow(plate(a * 3.3, a * 1.25, 0.03), [0.006, 0.004]));
       const top = all.at(-1)!, change = (now: { lift: number }) => { top.position.y = a * 2.5 + now.lift; };
       change({ lift });
-      return { root, change, contacts: holds(top, all[0]!, all[2]!) };
+      return { root, change, parts: { top, left: all[0]!, right: all[2]! } };
     }
 
     const n = count, stack: THREE.Group[] = [], turns: number[] = [], shifts: number[] = [];
@@ -99,19 +91,8 @@ export default defineProp({
     };
     const depth = Array.from({ length: n }, () => chance.between(-1, 1) * a * 0.10 * clamp01(wobble + 0.2)), chanceZ = (i: number) => depth[i]!;
     change({ sway, lift });
+    // The top block is held or carried; the others are steadied from left and right.
     const middle = stack[Math.floor((n - 1) / 2)]!;
-    // One block is carried on the flat hand, thumb up its side.
-    const grip = put(new THREE.Object3D(), [0, -a / 2 + 0.01, 0], [0, 0, 0]);
-    if (n === 1) stack[0]!.add(grip);
-    return { root, change, ...(n === 1 ? { grip, top: a } : {}), contacts: holds(stack[n - 1]!, middle, middle) };
-
-    /** The top block is held by its two sides, or carried from below; the others are steadied from left and right. */
-    function holds(top: THREE.Object3D, low: THREE.Object3D, high: THREE.Object3D): Record<string, Contact> {
-      const area = [a * 0.25, a * 0.25] as const;
-      return {
-        top: { at: marker(top, [0, a / 2, 0], [-90, 0]), area }, topLeft: { at: marker(top, [-a / 2, -a * 0.05, 0], [0, -90]), area }, topRight: { at: marker(top, [a / 2, -a * 0.05, 0], [0, 90]), area },
-        left: { at: marker(low, [-a / 2, 0, 0], [0, -90]), area }, right: { at: marker(high, [a / 2, 0, 0], [0, 90]), area },
-      };
-    }
+    return { root, change, parts: { top: stack[n - 1]!, left: middle, right: middle } };
   },
 });
