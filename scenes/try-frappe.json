@@ -1,0 +1,9 @@
+{
+  "mascot": "dev",
+  "pose": "holdMug",
+  "face": "smile",
+  "props": [{"id": "frappe", "hand": "R"}],
+  "camera": {"angle": -12, "framing": "waist", "pitch": 6, "zoom": 1.06, "shift": [0.13, -0.02]},
+  "backdrop": {"id": "office", "seed": 2},
+  "seed": 2
+}

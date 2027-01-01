@@ -1,0 +1,34 @@
+{
+  "card": {
+    "what": "Whole pizza with salami and olives.",
+    "when": "a team lunch, a party, overtime, a small team, sharing, slices of something",
+    "words": ["food", "lunch", "party", "team", "slice", "share", "eat"],
+    "source": {"name": "Food Kit by Kenney", "licence": "CC0", "address": "https://kenney.nl/assets/food-kit"},
+    "size": [0.542, 0.028, 0.542],
+    "front": "the same all round",
+    "stands": ["table", "both hands"],
+    "grip": {"at": [-0.262, 0.016, 0.02], "thumb": "up", "fingers": "front"},
+    "ways": [
+      {
+        "name": "carried in both hands",
+        "pose": "holdCable",
+        "hands": {"L": "cup", "R": "cup"},
+        "reach": {"handR": [-0.28, 0.98, 0.53], "handL": [0.26, 0.98, 0.53]},
+        "headTurn": 0,
+        "hand": "R",
+        "rotation": [-24, 15, 13],
+        "camera": {"angle": [14, -16], "framing": "waist", "zoom": 0.9}
+      },
+      {"name": "on a table", "camera": {"angle": [0, 16], "framing": "waist", "pitch": 18, "zoom": 0.72, "shift": [-0.22, 0.06]}}
+    ]
+  },
+  "lines": {"outline": 0.0115, "edge": 0.0058, "fold": 0.0058},
+  "looks": {
+    "terracotta": {"tone": "terracotta"},
+    "gold": {"color": "#ffd363", "shade": "#c3a159"},
+    "coral": {"tone": "coral"},
+    "green": {"color": "#61cb8b", "shade": "#529b76"},
+    "black": {"color": "#413331", "shade": "#3b2e35"}
+  },
+  "parts": [{"kind": "mesh", "name": "body", "mesh": "pizza", "at": [0, 0.005, 0]}, {"kind": "shadow", "shape": {"ellipse": [0.314, 0.314]}, "at": [0, 0, 0]}]
+}

@@ -1,0 +1,29 @@
+{
+  "card": {
+    "what": "Brown paper bag, folded shut at the top.",
+    "when": "lunch, shopping, food to take away, a small delivery, something hidden inside",
+    "words": ["bag", "lunch", "shopping", "takeaway", "delivery", "paper"],
+    "source": {"name": "Food Kit by Kenney", "licence": "CC0", "address": "https://kenney.nl/assets/food-kit"},
+    "size": [0.206, 0.3, 0.11],
+    "front": "its wide side",
+    "stands": ["table", "hand"],
+    "grip": {"at": [0, 0.255, 0], "thumb": "left", "fingers": "down"},
+    "ways": [
+      {
+        "name": "carried on the way",
+        "pose": "carry",
+        "hand": "L",
+        "rotation": [28, 0, 0],
+        "reach": {"handL": [0.33, 0.66, 0.18]},
+        "camera": {"angle": [50, 70], "pitch": 8, "zoom": 0.92, "shift": [0.05, -0.01]}
+      },
+      {"name": "on a table"}
+    ]
+  },
+  "lines": {"outline": 0.0115, "edge": 0.0058, "fold": 0.0058},
+  "looks": {"birch": {"tone": "birch"}},
+  "parts": [
+    {"kind": "mesh", "name": "body", "mesh": "paperBag", "at": [0, 0.005, 0], "smooth": 20, "turn": [0, 90, 0]},
+    {"kind": "shadow", "shape": {"ellipse": [0.125, 0.072]}, "at": [0, 0, 0]}
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "card": {
+    "what": "Donut with pink icing and sprinkles.",
+    "when": "a treat, a small reward, a break, something sweet, a hole in the middle",
+    "words": ["doughnut", "sweet", "treat", "reward", "snack", "break", "food"],
+    "source": {"name": "Food Kit by Kenney", "licence": "CC0", "address": "https://kenney.nl/assets/food-kit"},
+    "size": [0.182, 0.07, 0.203],
+    "front": "the same all round",
+    "stands": ["table", "hand"],
+    "grip": {"at": [0, 0.01, 0.02], "thumb": "left", "fingers": "front"},
+    "ways": [
+      {
+        "name": "on his palm",
+        "pose": "holdUp",
+        "headTurn": -12,
+        "gaze": [-0.003, -0.003],
+        "hand": "R",
+        "position": [0.02, 0, 0],
+        "rotation": [18, -18, 8],
+        "camera": {"angle": [8, 20], "framing": "waist"}
+      },
+      {"name": "on a table"}
+    ]
+  },
+  "lines": {"outline": 0.0115, "edge": 0.0058, "fold": 0.0058},
+  "looks": {
+    "oak": {"tone": "oak"},
+    "pink": {"color": "#f49fe1", "shade": "#bb7cb4"},
+    "orange": {"color": "#ff8a44", "shade": "#c36d43", "region": "pink"},
+    "yellow": {"tone": "yellow", "region": "pink"},
+    "green": {"color": "#43ad7d", "shade": "#3c866c", "region": "pink"}
+  },
+  "parts": [
+    {"kind": "mesh", "name": "body", "mesh": "donut", "at": [0, 0.0068, 0], "smooth": 70},
+    {"kind": "shadow", "shape": {"ellipse": [0.102, 0.117]}, "at": [0, 0, 0]}
+  ]
+}

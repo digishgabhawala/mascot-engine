@@ -1,0 +1,38 @@
+{
+  "card": {
+    "what": "Birthday cake with six candles.",
+    "when": "a birthday, an anniversary, a launch, a milestone, a celebration, years of something",
+    "words": ["birthday", "party", "celebrate", "anniversary", "candles", "milestone"],
+    "source": {"name": "Food Kit by Kenney", "licence": "CC0", "address": "https://kenney.nl/assets/food-kit"},
+    "size": [0.352, 0.201, 0.352],
+    "front": "the same all round",
+    "stands": ["table", "both hands"],
+    "grip": {"at": [-0.19, 0.06, 0.02], "thumb": "up", "fingers": "front"},
+    "ways": [
+      {
+        "name": "carried in both hands",
+        "pose": "holdCable",
+        "hands": {"L": "cup", "R": "cup"},
+        "reach": {"handR": [-0.21, 0.94, 0.48], "handL": [0.175, 0.94, 0.48]},
+        "headTurn": 0,
+        "hand": "R",
+        "rotation": [-24, 15, 13],
+        "camera": {"angle": [14, -16], "framing": "waist", "zoom": 0.9}
+      },
+      {"name": "on a table"}
+    ]
+  },
+  "lines": {"outline": 0.0115, "edge": 0.0058, "fold": 0.0058},
+  "looks": {
+    "brown": {"color": "#9f5b41", "shade": "#7e4b41"},
+    "pale": {"tone": "pale"},
+    "chocolate": {"color": "#54443f", "shade": "#483a3f"},
+    "pink": {"color": "#f49fe1", "shade": "#bb7cb4"},
+    "birch": {"tone": "birch"},
+    "walnut": {"tone": "walnut"},
+    "yellow": {"tone": "yellow"},
+    "red": {"tone": "red"},
+    "purple": {"color": "#a878e8", "shade": "#8560b9"}
+  },
+  "parts": [{"kind": "mesh", "name": "body", "mesh": "birthdayCake", "at": [0, 0.0059, 0]}, {"kind": "shadow", "shape": {"ellipse": [0.207, 0.207]}, "at": [0, 0, 0]}]
+}

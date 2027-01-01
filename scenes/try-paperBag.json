@@ -1,0 +1,10 @@
+{
+  "mascot": "dev",
+  "pose": "carry",
+  "face": "smile",
+  "reach": {"handL": [0.33, 0.66, 0.18]},
+  "props": [{"id": "paperBag", "hand": "L", "rotation": [28, 0, 0]}],
+  "camera": {"angle": 50, "pitch": 8, "zoom": 0.92, "shift": [0.05, -0.01]},
+  "backdrop": {"id": "studio", "seed": 3, "options": {"mood": "sky", "shape": "hills"}},
+  "seed": 2
+}

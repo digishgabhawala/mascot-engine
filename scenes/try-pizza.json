@@ -1,0 +1,12 @@
+{
+  "mascot": "dev",
+  "pose": "holdCable",
+  "face": "bigSmile",
+  "hands": {"L": "cup", "R": "cup"},
+  "reach": {"handL": [0.26, 0.98, 0.53], "handR": [-0.28, 0.98, 0.53]},
+  "headTurn": 0,
+  "props": [{"id": "pizza", "hand": "R", "rotation": [-24, 15, 13]}],
+  "camera": {"angle": 14, "framing": "waist", "zoom": 0.9},
+  "backdrop": {"id": "office", "seed": 4},
+  "seed": 2
+}

@@ -1,0 +1,23 @@
+{
+  "card": {
+    "what": "Iced coffee in a clear cup, with cream and a straw.",
+    "when": "a hot day, something to go, a treat, on the way to work",
+    "words": ["iced", "drink", "straw", "summer", "cream", "takeaway"],
+    "source": {"name": "Food Kit by Kenney", "licence": "CC0", "address": "https://kenney.nl/assets/food-kit"},
+    "size": [0.117, 0.23, 0.117],
+    "front": "the same all round",
+    "stands": ["table", "hand"],
+    "grip": {"at": [0, 0.086, 0], "thumb": "up", "fingers": "left"},
+    "ways": [
+      {"name": "held", "pose": "holdMug", "hand": "R", "camera": {"angle": [-12, 15], "framing": "waist", "pitch": 6, "zoom": 1.06, "shift": [0.13, -0.02]}},
+      {"name": "carried on the way", "pose": "strollMug", "hand": "R", "camera": {"angle": [40, 15], "pitch": 9, "zoom": 0.98, "shift": [-0.1, 0]}},
+      {"name": "on a table"}
+    ]
+  },
+  "lines": {"outline": 0.0115, "edge": 0.0058, "fold": 0.0058},
+  "looks": {"cream": {"tone": "cream"}, "cork": {"tone": "cork"}, "walnut": {"tone": "walnut"}, "chocolate": {"color": "#4e3e3a", "shade": "#44363c"}},
+  "parts": [
+    {"kind": "mesh", "name": "body", "mesh": "frappe", "at": [0, 0.005, 0], "smooth": 50},
+    {"kind": "shadow", "shape": {"ellipse": [0.061, 0.061]}, "at": [0, 0, 0]}
+  ]
+}

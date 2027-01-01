@@ -1,0 +1,12 @@
+{
+  "mascot": "dev",
+  "pose": "holdCable",
+  "face": "bigSmile",
+  "hands": {"L": "cup", "R": "cup"},
+  "reach": {"handL": [0.175, 0.94, 0.48], "handR": [-0.21, 0.94, 0.48]},
+  "headTurn": 0,
+  "props": [{"id": "birthdayCake", "hand": "R", "rotation": [-24, 15, 13]}],
+  "camera": {"angle": 14, "framing": "waist", "zoom": 0.9},
+  "backdrop": {"id": "studio", "seed": 3, "options": {"mood": "coral", "shape": "sun"}},
+  "seed": 2
+}
