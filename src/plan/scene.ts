@@ -166,7 +166,7 @@ function layOut(base: Base, m: Measured, seed: number, grow: number, taken: Read
   const hands = (['left hand', 'right hand'] as const).map((h) => m.shot.parts[h].box.getCenter(new THREE.Vector3()));
   const sits = m.shot.items.some((i) => i.meet?.to === 'seat');
   // Without a picture of its own the scene stays narrow, or he becomes tiny in it.
-  const all = rest.some((r) => r.on === undefined && /him$/.test(r.place) && !isTable(r.id)), wide = (): Wishes['wide'] => { const { left, right } = join(bodies.map((b) => frameOf(b.shape))); return { left, right, free: all ? 2 : 1.3 }; };
+  const all = rest.some((r) => r.on === undefined && (/him$/.test(r.place) || (r.place === 'in the air' && recipeOf(r.id).card.stands.includes('floor'))) && !isTable(r.id)), wide = (): Wishes['wide'] => { const { left, right } = join(bodies.map((b) => frameOf(b.shape))); return { left, right, free: all ? 2 : 1.3 }; };
   // A table that the plan does not name stands on the side where the plan puts what is on it.
   const likes = (r: Rest): 'left' | 'right' | undefined => { const sides = r.i === undefined ? [...new Set(rest.filter((o) => o.under === r).map((o) => o.at))] : []; return sides.length === 1 && (sides[0] === 'left' || sides[0] === 'right') ? sides[0] : undefined; };
   // Two big things share the room.
@@ -220,7 +220,7 @@ function layOut(base: Base, m: Measured, seed: number, grow: number, taken: Read
     if (goal) follow(goal, body);
     function ground(r: Rest, item: New, word: PlaceWord, wall = -1.2): Region[] {
       const { thing, top } = propThing(item, 0);
-      return onGround(word, { size: thing.box.getSize(new THREE.Vector3()), top: top !== undefined && isTable(r.id) }, m.angle, { at: r.at, likes: likes(r), faces: r.faces, wall, body: feet });
+      return onGround(word, { size: thing.box.getSize(new THREE.Vector3()), top: top !== undefined && isTable(r.id) }, m.angle, { at: r.at, likes: likes(r), faces: r.faces, wall, body: feet, table: bodies.find((b) => isTable(b.name) && b.at.z > feet.z + 0.2)?.thing.box });
     }
   }
   return { m, ...(pose ? { pose } : {}), props, placed };

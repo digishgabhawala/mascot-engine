@@ -43,6 +43,9 @@ describe('nothing of the backdrop peeps out from behind a thing', () => {
   test('no office chair behind a plant', () => {
     expect(left({ does: { pose: 'shows' }, things: [{ asset: 'plant', place: 'beside him', at: 'right' }], backdrop: 'office' }, /^furniture$/)).toEqual([]);
   });
+  test('no office chair behind a chair', () => {
+    expect(left({ does: { pose: 'thinks' }, things: [{ asset: 'chair', place: 'beside him', at: 'right', faces: 'him' }], backdrop: 'office' }, /^office chair$/)).toEqual([]);
+  });
   test('no plant on the sill behind a tower of blocks', () => {
     const v = viewed({ does: { pose: 'points' }, things: [{ asset: 'blocks', on: 'desk', at: 'left' }, { asset: 'blocks', on: 'desk', at: 'right' }], backdrop: 'homeDesk' });
     for (const p of pieces(v, /^sill plant$/)) for (const name of ['blocks', 'blocks 2']) { const b = v.box(name); expect(p.left > b.right || p.right < b.left || p.low > b.high, name).toBe(true); }

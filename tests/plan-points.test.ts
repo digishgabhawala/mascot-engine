@@ -40,6 +40,10 @@ describe('the finger and the open hand', () => {
     aims(v, middle(v, 'blocks'), 0.1);
     for (const name of ['blocks', 'blocks 2']) expect(shownOf(v, name), name).toBeGreaterThan(0.95);
   });
+  test('an arm flung wide: what is beside him stands clear of it', () => {
+    const v = viewed({ does: { pose: 'cheers' }, things: [{ asset: 'rocket', place: 'in the air' }, { asset: 'confetti' }], mood: 'sky' });
+    expect(shownOf(v, 'rocket')).toBeGreaterThan(0.97);
+  });
   test('what he shows is never in front of his feet', () => {
     const v = viewed({ does: { pose: 'shows' }, things: [{ asset: 'dominoes', place: 'in front of him' }], backdrop: 'office' });
     expect(v.box('dominoes').left).toBeGreaterThan(v.box('body').right);

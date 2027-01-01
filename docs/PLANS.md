@@ -13,7 +13,7 @@ You say what is in the picture, in words. The engine works out sizes, places, ha
 - `things`: up to 5 more. Each has an `asset` and says where it is, in one of two ways:
   - `"on": "desk"`, or another thing with a top. `at` picks the spot: `left`, `middle`, `right`, `front`, `back`, `near his hand`.
   - `"place"`: `beside him`, `in front of him`, `behind him`, `on the wall`, `in the air`. Beside him, behind him and on the wall, `at` may be `left` or `right`.
-- `choices`, for both: what `find` lists for the asset. LEVEL means `lowest`, `low`, `middle`, `high` or `highest`.
+- `choices`, for both: what `find` lists for the asset. LEVEL means `lowest`, `low`, `middle`, `high` or `highest`. What a thing is like must be said here, or nobody sees it: a server that is `off`, dominoes that fall, an open parcel.
 - `faces` of a thing: `viewer`, or `him`.
 - `face`, `backdrop`, `mood`: one word each.
 
@@ -23,7 +23,9 @@ Left and right are those of the picture.
 
 - One idea. What he does carries it, and one or two things explain it. Four are already many.
 - Say `at` only if it matters: the engine finds a better spot without it.
-- He `shows` and `points` to the right, so what he means belongs there.
+- He points at the first of the `things`, and looks at it: put what matters first. He `shows` and `points` to the right, so it belongs there.
+- A small thing, such as a compass or a mug, is best in his hand or `on` the desk. Beside him it gets a table of its own. What a full desk has no room for stands next to it.
+- The same thing twice, to compare: name it twice, one `left` and one `right`, with different `choices`, such as two paper stacks with `"height": "low"` and `"height": "highest"`. Without them the two look nearly the same.
 - What he uses goes into `does`, never into `things`.
 
 ## Examples

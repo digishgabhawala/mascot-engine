@@ -109,7 +109,7 @@ export default defineBackdrop({
       const x = Math.max(0.98, at(0.82, far) * side) * side;
       set.prop(desk, { height: 0.66, width: 1.15, wood: 'birch' }, [x, far]);
       set.prop(monitor, { design: chance.pick(['line', 'bars', 'nodes']), body: 'steel' }, [x + 0.12, far - 0.08], { on: 0.66, turn: -8 });
-      set.prop(chair, { color: 'slate' }, [x + side * 0.02, far + 0.55], { turn: 180 - side * 25 });
+      set.piece('office chair', () => set.prop(chair, { color: 'slate' }, [x + side * 0.02, far + 0.55], { turn: 180 - side * 25 }));
     } else if (what === 'whiteboard') {
       set.prop(whiteboard, { design: chance.pick(['flow', 'nodes']), width: 1.2, height: 0.8, bottom: 0.72 }, [side * Math.max(side * at(0.80, far), side * near.x + near.r * 1.3 + 0.6), far], { turn: side * -10 });
     } else if (what === 'cabinet') {

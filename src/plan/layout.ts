@@ -92,7 +92,7 @@ export function place(eye: Eye, bodies: readonly Body[], item: New, { spots, y, 
     const now = seen(eye, mid.clone().add(new THREE.Vector3(x, y, z))), sx = Math.round((now[0] - middle[0]) / CELL), sy = Math.round((now[1] - middle[1]) / CELL), near = shape.near + now[2] - middle[2];
     const fee = judge?.(shape, sx, sy, seen(eye, core.clone().add(new THREE.Vector3(x, y, z))).slice(0, 2) as [number, number]) ?? (judge ? undefined : 0);
     if (fee === undefined) continue;
-    let cost = want + fee, covered = 0, heartless = 0, byHim = 0, byArm = 0, bad = false;
+    let cost = want + fee, covered = 0, heartless = 0, byHim = 0, byArm = 0, crossed = 0, bad = false;
     for (const b of others) {
       const both = shared(shape, b.shape, sx, sy);
       // Two of a kind, one before the other, look like one.
@@ -100,11 +100,12 @@ export function place(eye: Eye, bodies: readonly Body[], item: New, { spots, y, 
       // Outlines that only just meet look like one thing: clearly beside, or clearly behind.
       if (b.clear && both < 0.1 * Math.min(shape.count, b.shape.count) && shared(shape, b.clear, sx, sy)) cost += 0.15;
       if (!both) continue;
-      if (near > b.shape.near) { const share = both / b.shape.count; if (share > HIDES[b.part] && !first) { bad = true; break; } cost += share * (b.part === 'leg' ? 0.05 : 0.4); } else { covered += both / shape.count; heartless += shared(heart, b.shape, sx, sy) / heart.count; if (b.part === 'head' || b.part === 'body') byHim += both / shape.count; if (b.name === 'left arm' || b.name === 'left hand') byArm += both / shape.count; }
+      if (near > b.shape.near) { const share = both / b.shape.count; if (share > HIDES[b.part] && !first) { bad = true; break; } cost += share * (b.part === 'leg' ? 0.05 : 0.4); } else { covered += both / shape.count; heartless += shared(heart, b.shape, sx, sy) / heart.count; if (b.part === 'head' || b.part === 'body') byHim += both / shape.count; if (b.name === 'left arm' || b.name === 'left hand') byArm += both / shape.count; if (b.part === 'arm' || b.part === 'hand') crossed += both / shape.count; }
     }
     if (bad || ((covered > hidden || byHim > behind || byArm > arm) && !first)) continue;
     // What is hollow, such as a bent pipe, shows little of itself in its middle, but that is where one looks.
-    cost += covered * 1.5 + heartless * 0.6;
+    // An arm across it is worse than his back before it, but for a table that is where his hand may rest.
+    cost += covered * 1.5 + heartless * 0.6 + (crossed > 0.03 && top === undefined ? 0.4 : 0);
     if (frame) cost += 1.2 * (Math.max(0, frame.left - own.left - sx * CELL) + Math.max(0, own.right + sx * CELL - frame.right) + Math.max(0, frame.low - own.low - sy * CELL) + Math.max(0, own.high + sy * CELL - frame.high));
     if (wide) cost += 1.2 * Math.max(0, Math.max(wide.right, own.right + sx * CELL) - Math.min(wide.left, own.left + sx * CELL) - Math.max(wide.free, wide.right - wide.left));
     if (!best || cost < best.cost) best = { x, z, cost };
@@ -143,7 +144,7 @@ export function onTop(base: Body, at: Spot | undefined, angle: number, faces: 'v
 }
 
 /** Spots on the ground, or on the wall. One region for each side of him that will do. */
-export function onGround(word: PlaceWord, { size, top, yaw: own }: { size: THREE.Vector3; top: boolean; yaw?: number }, angle: number, { at, likes, faces, wall = -1, body }: { at?: Spot | undefined; likes?: 'left' | 'right' | undefined; faces?: 'viewer' | 'him' | undefined; wall?: number; body: THREE.Vector3 }): Region[] {
+export function onGround(word: PlaceWord, { size, top, yaw: own }: { size: THREE.Vector3; top: boolean; yaw?: number }, angle: number, { at, likes, faces, wall = -1, body, table }: { at?: Spot | undefined; likes?: 'left' | 'right' | undefined; faces?: 'viewer' | 'him' | undefined; wall?: number; body: THREE.Vector3; table?: THREE.Box3 | undefined }): Region[] {
   const { right, near } = ground(angle), spot = (u: number, d: number, cost: number): [number, number, number] => [body.x + right.x * u + near.x * d, body.z + right.z * u + near.z * d, cost], half = Math.max(size.x, size.z * 0.6) / 2;
   if (word === 'in front of him') {
     // His own front, not the viewer's: that is where his hands are. Furniture comes as close as his body lets it.
@@ -160,6 +161,10 @@ export function onGround(word: PlaceWord, { size, top, yaw: own }: { size: THREE
     // Big things stand behind small ones, and behind his arm. A low one is lost behind a table, so it does that only where nothing else is free.
     if (word === 'behind him') return (size.y > 0.9 ? [0.3] : [0.1, 0.3]).map((hidden, i) => ({ spots: away(0, 1.5, steps(-1.5, -0.45, 0.08), (u, d) => u * 0.35 + Math.abs(d + 0.7) * 0.3 + i * 0.5), y: 0, yaw: turned(-0.7), hidden, gap: 2 }));
     const deep = size.y > 0.9 ? -0.15 : 0.08;
-    return { spots: away(0.16, 1.7, steps(-0.5, 0.4), (u, d) => u * 0.6 + Math.abs(d - deep) * 0.4), y: 0, yaw: turned(deep), behind: 0.04, gap: 3 };
+    const beside: Region = { spots: away(0.16, 1.7, steps(-0.5, 0.4), (u, d) => u * 0.6 + Math.abs(d - deep) * 0.4), y: 0, yaw: turned(deep), behind: 0.04, gap: 3 };
+    if (!table || size.y > 0.6 * table.max.y) return beside;
+    // Low things may also stand before the table he is at, so that the picture need not grow.
+    const edge = Math.max(...[table.min.x, table.max.x].map((x) => (x - body.x) * near.x + (table.max.z - body.z) * near.z));
+    return [beside, { ...beside, spots: away(0.16, 0.8, steps(0.44, edge + size.z), (u, d) => 0.2 + u * 0.3 + d * 0.25) }];
   });
 }

@@ -60,7 +60,7 @@ describe('large things', () => {
 test('many things do not make him tiny', () => {
   const stack = { asset: 'paperStack' }, v = viewed({ does: { pose: 'holds his head' }, things: [{ ...stack, on: 'desk', at: 'left' }, { ...stack, on: 'desk', at: 'right' }, { ...stack, place: 'beside him', at: 'left' }, { ...stack, place: 'beside him', at: 'right' }, { ...stack, place: 'behind him' }], backdrop: 'office' });
   const { low, high } = v.box('head');
-  expect(high - low).toBeGreaterThan(0.18);
+  expect(high - low).toBeGreaterThan(0.21);
 });
 
 test('a thing on a table beside him does not make a waist picture a whole one', () => {
