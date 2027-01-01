@@ -1,0 +1,9 @@
+{
+  "does": {"asset": "toolbox", "way": "carried by its handle", "choices": {"color": "blue"}},
+  "things": [
+    {"asset": "serverRack", "place": "behind him", "choices": {"state": "broken"}}
+  ],
+  "face": "determined",
+  "backdrop": "office",
+  "mood": "evening"
+}

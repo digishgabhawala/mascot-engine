@@ -1,0 +1,9 @@
+{
+  "does": {"pose": "thinks"},
+  "things": [
+    {"asset": "noteWall", "place": "beside him", "at": "left", "choices": {"content": "threads"}}
+  ],
+  "face": "thoughtful",
+  "backdrop": "office",
+  "mood": "evening"
+}

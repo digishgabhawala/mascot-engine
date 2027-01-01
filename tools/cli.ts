@@ -49,6 +49,8 @@ strip        --every <n> (3)  --cell <px> (260)  --columns <n> (8)  --from <s>  
              --paths   pictures laid over each other, with the paths and speeds of head and hands
 slides       -o <folder> (out/<name>)
 check        --json   for programs: { ok, scenes, findings }. Also for asset check
+find         --schema   the JSON schema of a plan instead, with the names of the assets that were found
+plan         -o <file> (out/<name>.scene.json)  --seed <n>  another number gives another room   --json   for programs: { ok, scene, mistakes }
 asset show   --with '{"color":"blue"}'  options of the asset   --cell <px> (420)   --ways  Dev in every way on its card
 draw         --model <name>  --llm <url> (http://127.0.0.1:11434)  an Ollama model
              --seed <n>  another number gives another try. Also writes the scene, next to the picture`;
@@ -60,7 +62,7 @@ const { values: o, positionals } = parseArgs({
     crop: { type: 'string' }, zoom: { type: 'string' }, quality: { type: 'string' }, pose: { type: 'string' }, face: { type: 'string' },
     height: { type: 'string' }, angles: { type: 'string' }, columns: { type: 'string' }, cell: { type: 'string' }, fit: { type: 'boolean' },
     model: { type: 'string' }, llm: { type: 'string' }, seed: { type: 'string' },
-    json: { type: 'boolean' }, with: { type: 'string' }, ways: { type: 'boolean' }, title: { type: 'string' },
+    json: { type: 'boolean' }, schema: { type: 'boolean' }, with: { type: 'string' }, ways: { type: 'boolean' }, title: { type: 'string' },
     gif: { type: 'boolean' }, 'gif-size': { type: 'string' }, fps: { type: 'string' }, strip: { type: 'boolean' }, twos: { type: 'boolean' }, every: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, paths: { type: 'boolean' },
     mascot: { type: 'string' }, poses: { type: 'string' }, faces: { type: 'string' }, hands: { type: 'string' }, help: { type: 'boolean', short: 'h' },
   },
@@ -154,6 +156,25 @@ async function check(files: string[], kind: 'scenes' | 'assets' = 'scenes'): Pro
   const ok = !findings.some((f) => f.level === 'error');
   if (o.json) console.log(JSON.stringify({ ok, [kind]: files, findings }, null, 2));
   if (!ok) process.exitCode = 1;
+}
+
+/** Plans in words to scene files. What is wrong with a plan is said in words too, so that whoever wrote it can correct it. */
+async function plans(files: string[]): Promise<void> {
+  const seed = o.seed === undefined ? 1 : Math.round(number('seed', o.seed, 1)), all: { ok: boolean; plan: string; scene?: string; mistakes: Finding[]; warnings: Finding[] }[] = [];
+  await withLibrary(async (load) => {
+    const { makeScene } = await load<typeof import('../src/plan/scene.ts')>('/src/plan/scene.ts');
+    for (const file of files) {
+      const start = performance.now(), { scene, mistakes, warnings, tries } = makeScene(await readJson(file), seed), to = resolve(files.length === 1 && o.out ? o.out : `${o.out ?? 'out'}/${nameOf(file)}.scene.json`);
+      if (scene) { await mkdir(dirname(to), { recursive: true }); await writeFile(to, `${JSON.stringify(scene, null, 2)}\n`); }
+      all.push({ ok: !!scene, plan: file, ...(scene ? { scene: to } : {}), mistakes, warnings });
+      if (o.json) continue;
+      console.log(scene ? `${to}  ${ms(performance.now() - start)}, ${tries} ${tries === 1 ? 'try' : 'tries'}` : `${file}: this plan cannot be drawn`);
+      for (const f of mistakes) console.log(`  ${f.what}: ${f.problem}\n    try: ${f.try}`);
+      for (const f of warnings) console.log(`  worth a look: ${f.problem}`);
+    }
+  });
+  if (o.json) console.log(JSON.stringify(all.length === 1 ? all[0] : all, null, 2));
+  if (all.some((p) => !p.ok)) process.exitCode = 1;
 }
 
 async function main(): Promise<void> {
@@ -258,6 +279,15 @@ async function main(): Promise<void> {
   } else if (command === 'check') {
     need('a scene file', args[0]);
     await check(args);
+  } else if (command === 'find') {
+    const words = need('words, such as "a deadline that comes too soon"', args.join(' ').trim());
+    console.log(await withLibrary(async (load) => {
+      const { find, findText } = await load<typeof import('../src/plan/find.ts')>('/src/plan/find.ts');
+      return o.schema ? JSON.stringify((await load<typeof import('../src/plan/words.ts')>('/src/plan/words.ts')).jsonSchema(find(words).map((f) => f.id)), null, 2) : findText(words);
+    }));
+  } else if (command === 'plan') {
+    need('a plan file', args[0]);
+    await plans(args);
   } else if (command === 'asset') {
     const [what, ...files] = args;
     if (what === 'check') await check(files.length ? files : (await readdir('assets')).filter((f) => f.endsWith('.json')).map((f) => `assets/${f}`), 'assets');

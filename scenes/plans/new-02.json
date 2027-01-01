@@ -1,0 +1,9 @@
+{
+  "does": {"asset": "mug", "way": "held", "choices": {"steam": true, "color": "coral"}},
+  "things": [
+    {"asset": "robot", "place": "beside him"}
+  ],
+  "face": "smile",
+  "backdrop": "homeDesk",
+  "mood": "day"
+}

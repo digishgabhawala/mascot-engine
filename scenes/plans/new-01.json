@@ -1,0 +1,10 @@
+{
+  "does": {"pose": "points"},
+  "things": [
+    {"asset": "whiteboard", "choices": {"design": "bars"}},
+    {"asset": "plant", "place": "behind him", "at": "left"}
+  ],
+  "face": "smile",
+  "backdrop": "office",
+  "mood": "day"
+}

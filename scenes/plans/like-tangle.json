@@ -1,0 +1,10 @@
+{
+  "does": {"asset": "cable", "way": "untangled on a desk", "choices": {"second": "yellow"}},
+  "things": [
+    {"asset": "mug", "on": "desk", "at": "front", "choices": {"color": "blue"}},
+    {"asset": "desk", "choices": {"wood": "walnut", "legs": "drawers"}}
+  ],
+  "face": "bigSmile",
+  "backdrop": "homeDesk",
+  "mood": "evening"
+}

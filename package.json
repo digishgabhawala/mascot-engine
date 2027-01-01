@@ -20,6 +20,8 @@
     "slides": "node tools/cli.ts slides",
     "check": "node tools/cli.ts check",
     "asset": "node tools/cli.ts asset",
+    "find": "node tools/cli.ts find",
+    "plan": "node tools/cli.ts plan",
     "draw": "node tools/cli.ts draw",
     "menu": "node tools/cli.ts menu",
     "moves": "node tools/cli.ts moves"

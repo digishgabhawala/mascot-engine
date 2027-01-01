@@ -1,0 +1,8 @@
+{
+  "does": {"pose": "thinks"},
+  "things": [
+    {"asset": "serverRack", "place": "beside him", "at": "right", "choices": {"state": "broken", "pull": "high"}}
+  ],
+  "face": "worried",
+  "backdrop": "office"
+}

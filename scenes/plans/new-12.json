@@ -1,0 +1,9 @@
+{
+  "does": {"pose": "shows"},
+  "things": [
+    {"asset": "parcel", "choices": {"open": "highest"}},
+    {"asset": "rocket", "place": "behind him"}
+  ],
+  "face": "proud",
+  "mood": "lilac"
+}

@@ -1,0 +1,11 @@
+{
+  "does": {"asset": "laptop", "way": "typed on", "choices": {"design": "bars"}},
+  "things": [
+    {"asset": "paperStack", "on": "desk", "at": "back"},
+    {"asset": "mug", "on": "desk", "at": "front", "choices": {"color": "yellow"}},
+    {"asset": "phone", "on": "desk", "at": "near his hand"}
+  ],
+  "face": "strained",
+  "backdrop": "office",
+  "mood": "evening"
+}

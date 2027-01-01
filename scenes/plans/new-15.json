@@ -1,0 +1,10 @@
+{
+  "does": {"asset": "book", "way": "written in at a desk"},
+  "things": [
+    {"asset": "plant", "place": "behind him"},
+    {"asset": "mug", "on": "desk", "at": "left", "choices": {"steam": true}}
+  ],
+  "face": "focused",
+  "backdrop": "meetingRoom",
+  "mood": "day"
+}

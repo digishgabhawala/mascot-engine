@@ -1,0 +1,8 @@
+{
+  "does": {"asset": "umbrella", "way": "held over him", "choices": {"color": "red"}},
+  "things": [
+    {"asset": "moneyBag", "place": "beside him"}
+  ],
+  "face": "smile",
+  "mood": "mist"
+}

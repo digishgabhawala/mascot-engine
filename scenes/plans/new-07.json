@@ -1,0 +1,10 @@
+{
+  "does": {"asset": "moneyBag", "way": "coins counted on a desk"},
+  "things": [
+    {"asset": "plant", "on": "desk", "choices": {"kind": "small", "height": "low"}},
+    {"asset": "laptop", "on": "desk", "at": "right"}
+  ],
+  "face": "bigSmile",
+  "backdrop": "homeDesk",
+  "mood": "day"
+}

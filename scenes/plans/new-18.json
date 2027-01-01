@@ -1,0 +1,9 @@
+{
+  "does": {"pose": "waves"},
+  "things": [
+    {"asset": "robot", "place": "beside him", "at": "right"},
+    {"asset": "laptop", "on": "desk"}
+  ],
+  "face": "bigSmile",
+  "backdrop": "meetingRoom"
+}

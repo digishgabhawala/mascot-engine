@@ -1,0 +1,9 @@
+{
+  "does": {"pose": "thinks"},
+  "things": [
+    {"asset": "blocks", "on": "desk", "choices": {"wobble": "highest"}},
+    {"asset": "dominoes", "on": "desk", "choices": {"count": "low"}}
+  ],
+  "face": "worried",
+  "mood": "sand"
+}

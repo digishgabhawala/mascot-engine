@@ -1,0 +1,10 @@
+{
+  "does": {"asset": "controlBox", "way": "its lever moved", "choices": {"color": "yellow"}},
+  "things": [
+    {"asset": "monitor", "on": "desk", "at": "right", "choices": {"design": "nodes"}},
+    {"asset": "desk", "choices": {"wood": "birch"}}
+  ],
+  "face": "focused",
+  "backdrop": "homeDesk",
+  "mood": "day"
+}

@@ -1,0 +1,10 @@
+{
+  "does": {"pose": "stands"},
+  "things": [
+    {"asset": "laptop", "on": "desk"},
+    {"asset": "desk", "place": "in front of him", "choices": {"wood": "birch"}},
+    {"asset": "lightBulb", "place": "in the air"}
+  ],
+  "face": "hopeful",
+  "mood": "butter"
+}

@@ -1,0 +1,10 @@
+{
+  "does": {"asset": "laptop", "way": "typed on", "choices": {"design": "terminal"}},
+  "things": [
+    {"asset": "mug", "on": "desk", "at": "front"},
+    {"asset": "chair", "choices": {"color": "coral"}}
+  ],
+  "face": "focused",
+  "backdrop": "homeDesk",
+  "mood": "evening"
+}

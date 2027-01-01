@@ -1,0 +1,8 @@
+{
+  "does": {"asset": "phone", "way": "held and read"},
+  "things": [
+    {"asset": "clock", "place": "on the wall"}
+  ],
+  "face": "surprised",
+  "backdrop": "office"
+}

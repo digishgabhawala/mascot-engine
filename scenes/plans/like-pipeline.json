@@ -1,0 +1,9 @@
+{
+  "does": {"pose": "shows"},
+  "things": [
+    {"asset": "whiteboard", "place": "beside him", "choices": {"design": "flow", "dim": true}}
+  ],
+  "face": "bigSmile",
+  "backdrop": "office",
+  "mood": "evening"
+}

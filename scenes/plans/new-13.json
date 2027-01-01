@@ -1,0 +1,9 @@
+{
+  "does": {"asset": "scales", "way": "one pan lifted", "choices": {"left": "block", "right": "coins"}},
+  "things": [
+    {"asset": "counter", "place": "in front of him"},
+    {"asset": "parcel", "place": "beside him"}
+  ],
+  "face": "smile",
+  "backdrop": "homeDesk"
+}

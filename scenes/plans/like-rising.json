@@ -1,0 +1,9 @@
+{
+  "does": {"asset": "monitor", "way": "its screen touched"},
+  "things": [
+    {"asset": "mug", "on": "desk", "at": "left", "choices": {"color": "coral"}}
+  ],
+  "face": "smile",
+  "backdrop": "office",
+  "mood": "day"
+}

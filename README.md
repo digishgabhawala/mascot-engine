@@ -6,6 +6,7 @@ Draws cartoon mascot scenes from a JSON file, entirely with code: a picture, a s
 - `docs/LOOK.md`: how lines and shadows work, and how to get clean ones
 - `docs/LIBRARY.md`: which poses, props and places to build
 - `docs/SCENE-MENU.md`: everything a scene file may use, on one page
+- `docs/PLANS.md`: a picture from a plan in words, for a text model or for you
 - `docs/SPEED.md`: how long a picture or a loop takes, with and without a graphics card, and which browsers can save what
 - `src/characters/placeholder`: a plain dummy that uses every part of the engine. Read it before building a mascot.
 
@@ -48,6 +49,8 @@ npm run slides -- scenes/slides/tangle-to-launch.json
 | `asset check [files...]` | The same for assets: mistakes in the file, floating, sunk or hidden parts, size, grip, contacts and the ways to use it, with every option. Without files, the whole library |
 | `asset show <file>` | An asset from three sides, small, and with Dev. `--with '{"color":"blue"}'`, `--ways` for every way on its card |
 | `draw "<words>" --model <name>` | A picture from words. An Ollama model picks the approved scene that says the same, using the one-line descriptions in `scenes/cards.json`, and changes only its backdrop, face and colours; `check` must pass, else the approved scene is used as it is. Prints the choice and what the library lacks as JSON. A new `lib-*` scene needs a card |
+| `find "<words>"` | The assets that suit some words, each in one line with its ways, places and choices, and all poses, faces and places. `--schema` gives the JSON schema of a plan with these assets. No model is asked |
+| `plan <plans...>` | A whole scene file from a plan in words, which says what is in the picture and has no numbers: [`docs/PLANS.md`](docs/PLANS.md). `check` must pass; if it cannot, it says in words what to change. The same plan and `--seed` always give the same scene. 36 plans are in `scenes/plans` |
 | `menu` | One page with everything a scene may use, and five examples, for a text model. Made from the code; `-o docs/SCENE-MENU.md` brings the saved copy up to date |
 | `moves` | The menu of named moves, as JSON |
 

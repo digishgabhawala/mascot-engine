@@ -1,0 +1,10 @@
+{
+  "does": {"asset": "armchair", "way": "sat in", "choices": {"color": "blue"}},
+  "things": [
+    {"asset": "plant", "place": "beside him"},
+    {"asset": "cctv", "place": "behind him"}
+  ],
+  "face": "relieved",
+  "backdrop": "homeDesk",
+  "mood": "evening"
+}

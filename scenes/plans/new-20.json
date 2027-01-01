@@ -1,0 +1,9 @@
+{
+  "does": {"asset": "controlBox", "way": "its lever moved"},
+  "things": [
+    {"asset": "pipe", "place": "behind him", "choices": {"leak": "highest"}},
+    {"asset": "toolbox", "on": "desk", "choices": {"open": "highest"}}
+  ],
+  "face": "strained",
+  "mood": "sky"
+}

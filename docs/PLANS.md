@@ -1,0 +1,72 @@
+# A picture from a plan
+
+You say what is in the picture, in words. The engine works out sizes, places, hands and the camera. A plan has no numbers.
+
+1. `node tools/cli.ts find "too much work, a deadline"` lists the assets that fit, with their ways, places and choices, and all poses, faces, backdrops and moods. Use only names from there. `--schema` gives the same as a JSON schema.
+2. Write the plan, one JSON object.
+3. `node tools/cli.ts plan my.json` writes the scene and checks it. If the plan cannot work, it says what to change: do that, and run it again.
+4. `node tools/cli.ts render out/my.scene.json` draws it.
+
+## The fields
+
+- `does`, always there: the one thing he does. Either `{"asset": "mug", "way": "held"}`, with a way of that asset, word for word, or `{"pose": "thinks"}`. A way brings what it needs, such as a desk or a chair.
+- `things`: up to 5 more. Each has an `asset` and says where it is, in one of two ways:
+  - `"on": "desk"`, or another thing with a top. `at` picks the spot: `left`, `middle`, `right`, `front`, `back`, `near his hand`.
+  - `"place"`: `beside him`, `in front of him`, `behind him`, `on the wall`, `in the air`. Beside him, behind him and on the wall, `at` may be `left` or `right`.
+- `choices`, for both: what `find` lists for the asset. LEVEL means `lowest`, `low`, `middle`, `high` or `highest`.
+- `faces` of a thing: `viewer`, or `him`.
+- `face`, `backdrop`, `mood`: one word each.
+
+Left and right are those of the picture.
+
+## What makes a good plan
+
+- One idea. What he does carries it, and one or two things explain it. Four are already many.
+- Say `at` only if it matters: the engine finds a better spot without it.
+- He `shows` and `points` to the right, so what he means belongs there.
+- What he uses goes into `does`, never into `things`.
+
+## Examples
+
+Too much work, late in the evening:
+
+```json
+{
+  "does": {"pose": "holds his head"},
+  "things": [{"asset": "paperStack", "on": "desk", "at": "right", "choices": {"height": "highest"}}],
+  "face": "tired", "backdrop": "homeDesk", "mood": "evening"
+}
+```
+
+A bug fixed at night, with coffee:
+
+```json
+{
+  "does": {"asset": "laptop", "way": "typed on"},
+  "things": [{"asset": "mug", "on": "desk"}, {"asset": "plant", "place": "behind him"}],
+  "face": "focused", "backdrop": "office", "mood": "evening"
+}
+```
+
+He explains how the numbers grew:
+
+```json
+{
+  "does": {"pose": "shows"},
+  "things": [{"asset": "whiteboard", "place": "beside him", "choices": {"design": "bars"}}],
+  "face": "proud", "backdrop": "meetingRoom"
+}
+```
+
+Waiting, with the date on his mind:
+
+```json
+{
+  "does": {"pose": "thinks"},
+  "things": [
+    {"asset": "calendar", "place": "on the wall", "at": "right"},
+    {"asset": "clock", "place": "beside him", "at": "right"}
+  ],
+  "face": "worried", "backdrop": "homeDesk"
+}
+```

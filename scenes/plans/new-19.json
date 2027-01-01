@@ -1,0 +1,8 @@
+{
+  "does": {"pose": "points up"},
+  "things": [
+    {"asset": "lightBulb", "place": "in the air"}
+  ],
+  "face": "excited",
+  "mood": "evening"
+}

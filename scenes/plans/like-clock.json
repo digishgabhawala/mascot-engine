@@ -1,0 +1,10 @@
+{
+  "does": {"pose": "holds his head"},
+  "things": [
+    {"asset": "clock", "on": "desk", "at": "right", "choices": {"ring": "highest"}},
+    {"asset": "chair", "choices": {"color": "slate"}}
+  ],
+  "face": "tired",
+  "backdrop": "homeDesk",
+  "mood": "evening"
+}

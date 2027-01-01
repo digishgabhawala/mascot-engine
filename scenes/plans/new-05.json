@@ -1,0 +1,9 @@
+{
+  "does": {"pose": "cheers"},
+  "things": [
+    {"asset": "rocket", "place": "in the air"},
+    {"asset": "confetti"}
+  ],
+  "face": "laugh",
+  "mood": "sky"
+}

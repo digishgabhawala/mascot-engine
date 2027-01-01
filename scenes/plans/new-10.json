@@ -1,0 +1,11 @@
+{
+  "does": {"pose": "holds his head"},
+  "things": [
+    {"asset": "laptop", "on": "desk", "at": "right", "faces": "him"},
+    {"asset": "mug", "on": "desk", "at": "left"},
+    {"asset": "paperStack", "on": "desk", "choices": {"height": "low"}}
+  ],
+  "face": "frustrated",
+  "backdrop": "homeDesk",
+  "mood": "evening"
+}

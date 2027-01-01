@@ -1,0 +1,9 @@
+{
+  "does": {"pose": "holds his head"},
+  "things": [
+    {"asset": "paperStack", "on": "desk", "at": "right", "choices": {"height": "middle"}}
+  ],
+  "face": "tired",
+  "backdrop": "homeDesk",
+  "mood": "evening"
+}
