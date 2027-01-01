@@ -38,7 +38,7 @@ export default defineBackdrop({
     table: z.boolean().default(true),
     lamps: z.boolean().default(true),
   }),
-  create({ light, foreground, wall, screen, table, lamps }, { seed, view }) {
+  create({ light, foreground, without, wall, screen, table, lamps }, { seed, view }) {
     const day = light === 'day', name = wall ?? (['mist', 'clay', 'lilac', 'sand'] as const)[Math.abs(seed) % 4]!, c = (day ? DAY : EVENING)[name];
     const back = -2.7, haze = { towards: c.wall, amount: day ? 0.44 : 0.56, ink: c.ink, line: 0.0055 }, set = new PlaceSet(view, seed, haze, 'meeting'), { chance } = set;
     const head = view.head(back), f = view.frame(back), wide = f.right - f.left, side = set.roomy, r = head.r, on = back + 0.02;
@@ -57,7 +57,7 @@ export default defineBackdrop({
 
     // A glass wall to the corridor on the side with less room; it starts right beside the panel.
     const start = head.x - side * (half + 0.09), outer = side > 0 ? f.left : f.right, seen = (start - outer) * side, bar = 0.05;
-    if (seen > 0.10 * wide) {
+    if (seen > 0.10 * wide) set.piece('glass wall', () => {
       const far = start - side * 6, mid = (start + far) / 2, pane = 0.80;
       set.box(6, 6, c.glass[0], [mid, 2.9, on + 0.006]);
       // The corridor behind it: its floor, a far door and a light strip.
@@ -69,7 +69,7 @@ export default defineBackdrop({
       set.poly([[start - side * 0.16, 0], [start - side * 0.36, 0], [start - side * 1.04, 3.2], [start - side * 0.84, 3.2]], '#ffffff', on + 0.013, day ? 0.34 : 0.08);
       for (let k = 0; k < 5; k++) set.box(bar, 6, c.frame, [start - side * k * pane, 3, on + 0.016]).name = 'strong';
       set.box(6, 0.06, c.frame, [mid, 0.05, on + 0.017]);
-    }
+    });
 
     // Where the lamps hang, so that the screen can stay below them.
     const zed = -1.42, lz = zed, fr = view.frame(lz), hd = view.head(lz), lampR = 0.20, lampY = Math.min(fr.top - 0.24, hd.y + hd.r * 0.85);
@@ -77,7 +77,7 @@ export default defineBackdrop({
 
     // The wall screen: big, pale and nearly empty, so it reads as a screen and says nothing.
     const from = head.x + side * (half + gap), edge = side > 0 ? f.right : f.left, room = (edge - from) * side;
-    if (screen && room > 0.34) {
+    if (screen && room > 0.34) set.piece('screen', () => {
       const w = Math.max(0.78, Math.min(1.12, room - 0.10)), h = w * 0.58, x = from + side * (w / 2 + (room > w + 0.12 ? (room - w) / 2 : 0.08)), y = Math.min(head.y + r * 0.10, under - h / 2 - 0.025), s = on + 0.02;
       const glass = day ? mix(c.glass[2], '#ffffff', 0.4) : mix(c.glass[2], '#c9d4ff', 0.34), soft = day ? mix(c.wall, c.frame, 0.35) : mix(glass, c.wall, 0.55), bright = mix(day ? '#e8947a' : '#efb08c', glass, 0.25);
       set.box(w + 0.05, h + 0.05, mix(c.frame, c.ink, 0.5), [x, y, s], 0.024).name = 'strong';
@@ -91,11 +91,11 @@ export default defineBackdrop({
       set.shape(slice as THREE.Shape, bright, [rx, y + h * 0.03, s + 0.008]);
       set.disc(ring * 0.52, glass, [rx, y + h * 0.03, s + 0.010]);
       if (!day) set.poly([[x - w / 2, y - h / 2 - 0.03], [x + w / 2, y - h / 2 - 0.03], [x + w * 0.72, 0.55], [x - w * 0.72, 0.55]], glass, on + 0.003, 0.10);
-    }
+    });
 
     // The table stands a good step behind him and reaches further out on the free side.
     const tx = side * 0.30, th = 0.61, tw = 1.12, td = 0.46;
-    if (table) {
+    if (table) set.piece('table', () => {
       const made = new THREE.Group(), wood = surface({ color: c.wood, region: 'table', shadowAt: 0.1, outline: 0.01, edge: 0.006 }), top = surface({ color: mix(c.wood, '#ffffff', day ? 0.22 : 0.10), region: 'table top', shadowAt: -1, edge: 0.006 }), foot = surface({ color: c.frame, region: 'table foot', outline: 0.01, edge: 0.006 });
       const oval = (rx: number, rz: number) => new THREE.Shape(Array.from({ length: 96 }, (_, i) => { const a = (i / 96) * Math.PI * 2, q = (v: number) => Math.sign(v) * Math.abs(v) ** 0.72; return new THREE.Vector2(rx * q(Math.cos(a)), rz * q(Math.sin(a))); }));
       made.add(new THREE.Mesh(extrude(oval(tw, td), 0.045, 0.004).rotateX(-Math.PI / 2).translate(0, th - 0.0225, 0), wood));
@@ -116,7 +116,7 @@ export default defineBackdrop({
       // What was left behind on it.
       set.prop(mug, { color: 'cream' }, [tx + side * 0.50, zed + 0.12], { on: th, turn: 30 });
       set.prop(book, { state: 'closed', color: 'blue' }, [tx + side * 0.84, zed + 0.02], { on: th, turn: side * 24 });
-    }
+    });
 
     // Two lamps over the table, left out where they would come near his head or be cut by the edge of the picture.
     if (lamps) {
@@ -124,6 +124,7 @@ export default defineBackdrop({
       for (const s of [-1, 1]) {
         const min = hd.r * 1.38 + lampR, out = ((s > 0 ? fr.right : fr.left) - hd.x) * s;
         if (out < min + lampR + 0.06) continue;
+        set.piece(s < 0 ? 'left lamp' : 'right lamp', () => {
         const x = hd.x + s * Math.min(Math.max(min, out * 0.64), out - lampR - 0.06);
         if (!day) set.poly([[x - lampR * 0.80, y - 0.02], [x + lampR * 0.80, y - 0.02], [x + lampR * 1.9, th], [x - lampR * 1.9, th]], '#ffcf8a', lz - 0.02, 0.13);
         set.box(0.012, 4, c.frame, [x, y + 0.14 + 2, lz]);
@@ -137,11 +138,13 @@ export default defineBackdrop({
         set.poly(shine, mix(metal, '#ffffff', 0.40), 0).position.set(x, y, lz + 0.004);
         const rim = set.disc(1, day ? mix(metal, '#ffffff', 0.62) : '#ffe7b4', [x, y, lz + 0.006]);
         rim.scale.set(lampR * 0.93, 0.024, 1);
+        });
       }
     }
     // A tall plant in front of the glass. Without glass it would stand among the chairs.
-    if (seen > 0.10 * wide) set.prop(plant, { kind: 'leafy', height: 1.0, pot: chance.pick(['cream', 'yellow', 'slate']) }, [set.across(side > 0 ? 0.05 : 0.95, -2.2), -2.2]);
+    if (seen > 0.10 * wide) set.piece('plant', () => set.prop(plant, { kind: 'leafy', height: 1.0, pot: chance.pick(['cream', 'yellow', 'slate']) }, [set.across(side > 0 ? 0.05 : 0.95, -2.2), -2.2]));
     if (foreground !== 'none') set.leaves(foreground, c.leaves);
+    set.leaveOut(without);
     return { root: set.root, background: c.wall, groundShadow: day ? mix(c.floor, '#4a3a48', 0.34) : mix(c.floor, '#14162f', 0.45) };
   },
 });

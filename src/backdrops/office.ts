@@ -29,8 +29,10 @@ export default defineBackdrop({
     middle: z.enum(['desk', 'whiteboard', 'cabinet', 'none']).optional(),
     /** The solid wall beside the glass carries a clock. */
     clock: z.boolean().default(true),
+    /** Where something hangs on the wall: that side of his head is wall, not glass. */
+    solid: z.enum(['left', 'right', 'all']).optional(),
   }),
-  create({ light, foreground, middle, clock }, { seed, view }) {
+  create({ light, foreground, without, middle, clock, solid }, { seed, view }) {
     const c = light === 'day' ? DAY : EVENING, set = new PlaceSet(view, seed, c.haze, 'office'), { chance } = set;
     const back = -2.6, head = view.head(back), f = view.frame(back), wide = f.right - f.left, side = set.roomy;
     set.floor(c.floor, back);
@@ -82,12 +84,13 @@ export default defineBackdrop({
     set.box(14, 0.07, c.skirting, [0, 0.035, frame + 0.010]);
 
     // The solid wall stands on the side with less room, when it can be seen at all.
-    const wallX = head.x - side * (half + bar / 2), outer = side > 0 ? f.left : f.right, seen = Math.abs(outer - wallX);
-    if (seen > 0.16 * wide) {
-      set.box(4, 3.4, c.wall, [wallX - side * 2, 1.7, frame + 0.012]);
-      set.box(4, 0.07, c.skirting, [wallX - side * 2, 0.035, frame + 0.016]);
+    const to = solid === 'left' ? -1 : solid === 'right' ? 1 : -side, wallX = solid === 'all' ? f.left - 1 : head.x + to * ((solid ? clear : half) + bar / 2), outer = to < 0 ? f.left : f.right, seen = Math.abs(outer - wallX), long = solid === 'all' ? 12 : 4;
+    if (solid || seen > 0.16 * wide) {
+      const middleX = solid === 'all' ? head.x : wallX + to * 2;
+      set.piece('solid wall', () => set.box(long, 3.4, c.wall, [middleX, 1.7, frame + 0.012]));
+      set.box(long, 0.07, c.skirting, [middleX, 0.035, frame + 0.016]);
       set.box(bar, 3.4, c.frame, [wallX, 1.7, frame + 0.018]);
-      if (clock && seen > 0.40) {
+      if (clock && !solid && seen > 0.40) set.piece('clock', () => {
         const x = wallX - side * seen * 0.52, y = Math.min(1.46, view.frame(back).top - 0.30), zed = frame + 0.02, r = 0.135;
         set.disc(r, c.frame, [x, y, zed]);
         set.disc(r - 0.022, light === 'day' ? '#f6f9fc' : '#cfc7dc', [x, y, zed + 0.004]);
@@ -95,12 +98,13 @@ export default defineBackdrop({
           const hand = set.shape(new THREE.Shape([[-thick / 2, 0], [thick / 2, 0], [thick / 2, long], [-thick / 2, long]].map(([a, b]) => new THREE.Vector2(a, b))), c.frame, [x, y, zed + 0.008]);
           hand.rotation.z = (turn * Math.PI) / 180;
         }
-      }
+      });
     }
 
     // Furniture well behind him, on the side with more room; a tall plant on the other.
     const far = -1.55, near = view.head(far), what = middle ?? chance.pick(['desk', 'cabinet', 'whiteboard'] as const);
     const at = (share: number, zed: number) => set.across(side > 0 ? share : 1 - share, zed);
+    set.piece('furniture', () => {
     if (what === 'desk') {
       const x = Math.max(0.98, at(0.82, far) * side) * side;
       set.prop(desk, { height: 0.66, width: 1.15, wood: 'birch' }, [x, far]);
@@ -113,8 +117,10 @@ export default defineBackdrop({
       set.prop(desk, { height: 0.58, width: 1.0, depth: 0.42, wood: 'pale', legs: 'drawers' }, [x, far]);
       set.prop(plant, { kind: 'small', height: 0.30, pot: 'blue' }, [x + 0.28, far], { on: 0.58 });
     }
-    set.prop(plant, { kind: chance.pick(['leafy', 'sword']), height: 1.12, pot: chance.pick(['cream', 'terracotta', 'blue']) }, [at(0.07, -1.9), -1.9]);
+    });
+    set.piece('plant', () => set.prop(plant, { kind: chance.pick(['leafy', 'sword']), height: 1.12, pot: chance.pick(['cream', 'terracotta', 'blue']) }, [at(0.07, -1.9), -1.9]));
     if (foreground !== 'none') set.leaves(foreground, c.leaves as [string, string, string]);
+    set.leaveOut(without);
     return { root: set.root, background: c.sky[1]!, groundShadow: c.shadow };
   },
 });

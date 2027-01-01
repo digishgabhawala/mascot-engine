@@ -10,10 +10,11 @@ import type { Character } from '../engine/types.ts';
 import { sceneOf } from '../assets/ways.ts';
 import type { Use } from '../assets/recipe.ts';
 import { aimAt, armOf, covers, type Arm } from './arm.ts';
+import { backdropOf, hangs, tidied } from './backdrop.ts';
 import { bodyOf, onGround, onTop, place, propThing, type Body, type New, type Region, type Wishes } from './layout.ts';
 import { readPlan, wayOf } from './read.ts';
 import { CELL, frameOf, seen, type Eye, type Frame } from './spots.ts';
-import { COLOURS, POSES, a, hanging, inWords, mayStandOn, needsTable, optionsFor, recipeOf, within, type Free, type Plan, type PlaceWord, type Spot } from './words.ts';
+import { POSES, a, hanging, inWords, mayStandOn, needsTable, optionsFor, recipeOf, within, type Free, type Plan, type PlaceWord, type Spot } from './words.ts';
 
 type Props = NonNullable<SceneInput['props']>;
 type Camera = NonNullable<SceneInput['camera']>;
@@ -35,8 +36,8 @@ export function withOneDev<T>(work: () => T): T {
 
 /** One thing still to be placed. `i`: its number in the plan; furniture that the engine adds has none. `under`: what it stands on, where that is also still to be placed. */
 interface Rest { id: string; i?: number; options: Record<string, unknown>; on?: string; under?: Rest; place: PlaceWord; at?: Spot; faces?: 'viewer' | 'him' }
-/** `about`: the number of the thing that the picture is about. `shown`: that thing and what it stands on, where he shows or points at it. */
-interface Base { scene: SceneInput; main?: string; rest: Rest[]; free?: Free; way?: Use | undefined; about: number; shown: Rest[] }
+/** `glass`: beside his head the place has no wall. `about`: the number of the thing that the picture is about. `shown`: that thing and what it stands on, where he shows or points at it. */
+interface Base { scene: SceneInput; main?: string; rest: Rest[]; free?: Free; way?: Use | undefined; about: number; shown: Rest[]; glass: boolean }
 
 const ROOMS = ['desk', 'counter'];
 const isTable = (id: string): boolean => ROOMS.includes(id);
@@ -49,7 +50,7 @@ function aboutOf(things: readonly { asset: string; on?: string; at?: Spot }[], r
 }
 
 /** Rule 1: what he does gives pose, hands and camera, and brings what it needs. What the plan says about those things is taken over. `spilt`: for which things the plan's table has no room. */
-function baseOf({ does, things = [] }: Plan, angle: number, spilt: ReadonlySet<number>): Base {
+function baseOf({ does, things = [], backdrop }: Plan, angle: number, spilt: ReadonlySet<number>): Base {
   let scene: SceneInput, main: string | undefined, free: Free | undefined, way: Use | undefined;
   if ('pose' in does) {
     free = POSES[does.pose]!;
@@ -89,7 +90,7 @@ function baseOf({ does, things = [] }: Plan, angle: number, spilt: ReadonlySet<n
     if (r.place === 'in front of him') r.place = 'beside him';
     r.at = 'right';
   }
-  return { scene, rest: all, about, shown, ...(main ? { main } : {}), ...(free ? { free } : {}), way };
+  return { scene, rest: all, about, shown, glass: backdrop === 'office', ...(main ? { main } : {}), ...(free ? { free } : {}), way };
 }
 
 /** Rule 2: what belongs on a table stands on the one that is there, or gets one. So does what is too small to be seen on the floor. What a full table has no room for stands beside him. */
@@ -170,6 +171,9 @@ function layOut(base: Base, m: Measured, seed: number, grow: number, taken: Read
   const likes = (r: Rest): 'left' | 'right' | undefined => { const sides = r.i === undefined ? [...new Set(rest.filter((o) => o.under === r).map((o) => o.at))] : []; return sides.length === 1 && (sides[0] === 'left' || sides[0] === 'right') ? sides[0] : undefined; };
   // Two big things share the room.
   const broad = (r: Rest): boolean => r.on === undefined && /him$/.test(r.place) && !isTable(r.id) && recipeOf(r.id).card.size[0] > 0.6 && recipeOf(r.id).card.size[1] > 1.2, crowd = rest.filter(broad).length > 1;
+  // Where the front is of glass, its wall begins a little beside his head, so that is where things hang.
+  const face = frameOfThing(m.eye, m.shot.parts.head), middle = (face.left + face.right) / 2, room = Math.max(face.right - face.left, face.high - face.low) * 0.73 + 0.05;
+  const clear: Wishes['judge'] = ({ x0, w }, dx) => { if (!base.glass) return 0; const from = (x0 + dx) * CELL, to = from + w * CELL; return Math.max(0, room - Math.max(from - middle, middle - to)) * 5; };
   let pose: SceneInput['pose'];
   for (const r of inOrder(rest, shown)) {
     // A second one of a kind is no exact copy of the first.
@@ -205,7 +209,7 @@ function layOut(base: Base, m: Measured, seed: number, grow: number, taken: Read
         continue;
       } else regions = ground(r, item, 'beside him');
     } else regions = ground(r, item, r.place);
-    const tries = regions.map((region) => place(m.eye, bodies, item, region, { ...(r.on !== undefined || r.place === 'beside him' || r.place === 'behind him' ? (m.frame ? { frame: m.frame } : { wide: wide() }) : {}), taken: taken.get(r) ?? [], judge: goal ? judgeOf(goal) : arm && shown.includes(r) ? beyond(arm, shown[0]!, Number(item.options.width ?? 0)) : undefined, ...(arm && !isTable(r.id) ? { arm: CROSSED } : {}) })).filter((t) => t !== undefined), best = tries.sort((p, q) => p.cost - q.cost)[0];
+    const tries = regions.map((region) => place(m.eye, bodies, item, region, { ...(r.on !== undefined || r.place !== 'in front of him' ? (m.frame ? { frame: m.frame } : { wide: wide() }) : {}), taken: taken.get(r) ?? [], judge: goal ? judgeOf(goal, r.place === 'on the wall' ? clear : undefined) : r.place === 'on the wall' ? clear : arm && shown.includes(r) ? beyond(arm, shown[0]!, Number(item.options.width ?? 0)) : undefined, ...(arm && !isTable(r.id) ? { arm: CROSSED } : {}) })).filter((t) => t !== undefined), best = tries.sort((p, q) => p.cost - q.cost)[0];
     if (!best) return { m, props, placed, ...noRoom(r, rest, m, bodies, item, hands, regions[0]?.on) };
     const { body } = best, { on } = body;
     if (!on) put(body, { ...fixed, options: item.options, position: round(body.at), ...(body.yaw ? { rotation: [0, body.yaw, 0] } : {}), ...(item.scale && item.scale !== 1 ? { scale: item.scale } : {}) });
@@ -238,9 +242,9 @@ const HAND = 40;
 /** A table stands where what he shows on it can lie beyond his hand. */
 const beyond = (arm: Arm, { id, at }: Rest, width: number): Wishes['judge'] => (_, __, ___, [x, y]) => (aimAt(arm, [x + (at === 'left' ? -0.3 : at === 'right' ? 0.3 : 0) * width - recipeOf(id).card.size[0] / 2, y + 0.5]) ? 0 : undefined);
 /** What he shows lies beyond his hand, and where the arm need not turn far. */
-const judgeOf = (arm: Arm): Wishes['judge'] => (shape, dx, dy, heart) => {
+const judgeOf = (arm: Arm, more?: Wishes['judge']): Wishes['judge'] => (shape, dx, dy, heart) => {
   const aimed = aimAt(arm, heart), hidden = aimed && covers(arm, aimed.turn, shape, dx, dy);
-  return aimed === undefined || hidden! > CROSSED * shape.count ? undefined : hidden! / HAND / 6 + aimed.missed / 30 + Math.abs(aimed.turn) / 300;
+  return aimed === undefined || hidden! > CROSSED * shape.count ? undefined : hidden! / HAND / 6 + aimed.missed / 60 + Math.abs(aimed.turn) / 600 + (more?.(shape, dx, dy, heart) ?? 0);
 };
 const round = (v: THREE.Vector3): [number, number, number] => v.toArray().map((n) => Math.round(n * 100) / 100 + 0) as [number, number, number];
 const shift = (thing: Solid, by: THREE.Vector3): Solid => ({ ...thing, box: thing.box.clone().translate(by), faces: thing.faces.map((f) => ({ ...f, box: f.box.clone().translate(by), points: f.points.map((v, i) => v + [by.x, by.y, by.z][i % 3]!) })) });
@@ -297,12 +301,11 @@ function aim(base: Base, { m, placed }: Laid, edge: number): Camera {
   return { ...own, angle: m.angle, framing, zoom: two(tallOf(m.ref) / tall), shift: [two(by.dot(m.ref.right) / tall), two(by.dot(m.ref.up) / tall)] };
 }
 
-/** Rule 5: the place, its light, and room in it for what the scene brings. */
-function backdropOf({ backdrop, mood }: Plan, props: Props, laid: Laid, angle: number): SceneInput['backdrop'] {
-  const id = backdrop ?? 'studio', light = mood === 'evening' ? { light: 'evening' } : {}, desk = props.some((p) => isTable(p.id)), big = laid.placed.filter((p) => p.body.thing.box.getSize(new THREE.Vector3()).y > 0.9 || p.rest.place === 'on the wall');
-  const hangs = laid.placed.find((p) => p.rest.place === 'on the wall'), busy = desk || big.length > 0, right = Math.cos((angle * Math.PI) / 180), side = hangs && hangs.body.at.x * right - hangs.body.at.z * Math.sin((angle * Math.PI) / 180) > 0 ? 'left' : 'right';
-  const options = { ...light, ...(id === 'studio' ? (COLOURS.includes(mood!) ? { mood } : {}) : id === 'office' ? { ...(busy ? { middle: 'none' } : {}), ...(hangs ? { clock: false } : {}) } : id === 'homeDesk' ? { ...(busy ? { cupboard: false } : {}), ...(hangs ? { window: side, shelf: false } : {}) } : { ...(busy ? { table: false } : {}), ...(hangs ? { screen: false } : {}) }) };
-  return { id, ...(Object.keys(options).length ? { options } : {}) };
+/** Rule 5: the place has room for what the scene brings, and a wall where something hangs. */
+function placeOf(plan: Plan, { m, placed, props }: Laid): SceneInput['backdrop'] {
+  const middle = (t: Solid): number => flat(m.eye, t.box.getCenter(new THREE.Vector3()))[0], head = middle(m.shot.parts.head), hung = [...m.shot.items.filter((i) => hangs(i.spec)).map((i) => i.thing), ...placed.filter((p) => p.rest.place === 'on the wall').map((p) => p.body.thing)];
+  const big = placed.some((p) => p.body.thing.box.getSize(new THREE.Vector3()).y > 0.9 || p.rest.place === 'on the wall');
+  return backdropOf(plan, big || props.some((p) => isTable(p.id)), new Set(hung.map((t) => (middle(t) < head ? 'left' : 'right'))));
 }
 
 /** Rule 6: with empty hands he turns to what the picture is about. */
@@ -351,11 +354,12 @@ function tryAll(plan: Plan, seed: number, spilt: ReadonlySet<number>): Made & { 
       const laid = layOut(base, m, seed, grow, taken);
       if (laid.failed) { failed ??= laid.failed; full ??= laid.full; break; }
       const { scene: own } = base, camera = aim(base, laid, EDGE + 0.02 * round);
-      const scene: SceneInput = {
+      const whole: SceneInput = {
         mascot: 'dev', pose: laid.pose ?? own.pose!, ...(own.hands ? { hands: own.hands } : {}), ...(own.reach ? { reach: own.reach } : {}), ...lookAt(base, laid, plan.face ?? 'smile'),
-        props: laid.props, backdrop: backdropOf(plan, laid.props, laid, angle)!, seed, camera,
+        props: laid.props, backdrop: placeOf(plan, laid)!, seed, camera,
       };
-      if (!laid.props.length) delete scene.props;
+      if (!laid.props.length) delete whole.props;
+      const scene = laid.props.length ? tidied(whole) : whole;
       tries++;
       const found = checkScene(scene), errors = found.filter((f) => f.level === 'error'), mine = new Set(laid.placed.map((p) => p.name)), about = (f: Finding, name: string) => f.what.split(' and ').includes(name);
       // What an approved way has by itself is no news.

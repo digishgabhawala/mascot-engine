@@ -37,7 +37,7 @@ export default defineBackdrop({
     /** `sun`: discs. `arch`: a tall doorway of colour. `hills`: soft waves. `sweep`: one broad band from corner to corner. `pebble`: a rounded, uneven spot. */
     shape: z.enum(['sun', 'arch', 'hills', 'sweep', 'pebble']).optional(),
   }),
-  create({ light, foreground, mood, shape }, { seed, view }) {
+  create({ light, foreground, without, mood, shape }, { seed, view }) {
     const day = light === 'day', whole = Math.abs(seed), name = mood ?? MOOD_NAMES[whole % MOOD_NAMES.length]!, form = shape ?? (['sun', 'pebble', 'arch', 'sweep', 'hills'] as const)[Math.floor(whole / 2) % 5]!;
     const { base, deep, light: pale, accent } = (day ? MOODS : EVENINGS)[name];
     const back = -2.2, set = new PlaceSet(view, seed, { towards: base, amount: 0.4, ink: deep, line: 0.005 }, 'studio'), { chance } = set, h = view.head(back), f = view.frame(back), wide = f.right - f.left, tall = f.top - f.bottom, s = set.roomy, r = h.r;
@@ -51,7 +51,7 @@ export default defineBackdrop({
     /** The small accent: on the free side if it fits there, else on the other side, else not at all. */
     const spot = (reach: number, size: number, y: number, draw = (x: number, at: number) => { set.disc(size, accent, [x, at, z0 + 0.02]).name = 'strong'; }): void => {
       const x = beside(s, reach, size) ?? beside(-s, reach, size);
-      if (x !== undefined) draw(x, Math.min(y, f.top - size - r * 0.3));
+      if (x !== undefined) set.piece('accent', () => draw(x, Math.min(y, f.top - size - r * 0.3)));
     };
     // One colour from top to bottom. The ground is a slightly deeper field with a curved edge, far enough down to stay clear of his head.
     set.box(far, far, base, [h.x, h.y, back]);
@@ -117,6 +117,7 @@ export default defineBackdrop({
     set.floor(floor, back + 0.05);
     set.oval(0.98, 0.50, mix(floor, pale, day ? 0.55 : 0.34), [0, 0.03]);
     if (foreground !== 'none') set.leaves(foreground, day ? [mix(deep, '#7a5a60', 0.28), mix(deep, '#ffffff', 0.12), mix(deep, '#7a5a60', 0.42)] : [mix(deep, '#1a1c3c', 0.30), mix(deep, '#ffffff', 0.06), mix(deep, '#1a1c3c', 0.5)]);
+    set.leaveOut(without);
     return { root: set.root, background: base, groundShadow: day ? mix(floor, '#6a4a50', 0.32) : mix(floor, '#14162f', 0.45) };
   },
 });

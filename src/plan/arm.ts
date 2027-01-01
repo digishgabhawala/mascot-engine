@@ -17,7 +17,7 @@ export interface Arm {
 }
 const RAD = Math.PI / 180;
 /** Further the arm does not go without looking broken. */
-const UP = 50, DOWN = -65;
+const UP = 50, DOWN = -85;
 /** Room between his finger and the thing. */
 const AIR = 0.08;
 const cross = (a: XY, b: XY): number => a[0] * b[1] - a[1] * b[0], from = (a: XY, b: XY): XY => [b[0] - a[0], b[1] - a[1]];

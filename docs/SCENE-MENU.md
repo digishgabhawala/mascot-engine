@@ -96,10 +96,10 @@ In brackets: width x height x depth in cm, whether a hand can hold it, whether o
 
 As `"backdrop": {"id": "office", "options": {"light": "evening"}}`. The options follow each.
 
-- **homeDesk**: Room at home: one window, a shelf, a low cupboard, a lamp and a rug. light=day|evening; foreground=none|left|right; wall:cream|blush|sand|sky|lilac|mist; window:left|right|none; sillPlant=true; cupboard=true; shelf=true.
-- **meetingRoom**: Meeting room after everyone has left: an oval table with empty chairs, hanging lamps, a wall screen and a glass wall. light=day|evening; foreground=none|left|right; wall:clay|sand|mist|lilac; screen=true; table=true (table and chairs behind him); lamps=true.
-- **office**: Open office: a glass front with a plain skyline, and one or two pieces of furniture well behind Dev. light=day|evening; foreground=none|left|right; middle:desk|whiteboard|cabinet|none (what stands behind him, on the side with more room); clock=true.
-- **studio**: No room at all: a few large, calm shapes that lead the eye to him. light=day|evening; foreground=none|left|right; mood:sand|coral|sky|lilac|butter|mist; shape:sun|arch|hills|sweep|pebble (`sun`: discs. `arch`: a tall doorway of colour. `hills`: soft waves. `sweep`: one broad band from corner to corner. `pebble`: a rounded, uneven spot).
+- **homeDesk**: Room at home: one window, a shelf, a low cupboard, a lamp and a rug. light=day|evening; foreground=none|left|right; without=[]; wall:cream|blush|sand|sky|lilac|mist; window:left|right|none; sillPlant=true; cupboard=true; shelf=true.
+- **meetingRoom**: Meeting room after everyone has left: an oval table with empty chairs, hanging lamps, a wall screen and a glass wall. light=day|evening; foreground=none|left|right; without=[]; wall:clay|sand|mist|lilac; screen=true; table=true (table and chairs behind him); lamps=true.
+- **office**: Open office: a glass front with a plain skyline, and one or two pieces of furniture well behind Dev. light=day|evening; foreground=none|left|right; without=[]; middle:desk|whiteboard|cabinet|none (what stands behind him, on the side with more room); clock=true; solid:left|right|all (where something hangs on the wall: that side of his head is wall, not glass).
+- **studio**: No room at all: a few large, calm shapes that lead the eye to him. light=day|evening; foreground=none|left|right; without=[]; mood:sand|coral|sky|lilac|butter|mist; shape:sun|arch|hills|sweep|pebble (`sun`: discs. `arch`: a tall doorway of colour. `hills`: soft waves. `sweep`: one broad band from corner to corner. `pebble`: a rounded, uneven spot).
 
 ## Camera
 

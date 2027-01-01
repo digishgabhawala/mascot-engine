@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { checkScene } from '../src/check/index.ts';
 import type { SceneInput } from '../src/engine/scene.ts';
 import { makeScene } from '../src/plan/scene.ts';
-import type { Plan } from '../src/plan/words.ts';
+import { waysOf, type Plan } from '../src/plan/words.ts';
 import { madeOf, shownOf, viewOf, viewed } from './plan-seen.ts';
 
 // What carries the message is large enough and open to view.
@@ -45,6 +45,7 @@ describe('large things', () => {
     ['a board and a rack', { does: { pose: 'points' }, things: [{ asset: 'whiteboard', place: 'beside him', at: 'right' }, { asset: 'serverRack', place: 'beside him', at: 'left' }], backdrop: 'office' }, ['whiteboard', 'serverRack']],
     ['a rack beside a desk', { does: { asset: 'dominoes', way: 'the first one pushed' }, things: [{ asset: 'serverRack', place: 'beside him', at: 'right', faces: 'him' }], backdrop: 'office' }, ['serverRack']],
     ['a board and a plant', { does: { pose: 'points' }, things: [{ asset: 'whiteboard', place: 'beside him', choices: { design: 'bars' } }, { asset: 'plant', place: 'behind him', at: 'left' }], backdrop: 'office' }, ['whiteboard', 'plant']],
+    ['a pin board on the wall', { does: { asset: 'compass', way: waysOf('compass')[0]!.name }, things: [{ asset: 'noteWall', place: 'on the wall', at: 'right' }], backdrop: 'office' }, ['noteWall']],
     ['two pin boards behind him', { does: { asset: 'calendar', way: 'a day ringed on the wall' }, things: [{ asset: 'noteWall', place: 'behind him', at: 'left' }, { asset: 'noteWall', place: 'behind him', at: 'right' }], backdrop: 'office' }, ['noteWall', 'noteWall 2']],
   ])('%s: no side edge of the picture cuts them', (_, plan, names) => {
     const v = viewed(plan);
@@ -65,6 +66,13 @@ test('many things do not make him tiny', () => {
 test('a thing on a table beside him does not make a waist picture a whole one', () => {
   const { low, high } = viewed({ does: { pose: 'thinks' }, things: [{ asset: 'scales', on: 'desk' }, { asset: 'calendar', place: 'on the wall' }], backdrop: 'homeDesk' }).box('head');
   expect(high - low).toBeGreaterThan(0.3);
+});
+test.each<[string, Plan, number]>([
+  ['a clock in the office while he holds his phone', { does: { asset: 'phone', way: 'held and read' }, things: [{ asset: 'clock', place: 'on the wall' }], face: 'surprised', backdrop: 'office' }, 0.3],
+  ['a calendar at home while he types', { does: { asset: 'laptop', way: 'typed on' }, things: [{ asset: 'calendar', place: 'on the wall', at: 'right' }], backdrop: 'homeDesk' }, 0.28],
+])('%s: the picture stays close to him', (_, plan, least) => {
+  const { low, high } = viewed(plan).box('head');
+  expect(high - low).toBeGreaterThan(least);
 });
 test('a counter beside him shows its front, and he stays large', () => {
   const v = viewed({ does: { pose: 'thinks' }, things: [{ asset: 'counter', place: 'in front of him' }, { asset: 'parcel', on: 'counter', at: 'right' }, { asset: 'clock', place: 'on the wall' }] }), { low, high } = v.box('head'), front = v.box('counter');

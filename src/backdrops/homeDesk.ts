@@ -25,7 +25,7 @@ export default defineBackdrop({
     cupboard: z.boolean().default(true),
     shelf: z.boolean().default(true),
   }),
-  create({ light, foreground, wall, window: opening, sillPlant, cupboard, shelf }, { seed, view }) {
+  create({ light, foreground, without, wall, window: opening, sillPlant, cupboard, shelf }, { seed, view }) {
     const day = light === 'day', back = -1.9, name = wall ?? (['cream', 'blush', 'sky', 'lilac', 'sand'] as const)[Math.abs(seed) % 5]!, tone = WALLS[name], NIGHT = NIGHTS[name];
     const dusk = (color: string, amount = 0.70) => (day ? color : mix(color, NIGHT, amount));
     const base = dusk(tone), ink = day ? mix(tone, '#6b5a55', 0.55) : mix(NIGHT, '#1a1c3c', 0.42);
@@ -81,14 +81,14 @@ export default defineBackdrop({
       if (day) set.poly([[x - w * 0.42, low], [x - w * 0.24, low], [x + w * 0.12, low + h], [x - w * 0.06, low + h]], '#ffffff', back + 0.026, 0.28);
       set.box(w + 0.24, 0.05, trim, [x, low - 0.075, back + 0.05], 0.01);
       set.box(w + 0.20, 0.016, dusk(mix(tone, '#8a6f60', 0.35)), [x, low - 0.108, back + 0.045]);
-      if (chance.next() < 0.75 && sillPlant) set.prop(plant, { kind: 'small', height: 0.27, pot: chance.pick(['terracotta', 'blue', 'cream']) }, [x + side * w * chance.between(0.12, 0.28), back + 0.12], { on: low - 0.05 });
+      if (chance.next() < 0.75 && sillPlant) set.piece('sill plant', () => set.prop(plant, { kind: 'small', height: 0.27, pot: chance.pick(['terracotta', 'blue', 'cream']) }, [x + side * w * chance.between(0.12, 0.28), back + 0.12], { on: low - 0.05 }));
     }
 
     // Shelf with books on the other side of his head.
     const other = -side as 1 | -1, edge = other > 0 ? f.right : f.left, start = head.x + other * head.r * 1.62, space = Math.abs(edge - start);
     const wood = dusk('#c99a6b', 0.58), books = [['#d9745c', '#c9604a'], ['#5d8fc4', '#4a79ac'], ['#e8b85a', '#d3a144'], ['#8f7fc4', '#7a6aae'], ['#f0e6d8', '#dccfbd']].map((p) => p.map((c) => mix(c, base, day ? 0.34 : 0.56)));
     const w = Math.min(0.85, space - 0.06 * wide);
-    if (shelf && w > 0.34) {
+    if (shelf && w > 0.34) set.piece('shelf', () => {
       const x = start + other * w / 2, y = Math.min(head.y + head.r * 0.55, f.top - tall * 0.24), zed = back + 0.03;
       let bx = x - other * w * 0.44;
       const end = x + other * w * 0.40, order = chance.shuffle([0, 1, 2, 3, 4, 0, 1, 2]);
@@ -105,16 +105,16 @@ export default defineBackdrop({
       for (const s of [-0.34, 0.34]) set.poly([[x + s * w - 0.016, y - 0.018], [x + s * w + 0.016, y - 0.018], [x + s * w, y - 0.10]], mix(wood, ink, 0.35), zed + 0.01);
       // A framed picture of plain shapes, below the shelf when it can be seen there.
       const py = y - 0.40;
-      if (space > 0.5 && !cupboard) {
+      if (space > 0.5 && !cupboard) set.piece('picture', () => {
         set.box(0.30, 0.36, wood, [x, py, zed], 0.006);
         set.box(0.25, 0.31, dusk('#fbf6ee', 0.5), [x, py, zed + 0.002]);
         set.disc(0.055, mix('#e88a6a', base, 0.4), [x + 0.035, py + 0.05, zed + 0.004]);
         set.poly([[x - 0.125, py - 0.155], [x + 0.125, py - 0.155], [x + 0.125, py - 0.02], [x + 0.02, py - 0.07], [x - 0.06, py - 0.005], [x - 0.125, py - 0.06]], mix('#6f9ac6', base, 0.4), zed + 0.006);
-      }
-    }
+      });
+    });
 
     // Low cupboard under the window, with a lamp that has a bent arm.
-    if (cupboard) {
+    if (cupboard) set.piece('cupboard', () => {
       const zed = back + 0.32, x = Math.max(0.92, Math.abs(set.across(side > 0 ? 0.84 : 0.16, zed))) * side, h = 0.46;
       set.prop(desk, { height: h, width: 1.15, depth: 0.42, wood: 'oak', legs: 'drawers' }, [x, zed]);
       const lx = side * (Math.abs(set.across(side > 0 ? 1 : 0, zed)) - 0.24), metal = mix(day ? '#e07a5f' : '#d9725a', base, day ? 0.30 : 0.36), zl = zed + 0.02;
@@ -140,8 +140,9 @@ export default defineBackdrop({
       set.box(0.25, 0.014, deep, [tx, h + 0.078, zl - 0.001]);
       for (const s of [-0.06, 0.06]) set.box(0.024, 0.032, mix('#f0e6d8', base, 0.3), [tx + s, h + 0.078, zl]);
       }
-    }
+    });
     if (foreground !== 'none') set.leaves(foreground, day ? ['#86a9a0', '#9dbcb0', '#719489'] : ['#383c68', '#464b79', '#2f335a']);
+    set.leaveOut(without);
     return { root: set.root, background: base, groundShadow: day ? mix(tone, '#7a5648', 0.55) : mix(NIGHT, '#1a1c3c', 0.25) };
   },
 });

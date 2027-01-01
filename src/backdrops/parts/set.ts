@@ -8,6 +8,8 @@ export const placeOptions = {
   light: z.enum(['day', 'evening']).default('day'),
   /** Large soft leaves in a lower corner, in front of everything. */
   foreground: z.enum(['left', 'right', 'none']).default('none'),
+  /** Pieces to leave out, by the names that the place gives them. */
+  without: z.array(z.string()).default([]),
 };
 
 /** How things behind Dev are toned down: their colours move towards `towards`, their lines grow thin and soft. */
@@ -59,6 +61,15 @@ export class PlaceSet {
     this.root.add(m);
     return m;
   }
+
+  /** Gives a name to what `draw` adds, so that a scene can leave it out. */
+  piece(name: string, draw: () => void): void {
+    const from = this.root.children.length;
+    draw();
+    for (const n of this.root.children.slice(from)) n.userData.piece ??= name;
+  }
+  /** Takes pieces away again. All of it was drawn, so the rest is the same with and without them. */
+  leaveOut(names: readonly string[]): void { for (const n of this.root.children.filter((c) => names.includes(c.userData.piece as string))) n.removeFromParent(); }
 
   /** Upright rectangle around (x, y). */
   box(w: number, h: number, color: string, at: readonly [number, number, number], round = 0, opacity = 1): THREE.Mesh { return this.shape(plate(w, h, round), color, at, opacity); }

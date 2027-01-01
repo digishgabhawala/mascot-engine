@@ -6,7 +6,7 @@
     "size": [1.6, 1.80, 0.54],
     "front": "the notes",
     "stands": ["floor", "wall"],
-    "as": { "floor": { "width": 1.3, "height": 1 }, "wall": { "stand": false } },
+    "as": { "floor": { "width": 1.3, "height": 1 }, "wall": { "stand": false, "width": 1.2, "height": 0.9 } },
     "heart": "surface",
     "contacts": { "surface": { "in": "panel", "at": [0, 0, 0.022], "faces": "front", "area": ["width / 2 - 0.09", "height / 2 - 0.08"] } },
     "ways": [

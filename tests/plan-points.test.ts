@@ -27,6 +27,10 @@ describe('the finger and the open hand', () => {
     aims(v, middle(v, 'robot'), 0.16);
     expect(shownOf(v, 'robot')).toBeGreaterThan(0.95);
   });
+  test('pointing up at something low: the finger still meets it', () => {
+    const v = viewed({ does: { pose: 'points up' }, things: [{ asset: 'compass', on: 'desk', at: 'right' }], backdrop: 'studio' });
+    aims(v, middle(v, 'compass'), 0.08);
+  });
   test('something low: the hand goes down to it', () => {
     const v = viewed({ does: { pose: 'shows' }, things: [{ asset: 'toolbox', place: 'beside him' }], backdrop: 'studio' }), { tip, from } = v.arm();
     expect(tip[1]).toBeLessThan(from[1] + 0.02);
