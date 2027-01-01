@@ -11,7 +11,7 @@ import { heightsAt, nearestOn, thingOf, type Faces, type Thing } from './solid.t
 
 type Path = PropertyKey[];
 /** `lift`: how far the picture brings it towards the eye, in metres. */
-interface Piece { path: Path; kind: string; object: THREE.Object3D; thing: Thing; flat: boolean; lift: number }
+interface Piece { path: Path; kind: string; object: THREE.Object3D; thing: Thing; flat: boolean; lift: number; sign: boolean }
 /** Metres between a patch or a line and its surface, and between a contact and its own: as tight as the approved assets allow. */
 const LIES = 0.004, TOUCHES = 0.014;
 /** Small cubes in the grid that finds what hangs together, so that it stays small. */
@@ -138,15 +138,15 @@ export function checkAsset(id: string, input: unknown, patience: number = LIMITS
     prop.root.updateMatrixWorld(true);
 
     const pieces: Piece[] = [], loose: THREE.Object3D[] = [], glass: Thing[] = [];
-    (function walk(n: THREE.Object3D): void {
+    (function walk(n: THREE.Object3D, sign = false): void {
       if (!n.visible || n.userData.footShadow || Math.abs(n.matrixWorld.determinant()) < 1e-9) return; // scaled to nothing
       const path = n.userData.part as Path | undefined, kind = path && planOf(path).kind;
       if (kind && kind !== 'behaviour') {
         const solid = thingOf('', [n]), flat = !solid.faces.length, thing = flat ? linesAnd(n) : solid;
         let lift = 0.0005;
         n.traverse((m) => { const { material } = m as THREE.Mesh; if (material instanceof Surface || material instanceof Ink) lift = Math.max(lift, material.uniforms.uLift!.value as number); });
-        if (thing.faces.length) pieces.push({ path: path!, kind, object: n, thing, flat, lift }); else glass.push(thingOf('', [n], { flat: true, clear: true }));
-      } else { if ((n as THREE.Mesh).isMesh) loose.push(n); n.children.forEach(walk); }
+        if (thing.faces.length) pieces.push({ path: path!, kind, object: n, thing, flat, lift, sign }); else glass.push(thingOf('', [n], { flat: true, clear: true }));
+      } else { if ((n as THREE.Mesh).isMesh) loose.push(n); n.children.forEach((c) => walk(c, sign || !!n.userData.sign)); }
     })(prop.root);
     const solids = pieces.filter((p) => !p.flat), made = loose.map((n) => ({ ...thingOf('', [n]), name: 'made' })).filter((t) => t.faces.length), things = [...solids.map((p) => p.thing), ...made], spots = [...(prop.grip ? [prop.grip] : []), ...Object.values(prop.contacts ?? {}).map((c) => c.at)];
     if (!things.length) { if (first) add({ check: 'file', what: 'parts', problem: 'there is nothing to see', try: 'add a part such as {"kind": "box", ...}' }); return true; }
@@ -185,7 +185,7 @@ export function checkAsset(id: string, input: unknown, patience: number = LIMITS
       for (const c of new Set(of)) {
         watch();
         const mine = things.filter((_, k) => of[k] === c), one = solids.find((_, k) => of[k] === c);
-        if (c === main || !one || (stands && Math.min(...mine.map((t) => t.box.min.y)) < 0.015)) continue;
+        if (c === main || !one || one.sign || (stands && Math.min(...mine.map((t) => t.box.min.y)) < 0.015)) continue;
         const way = wayTo({ name: '', faces: mine.flatMap((t) => t.faces), box: new THREE.Box3() }, things.filter((_, k) => of[k] !== c)), gap = way.length();
         if (gap > cell) add({ check: 'stand', what: named(one.path), problem: `hangs ${cm(gap)} cm away from all other parts${where}`, amount: cm(gap), unit: 'cm', try: moved(one, way) });
       }

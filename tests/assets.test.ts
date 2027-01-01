@@ -100,6 +100,7 @@ describe('measuring an asset', () => {
   const ball = { kind: 'ball', look: 'wood', radius: 0.03 };
   test('the good one is fine', () => expect(found(recipe())).toBe(''));
   test('a part that hangs in the air, and how to bring it back', () => expect(found(recipe({ card: { size: [0.2, 0.33, 0.2] }, parts: [box, { ...ball, at: [0, 0.3, 0] }] }))).toMatch(/error stand parts\[1\] \(ball\): hangs 17 cm away .*set parts\[1\]\.at to \[0, 0\.13, 0\]/));
+  test('marks for sound or light may hang there', () => expect(found(recipe({ card: { size: [0.2, 0.33, 0.2] }, parts: [box, { kind: 'group', sign: true, parts: [{ ...ball, at: [0, 0.3, 0] }] }] }))).toBe(''));
   test('only with one of its options', () => expect(found(recipe({ options: { up: { type: 'yes/no', default: false } }, parts: [box, { ...ball, at: [0, 'up ? 0.3 : 0.1', 0] }], card: { size: [0.2, 0.13, 0.2] } }))).toMatch(/hangs 17 cm .*with \{"up":true\}/));
   test('sunk below the ground, or above it', () => {
     expect(found(recipe({ parts: [{ ...box, at: [0, 0, 0] }] }))).toMatch(/error stand ground: it reaches 5 cm below/);

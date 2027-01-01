@@ -130,6 +130,7 @@ class Builder {
     if (this.moves(at, turn, scale, shown)) this.movers.push(place);
     if (part.kind === 'group') {
       if (part.name) this.keep(part.name, object);
+      if (part.sign) object.userData.sign = true;
       if (part.mirror) { if (this.movers.length > before) throw new Error('a mirrored group cannot hold what moves; write both sides'); this.weigh(object, true); into.add(mirroredPart(object)); }
       return;
     }

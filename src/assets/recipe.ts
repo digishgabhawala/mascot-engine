@@ -108,9 +108,10 @@ const KINDS = [
   z.strictObject({ ...common, kind: z.literal('behaviour'), do: z.string(), with: z.record(z.string(), any).default({}) }),
 ] as const;
 type Simple = z.output<(typeof KINDS)[number]>;
-export type Group = z.output<z.ZodObject<typeof common>> & { kind: 'group'; scale?: N | [N, N, N]; mirror?: true; parts: Part[] };
+export type Group = z.output<z.ZodObject<typeof common>> & { kind: 'group'; scale?: N | [N, N, N]; mirror?: true; sign?: true; parts: Part[] };
 export type Part = Simple | Group;
-const group = z.strictObject({ ...common, kind: z.literal('group'), scale: z.union([times3, times]).optional(), mirror: z.literal(true).optional(), get parts(): z.ZodType<Part[]> { return many(part); } });
+/** `sign`: no things, but marks for sound, light or speed, which may hang in the air. */
+const group = z.strictObject({ ...common, kind: z.literal('group'), scale: z.union([times3, times]).optional(), mirror: z.literal(true).optional(), sign: z.literal(true).optional(), get parts(): z.ZodType<Part[]> { return many(part); } });
 const part = z.discriminatedUnion('kind', [...KINDS, group]) as unknown as z.ZodType<Part>;
 
 const look = z.strictObject({

@@ -20,7 +20,7 @@
     "place": { "type": "choice", "of": ["desk", "wall"], "default": "desk" },
     "done": { "type": "number", "min": 0, "max": 1, "default": 0.4, "moving": true, "about": "days crossed out." },
     "day": { "type": "number", "whole": true, "min": 1, "max": 31, "default": 19, "about": "the ringed one." },
-    "ringed": { "type": "number", "min": 0, "max": 1, "default": 1, "moving": true, "about": "how much of its ring is drawn." },
+    "ringed": { "type": "number", "min": 0, "max": 1, "default": 1, "moving": true },
     "pen": { "type": "yes/no", "default": false },
     "color": { "type": "choice", "of": ["red", "blue", "coral", "yellow"], "default": "red" }
   },

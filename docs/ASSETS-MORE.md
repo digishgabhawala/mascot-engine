@@ -14,6 +14,7 @@ Also `and or not == !=`, `sin cos sqrt pow abs sign round floor min max`, `soft`
 ## Parts
 
 - `band`: `path`, `out`, `width`; a strip of colour on a curved surface. Its `out` may use `x y i t`, and so may that of a `pen` with `"plain": true`. Any other pen line has one `out`: for a line round a corner write several, or lay it `on` the part.
+- `"sign": true` on a group: marks for sound, light or speed, which may hang in the air beside the thing.
 - `behaviour`: `do`, `with`; what shapes cannot say, such as `steam`, `water`, `cable` or `drawing`. See `src/assets/behaviours`.
 - `pen`: `taper` [start, end], `dash` [long, gap], `layer`, `color`. `box`: `lines` (pen lines on its edges), `bend`. `plate`: `bend`.
 - `print`: give `layer` 1 to 9 to what lies over something else, and lift the print 0.0006 off its surface. Each shape may have `repeat`, `if`, `round`, `tilt`; `line` has a `width`.

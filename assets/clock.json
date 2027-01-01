@@ -1,0 +1,71 @@
+{
+  "card": {
+    "what": "Alarm clock, or plain wall clock.",
+    "when": "time, being late, a deadline, waiting, waking up, hurry, working hours",
+    "words": ["time", "watch", "alarm", "late", "hour", "minute", "deadline", "wait", "hurry", "schedule"],
+    "size": [0.28, 0.35, 0.12],
+    "front": "the dial",
+    "stands": ["table", "wall"],
+    "contacts": {
+      "dial": { "at": [0, "cy - R * 0.55", "wall ? D - 0.012 : dial"], "faces": "front" },
+      "top": { "if": "not wall", "in": "hammer", "at": [0, 0.0695, 0], "faces": "up" }
+    },
+    "ways": [
+      { "name": "ringing beside him at his desk", "pose": "headInHands", "on": "desk", "position": [0.46, 0, 0], "rotation": [0, 20, 0], "options": { "ring": 1 }, "with": [{ "id": "chair", "meet": "seat", "options": { "seat": 0.31 } }, { "id": "desk", "position": [0.05, 0, 0.62], "options": { "height": 0.61, "width": 1.4 } }], "camera": { "angle": [20, 30], "framing": "waist", "zoom": 0.76, "shift": [-0.12, 0.02] } },
+      { "name": "on a table beside him", "camera": { "angle": 0, "framing": "waist", "zoom": 0.8, "shift": [-0.19, 0.02] } },
+      { "name": "shown on the wall", "pose": ["present", "think"], "headTurn": 10, "position": [0.80, 0, -0.16], "options": { "place": "wall" }, "camera": { "angle": [0, 10], "framing": "waist", "zoom": 0.78, "shift": [-0.2, 0] } }
+    ]
+  },
+  "options": {
+    "place": { "type": "choice", "of": ["desk", "wall"], "default": "desk" },
+    "time": { "type": "number", "min": 0, "max": 24, "default": 10.15, "moving": true, "about": "in hours." },
+    "ring": { "type": "number", "min": -1, "max": 1, "default": 0, "moving": true, "about": "0 = silent." },
+    "color": { "type": "choice", "of": ["red", "blue", "coral", "yellow", "slate"], "default": "red" }
+  },
+  "values": { "wall": "place == wall", "R": "wall ? 0.28 : 0.125", "D": "wall ? 0.070 : 0.110", "cy": "wall ? 1.56 : 0.168", "dial": "D / 2 - 0.0125", "loud": "not wall and abs(ring) > 0.08" },
+  "lines": { "outline": "wall ? 0.0130 : 0.0112", "edge": 0.0060, "fold": 0.0060 },
+  "looks": {
+    "case": { "tone": "color", "shadowAt": 0.3 },
+    "dial": { "color": "#fbfaf4", "shade": "#dcdad0", "shadowAt": -1 },
+    "hand": { "tone": "dark", "outline": 0.0050, "inside": 0.5, "shadowAt": -1 },
+    "pin": { "tone": "brass", "outline": 0.0055, "shadowAt": -1 },
+    "bell": { "tone": "brass" },
+    "metal": { "tone": "steel", "outline": 0.0085 },
+    "sound": { "tone": "dark", "outline": 0, "shadowAt": -1 }
+  },
+  "parts": [
+    { "kind": "group", "name": "clock", "note": "shakes a little when it rings", "turn": [0, 0, "wall ? 0 : ring * -3"], "parts": [
+      { "kind": "group", "at": [0, "cy", "wall ? D / 2 : 0"], "parts": [
+        { "kind": "lathe", "name": "case", "look": "case", "turn": [90, 0, 0], "at": [0, 0, "-D / 2"], "profile": [[0, 0], ["R * 0.80", 0], { "flow": [["R * 0.84", 0.002], ["R * 0.985", "D * 0.30"], ["R", "D * 0.60"], ["R * 0.975", "D * 0.90"], ["R * 0.93", "D"]], "steps": 16 }, ["R * 0.87", "D"], ["R * 0.845", "D - 0.010"], ["R * 0.845", "D - 0.013"], [0, "D - 0.013"]] },
+        { "kind": "patch", "look": "dial", "shape": { "circle": "R * 0.845" }, "sides": 48, "at": [0, 0, "dial"] },
+        { "kind": "print", "region": "dial", "note": "twelve marks, every third longer", "at": [0, 0, "dial + 0.0006"], "shapes": [
+          { "line": [["R * (long ? 0.56 : 0.66) * sin(i * 30)", "R * (long ? 0.56 : 0.66) * cos(i * 30)"], ["R * 0.74 * sin(i * 30)", "R * 0.74 * cos(i * 30)"]], "width": "R * (long ? 0.060 : 0.040)", "color": "long ? #3b475b : #8b98ab", "repeat": { "i": 12, "long": ["i % 3 == 0"] } }
+        ] },
+        { "kind": "group", "note": "hour hand", "at": [0, 0, "dial + 0.0050"], "turn": [0, 0, "time * -30"], "parts": [
+          { "kind": "plate", "look": "hand", "thick": 0.006, "shape": { "polygon": [["R * -0.042", "R * -0.10"], ["R * 0.042", "R * -0.10"], ["R * 0.048", "R * 0.36"], [0, "R * 0.47"], ["R * -0.048", "R * 0.36"]] } }
+        ] },
+        { "kind": "group", "note": "minute hand", "at": [0, 0, "dial + 0.0115"], "turn": [0, 0, "time * -360"], "parts": [
+          { "kind": "plate", "look": "hand", "thick": 0.005, "shape": { "polygon": [["R * -0.030", "R * -0.13"], ["R * 0.030", "R * -0.13"], ["R * 0.034", "R * 0.58"], [0, "R * 0.68"], ["R * -0.034", "R * 0.58"]] } }
+        ] },
+        { "kind": "disc", "look": "pin", "radius": "R * 0.075", "thick": 0.010, "turn": [90, 0, 0], "at": [0, 0, "dial + 0.0160"] }
+      ] },
+      { "kind": "group", "if": "not wall", "at": [0, "cy", 0], "parts": [
+        { "kind": "tube", "look": "metal", "note": "feet", "repeat": { "side": [-1, 1] }, "radius": 0.0105, "straight": true, "path": [["side * 0.068", -0.095, 0], ["side * 0.098", -0.1500, 0.004]] },
+        { "kind": "group", "note": "bells", "repeat": { "side": [-1, 1] }, "turn": [0, 0, "side * -37"], "parts": [
+          { "kind": "lathe", "look": "metal", "sides": 24, "profile": [[0, "R - 0.008"], [0.010, "R - 0.008"], [0.010, "R + 0.020"], [0, "R + 0.020"]] },
+          { "kind": "lathe", "name": "bell", "look": "bell", "profile": [[0, "R + 0.016"], [0.052, "R + 0.016"], { "flow": [[0.0540, "R + 0.021"], [0.0480, "R + 0.044"], [0.0300, "R + 0.060"], [0, "R + 0.065"]], "steps": 16 }] },
+          { "kind": "patch", "look": "bell", "on": "bell", "lit": 0.6, "shape": { "brush": [[-0.040, "R + 0.027"], [-0.034, "R + 0.042"], [-0.022, "R + 0.052"]], "width": 0.009 } },
+          { "kind": "ball", "look": "metal", "radius": 0.0095, "at": [0, "R + 0.066", 0] }
+        ] },
+        { "kind": "group", "name": "hammer", "at": [0, "R - 0.004", 0], "turn": [0, 0, "ring * -17"], "parts": [
+          { "kind": "tube", "look": "metal", "radius": 0.0060, "straight": true, "path": [[0, 0, 0], [0, 0.048, 0]] },
+          { "kind": "ball", "look": "metal", "radius": 0.0150, "stretch": [1.25, 0.9, 1], "at": [0, 0.056, 0] }
+        ] }
+      ] }
+    ] },
+    { "kind": "group", "if": "loud", "sign": true, "note": "sound beside the bells", "at": [0, "cy", 0], "parts": [
+      { "kind": "tube", "look": "sound", "repeat": { "side": [-1, 1], "n": 2 }, "radius": 0.0065, "path": [{ "arc": [0, 0.055, "0.172 + n * 0.036", "side > 0 ? 22 - n * 3 : 122 - n * 3", "side > 0 ? 58 + n * 3 : 158 + n * 3"], "steps": 8, "point": ["x", "y", 0] }] }
+    ] },
+    { "kind": "shadow", "if": "not wall", "shape": { "ellipse": [0.135, 0.075] } }
+  ]
+}
