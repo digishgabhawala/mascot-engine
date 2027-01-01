@@ -1,0 +1,65 @@
+{
+ "what": "Desk lamp.",
+ "when": "reading, working",
+ "words": [
+  "light",
+  "desk"
+ ],
+ "held_by": "",
+ "parts": [
+  {
+   "name": "foot",
+   "shape": "cylinder",
+   "color": "slate",
+   "width": 0.2,
+   "height": 0.03,
+   "depth": 0.2,
+   "side": "ground",
+   "of": "",
+   "taper": 0.9
+  },
+  {
+   "name": "lower_arm",
+   "shape": "cylinder",
+   "color": "steel",
+   "width": 0.02,
+   "height": 0.2,
+   "depth": 0.02,
+   "side": "top",
+   "of": "foot",
+   "tilt": 15
+  },
+  {
+   "name": "joint",
+   "shape": "ball",
+   "color": "brass",
+   "width": 0.05,
+   "height": 0.05,
+   "depth": 0.05,
+   "side": "top",
+   "of": "lower_arm"
+  },
+  {
+   "name": "upper_arm",
+   "shape": "cylinder",
+   "color": "steel",
+   "width": 0.02,
+   "height": 0.22,
+   "depth": 0.02,
+   "side": "top",
+   "of": "joint",
+   "tilt": -15
+  },
+  {
+   "name": "shade",
+   "shape": "cone",
+   "color": "cream",
+   "width": 0.25,
+   "height": 0.15,
+   "depth": 0.25,
+   "side": "top",
+   "of": "upper_arm",
+   "taper": 0.1
+  }
+ ]
+}

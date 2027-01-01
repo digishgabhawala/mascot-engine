@@ -1,0 +1,41 @@
+{
+ "what": "Closed padlock.",
+ "when": "security, locking",
+ "words": [
+  "lock",
+  "key"
+ ],
+ "held_by": "",
+ "parts": [
+  {
+   "name": "body",
+   "shape": "box",
+   "color": "steel",
+   "width": 0.08,
+   "height": 0.12,
+   "depth": 0.06,
+   "side": "ground",
+   "of": ""
+  },
+  {
+   "name": "shackle",
+   "shape": "arch",
+   "color": "steel",
+   "width": 0.06,
+   "height": 0.12,
+   "depth": 0.015,
+   "side": "top",
+   "of": "body"
+  },
+  {
+   "name": "keyhole",
+   "shape": "disc",
+   "color": "dark",
+   "width": 0.02,
+   "height": 0.02,
+   "depth": 0.005,
+   "side": "front",
+   "of": "body"
+  }
+ ]
+}

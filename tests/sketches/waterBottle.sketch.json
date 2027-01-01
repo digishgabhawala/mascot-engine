@@ -1,0 +1,64 @@
+{
+ "what": "Sports water bottle.",
+ "when": "exercise, hydration",
+ "words": [
+  "bottle",
+  "water"
+ ],
+ "held_by": "body",
+ "parts": [
+  {
+   "name": "body",
+   "shape": "cylinder",
+   "color": "blue",
+   "width": 0.07,
+   "height": 0.2,
+   "depth": 0.07,
+   "side": "ground",
+   "of": "",
+   "taper": 0.9
+  },
+  {
+   "name": "grip",
+   "shape": "band",
+   "color": "slate",
+   "width": 0.072,
+   "height": 0.04,
+   "depth": 0.072,
+   "side": "around",
+   "of": "body",
+   "up": 0.2
+  },
+  {
+   "name": "neck",
+   "shape": "cylinder",
+   "color": "blue",
+   "width": 0.04,
+   "height": 0.03,
+   "depth": 0.04,
+   "side": "top",
+   "of": "body"
+  },
+  {
+   "name": "cap",
+   "shape": "cylinder",
+   "color": "red",
+   "width": 0.05,
+   "height": 0.03,
+   "depth": 0.05,
+   "side": "top",
+   "of": "neck",
+   "taper": 0.8
+  },
+  {
+   "name": "loop",
+   "shape": "arch",
+   "color": "red",
+   "width": 0.06,
+   "height": 0.04,
+   "depth": 0.005,
+   "side": "top",
+   "of": "cap"
+  }
+ ]
+}

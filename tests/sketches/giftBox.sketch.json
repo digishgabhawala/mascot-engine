@@ -1,0 +1,63 @@
+{
+ "what": "Closed gift box with ribbon and bow.",
+ "when": "celebration, surprise",
+ "words": [
+  "present",
+  "wrap"
+ ],
+ "held_by": "",
+ "parts": [
+  {
+   "name": "box",
+   "shape": "box",
+   "color": "red",
+   "width": 0.25,
+   "height": 0.2,
+   "depth": 0.25,
+   "side": "ground",
+   "of": ""
+  },
+  {
+   "name": "ribbon_v",
+   "shape": "band",
+   "color": "cream",
+   "width": 0.25,
+   "height": 0.03,
+   "depth": 0.25,
+   "side": "around",
+   "of": "box",
+   "up": 0
+  },
+  {
+   "name": "ribbon_h",
+   "shape": "band",
+   "color": "cream",
+   "width": 0.25,
+   "height": 0.03,
+   "depth": 0.25,
+   "side": "around",
+   "of": "box",
+   "up": 0
+  },
+  {
+   "name": "knot",
+   "shape": "box",
+   "color": "cream",
+   "width": 0.06,
+   "height": 0.06,
+   "depth": 0.06,
+   "side": "top",
+   "of": "box"
+  },
+  {
+   "name": "bow",
+   "shape": "arch",
+   "color": "cream",
+   "width": 0.12,
+   "height": 0.08,
+   "depth": 0.04,
+   "side": "top",
+   "of": "knot"
+  }
+ ]
+}

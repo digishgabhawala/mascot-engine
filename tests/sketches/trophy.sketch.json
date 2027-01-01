@@ -1,0 +1,64 @@
+{
+ "what": "Golden trophy cup.",
+ "when": "victory, celebration",
+ "words": [
+  "award",
+  "prize"
+ ],
+ "held_by": "left_handle",
+ "parts": [
+  {
+   "name": "foot",
+   "shape": "cylinder",
+   "color": "walnut",
+   "width": 0.18,
+   "height": 0.04,
+   "depth": 0.18,
+   "side": "ground",
+   "of": "",
+   "taper": 0.9
+  },
+  {
+   "name": "stem",
+   "shape": "cylinder",
+   "color": "brass",
+   "width": 0.04,
+   "height": 0.12,
+   "depth": 0.04,
+   "side": "top",
+   "of": "foot",
+   "taper": 0.8
+  },
+  {
+   "name": "bowl",
+   "shape": "cup",
+   "color": "yellow",
+   "width": 0.22,
+   "height": 0.18,
+   "depth": 0.22,
+   "side": "top",
+   "of": "stem",
+   "taper": 0.3
+  },
+  {
+   "name": "left_handle",
+   "shape": "arch",
+   "color": "yellow",
+   "width": 0.12,
+   "height": 0.14,
+   "depth": 0.02,
+   "side": "left",
+   "of": "bowl"
+  },
+  {
+   "name": "right_handle",
+   "shape": "arch",
+   "color": "yellow",
+   "width": 0.12,
+   "height": 0.14,
+   "depth": 0.02,
+   "side": "right",
+   "of": "bowl"
+  }
+ ]
+}

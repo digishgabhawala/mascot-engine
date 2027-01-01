@@ -1,0 +1,63 @@
+{
+ "what": "Open umbrella.",
+ "when": "rain, sun",
+ "words": [
+  "shade",
+  "dry"
+ ],
+ "held_by": "handle",
+ "parts": [
+  {
+   "name": "handle",
+   "shape": "cylinder",
+   "color": "walnut",
+   "width": 0.03,
+   "height": 0.15,
+   "depth": 0.03,
+   "side": "ground",
+   "of": "",
+   "taper": 0.8
+  },
+  {
+   "name": "pole",
+   "shape": "cylinder",
+   "color": "steel",
+   "width": 0.02,
+   "height": 0.85,
+   "depth": 0.02,
+   "side": "top",
+   "of": "handle"
+  },
+  {
+   "name": "canopy",
+   "shape": "dome",
+   "color": "blue",
+   "width": 1.0,
+   "height": 0.4,
+   "depth": 1.0,
+   "side": "top",
+   "of": "pole"
+  },
+  {
+   "name": "rim",
+   "shape": "ring",
+   "color": "steel",
+   "width": 1.0,
+   "height": 1.0,
+   "depth": 0.015,
+   "side": "bottom",
+   "of": "canopy"
+  },
+  {
+   "name": "tip",
+   "shape": "cone",
+   "color": "steel",
+   "width": 0.02,
+   "height": 0.05,
+   "depth": 0.02,
+   "side": "top",
+   "of": "canopy",
+   "taper": 0.1
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "what": "Traffic cone.",
+ "when": "road work, safety",
+ "words": [
+  "cone",
+  "warning"
+ ],
+ "held_by": "",
+ "parts": [
+  {
+   "name": "base",
+   "shape": "box",
+   "color": "dark",
+   "width": 0.3,
+   "height": 0.02,
+   "depth": 0.3,
+   "side": "ground",
+   "of": ""
+  },
+  {
+   "name": "cone",
+   "shape": "cone",
+   "color": "red",
+   "width": 0.28,
+   "height": 0.43,
+   "depth": 0.28,
+   "side": "top",
+   "of": "base",
+   "taper": 0.05
+  },
+  {
+   "name": "band1",
+   "shape": "band",
+   "color": "cream",
+   "width": 0.26,
+   "height": 0.04,
+   "depth": 0.005,
+   "side": "around",
+   "of": "cone",
+   "up": -0.3
+  },
+  {
+   "name": "band2",
+   "shape": "band",
+   "color": "cream",
+   "width": 0.18,
+   "height": 0.04,
+   "depth": 0.005,
+   "side": "around",
+   "of": "cone",
+   "up": 0.1
+  }
+ ]
+}

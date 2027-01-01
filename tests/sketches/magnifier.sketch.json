@@ -1,0 +1,41 @@
+{
+ "what": "Magnifying glass.",
+ "when": "reading, inspecting",
+ "words": [
+  "magnify",
+  "glass"
+ ],
+ "held_by": "handle",
+ "parts": [
+  {
+   "name": "handle",
+   "shape": "cylinder",
+   "color": "dark",
+   "width": 0.04,
+   "height": 0.24,
+   "depth": 0.04,
+   "side": "ground",
+   "of": ""
+  },
+  {
+   "name": "rim",
+   "shape": "ring",
+   "color": "dark",
+   "width": 0.14,
+   "height": 0.14,
+   "depth": 0.02,
+   "side": "top",
+   "of": "handle"
+  },
+  {
+   "name": "lens",
+   "shape": "disc",
+   "color": "pale",
+   "width": 0.12,
+   "height": 0.12,
+   "depth": 0.014,
+   "side": "inside",
+   "of": "rim"
+  }
+ ]
+}

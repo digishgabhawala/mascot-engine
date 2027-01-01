@@ -27,6 +27,7 @@ const HELP = `Usage: npm run <command> -- <arguments> [options]
   asset check [file.json...]        what is wrong with assets: the file, floating or hidden parts, size, grip, contacts and the ways to use it; without a file, all
   asset show <file.json>            an asset from three sides, small, and with Dev as its card says. See docs/ASSETS.md
   asset import <file.glb>           a free 3D model becomes an asset: its shape in assets/meshes, and a first recipe to go on from
+  asset sketch <file.json...>       a thing described in a few parts, as a small text model can, becomes a recipe; --guide says how to describe one
   draw <words>                      a picture from words: a text model picks an approved scene and changes its details
   menu                              one page with everything a scene may use, for a text model; -o writes it to a file
   moves                             the menu of named moves, as JSON: what each is for, what it needs, how long it takes
@@ -54,6 +55,7 @@ check        --json   for programs: { ok, scenes, findings }. Also for asset che
 find         --schema   the JSON schema of a plan instead, with the names of the assets that were found
 plan         -o <file> (out/<name>.scene.json)  --seed <n>  another number gives another room   --json   for programs: { ok, scene, mistakes }
 asset show   --with '{"color":"blue"}'  options of the asset   --cell <px> (420)   --ways  Dev in every way on its card
+asset sketch -o <file> (out/<name>.json)   --guide   what a model must know   --schema   the form of its answer   --json   for programs: { ok, recipe, mistakes, findings }
 asset import --id <name>  --height <metres>  --source "<name, licence, address>"  who made it and how it may be used
 draw         --model <name>  --llm <url> (http://127.0.0.1:11434)  an Ollama model
              --seed <n>  another number gives another try. Also writes the scene, next to the picture`;
@@ -65,7 +67,7 @@ const { values: o, positionals } = parseArgs({
     crop: { type: 'string' }, zoom: { type: 'string' }, quality: { type: 'string' }, pose: { type: 'string' }, face: { type: 'string' },
     height: { type: 'string' }, id: { type: 'string' }, source: { type: 'string' }, angles: { type: 'string' }, columns: { type: 'string' }, cell: { type: 'string' }, fit: { type: 'boolean' },
     model: { type: 'string' }, llm: { type: 'string' }, seed: { type: 'string' },
-    json: { type: 'boolean' }, schema: { type: 'boolean' }, with: { type: 'string' }, ways: { type: 'boolean' }, title: { type: 'string' },
+    json: { type: 'boolean' }, schema: { type: 'boolean' }, guide: { type: 'boolean' }, with: { type: 'string' }, ways: { type: 'boolean' }, title: { type: 'string' },
     gif: { type: 'boolean' }, 'gif-size': { type: 'string' }, fps: { type: 'string' }, strip: { type: 'boolean' }, twos: { type: 'boolean' }, every: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, paths: { type: 'boolean' },
     mascot: { type: 'string' }, poses: { type: 'string' }, faces: { type: 'string' }, hands: { type: 'string' }, help: { type: 'boolean', short: 'h' },
   },
@@ -178,6 +180,30 @@ async function plans(files: string[]): Promise<void> {
   });
   if (o.json) console.log(JSON.stringify(all.length === 1 ? all[0] : all, null, 2));
   if (all.some((p) => !p.ok)) process.exitCode = 1;
+}
+
+/** Sketches to recipes. Mistakes are said in the words of the sketch, so that the model that wrote it can correct them. */
+async function sketches(files: string[]): Promise<void> {
+  const all: { ok: boolean; sketch: string; recipe?: string; mistakes: Finding[]; findings: Finding[] }[] = [];
+  await withLibrary(async (load) => {
+    const { makeAsset } = await load<typeof import('../src/sketch/make.ts')>('/src/sketch/make.ts'), { pretty } = await load<typeof import('../src/check/finding.ts')>('/src/check/finding.ts'), { RecipeError } = await load<typeof import('../src/assets/recipe.ts')>('/src/assets/recipe.ts');
+    for (const file of files) {
+      const input = await readJson(file), to = resolve(files.length === 1 && o.out ? o.out : `${o.out ?? 'out'}/${nameOf(file).replace(/\.sketch$/, '')}.json`);
+      if (to === resolve(file)) throw new Error(`${file} would be written over; name another file with -o`);
+      try {
+        const { recipe, findings } = makeAsset(input);
+        await mkdir(dirname(to), { recursive: true });
+        await writeFile(to, `${pretty(recipe)}\n`);
+        all.push({ ok: !findings.some((f) => f.level === 'error'), sketch: file, recipe: to, mistakes: [], findings });
+      } catch (e) { if (!(e instanceof RecipeError)) throw e; all.push({ ok: false, sketch: file, mistakes: e.mistakes, findings: [] }); }
+      const { recipe, mistakes, findings } = all.at(-1)!;
+      if (o.json) continue;
+      console.log(recipe ?? `${file}: this sketch cannot be made`);
+      for (const f of [...mistakes, ...findings]) console.log(`  ${f.what}: ${f.problem}\n    try: ${f.try}`);
+    }
+  });
+  if (o.json) console.log(JSON.stringify(all.length === 1 ? all[0] : all, null, 2));
+  if (all.some((s) => !s.ok)) process.exitCode = 1;
 }
 
 async function main(): Promise<void> {
@@ -302,7 +328,10 @@ async function main(): Promise<void> {
       const model = need('a model file (.glb)', files[0]), { recipe, mesh, says } = await importFile(model, { id: need('--id', o.id), height: number('height', need('--height, in metres', o.height), 1), source: readSource(o.source) });
       console.log(`${mesh}  ${says}\n${recipe}  a first recipe: correct its card, and write the "ways" to use it`);
       await check([recipe], 'assets');
-    } else throw new Error(`asset needs "check", "show" or "import", got "${what ?? ''}"`);
+    } else if (what === 'sketch') {
+      if (o.schema || o.guide) console.log(await withLibrary(async (load) => { const { GUIDE, jsonSchema } = await load<typeof import('../src/sketch/words.ts')>('/src/sketch/words.ts'); return o.guide ? GUIDE : JSON.stringify(jsonSchema(), null, 2); }));
+      else { need('a sketch file, or --guide or --schema', files[0]); await sketches(files); }
+    } else throw new Error(`asset needs "check", "show", "import" or "sketch", got "${what ?? ''}"`);
   } else if (command === 'draw') {
     const wanted = need('words that describe the picture', args.join(' ').trim()), model = need('--model', o.model), out = resolve(o.out ?? 'out/draw.png');
     const log = (line: string) => { console.error(`draw: ${line}`); };

@@ -38,6 +38,18 @@ This writes the shape, `assets/meshes/burger.json`, and a first recipe, `assets/
 - The card needs a `source` with `name`, `licence` and `address`.
 - At most 20,000 faces and 24 colours. A few hundred faces look best.
 
+## Sketches
+
+A small text model cannot work out places, but it can say what sits on what. `asset sketch` does the rest: places, roundings, lines, a light patch, grip, ground, size and the ways that pass the check.
+
+```sh
+npm run asset -- sketch --guide            # what the model must know: under 600 words, with two examples
+npm run asset -- sketch --schema           # the form of its answer, as a JSON schema
+npm run asset -- sketch lamp.sketch.json   # writes out/lamp.json, or says in the words of the sketch what to correct
+```
+
+The result is a recipe like any other: look at it with `asset show`, improve it, and put it into `assets`. Some things are done as they are meant, not as they are written: a flat thing as wide as the bottle it is on becomes a label round it, a hoop round something round lies flat, a second ribbon at the same place crosses the first, and a plate on something much wider lies there. `tests/sketches` holds eight answers of a 27B model.
+
 ## Looks
 
 - `region`: looks of one region join without a line. `apart`: copies of a repeated part get a line between them, one for each value, as in `"apart": "i"`.
