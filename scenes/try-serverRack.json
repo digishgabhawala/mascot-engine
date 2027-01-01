@@ -1,0 +1,12 @@
+{
+  "mascot": "dev",
+  "pose": "think",
+  "face": { "name": "worried", "gaze": [0.003, -0.003] },
+  "headTurn": 26,
+  "props": [
+    { "id": "serverRack", "position": [0.84, 0, 0.1], "rotation": [0, -32, 0], "options": { "state": "broken", "pull": 0.8 } }
+  ],
+  "backdrop": { "id": "office", "seed": 5, "options": { "middle": "none" } },
+  "seed": 2,
+  "camera": { "angle": -8, "framing": "all" }
+}

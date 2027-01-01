@@ -1,0 +1,84 @@
+{
+  "card": {
+    "what": "Server rack.",
+    "when": "backend, hosting, a data centre, an outage, load, the cloud",
+    "words": ["server", "backend", "hosting", "cloud", "database", "datacentre", "infrastructure", "outage", "computer"],
+    "size": [0.66, 1.62, 0.66],
+    "front": "the units with their lamps",
+    "stands": ["floor"],
+    "contacts": {
+      "unit": { "at": [0.02, 1.205, 0.323], "faces": "front", "area": [0.16, 0.05] },
+      "handle": { "in": "drawer", "at": [0, 0, 0.322], "faces": "front" }
+    },
+    "ways": [
+      { "name": "shown", "pose": ["present", "point"], "position": [1.06, 0, -0.22], "rotation": [0, -14, 0], "camera": { "angle": [0, 16], "framing": "all" } },
+      { "name": "a broken unit looked at", "pose": "think", "headTurn": 26, "gaze": [0.003, -0.003], "position": [0.84, 0, 0.1], "rotation": [0, -32, 0], "options": { "state": "broken", "pull": 0.8 }, "camera": { "angle": [-8, 8], "framing": "all" } },
+      { "name": "a unit touched", "pose": "tap", "headTurn": -12, "gaze": [-0.002, -0.001], "rotation": [0, 234, 0], "meet": { "to": "fingerL", "at": "unit" }, "camera": { "angle": [-76, -84], "framing": "all", "pitch": 7 } }
+    ]
+  },
+  "options": {
+    "state": { "type": "choice", "of": ["fine", "busy", "broken", "off"], "default": "fine", "about": "its lamps; `broken`: one unit is red." },
+    "blink": { "type": "number", "min": 0, "max": 1, "default": 0, "moving": true },
+    "pull": { "type": "number", "min": 0, "max": 1, "default": 0, "moving": true, "about": "a unit slides out." }
+  },
+  "values": { "pitch": 0.225, "first": 1.430, "face": 0.3206 },
+  "lines": { "outline": 0.0150, "edge": 0.0075, "fold": 0.0070 },
+  "looks": {
+    "frame": { "tone": "slate", "shadowAt": 0.3 },
+    "rim": { "tone": "slate", "shadowAt": 0.2 },
+    "gap": { "color": "#252d3b", "shadowAt": -1 },
+    "unit": { "tone": "steel", "shadowAt": 0.1 },
+    "metal": { "tone": "pale", "outline": 0.009 },
+    "foot": { "tone": "dark" },
+    "coral": { "tone": "coral", "outline": 0.008 },
+    "yellow": { "tone": "yellow", "outline": 0.008 }
+  },
+  "parts": [
+    { "kind": "box", "look": "foot", "repeat": { "x": [-0.24, 0.24], "z": [-0.2, 0.2] }, "size": [0.10, 0.05, 0.10], "round": 0.01, "at": ["x", 0.032, "z"] },
+    { "kind": "box", "look": "frame", "size": [0.66, 1.57, 0.60], "round": 0.018, "at": [0, 0.835, 0] },
+    { "kind": "box", "look": "gap", "note": "dark between the units", "repeat": { "i": 7 }, "size": [0.545, 0.036, 0.02], "round": 0.002, "at": [0, "first + pitch / 2 - i * pitch", 0.293] },
+    { "kind": "plate", "look": "rim", "thick": 0.050, "bevel": 0.008, "shape": { "rect": [0.66, 1.57], "round": 0.022, "holes": [{ "rect": [0.540, 1.385], "round": 0.008, "middle": [0, 0.0325] }] }, "at": [0, 0.835, 0.310] },
+    { "kind": "group", "note": "switch: two rows of sockets and two short cables", "at": [0, "first", 0], "parts": [
+      { "kind": "box", "look": "unit", "size": [0.532, 0.196, 0.05], "round": 0.008, "at": [0, 0, 0.295] },
+      { "kind": "print", "region": "front", "at": [0, 0, "face"], "shapes": [{ "box": ["-0.205 + k * 0.058", "row * 0.034", 0.040, 0.040], "color": "#33405a", "round": 0.006, "repeat": { "k": 5, "row": [-1, 1] } }] },
+      { "kind": "tube", "look": "cable", "repeat": [{ "cable": "coral", "a": -0.205, "b": -0.031, "low": 0.155 }, { "cable": "yellow", "a": -0.147, "b": 0.027, "low": 0.130 }], "radius": 0.0110, "path": [["a", -0.034, 0.318], ["a", -0.036, 0.345], ["a + 0.008", -0.080, 0.358], ["(a + b) / 2", "-low", 0.360], ["b - 0.008", -0.080, 0.358], ["b", -0.036, 0.345], ["b", -0.034, 0.318]] }
+    ] },
+    { "kind": "group", "note": "servers", "repeat": { "i": [1, 3] }, "at": [0, "first - i * pitch", 0], "parts": [
+      { "kind": "box", "look": "unit", "size": [0.532, 0.196, 0.40], "round": 0.008, "at": [0, 0, 0.120] },
+      { "kind": "print", "region": "front", "note": "three drives", "at": [0, 0, "face"], "shapes": [
+        { "box": ["-0.150 + k * 0.093", 0, 0.080, 0.120], "color": "#4c5a70", "round": 0.010, "repeat": { "k": 3 } },
+        { "box": ["-0.150 + k * 0.093", 0.034, 0.050, 0.016], "color": "#a9b7c9", "layer": 2, "round": 0.008, "repeat": { "k": 3 } }
+      ] },
+      { "kind": "tube", "look": "metal", "note": "handles", "repeat": { "side": [-1, 1] }, "radius": 0.0085, "straight": true, "path": [["side * 0.232", -0.055, 0.315], ["side * 0.232", -0.055, 0.342], ["side * 0.232", 0.055, 0.342], ["side * 0.232", 0.055, 0.315]] }
+    ] },
+    { "kind": "group", "name": "drawer", "note": "the server that slides out", "at": [0, "first - 2 * pitch", "pull * 0.26"], "parts": [
+      { "kind": "box", "look": "unit", "size": [0.532, 0.196, 0.40], "round": 0.008, "at": [0, 0, 0.120] },
+      { "kind": "print", "region": "front", "note": "three drives", "at": [0, 0, "face"], "shapes": [
+        { "box": ["-0.150 + k * 0.093", 0, 0.080, 0.120], "color": "#4c5a70", "round": 0.010, "repeat": { "k": 3 } },
+        { "box": ["-0.150 + k * 0.093", 0.034, 0.050, 0.016], "color": "#a9b7c9", "layer": 2, "round": 0.008, "repeat": { "k": 3 } }
+      ] },
+      { "kind": "tube", "look": "metal", "note": "handles", "repeat": { "side": [-1, 1] }, "radius": 0.0085, "straight": true, "path": [["side * 0.232", -0.055, 0.315], ["side * 0.232", -0.055, 0.342], ["side * 0.232", 0.055, 0.342], ["side * 0.232", 0.055, 0.315]] }
+    ] },
+    { "kind": "group", "note": "storage: a row of upright disks", "at": [0, "first - 4 * pitch", 0], "parts": [
+      { "kind": "box", "look": "unit", "size": [0.532, 0.196, 0.05], "round": 0.008, "at": [0, 0, 0.295] },
+      { "kind": "print", "region": "front", "at": [0, 0, "face"], "shapes": [
+        { "box": ["-0.210 + k * 0.047", 0, 0.034, 0.140], "color": "#4c5a70", "round": 0.008, "repeat": { "k": 7 } },
+        { "box": ["-0.210 + k * 0.047", -0.042, 0.014, 0.030], "color": "#a9b7c9", "layer": 2, "round": 0.006, "repeat": { "k": 7 } }
+      ] }
+    ] },
+    { "kind": "group", "note": "power supply behind a grille", "at": [0, "first - 5 * pitch", 0], "parts": [
+      { "kind": "box", "look": "unit", "size": [0.532, 0.196, 0.05], "round": 0.008, "at": [0, 0, 0.295] },
+      { "kind": "print", "region": "front", "at": [0, 0, "face"], "shapes": [{ "box": [-0.069, "0.054 - k * 0.036", 0.310, 0.018], "color": "#4c5a70", "round": 0.009, "repeat": { "k": 4 } }] }
+    ] },
+    { "kind": "print", "region": "front", "note": "lamps: dark, and over them those that are lit now", "repeat": { "i": 6, "j": 2 }, "at": ["0.116 + j * 0.058", "first - i * pitch", "face + (i == 2 ? pull * 0.26 : 0)"], "shapes": [
+      { "disc": [0, 0, 0.0250], "color": "#33405a", "layer": 2 }, { "disc": [0, 0, 0.0185], "color": "#5d6b82", "layer": 3 }
+    ] },
+    { "kind": "print", "region": "front", "repeat": { "i": 6, "j": 2 }, "if": "state != off and (state == broken and i == 2 ? true : (i * 2 + j * 3 + floor(blink * 4.99)) % 5 > 0)", "at": ["0.116 + j * 0.058", "first - i * pitch", "face + (i == 2 ? pull * 0.26 : 0)"], "shapes": [
+      { "disc": [0, 0, 0.0190], "color": "state == broken and i == 2 ? #f0503c : state == busy and j == 1 or state == broken and i == 3 ? #ffc83d : #5fd068", "layer": 4 },
+      { "disc": [-0.005, 0.005, 0.0045], "color": "#f4fff0", "layer": 5 }
+    ] },
+    { "kind": "pen", "look": "frame", "note": "edges of the side panels", "repeat": { "side": [-1, 1], "n": 4, "y": ["n < 2 ? 0.14 : 1.53"], "z": ["n % 2 == 0 ? -0.22 : 0.21"], "up": ["n == 0 or n == 3"] }, "points": [["side * 0.3302", "y", "z"], ["side * 0.3302", "up ? 1.67 - y : y", "up ? z : -0.01 - z"]], "out": ["side", 0, 0], "width": 0.006 },
+    { "kind": "patch", "look": "rim", "lit": 0.3, "shape": { "brush": [[-0.300, 1.47], [-0.300, 1.10]], "width": 0.014 }, "at": [0, 0, 0.3354] },
+    { "kind": "shadow", "shape": { "rect": [0.72, 0.66], "round": 0.04 } }
+  ]
+}
