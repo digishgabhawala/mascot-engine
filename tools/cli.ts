@@ -8,6 +8,7 @@ import type { Cell } from '../src/page/draw.ts';
 import type { Finding } from '../src/check/index.ts';
 import { openEngine, type Engine } from './browser.ts';
 import { encode } from './encode.ts';
+import { importFile, readSource } from './import.ts';
 import { withLibrary } from './library.ts';
 import { ollama, plan, readApproved, readCards } from './draw.ts';
 
@@ -25,6 +26,7 @@ const HELP = `Usage: npm run <command> -- <arguments> [options]
   check <scene.json> [more...]      what is wrong with scenes, measured without drawing them; ends with 1 if there are errors
   asset check [file.json...]        what is wrong with assets: the file, floating or hidden parts, size, grip, contacts and the ways to use it; without a file, all
   asset show <file.json>            an asset from three sides, small, and with Dev as its card says. See docs/ASSETS.md
+  asset import <file.glb>           a free 3D model becomes an asset: its shape in assets/meshes, and a first recipe to go on from
   draw <words>                      a picture from words: a text model picks an approved scene and changes its details
   menu                              one page with everything a scene may use, for a text model; -o writes it to a file
   moves                             the menu of named moves, as JSON: what each is for, what it needs, how long it takes
@@ -52,6 +54,7 @@ check        --json   for programs: { ok, scenes, findings }. Also for asset che
 find         --schema   the JSON schema of a plan instead, with the names of the assets that were found
 plan         -o <file> (out/<name>.scene.json)  --seed <n>  another number gives another room   --json   for programs: { ok, scene, mistakes }
 asset show   --with '{"color":"blue"}'  options of the asset   --cell <px> (420)   --ways  Dev in every way on its card
+asset import --id <name>  --height <metres>  --source "<name, licence, address>"  who made it and how it may be used
 draw         --model <name>  --llm <url> (http://127.0.0.1:11434)  an Ollama model
              --seed <n>  another number gives another try. Also writes the scene, next to the picture`;
 
@@ -60,7 +63,7 @@ const { values: o, positionals } = parseArgs({
   options: {
     out: { type: 'string', short: 'o' }, cpu: { type: 'boolean' }, gpu: { type: 'boolean' }, set: { type: 'string', multiple: true },
     crop: { type: 'string' }, zoom: { type: 'string' }, quality: { type: 'string' }, pose: { type: 'string' }, face: { type: 'string' },
-    height: { type: 'string' }, angles: { type: 'string' }, columns: { type: 'string' }, cell: { type: 'string' }, fit: { type: 'boolean' },
+    height: { type: 'string' }, id: { type: 'string' }, source: { type: 'string' }, angles: { type: 'string' }, columns: { type: 'string' }, cell: { type: 'string' }, fit: { type: 'boolean' },
     model: { type: 'string' }, llm: { type: 'string' }, seed: { type: 'string' },
     json: { type: 'boolean' }, schema: { type: 'boolean' }, with: { type: 'string' }, ways: { type: 'boolean' }, title: { type: 'string' },
     gif: { type: 'boolean' }, 'gif-size': { type: 'string' }, fps: { type: 'string' }, strip: { type: 'boolean' }, twos: { type: 'boolean' }, every: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, paths: { type: 'boolean' },
@@ -295,7 +298,11 @@ async function main(): Promise<void> {
       const file = need('an asset file', files[0]), id = nameOf(file), recipe = await readJson(file);
       await withLibrary(async (load) => (await load<typeof import('../src/assets/recipe.ts')>('/src/assets/recipe.ts')).readRecipe(id, recipe)); // mistakes show before a browser opens
       await save(`asset-${id}`, ({ page }) => page.evaluate(([name, r, opt, l, n]) => window.mascot.asset(name, r, opt, l, n), [id, recipe, { options: o.with ? readOptions(o.with) : {}, cell: number('cell', o.cell, 420), ways: o.ways ?? false }, look, quality] as const));
-    } else throw new Error(`asset needs "check" or "show", got "${what ?? ''}"`);
+    } else if (what === 'import') {
+      const model = need('a model file (.glb)', files[0]), { recipe, mesh, says } = await importFile(model, { id: need('--id', o.id), height: number('height', need('--height, in metres', o.height), 1), source: readSource(o.source) });
+      console.log(`${mesh}  ${says}\n${recipe}  a first recipe: correct its card, and write the "ways" to use it`);
+      await check([recipe], 'assets');
+    } else throw new Error(`asset needs "check", "show" or "import", got "${what ?? ''}"`);
   } else if (command === 'draw') {
     const wanted = need('words that describe the picture', args.join(' ').trim()), model = need('--model', o.model), out = resolve(o.out ?? 'out/draw.png');
     const log = (line: string) => { console.error(`draw: ${line}`); };

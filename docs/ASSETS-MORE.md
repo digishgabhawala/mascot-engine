@@ -22,6 +22,22 @@ Also `and or not == !=`, `sin cos sqrt pow abs sign round floor min max`, `soft`
 - `sickle`: a mark along a circle of this radius, with `from`, `to` in degrees and `width`. `peak` says where a mark is widest, `middle` moves any shape.
 - `"edge"` of a part's look is the line towards other looks, `"fold"` the one where the same look passes in front of itself.
 
+## Free models
+
+A thing with many small shapes, such as a pizza, is quicker to import than to write. Take a `.glb` file whose licence allows it, such as the sets by Kenney (CC0):
+
+```sh
+npm run asset -- import burger.glb --id burger --height 0.16 --source "Food Kit by Kenney, CC0, https://kenney.nl/assets/food-kit"
+```
+
+This writes the shape, `assets/meshes/burger.json`, and a first recipe, `assets/burger.json`: size, ground, shadow, and one look for each colour, a tone where one is close. What is left for you: `when`, `words`, `stands`, `grip` and `ways`. Then `check` and `show`.
+
+- The part is `{ "kind": "mesh", "mesh": "burger" }`. It has no `look` of its own: the file names one for each colour, and they stand in `looks` as always. Others may lie `on` it.
+- `smooth`: faces that meet at less than so many degrees are one round surface, 40 if nothing is said. Corners on what should be round: 50 to 70. Soft edges on what should be folded: 20.
+- Crumbs that drown in their lines get the `region` of what they lie on.
+- The card needs a `source` with `name`, `licence` and `address`.
+- At most 20,000 faces and 24 colours. A few hundred faces look best.
+
 ## Looks
 
 - `region`: looks of one region join without a line. `apart`: copies of a repeated part get a line between them, one for each value, as in `"apart": "i"`.

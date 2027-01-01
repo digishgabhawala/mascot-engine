@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { TooLong, propOf } from '../assets/build.ts';
 import { formulas } from '../assets/formula.ts';
-import { LIMITS, RecipeError, type Recipe } from '../assets/recipe.ts';
+import { meshOf } from '../assets/mesh.ts';
+import { LIMITS, RecipeError, type Part, type Recipe } from '../assets/recipe.ts';
 import { Ink, Surface } from '../engine/surface.ts';
 import { pathOf, set, type Finding } from './finding.ts';
 import { against } from './mistakes.ts';
@@ -24,6 +25,9 @@ const at = (o: THREE.Object3D): THREE.Vector3 => o.getWorldPosition(new THREE.Ve
 /** As it is, and with each option set to its other values, one at a time. */
 const variantsOf = ({ options }: Recipe): Record<string, unknown>[] => [{}, ...Object.entries(options).flatMap(([name, o]) =>
   (o.type === 'choice' ? o.of : o.type === 'yes/no' ? [true, false] : o.type === 'number' ? [o.min, o.max].filter((v) => v !== undefined) : []).filter((v) => v !== o.default).map((v) => ({ [name]: v })))];
+
+/** A mesh names its looks itself. */
+const looksOfMeshes = (parts: readonly Part[]): string[] => parts.flatMap((p) => (p.kind === 'group' ? looksOfMeshes(p.parts) : p.kind === 'mesh' ? Object.keys(meshOf(p.mesh).faces) : []));
 
 /** Does a ray meet any of them? */
 function hits(from: THREE.Vector3, way: THREE.Vector3, things: readonly Thing[]): boolean {
@@ -221,6 +225,7 @@ export function checkAsset(id: string, input: unknown, patience: number = LIMITS
   }
 
   const used = new Set([recipe.values, recipe.looks, recipe.parts, card, ...Object.values(recipe.options).map((o) => o.default)].flatMap((v) => [...formulas(v)].flatMap(([f]) => f.names.map((n) => n.name))));
+  for (const name of looksOfMeshes(recipe.parts)) used.add(name);
   for (const name of Object.keys(recipe.options)) if (!used.has(name)) add({ level: 'warning', check: 'file', what: `options.${name}`, problem: 'changes nothing: no formula uses it', try: `use "${name}" in a part, or remove options.${name}` });
   for (const name of Object.keys(recipe.looks)) if (!used.has(name)) add({ level: 'warning', check: 'file', what: `looks.${name}`, problem: 'no part has this look', try: `remove looks.${name}` });
   return [...out.values()].sort((a, b) => a.level.localeCompare(b.level));

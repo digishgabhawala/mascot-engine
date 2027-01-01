@@ -133,11 +133,11 @@ describe('the guide', () => {
   });
   test('names everything one can write, here or on the page with the rare things', () => {
     const both = text + readFileSync('docs/ASSETS-MORE.md', 'utf8'), names = (v: z.ZodType): string[] => { const { shape, innerType, element, options, getter } = v.def as unknown as { shape?: Record<string, z.ZodType>; innerType?: z.ZodType; element?: z.ZodType; options?: z.ZodType[]; getter?: () => z.ZodType }; return shape ? Object.keys(shape) : [innerType, element, getter?.(), ...(options ?? [])].flatMap((w) => (w ? names(w) : [])); };
-    const { card, looks } = recipeSchema.shape, kinds = ['lathe', 'box', 'plate', 'tube', 'ball', 'disc', 'ring', 'pen', 'patch', 'band', 'print', 'shadow', 'behaviour', 'group'];
+    const { card, looks } = recipeSchema.shape, kinds = ['lathe', 'mesh', 'box', 'plate', 'tube', 'ball', 'disc', 'ring', 'pen', 'patch', 'band', 'print', 'shadow', 'behaviour', 'group'];
     for (const word of [...kinds, ...HAND_SHAPES, ...names(card.shape.ways), ...Object.keys(card.shape), ...names((looks.def.innerType.def as unknown as { valueType: z.ZodType }).valueType)]) expect(both, word).toMatch(new RegExp('[`"]' + word + '[`":]'));
   });
 });
 
 describe('the library', () => {
-  test.each(readdirSync('assets'))('%s has no errors', (file) => expect(checkAsset(file.slice(0, -5), JSON.parse(readFileSync(`assets/${file}`, 'utf8')), 60_000).filter((f) => f.level === 'error')).toEqual([]));
+  test.each(readdirSync('assets').filter((f) => f.endsWith('.json')))('%s has no errors', (file) => expect(checkAsset(file.slice(0, -5), JSON.parse(readFileSync(`assets/${file}`, 'utf8')), 60_000).filter((f) => f.level === 'error')).toEqual([]));
 });

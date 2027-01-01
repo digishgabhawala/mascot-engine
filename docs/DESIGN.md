@@ -29,6 +29,7 @@ The first mascot is Dev. He must be recognisable and charming, not pixel-identic
 | `src/poses` | Named poses as joint angles, blendable for animation |
 | `src/moves` | Named moves: what is added to the pose, second by second |
 | `assets/*.json` | Props as recipes: card with the ways to use it, options and parts. See [`ASSETS.md`](ASSETS.md) |
+| `assets/meshes/*.json` | Shapes of free 3D models, written by `asset import`; the card of the asset names maker and licence |
 | `src/assets` | Reads, checks and builds recipes; behaviours for what shapes cannot say |
 | `src/backdrops` | Places |
 | `scenes/*.json` | Example and test scenes |

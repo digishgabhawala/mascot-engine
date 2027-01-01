@@ -1,0 +1,38 @@
+{
+  "card": {
+    "what": "Burger with cheese, tomato and salad.",
+    "when": "lunch, a break, hunger, layers, a stack of things, something with many parts",
+    "words": ["lunch", "food", "hamburger", "layers", "eat", "break"],
+    "source": {"name": "Food Kit by Kenney", "licence": "CC0", "address": "https://kenney.nl/assets/food-kit"},
+    "size": [0.223, 0.164, 0.223],
+    "front": "the same all round",
+    "stands": ["table", "hand"],
+    "grip": {"at": [0, 0.012, 0], "thumb": "left", "fingers": "front"},
+    "ways": [
+      {
+        "name": "on his palm",
+        "pose": "holdUp",
+        "headTurn": -12,
+        "gaze": [-0.003, -0.003],
+        "hand": "R",
+        "position": [0.02, 0, 0],
+        "rotation": [-1, -18, 8],
+        "camera": {"angle": [8, 20], "framing": "waist"}
+      },
+      {"name": "on a table"}
+    ]
+  },
+  "lines": {"outline": 0.0115, "edge": 0.0058, "fold": 0.0058},
+  "looks": {
+    "cork": {"tone": "cork"},
+    "walnut": {"tone": "walnut"},
+    "coral": {"tone": "coral"},
+    "green": {"color": "#3fa87a", "shade": "#39826a"},
+    "gold": {"color": "#ffd363", "shade": "#c3a159"}
+  },
+  "parts": [
+    {"kind": "mesh", "name": "body", "mesh": "burger", "at": [0, 0.005, 0], "smooth": 62},
+    {"kind": "patch", "look": "cork", "on": "body", "lit": 0.4, "shape": {"brush": [[-0.07, 0.108], [-0.062, 0.13], [-0.036, 0.146]], "width": 0.012}},
+    {"kind": "shadow", "shape": {"ellipse": [0.135, 0.135]}, "at": [0, 0, 0]}
+  ]
+}

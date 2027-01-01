@@ -1,0 +1,10 @@
+{
+  "mascot": "dev",
+  "pose": "holdUp",
+  "face": {"name": "bigSmile", "gaze": [-0.003, -0.003]},
+  "headTurn": -12,
+  "props": [{"id": "burger", "hand": "R", "position": [0.02, 0, 0], "rotation": [-1, -18, 8]}],
+  "camera": {"angle": 8, "framing": "waist"},
+  "backdrop": {"id": "homeDesk", "seed": 3},
+  "seed": 2
+}

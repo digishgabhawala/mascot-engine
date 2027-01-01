@@ -22,6 +22,13 @@ export const pathOf = (path: readonly PropertyKey[]): string => path.map((p, i) 
 const round = (v: unknown): unknown => (typeof v === 'number' ? Math.round(v * 1000) / 1000 + 0 : Array.isArray(v) ? v.map(round) : v);
 /** As a person would write it on one line. */
 export const json = (v: unknown): string => (Array.isArray(v) ? `[${v.map(json).join(', ')}]` : v && typeof v === 'object' ? `{${Object.entries(v).map(([k, w]) => `${JSON.stringify(k)}: ${json(w)}`).join(', ')}}` : JSON.stringify(v));
+/** A whole file, as the recipes in assets are written: what is short stays on one line. */
+export const pretty = (v: unknown, before = ''): string => {
+  const line = json(v), deeper = `${before}  `;
+  if (line.length + before.length <= 160 || !v || typeof v !== 'object') return line;
+  const [open, close, all] = Array.isArray(v) ? ['[', ']', v.map((w) => pretty(w, deeper))] : ['{', '}', Object.entries(v).map(([k, w]) => `${JSON.stringify(k)}: ${pretty(w, deeper)}`)];
+  return `${open}\n${all.map((w) => deeper + w).join(',\n')}\n${before}${close}`;
+};
 /** The usual form of a suggestion. */
 export const set = (path: readonly PropertyKey[], to: unknown): string => `set ${pathOf(path)} to ${json(round(to))}`;
 

@@ -5,6 +5,7 @@ import { gazeField, sceneSchema } from '../engine/scene.ts';
 import { BEHAVIOURS } from './behaviours/index.ts';
 import { Formula, REACH, WORDS, Wrong, exampleFor, formulas, read } from './formula.ts';
 import { TONE, mix } from './looks.ts';
+import { meshOf, meshes } from './mesh.ts';
 
 // The form of a recipe, the JSON file that describes one asset. docs/ASSETS.md explains it to those who write one.
 
@@ -94,6 +95,8 @@ const printed = z.union([
 ]);
 const KINDS = [
   z.strictObject({ ...solid, kind: z.literal('lathe'), profile: points, sides: share.optional() }),
+  /** A ready shape from assets/meshes, with a look for each of its colours. `smooth`: faces that meet at less than so many degrees are one round surface. */
+  z.strictObject({ ...common, kind: z.literal('mesh'), mesh: z.string().max(LIMITS.word), smooth: z.number().min(0).max(180).optional() }),
   z.strictObject({ ...surfaced, kind: z.literal('box'), size: z.tuple([size, size, size]), round: size.optional(), lines: z.boolean().optional(), bend: num.optional() }),
   z.strictObject({ ...solid, kind: z.literal('plate'), shape, thick: size, bevel: size.optional(), bend: num.optional() }),
   z.strictObject({ ...solid, kind: z.literal('tube'), path, radius: size, closed: z.boolean().optional(), straight: z.boolean().optional(), steps: share.optional(), sides: share.optional() }),
@@ -162,6 +165,8 @@ const card = z.strictObject({
   size: z.tuple([z.number().positive(), z.number().positive(), z.number().positive()]).meta({ example: [0.2, 0.1, 0.2] }),
   /** What one sees from the front, which is always the side towards +z. */
   front: text, stands: z.array(z.enum(STANDS)).min(1),
+  /** Who made the shape, if it is not ours: a recipe with a mesh needs it. */
+  source: z.strictObject({ name: text, licence: text, address: z.url({ protocol: /^https?$/ }).max(LIMITS.text).meta({ example: 'https://kenney.nl/assets/food-kit' }) }).optional(),
   /** Options that it needs in one of these places, where its defaults will not do: `{"wall": {"place": "wall"}}`. */
   as: z.partialRecord(z.enum(STANDS), z.record(z.string(), z.unknown())).default({}),
   /** Flat tops for other things: how high, how wide and how deep. */
@@ -323,6 +328,13 @@ function faultsIn({ card, options, values, looks, parts }: Recipe): Finding[] {
       check(p.with, [...at, 'with'], names, true);
       groups.push(...does.parts ?? [], ...(p.name ? [p.name] : []));
       if (p.name) solids.push(p.name);
+      return;
+    }
+    if (p.kind === 'mesh') {
+      if (!card.source) wrong(['card', 'source'], 'is missing, and a mesh needs it', 'set card.source to {"name": "Food Kit by Kenney", "licence": "CC0", "address": "https://..."}');
+      if (!meshes.has(p.mesh)) return missing([...at, 'mesh'], 'mesh', p.mesh, [...meshes.keys()], 'make one with "asset import"');
+      try { for (const n of Object.keys(meshOf(p.mesh).faces)) if (!Object.hasOwn(looks, n)) missing([...at, 'mesh'], 'look', n, LOOKS, `add "${n}": {"tone": "${Object.hasOwn(TONE, n) ? n : 'oak'}"} to looks`); } catch (e) { const [problem, fix] = (e as Error).message.split('; '); wrong([...at, 'mesh'], problem!, fix!); }
+      if (p.name) { solids.push(p.name); single.set(p.name, { kind: p.kind, path: at }); }
       return;
     }
     if (p.kind === 'print') { p.shapes.forEach(({ repeat, ...s }, k) => { checkRepeat(repeat, [...at, 'shapes', k, 'repeat'], names); checkPoints(s, [...at, 'shapes', k], new Set([...names, ...namesIn(repeat)])); }); return; }

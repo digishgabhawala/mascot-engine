@@ -59,13 +59,17 @@ const fromSource = (text: string) => (name: string): string => said(text, `${nam
 
 /** What the cards say: how large, whether he can hold it, what can stand on it, and where to touch it. In square brackets: only with these options. */
 function props(): string[] {
-  return [...registry.props.values()].flatMap(({ id, recipe, options, moving }) => {
+  /** Things with nothing to choose and nowhere to touch: their names say enough, and the page must stay short. */
+  const plain: string[] = [];
+  const lines = [...registry.props.values()].flatMap(({ id, recipe, options, moving }) => {
     if (!recipe || id.startsWith('dev-')) return [];
     const { card } = recipe, only = (spots: readonly { if?: unknown }[]): string => { const when = spots.at(-1)?.if; return when instanceof Formula ? ` [${when.text.replace(/ ([=!<>]+) /g, '$1')}]` : ''; };
     const spots = Object.entries(card.contacts).map(([name, spot]) => name + only([spot].flat())), held = card.grip ? [card.grip].flat() : Object.values(EXAMPLES).some((s) => s.props?.some((p) => p.id === id && p.hand)) ? [{}] : [];
     const facts = [card.size.map((v) => Math.round(v * 100)).join('x'), ...(held.length ? [`holdable${only(held)}`] : []), ...(card.tops.length ? [`top${only(card.tops)}`] : []), ...(spots.length ? [`touch: ${spots.join(', ')}`] : [])];
+    if (!Object.keys(recipe.options).length && !card.tops.length && !spots.length) { plain.push(`**${id}** (${facts.join('; ')})`); return []; }
     return [`- **${id}** (${facts.join('; ')}). ${card.what.split(/(?<=\.) /)[0]} ${choices(options, (name) => recipe.options[name]!.about ?? '', (name) => name === 'color' || USED.has(`${id}.${name}`) || ![...USED].some((u) => u.startsWith(`${id}.`)), moving)}`];
   });
+  return [...lines, ...(plain.length ? [`- Without options: ${plain.join(', ')}`] : [])];
 }
 
 /** Short approved scenes that together show the usual ways. */

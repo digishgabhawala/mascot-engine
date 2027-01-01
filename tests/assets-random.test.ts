@@ -8,7 +8,7 @@ const ROUNDS = 320, PATIENCE = 150;
 
 /** Numbers from 0 to 1 that look random: the same row for the same start. */
 const dice = (seed: number) => (): number => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32; };
-const good = readdirSync('assets').map((f) => [f.slice(0, -5), readFileSync(`assets/${f}`, 'utf8')] as const);
+const good = readdirSync('assets').filter((f) => f.endsWith('.json')).map((f) => [f.slice(0, -5), readFileSync(`assets/${f}`, 'utf8')] as const);
 /** What people, models and enemies write in the wrong place. */
 const ODD: readonly unknown[] = [null, true, '', 'left', '20cm', '(', '1/0', '0/0', 'sqrt(-1)', 'constructor', '__proto__', '#ff0000', 'a'.repeat(3000), -1, 0, 0.5, 7, 64, 1e9, 1e-9, -1e308, [], {}, [[]], [null], [0, 0], [0, 0, 0], { i: 64, j: 64 }, { x: { y: {} } }];
 

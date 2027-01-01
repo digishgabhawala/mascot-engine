@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { z } from 'zod';
 import { pathOf } from '../check/finding.ts';
 import { against, unknown } from '../check/mistakes.ts';
@@ -10,6 +11,7 @@ import { BEHAVIOURS } from './behaviours/index.ts';
 import { band, dim, flow, lit, mesh, pen, sickle, stitches, swash, tint, type P2, type P3 } from './finish.ts';
 import { Formula, formulas, solve, type Scope } from './formula.ts';
 import { footShadow, marker, plate, slab, solidOf, toneOf } from './looks.ts';
+import { surfacesOf } from './mesh.ts';
 import { LIMITS, RecipeError, isPlaced, readRecipe, type Part, type Points, type Recipe, type Repeat, type ShapeOf, type Way } from './recipe.ts';
 
 // Reads a recipe and builds the prop. Whatever has a formula with a moving option in its place, turn, scale or `if` is set anew by `change`.
@@ -143,12 +145,17 @@ class Builder {
   private make(part: Part, s: Scope, solids: Map<string, Solid>, path: PropertyKey[]): { object: THREE.Object3D; baked?: boolean } {
     /** A solid. Others may lie on it if it has a name. */
     const shaped = (geometry: THREE.BufferGeometry, look: Surface): { object: THREE.Object3D; baked: boolean } => {
+      const baked = settled(geometry);
+      if (part.name) solids.set(part.name, { geometry, projectors: new Map() });
+      return { object: mesh(geometry, look), baked };
+    };
+    /** Works its place and turn into a shape, unless they can change. */
+    const settled = (geometry: THREE.BufferGeometry): boolean => {
       const baked = !this.moves(part.at, part.turn);
       if ('stretch' in part && part.stretch) geometry.scale(...(solve(part.stretch, s) as [number, number, number]));
       if (baked && part.turn) { const [x, y, zed] = solve(part.turn, s); if (zed) geometry.rotateZ(zed * RAD); if (y) geometry.rotateY(y * RAD); if (x) geometry.rotateX(x * RAD); }
       if (baked && part.at) geometry.translate(...(solve(part.at, s) as [number, number, number]));
-      if (part.name) solids.set(part.name, { geometry, projectors: new Map() });
-      return { object: mesh(geometry, look), baked };
+      return baked;
     };
     /** A thickness that may change along the way, with `t` from 0 to 1. */
     const along = (v: number | Formula<number>): number | ((t: number) => number) => (v instanceof Formula && v.names.some((m) => m.name === 't') ? (t) => v.solve(Object.assign(Object.create(s) as Scope, { t })) : n(v));
@@ -162,6 +169,13 @@ class Builder {
         const all = Array.from({ length: segments }, (_, i) => outline((i / segments) * 360)), other = all.findIndex((p) => p.length !== profile.length);
         if (other >= 0) throw new Error(`the profile has ${profile.length} points at the front and ${all[other]!.length} at ${Math.round((other / segments) * 360)} degrees, but needs as many points all round; let "around" change where the points are, not how many`);
         return shaped(unevenLathe(all), this.look(part.look, s));
+      }
+      case 'mesh': {
+        const all = surfacesOf(part.mesh, part.smooth), object = new THREE.Group();
+        this.room(all.reduce((sum, { geometry }) => sum + geometry.index!.count / 3, 0), all.length);
+        const baked = all.map(({ look, geometry }) => { object.add(mesh(geometry, this.look(look, s))); return settled(geometry); }).every(Boolean);
+        if (part.name) solids.set(part.name, { geometry: mergeGeometries(all.map(({ geometry }) => geometry)), projectors: new Map() });
+        return { object, baked };
       }
       case 'box': {
         const size = solve(part.size, s) as P3, round = or(part.round, 0.008), look = this.look(part.look, s);
