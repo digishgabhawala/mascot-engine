@@ -3,7 +3,7 @@
     "what": "Hand net with jigsaw pieces that drop into it. By itself it leans upright with the end of its handle at the origin. With `held` the handle runs through both fists, from the right one up to the left one, and the hoop opens to the front.",
     "when": "catching something, collecting pieces, finding what is missing",
     "words": ["catch", "collect", "puzzle", "jigsaw", "pieces", "safety net"],
-    "size": [0.53, 1.26, 0.52],
+    "size": [0.39, 1.24, 0.46],
     "front": "the opening of the hoop",
     "stands": ["hand", "both hands"],
     "grip": { "in": "net", "at": [0, 0.135, 0], "thumb": "up", "fingers": "back" },

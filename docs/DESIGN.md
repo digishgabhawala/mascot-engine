@@ -28,7 +28,9 @@ The first mascot is Dev. He must be recognisable and charming, not pixel-identic
 | `src/characters/<id>` | One mascot: shapes, palette, joints, faces, hand shapes, grip points |
 | `src/poses` | Named poses as joint angles, blendable for animation |
 | `src/moves` | Named moves: what is added to the pose, second by second |
-| `src/props`, `src/backdrops` | Reusable objects with grip points, and places |
+| `assets/*.json` | Props as recipes: card, options and parts. See [`ASSETS.md`](ASSETS.md) |
+| `src/assets` | Reads, checks and builds recipes; behaviours for what shapes cannot say |
+| `src/backdrops` | Places |
 | `scenes/*.json` | Example and test scenes |
 | `tools/` | Command line: scene to PNG, MP4, GIF or slides, contact sheets and strips, comparison with a reference |
 

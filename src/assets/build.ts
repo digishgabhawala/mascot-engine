@@ -24,13 +24,12 @@ function copies(repeat: Repeat | undefined, scope: Scope): Scope[] {
   if (!repeat) return [scope];
   const copy = (from: Scope, more: object): Scope => Object.assign(Object.create(from) as Scope, more);
   if (Array.isArray(repeat)) return repeat.map((row) => copy(scope, solve(row, scope)));
-  const all = Object.entries(repeat).reduce<Scope[]>((list, [name, of]) => list.flatMap((s) => {
+  return Object.entries(repeat).reduce<Scope[]>((list, [name, of]) => list.flatMap((s, _, { length }) => {
     const n = Array.isArray(of) ? of.length : solve(of, s);
     if (!Number.isInteger(n) || n < 0 || n > LIMITS.copies) throw new Error(`repeat.${name} is ${n}, but must be a whole number up to ${LIMITS.copies}`);
+    if (n * length > LIMITS.list) throw new Error(`repeat makes ${n * length} copies, more than ${LIMITS.list}`);
     return Array.from({ length: n }, (_, i) => copy(s, { [name]: Array.isArray(of) ? solve(of[i], s) : i }));
   }), [scope]);
-  if (all.length > LIMITS.list) throw new Error(`repeat makes ${all.length} copies, more than ${LIMITS.list}`);
-  return all;
 }
 
 /** Bends a panel that faces +Z around whoever leans on it. */
@@ -59,6 +58,9 @@ class Builder {
   private readonly seed: number;
   private pieces = 0;
   private corners = 0;
+  private tries = 0;
+  /** Metres of pen line. */
+  private ink = 0;
   private readonly seen = new Set<THREE.BufferGeometry>();
 
   constructor(id: string, recipe: Recipe, options: Record<string, unknown>, seed: number) {
@@ -92,6 +94,7 @@ class Builder {
   }
 
   private one(part: Part, into: THREE.Object3D, s: Scope, solids: Map<string, Solid>, path: PropertyKey[]): void {
+    if (++this.tries > LIMITS.tries) throw new Error(`repeats in repeats make more than ${LIMITS.tries} copies`);
     const hides = this.moves(part.if);
     if (part.if !== undefined && !hides && !solve(part.if, s)) return;
     const before = this.movers.length, { object, baked } = this.make(part, s, solids, path), { at, turn, if: shown } = part, scale = part.kind === 'group' ? part.scale : undefined;
@@ -109,6 +112,7 @@ class Builder {
       if (part.mirror) { if (this.movers.length > before) throw new Error('a mirrored group cannot hold what moves; write both sides'); into.add(mirroredPart(object)); }
       return;
     }
+    object.userData.part = path;
     object.traverse((n) => { const g = (n as THREE.Mesh).geometry; if (g) { this.pieces++; if (!this.seen.has(g)) this.corners += g.getAttribute('position')?.count ?? 0; this.seen.add(g); } });
     if (this.pieces > LIMITS.pieces || this.corners > LIMITS.corners) throw new Error(`the asset has more than ${this.pieces > LIMITS.pieces ? `${LIMITS.pieces} pieces` : `${LIMITS.corners} corners`}; use fewer copies, points or sides`);
   }
@@ -221,6 +225,7 @@ class Builder {
       const all = repeat ? of : of.map((c, i) => Object.assign(c, { i, t: i / Math.max(1, of.length - 1) }));
       return (keep === undefined ? all : all.filter((own) => solve(keep, own))).map((own) => ({ p: point ? solve(point, own) : [Number(own.x), Number(own.y), ...(size === 3 ? [0] : [])], s: own }));
     });
+    if (out.length > LIMITS.points) throw new Error(`a list with ${out.length} points, more than ${LIMITS.points}`);
     for (const { p } of out) { metres(p); if (p.length < size || (size === 3 && p.length > 3)) throw new Error(`the point ${JSON.stringify(p)} needs ${size} numbers`); }
     return out;
   }
@@ -246,9 +251,12 @@ class Builder {
   private pen(part: Of<'pen'>, s: Scope, solids: Map<string, Solid>): THREE.Object3D {
     const host = this.look(part.look, s), { closed = false, straight = false } = part, width = part.width === undefined ? (part.dash ? 0.0034 : 'fine') : solve(part.width, s), taper = part.taper && solve(part.taper, s), color = part.color === undefined ? undefined : solve(part.color, s);
     const own = { width, ...(taper ? { taper } : {}), ...(color ? { color } : {}) };
-    if (part.on) return this.projector(part, s, solids).stroke(this.points<P2>(part.points, s, 2), { host, closed, straight, ...own, ...(part.layer ? { layer: part.layer } : {}) });
-    if (part.plain) return inkLine(this.scoped(part.points, s, 3).map(({ p, s: here }) => ({ at: new THREE.Vector3(...p), normal: new THREE.Vector3(...(part.out ? solve(part.out, here) : [0, 0, 0])).normalize() })), { host, ...own });
-    const along = this.points<P3>(part.points, s, 3), out = part.out ? solve(part.out, s) : [0, 0, 0] as const;
+    const spots = this.scoped(part.points, s, part.on ? 2 : 3), list = spots.map(({ p }) => p) as unknown[];
+    spots.forEach(({ p }, i) => { const last = spots[i - 1]; if (last) this.ink += Math.hypot(...p.map((v, k) => v - last.p[k]!)); });
+    if (this.ink > LIMITS.ink) throw new Error(`the asset has more than ${LIMITS.ink} metres of pen lines`);
+    if (part.on) return this.projector(part, s, solids).stroke(list as P2[], { host, closed, straight, ...own, ...(part.layer ? { layer: part.layer } : {}) });
+    if (part.plain) return inkLine(spots.map(({ p, s: here }) => ({ at: new THREE.Vector3(...p), normal: new THREE.Vector3(...(part.out ? solve(part.out, here) : [0, 0, 0])).normalize() })), { host, ...own });
+    const along = list as P3[], out = part.out ? solve(part.out, s) : [0, 0, 0] as const;
     if (!part.dash) return pen(host, along, { out, closed, straight, ...own });
     const [long, gap] = solve(part.dash, s);
     return stitches(host, along, { out, closed, long, gap, width, ...(color ? { color } : {}) });

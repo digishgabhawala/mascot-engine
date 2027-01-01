@@ -44,6 +44,10 @@ function fromIssue(issue: Issue, input: unknown, schema: z.ZodType, at: Path): F
     const names = issue.values.map(String);
     return [typeof value === 'string' ? unknown('choice', path, value, names) : say(where, `must be one of: ${names.join(', ')}`, set(path, names[0]))];
   }
+  if (issue.code === 'invalid_union' && issue.message.startsWith('Invalid discriminator')) { // such as the kind of a part
+    const names = [...issue.message.matchAll(/'([^']+)'/g)].map(([, name]) => name!);
+    return [typeof value === 'string' ? unknown('choice', path, value, names) : say(where, `must be one of: ${names.join(', ')}`, `add ${where}`)];
+  }
   if (issue.code === 'invalid_union') { // a name or a number, such as camera.angle
     const names = issue.errors.flat().flatMap((e) => (e.code === 'invalid_value' ? e.values.map(String) : []));
     if (typeof value === 'string' && names.length) return [unknown('choice', path, value, names)];

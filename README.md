@@ -45,6 +45,8 @@ npm run slides -- scenes/slides/tangle-to-launch.json
 | `strip <scene>` | Pictures of a moving scene side by side: `--every 3`, `--from 1 --to 2`. `--paths` lays them over each other and plots how fast head and hands move |
 | `slides <list>` | Numbered PNGs and one PDF, 1080 x 1350 |
 | `check <scenes...>` | What is wrong with scenes, measured from their geometry: no picture, no browser, under two seconds for a still scene and about four for a moving one. `--json` for programs. Ends with 1 if there are errors |
+| `asset check [files...]` | The same for assets: mistakes in the file, floating, sunk or hidden parts, size, grip and contacts, with every option. Without files, the whole library |
+| `asset show <file>` | An asset from three sides, small, and with Dev. `--with '{"color":"blue"}'` |
 | `draw "<words>" --model <name>` | A picture from words. An Ollama model picks the approved scene that says the same, using the one-line descriptions in `scenes/cards.json`, and changes only its backdrop, face and colours; `check` must pass, else the approved scene is used as it is. Prints the choice and what the library lacks as JSON. A new `lib-*` scene needs a card |
 | `menu` | One page with everything a scene may use, and five examples, for a text model. Made from the code; `-o docs/SCENE-MENU.md` brings the saved copy up to date |
 | `moves` | The menu of named moves, as JSON |
@@ -132,7 +134,7 @@ Only `mascot` is required. Mistakes are listed with their place, and an unknown 
 - A prop that meets a hand slides along the ground, or along the prop it stands on, and never leaves it. The hand then moves the rest of the way. A warning says so when the arm is too short.
 - `rotation` is kept while a prop is brought to the hand, so turn it first.
 - Some props are held in both hands: `book` and `net` with `held: true`, `balls` with `state: "juggled"`. Leave out `hand` and `position`; they go where his fists are.
-- `npm run props -- <id>` shows what a prop looks like from several sides. Its options are at the top of its file.
+- `npm run props -- <id>` shows what a prop looks like from several sides. Its options are in `assets/<id>.json`.
 
 **Places.** `office`, `homeDesk`, `meetingRoom` and `studio` all take `light` (`day`, `evening`) and `foreground` (`left`, `right`, `none`). `office` also takes `middle` and `clock`; `homeDesk` takes `wall`, `window`, `sillPlant`, `cupboard` and `shelf`; `meetingRoom` takes `wall`, `screen`, `table` and `lamps`. `studio` has no room, only colour shapes: `mood` (`sand`, `coral`, `sky`, `lilac`, `butter`, `mist`) and `shape` (`sun`, `arch`, `hills`, `sweep`, `pebble`). They arrange themselves around the mascot's head for every camera.
 
@@ -262,7 +264,7 @@ To mirror a pose, swap L and R and change the sign of y and z; `mirrorPose()` do
 
 Add a file and it is found; there is no list to edit. The file default-exports one definition, or an array of them. Two files with the same id are an error.
 
-Import from `engine/kit.ts` and `shapes/index.ts` only. Props and backdrops may also use `drawings/index.ts`, and a backdrop may use props.
+Import from `engine/kit.ts` and `shapes/index.ts` only. Behaviours and backdrops may also use `drawings/index.ts`, and a backdrop may use props: `asset('mug')`.
 
 ### A pose: `src/poses/<any>.ts`
 
@@ -279,53 +281,33 @@ A pose that does not move is just the object, without `(t) =>`. Faces work the s
 
 The engine sets the lowest point of the body on the floor. For sitting or jumping, use `ground: false` and `offset: [x, y, z]`.
 
-### A prop: `src/props/<id>.ts`
+### A prop: `assets/<id>.json`
 
-[`docs/NEW-PROP.md`](docs/NEW-PROP.md) is the recipe for one that looks finished, with a checklist. This is the shortest one that works:
+A prop is a recipe in JSON, without code: what it is, its options and a list of simple parts. [`docs/ASSETS.md`](docs/ASSETS.md) explains it with two complete examples.
 
-```ts
-import * as THREE from 'three';
-import { defineProp, surface } from '../engine/kit.ts';
-import { lathe } from '../shapes/index.ts';
-
-export default defineProp({
-  id: 'torch',
-  create() {
-    const root = new THREE.Group();
-    root.add(new THREE.Mesh(
-      lathe([[0, 0], [0.016, 0], [0.016, 0.13], [0.028, 0.17], [0.028, 0.19], [0, 0.19]]),
-      surface({ color: '#d8433b', shade: '#a32f2a' }),
-    ));
-    const grip = new THREE.Object3D(); // where the fist closes
-    grip.position.y = 0.06;
-    root.add(grip);
-    return { root, grip };
-  },
-});
+```sh
+npm run asset -- check assets/torch.json     # mistakes, floating or hidden parts, size, grip and contacts
+npm run asset -- show assets/torch.json      # three sides, small, and with Dev
 ```
 
-A prop may also have options, places to touch, and a top:
+What shapes cannot say, such as steam or a cable between two fists, is a behaviour: a small program in `src/assets/behaviours` that a recipe asks for by name.
 
 ```ts
-export default defineProp({
-  id: 'sign',
-  options: z.strictObject({ color: z.enum(['red', 'blue']).default('red') }),
-  create({ color }, seed) {
+export default behaviour({
+  says: 'Steam over something hot.',                         // for people who write recipes
+  settings: z.strictObject({ from: z.number(), heat: z.number().default(1) }),
+  create({ from, heat }, { seed, look, part }) {             // `look` and `part` find looks and named groups of the recipe
     // ...
-    return { root, contacts: { face: { at, area: [0.2, 0.1] } }, top: 0.5 };
+    return { root, change, live };
   },
 });
 ```
 
-- `contacts`: `at` is an object inside `root`. Its +Z points out of the surface, +Y up along it. `area` is half the width and height that may be touched.
-- `top`: height at which other props can stand on it.
+- `change(settings)` shows other settings. It must set, not add, so that any moment can be drawn by itself.
 - `follow(hands)`: for things that bend, such as a cable. Called after posing.
-- `moving: ['open']` next to `options` names the options that may change over time. `create` then also returns `change(options)`, which is called with all options and must set, not add.
-- `live(clock)`: for what moves by itself, such as steam. `clock.rounds(3)` counts rounds of about 3 seconds that fit the loop exactly.
-- `seed`: use `new Chance(seed)` for anything random, never `Math.random()`.
-- The prop's front faces +Z and its lowest point is at y = 0.
-
-In the hand, the grip's +Y points to the thumb side and +Z to the finger side. Turn the grip, not the prop, until it sits well.
+- `live(clock)`: for what moves by itself. `clock.rounds(3)` counts rounds of about 3 seconds that fit the loop exactly.
+- `parts`: groups it makes, for a grip or contacts to be `in`. `solid`: a shape that later parts may lie `on`.
+- Use `new Chance(seed)` for anything random, never `Math.random()`.
 
 ### A move: `src/moves/<name>.ts`
 

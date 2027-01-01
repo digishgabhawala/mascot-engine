@@ -6,13 +6,13 @@
     "size": [0.22, 0.22, 0.05],
     "front": "the wheels, and the crank of a train",
     "stands": ["table", "both hands", "hand"],
-    "grip": { "if": "loose", "in": "wheel", "at": [0, "-flat * 0.82", 0], "thumb": "up", "fingers": "front" },
+    "grip": { "if": "wheels == 1", "in": "wheel", "at": [0, "-flat * 0.82", 0], "thumb": "up", "fingers": "front" },
     "contacts": {
-      "left": { "if": "loose", "in": "wheel", "at": ["-flat", 0, 0], "faces": "left" },
-      "right": { "if": "loose", "in": "wheel", "at": ["flat", 0, 0], "faces": "right" },
-      "under": { "if": "loose", "in": "wheel", "at": [0, "-flat", 0], "faces": "down" },
-      "crank": { "if": "not loose", "in": "handle", "at": [0, 0, 0], "faces": "front" },
-      "board": { "if": "not loose", "at": ["left", 0.24, -0.030], "faces": "left", "area": [0, 0.08] }
+      "left": { "if": "wheels == 1", "in": "wheel", "at": ["-flat", 0, 0], "faces": "left" },
+      "right": { "if": "wheels == 1", "in": "wheel", "at": ["flat", 0, 0], "faces": "right" },
+      "under": { "if": "wheels == 1", "in": "wheel", "at": [0, "-flat", 0], "faces": "down" },
+      "crank": { "if": "wheels > 1", "in": "handle", "at": [0, 0, 0], "faces": "front" },
+      "board": { "if": "wheels > 1", "at": ["left", 0.24, -0.030], "faces": "left", "area": [0, 0.08] }
     }
   },
   "options": {

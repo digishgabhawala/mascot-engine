@@ -85,9 +85,8 @@ export default behaviour({
       for (const s of [0, 180]) g.add(put(group(decal(swash([[-a * 0.40, -a * 0.18], [-a * 0.405, a * 0.24], [-a * 0.34, a * 0.40]], 0.0062), lit(look, 0.6), [0, 0, 0.0102]), decal(swash([[a * 0.34, -a * 0.40], [a * 0.405, -a * 0.30], [a * 0.41, a * 0.20]].map(([x, y]) => [x!, y!] as const), 0.0060), dim(look), [0, 0, 0.0102])), [0, 0, 0], [0, s, 0]));
       return g;
     };
-    const air = new THREE.Group(), falling = Array.from({ length: pieces }, (_, i) => piece(i)), inside = piece((pieces + (pieces ? 0 : 1)) % 5);
+    const falling = Array.from({ length: pieces }, (_, i) => piece(i)), air = group(...falling), inside = piece((pieces + (pieces ? 0 : 1)) % 5);
     root.add(air);
-    air.add(...falling);
     if (caught) net.add(inside);
     const mouth = new THREE.Vector3(), aim = new THREE.Vector3(0, 1, 0);
     const state = { fall, swing };

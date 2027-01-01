@@ -1,5 +1,5 @@
-import * as THREE from 'three';
 import { z } from 'zod';
+import { Formula } from './assets/formula.ts';
 import { EXAMPLES } from './check/examples.ts';
 import { registry } from './engine/registry.ts';
 import { sceneSchema, type SceneInput } from './engine/scene.ts';
@@ -57,13 +57,14 @@ const handsOf = ({ hands = {} }: Pose): string => (['L', 'R'] as const).flatMap(
 
 const fromSource = (text: string) => (name: string): string => said(text, `${name}: z\\.`);
 
+/** What the cards say: how large, whether he can hold it, what can stand on it, and where to touch it. In square brackets: only with these options. */
 function props(): string[] {
-  return [...registry.props.values()].flatMap((def) => {
-    if (!def.recipe || def.id.startsWith('dev-')) return [];
-    const { card, options } = def.recipe, prop = def.create(def.options.parse({}) as never, 1), box = new THREE.Box3().setFromObject(prop.root), size = box.getSize(new THREE.Vector3());
-    const spots = Object.keys(prop.contacts ?? {}), cm = (v: number) => Math.round(v * 100);
-    const facts = [`${cm(size.x)}x${cm(size.y)}x${cm(size.z)} cm`, ...(prop.grip || Object.values(EXAMPLES).some((s) => s.props?.some((p) => p.id === def.id && p.hand)) ? ['holdable'] : []), ...(prop.top === undefined ? [] : ['has a top']), ...(spots.length ? [`touch: ${spots.join(', ')}`] : [])];
-    return [`- **${def.id}** (${facts.join('; ')}). ${card.what.split(/(?<=\.) /)[0]} ${choices(def.options, (name) => options[name]!.about ?? '', (name) => name === 'color' || USED.has(`${def.id}.${name}`) || ![...USED].some((u) => u.startsWith(`${def.id}.`)), def.moving)}`];
+  return [...registry.props.values()].flatMap(({ id, recipe, options, moving }) => {
+    if (!recipe || id.startsWith('dev-')) return [];
+    const { card } = recipe, only = (spots: readonly { if?: unknown }[]): string => { const when = spots.at(-1)?.if; return when instanceof Formula ? ` [${when.text}]` : ''; };
+    const spots = Object.entries(card.contacts).map(([name, spot]) => name + only([spot].flat())), held = card.grip ? [card.grip].flat() : Object.values(EXAMPLES).some((s) => s.props?.some((p) => p.id === id && p.hand)) ? [{}] : [];
+    const facts = [`${card.size.map((v) => Math.round(v * 100)).join('x')} cm`, ...(held.length ? [`holdable${only(held)}`] : []), ...(card.tops.length ? [`has a top${only(card.tops)}`] : []), ...(spots.length ? [`touch: ${spots.join(', ')}`] : [])];
+    return [`- **${id}** (${facts.join('; ')}). ${card.what.split(/(?<=\.) /)[0]} ${choices(options, (name) => recipe.options[name]!.about ?? '', (name) => name === 'color' || USED.has(`${id}.${name}`) || ![...USED].some((u) => u.startsWith(`${id}.`)), moving)}`];
   });
 }
 
@@ -105,7 +106,7 @@ export function menu(): string {
     '',
     '## Props',
     '',
-    'Size: width, height, depth. The first value after `=` is the default; after `:` the seed chooses. `~`: can change in a moving scene. A wrong value is answered with the right ones.',
+    'Size: width, height, depth. In square brackets: only with these options. The first value after `=` is the default; after `:` the seed chooses. `~`: can change in a moving scene. A wrong value is answered with the right ones.',
     '',
     ...props(),
     '',

@@ -3,7 +3,7 @@
     "what": "A pipe that comes out of the ground, bends, runs level at the height of his chest, and goes down again. It leaks from a crack in the level part; a patch stops it. It faces +Z.",
     "when": "a leak, a bug in production, a quick fix, data that flows or gets lost",
     "words": ["leak", "pipeline", "water", "repair", "fix", "patch", "plumbing", "data loss"],
-    "size": [1.19, 1.03, 0.48],
+    "size": [1.14, 1.03, 0.41],
     "front": "the crack and the hand wheel",
     "stands": ["floor"],
     "contacts": {

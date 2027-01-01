@@ -1,4 +1,4 @@
-import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { basename, dirname, extname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { SceneInput } from '../src/engine/scene.ts';
@@ -23,6 +23,8 @@ const HELP = `Usage: npm run <command> -- <arguments> [options]
   strip <scene.json>                pictures of a moving scene side by side, to judge it without watching
   slides <list.json>                a list of scenes to numbered PNGs and one PDF
   check <scene.json> [more...]      what is wrong with scenes, measured without drawing them; ends with 1 if there are errors
+  asset check [file.json...]        what is wrong with assets: the file, floating or hidden parts, size, grip and contacts; without a file, all
+  asset show <file.json>            an asset from three sides, small, and with Dev. See docs/ASSETS.md
   draw <words>                      a picture from words: a text model picks an approved scene and changes its details
   menu                              one page with everything a scene may use, for a text model; -o writes it to a file
   moves                             the menu of named moves, as JSON: what each is for, what it needs, how long it takes
@@ -46,7 +48,8 @@ loop         --gif   also a GIF, --gif-size <px> (540)   --fps <n> (24)   --stri
 strip        --every <n> (3)  --cell <px> (260)  --columns <n> (8)  --from <s>  --to <s>
              --paths   pictures laid over each other, with the paths and speeds of head and hands
 slides       -o <folder> (out/<name>)
-check        --json   for programs: { ok, scenes, findings }
+check        --json   for programs: { ok, scenes, findings }. Also for asset check
+asset show   --with '{"color":"blue"}'  options of the asset   --cell <px> (420)
 draw         --model <name>  --llm <url> (http://127.0.0.1:11434)  an Ollama model
              --seed <n>  another number gives another try. Also writes the scene, next to the picture`;
 
@@ -97,10 +100,13 @@ function viewOf(text: string): Pick<SceneInput, 'camera' | 'headTurn'> {
   return { camera: { angle: body }, ...(head === undefined ? {} : { headTurn: body - head }) };
 }
 
-async function readScene(file: string): Promise<SceneInput> {
-  const text = await readFile(file, 'utf8').catch(() => { throw new Error(`Cannot read scene file ${file}`); });
-  try { return change(JSON.parse(text) as SceneInput); } catch (e) { throw new Error(`${file} is not valid JSON: ${(e as Error).message}`); }
+async function readJson(file: string): Promise<unknown> {
+  const text = await readFile(file, 'utf8').catch(() => { throw new Error(`Cannot read the file ${file}`); });
+  try { return JSON.parse(text) as unknown; } catch (e) { throw new Error(`${file} is not valid JSON: ${(e as Error).message}`); }
 }
+const readScene = async (file: string): Promise<SceneInput> => change(await readJson(file) as SceneInput);
+const nameOf = (file: string): string => basename(file, extname(file));
+const readOptions = (text: string): Record<string, unknown> => { try { return JSON.parse(text) as Record<string, unknown>; } catch { throw new Error(`Options must be JSON, got ${text}`); } };
 
 const ms = (n: number) => `${Math.round(n)} ms`;
 const mode = () => (o.cpu ? 'CPU' : 'GPU');
@@ -126,22 +132,22 @@ async function save(name: string, work: (engine: Engine) => Promise<Result>): Pr
   } finally { await engine.close(); }
 }
 
-/** Checks scenes one after another. A file that cannot be read is a fault of that scene, not of the run. */
-async function check(files: string[]): Promise<void> {
+/** Checks scenes or assets one after another. A file that cannot be read is a fault of that file, not of the run. */
+async function check(files: string[], kind: 'scenes' | 'assets' = 'scenes'): Promise<void> {
   const findings: (Finding & { scene: string })[] = [], counted = (n: number, what: string) => (n ? [`${n} ${what}${n > 1 ? 's' : ''}`] : []);
   await withLibrary(async (load) => {
-    const { checkScene } = await load<typeof import('../src/check/index.ts')>('/src/check/index.ts');
+    const test = kind === 'scenes' ? (await load<typeof import('../src/check/index.ts')>('/src/check/index.ts')).checkScene : undefined, measure = test ? undefined : (await load<typeof import('../src/check/asset.ts')>('/src/check/asset.ts')).checkAsset;
     for (const scene of files) {
-      const own = await readScene(scene).then(checkScene, (e: Error): Finding[] => [{ level: 'error', check: 'file', what: 'scene', problem: e.message.replace(`${scene} is`, 'the file is'), try: /^Cannot read/.test(e.message) ? 'check the name of the file' : 'write one JSON object, such as {"mascot": "dev", "pose": "stand"}' }]);
+      const own = await readJson(scene).then((v) => (test ? test(change(v as SceneInput)) : measure!(nameOf(scene), v)), (e: Error): Finding[] => [{ level: 'error', check: 'file', what: 'scene', problem: e.message.replace(`${scene} is`, 'the file is'), try: /^Cannot read/.test(e.message) ? 'check the name of the file' : test ? 'write one JSON object, such as {"mascot": "dev", "pose": "stand"}' : 'write one JSON object, as in docs/ASSETS.md' }]);
       findings.push(...own.map((f) => ({ scene, ...f })));
       if (o.json) continue;
       const errors = own.filter((f) => f.level === 'error').length;
       console.log(`${scene}: ${[...counted(errors, 'error'), ...counted(own.length - errors, 'warning')].join(', ') || 'ok'}`);
-      for (const f of own) console.log(`  ${f.level.padEnd(7)}  ${f.check}: ${f.check === 'file' && f.what !== 'scene' ? `${f.what}: ` : ''}${f.problem}${f.at === undefined ? '' : ` (worst at ${f.at} s)`}\n           try: ${f.try}`);
+      for (const f of own) console.log(`  ${f.level.padEnd(7)}  ${f.check}: ${(f.check === 'file' || !test) && f.what !== 'scene' ? `${f.what}: ` : ''}${f.problem}${f.at === undefined ? '' : ` (worst at ${f.at} s)`}\n           try: ${f.try}`);
     }
   });
   const ok = !findings.some((f) => f.level === 'error');
-  if (o.json) console.log(JSON.stringify({ ok, scenes: files, findings }, null, 2));
+  if (o.json) console.log(JSON.stringify({ ok, [kind]: files, findings }, null, 2));
   if (!ok) process.exitCode = 1;
 }
 
@@ -155,7 +161,6 @@ async function main(): Promise<void> {
   if (look.crop && (look.crop.length !== 4 || look.crop.some((n) => !Number.isFinite(n)))) throw new Error('--crop needs x,y,w,h');
   const quality = (o.quality ?? (command === 'loop' ? 'film' : 'normal')) as Quality;
   if (!['draft', 'film', 'normal', 'fine'].includes(quality)) throw new Error(`--quality must be draft, film, normal or fine, got "${quality}"`);
-  const nameOf = (file: string) => basename(file, extname(file));
 
   if (command === 'render') {
     const file = need('a scene file', args[0]);
@@ -193,11 +198,10 @@ async function main(): Promise<void> {
   } else if (command === 'props') {
     const angles = (o.angles ?? '0,35,90').split(',').map(Number);
     if (!angles.every(Number.isFinite)) throw new Error(`--angles needs degrees, such as 0,35,90, got "${o.angles}"`);
-    const read = (text: string): Record<string, unknown> => { try { return JSON.parse(text) as Record<string, unknown>; } catch { throw new Error(`Options must be JSON, got ${text}`); } };
     await save('props', async ({ page }) => {
       const wanted = args.length ? args : (await page.evaluate(() => window.mascot.names())).props;
       const cells: Cell[] = wanted.flatMap((w) => {
-        const [, id, own] = /^([^{]+)(\{.*\})?$/.exec(w)!, options = { ...(o.with ? read(o.with) : {}), ...(own ? read(own) : {}) };
+        const [, id, own] = /^([^{]+)(\{.*\})?$/.exec(w)!, options = { ...(o.with ? readOptions(o.with) : {}), ...(own ? readOptions(own) : {}) };
         const note = Object.values(options).map(String).join(' ');
         return angles.map((angle) => ({ label: `${id}${note ? ` (${note})` : ''}${angles.length > 1 ? ` ${angle}°` : ''}`, prop: { id: id!, options, angle } }));
       });
@@ -249,6 +253,13 @@ async function main(): Promise<void> {
   } else if (command === 'check') {
     need('a scene file', args[0]);
     await check(args);
+  } else if (command === 'asset') {
+    const [what, ...files] = args;
+    if (what === 'check') await check(files.length ? files : (await readdir('assets')).filter((f) => f.endsWith('.json')).map((f) => `assets/${f}`), 'assets');
+    else if (what === 'show') {
+      const file = need('an asset file', files[0]), id = nameOf(file), recipe = await readJson(file);
+      await save(`asset-${id}`, ({ page }) => page.evaluate(([name, r, opt, l, n]) => window.mascot.asset(name, r, opt, l, n), [id, recipe, { options: o.with ? readOptions(o.with) : {}, cell: number('cell', o.cell, 420) }, look, quality] as const));
+    } else throw new Error(`asset needs "check" or "show", got "${what ?? ''}"`);
   } else if (command === 'draw') {
     const wanted = need('words that describe the picture', args.join(' ').trim()), model = need('--model', o.model), out = resolve(o.out ?? 'out/draw.png');
     const log = (line: string) => { console.error(`draw: ${line}`); };

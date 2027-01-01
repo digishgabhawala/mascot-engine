@@ -3,7 +3,7 @@
     "what": "Balance on a wooden foot, its front towards +Z. The beam tips, and the pans hang straight down from it.",
     "when": "weighing two things, a trade-off, fairness, a decision between two options",
     "words": ["balance", "compare", "trade-off", "justice", "decision", "weight"],
-    "size": [0.57, 0.47, 0.26],
+    "size": [0.57, 0.48, 0.22],
     "front": "the dial and the red needle",
     "stands": ["table"],
     "grip": { "at": [0, 0.215, 0], "thumb": "up", "fingers": "back" },

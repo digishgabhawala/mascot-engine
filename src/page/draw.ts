@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { MascotRenderer, buildStage, parseScene, type Quality, type SceneInput } from '../engine/index.ts';
+import { propOf } from '../assets/build.ts';
 import { pick, registry } from '../engine/registry.ts';
 import { parseOptions } from '../engine/scene.ts';
 import { markObject } from '../engine/surface.ts';
@@ -86,13 +87,14 @@ export function drawProp({ id, options = {}, seed = 1, angle, size, background =
   return { canvas: copyOf(engine.canvas), buildMs: built - start, drawMs: performance.now() - built };
 }
 
-export type Cell = { label: string } & ({ scene: SceneInput } | { prop: Omit<PropShot, 'size'> });
+/** A prop may ask for a `size` of its own, smaller than the cell. */
+export type Cell = { label: string } & ({ scene: SceneInput } | { prop: Omit<PropShot, 'size'> & { size?: number } });
 
 /** Many scenes on one labelled sheet. Each is drawn at its shown size, so line widths are as in a real picture of that size. */
 export function drawSheet(cells: Cell[], { columns, cell, title }: { columns?: number; cell: number; title?: string }, quality?: Quality) {
   const pictures = cells.map((c) => {
     const { label } = c;
-    if ('prop' in c) return { label, ...drawProp({ ...c.prop, size: cell }, quality) };
+    if ('prop' in c) return { label, ...drawProp({ size: cell, ...c.prop }, quality) };
     const { scene } = c;
     const [w, h] = scene.size ?? [1080, 1080];
     const k = cell / h;
@@ -113,6 +115,20 @@ export function drawSheet(cells: Cell[], { columns, cell, title }: { columns?: n
   });
   const sum = (k: 'buildMs' | 'drawMs') => pictures.reduce((s, p) => s + p[k], 0);
   return { canvas, buildMs: sum('buildMs'), drawMs: sum('drawMs') };
+}
+
+/** An asset that need not be in the library yet: from three sides, small as in a wide scene, and with Dev. */
+export function drawAsset(id: string, recipe: unknown, { options = {}, cell }: { options?: Record<string, unknown>; cell: number }, quality?: Quality) {
+  const def = propOf(id, recipe), { stands, size: [wide, high] } = def.recipe!.card, prop = { id, options }, table = stands.includes('table');
+  registry.props.set(id, def);
+  // To his left, on a desk if it belongs on one. The picture grows until both are in it.
+  const room = table ? Math.max(0.6, wide + 0.2) : wide, x = 0.42 + room / 2, across = Math.max(2, high + 0.15, room + 1.2);
+  const together: SceneInput = { mascot: 'dev', face: 'smile', ...(stands.includes('hand') ? { pose: 'hold', props: [{ ...prop, hand: 'R' }] } : {
+    pose: 'stand', camera: { zoom: 2 / across, shift: [-(room / 2) / across, 0] },
+    props: table ? [{ id: 'desk', position: [x, 0, 0], options: { width: room } }, { ...prop, on: 'desk', position: [0, 0, 0] }] : [{ ...prop, position: [x, 0, 0] }],
+  }) };
+  const cells: Cell[] = [...[0, 35, 90].map((angle) => ({ label: `${angle}°`, prop: { ...prop, angle } })), { label: 'small', prop: { ...prop, angle: 20, size: 96 } }, { label: 'with Dev', scene: together }];
+  return drawSheet(cells, { columns: cells.length, cell, title: id }, quality);
 }
 
 /** Bounding box of everything that differs from the picture's corner colour. */

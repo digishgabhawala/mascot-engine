@@ -1,5 +1,5 @@
 import { registry, type Quality } from '../engine/index.ts';
-import { canvasOf, drawCompare, drawScene, drawSheet, getRenderer, magnify, type Drawn } from './draw.ts';
+import { canvasOf, drawAsset, drawCompare, drawScene, drawSheet, getRenderer, magnify, type Drawn } from './draw.ts';
 import { drawPaths, drawStrip, openFilm, sendFilm } from './film.ts';
 import { makeFile } from './save.ts';
 import { drawSlides } from './slides.ts';
@@ -36,6 +36,7 @@ const api = {
   }),
   render: (scene: unknown, look: Look, quality?: Quality) => finish(drawScene(scene, quality), look),
   sheet: (cells: Parameters<typeof drawSheet>[0], options: Parameters<typeof drawSheet>[1], look: Look, quality?: Quality) => finish(drawSheet(cells, options, quality), look),
+  asset: (id: string, recipe: unknown, options: Parameters<typeof drawAsset>[2], look: Look, quality?: Quality) => finish(drawAsset(id, recipe, options, quality), look),
   compare: async (scene: Parameters<typeof drawCompare>[0], reference: string, options: Parameters<typeof drawCompare>[2], look: Look, quality?: Quality) =>
     finish(await drawCompare(scene, reference, options, quality), look),
   strip: (scene: Parameters<typeof drawStrip>[0], options: Parameters<typeof drawStrip>[1], look: Look, quality?: Quality) => finish(drawStrip(scene, options, quality), look),

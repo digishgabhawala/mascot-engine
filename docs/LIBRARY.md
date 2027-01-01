@@ -172,7 +172,7 @@ Sizes were estimated from the pictures against his 0.50 m head, then adjusted so
 | **`balls`** | too much at once | one in each hand, one in the air | move along a fixed arc | three of 0.10 | 1 | 0 |
 | **`mug`** | background only: a lived-in desk | on the desk | steam; colour from the seed | 0.15 high; real mugs are 0.10 | 0 | 7 |
 
-**Built in the second batch.** Sizes are as built. *Pose* is what his arms must do; until the named pose exists, copy the joints from the example scene. How to add another: [`NEW-PROP.md`](NEW-PROP.md).
+**Built in the second batch.** Sizes are as built. *Pose* is what his arms must do; until the named pose exists, copy the joints from the example scene. How to add another: [`ASSETS.md`](ASSETS.md).
 
 | Prop | Size (m) | Options that move | Other options | Pose, and how it is held | Example |
 |---|---|---|---|---|---|

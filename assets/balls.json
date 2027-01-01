@@ -3,7 +3,7 @@
     "what": "Three balls. At rest they lie together on the ground; juggled, they go round between his hands, wherever those are.",
     "when": "many tasks at once, balance, playfulness, one thing that slips",
     "words": ["juggling", "multitasking", "balance", "play", "priorities"],
-    "size": [0.20, 0.18, 0.18],
+    "size": [0.20, 0.10, 0.19],
     "front": "any side",
     "stands": ["floor", "table", "hand", "air"],
     "grip": { "if": "state == resting", "in": "top", "at": [0, 0, 0], "thumb": "up", "fingers": "front" },

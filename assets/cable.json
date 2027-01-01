@@ -3,7 +3,7 @@
     "what": "Cable whose pile lies at the origin, on whatever it stands on. Its raised ends run through both fists wherever they are, so hold it with a pose such as `holdCable`. Put it `on` the desk.",
     "when": "a tangle, untangling a hard problem, connecting two things",
     "words": ["wire", "tangle", "knot", "plug", "connection", "mess", "debugging"],
-    "size": [0.43, 0.11, 0.35],
+    "size": [0.39, 0.11, 0.35],
     "front": "any side",
     "stands": ["table", "both hands"]
   },

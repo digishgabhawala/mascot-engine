@@ -1,7 +1,7 @@
 import { describe } from 'vitest';
 import { checkMoves, checkStands } from './made.ts';
 
-// The second batch of props. See docs/NEW-PROP.md: a new prop gets one line in each list.
+// The second batch of props. A prop with moving options gets one line in each list.
 const VARIANTS: Record<string, object[]> = {
   book: [{}, { turn: 0.5 }, { state: 'closed' }, { state: 'closed', pile: 4 }, { state: 'notebook' }, { state: 'notebook', pen: 'writing', drawn: 0.4 }],
   scales: [{}, { tip: 1, left: 'coins', right: 'ball' }, { tip: 0, left: 'none' }],

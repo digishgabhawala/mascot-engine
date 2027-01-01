@@ -8,7 +8,7 @@ import { TONE } from './looks.ts';
 // The form of a recipe, the JSON file that describes one asset. docs/ASSETS.md explains it to those who write one.
 
 /** So that no file can hang the page. */
-export const LIMITS = { copies: 64, list: 200, deep: 8, reach: 6, pieces: 1500, corners: 600_000 } as const;
+export const LIMITS = { copies: 64, list: 200, deep: 8, reach: 6, pieces: 1500, corners: 600_000, tries: 20_000, points: 2000, ink: 150 } as const;
 
 const place = <T>(wants: Formula['wants']) => z.unknown().transform((v, c): T | Formula<T> => {
   try { return read<T>(wants, v); } catch (e) { c.addIssue({ code: 'custom', message: v === undefined ? 'is missing' : (e as Error).message }); return z.NEVER; }
