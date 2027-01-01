@@ -20,10 +20,10 @@ function said(text: string, code: string, sentences = 9): string {
 type Json = { enum?: string[]; const?: unknown; type?: string; minimum?: number; maximum?: number; default?: unknown; properties?: Record<string, Json>; anyOf?: Json[]; items?: Json; prefixItems?: Json[] };
 const schemaOf = (s: z.ZodType): Json => z.toJSONSchema(s, { io: 'input', unrepresentable: 'any' }) as Json;
 const short = (v: unknown): string => (typeof v === 'string' ? v : JSON.stringify(v));
-/** `color=cream|coral|blue`, `count=5 (1..7)`, `steam=false`: the default always comes first. `wall:cream|sky` has none. */
+/** `color=cream|coral|blue`, `count=5(1..7)`, `steam=false`: the default always comes first. `wall:cream|sky` has none. */
 function choice(name: string, { enum: names, minimum, maximum, default: first, type, prefixItems }: Json): string {
   if (names) return `${name}${first === undefined ? ':' : '='}${[...(first === undefined ? [] : [first]), ...names.filter((n) => n !== first)].join('|')}`;
-  const range = minimum === undefined || Math.abs(minimum) > 1e6 ? '' : maximum === undefined || maximum > 1e6 ? ` (from ${minimum})` : ` (${minimum}..${maximum})`;
+  const range = minimum === undefined || Math.abs(minimum) > 1e6 ? '' : maximum === undefined || maximum > 1e6 ? `(from ${minimum})` : `(${minimum}..${maximum})`;
   return `${name}${first === undefined ? (prefixItems ? `=[${prefixItems.map(() => 'number').join(', ')}]` : range ? '' : `=${type ?? 'any'}`) : `=${short(first)}`}${range}`;
 }
 /** Options that need no words. */
@@ -36,7 +36,7 @@ function choices(options: z.ZodType, says: (name: string) => string, key: (name:
     const comment = says(name), about = PLAIN.test(name) || comment.startsWith('Default:') ? '' : (comment.startsWith('`') ? comment.split(/(?<=\.) /).filter((c) => c.startsWith('`')).join(' ') : comment.length < 75 ? comment : comment.split(/[.;] /)[0]!).replace(/\.$/, '');
     return `${choice(name, json)}${mark(name)}${about ? ` (${about[0]!.toLowerCase()}${about.slice(1)})` : ''}`;
   });
-  return `Options: ${main.join('; ')}${rest.length ? `${main.length ? '; also ' : ''}${rest.join(', ')}` : ''}.`;
+  return `${main.join('; ')}${rest.length ? `${main.length ? '; also ' : ''}${rest.join(', ')}` : ''}.`;
 }
 
 const LOOKS = ['color', 'second', 'wood', 'body', 'design', 'steam', 'legs', 'left', 'right'];
@@ -61,9 +61,9 @@ const fromSource = (text: string) => (name: string): string => said(text, `${nam
 function props(): string[] {
   return [...registry.props.values()].flatMap(({ id, recipe, options, moving }) => {
     if (!recipe || id.startsWith('dev-')) return [];
-    const { card } = recipe, only = (spots: readonly { if?: unknown }[]): string => { const when = spots.at(-1)?.if; return when instanceof Formula ? ` [${when.text}]` : ''; };
+    const { card } = recipe, only = (spots: readonly { if?: unknown }[]): string => { const when = spots.at(-1)?.if; return when instanceof Formula ? ` [${when.text.replace(/ ([=!<>]+) /g, '$1')}]` : ''; };
     const spots = Object.entries(card.contacts).map(([name, spot]) => name + only([spot].flat())), held = card.grip ? [card.grip].flat() : Object.values(EXAMPLES).some((s) => s.props?.some((p) => p.id === id && p.hand)) ? [{}] : [];
-    const facts = [`${card.size.map((v) => Math.round(v * 100)).join('x')} cm`, ...(held.length ? [`holdable${only(held)}`] : []), ...(card.tops.length ? [`has a top${only(card.tops)}`] : []), ...(spots.length ? [`touch: ${spots.join(', ')}`] : [])];
+    const facts = [card.size.map((v) => Math.round(v * 100)).join('x'), ...(held.length ? [`holdable${only(held)}`] : []), ...(card.tops.length ? [`top${only(card.tops)}`] : []), ...(spots.length ? [`touch: ${spots.join(', ')}`] : [])];
     return [`- **${id}** (${facts.join('; ')}). ${card.what.split(/(?<=\.) /)[0]} ${choices(options, (name) => recipe.options[name]!.about ?? '', (name) => name === 'color' || USED.has(`${id}.${name}`) || ![...USED].some((u) => u.startsWith(`${id}.`)), moving)}`];
   });
 }
@@ -106,13 +106,13 @@ export function menu(): string {
     '',
     '## Props',
     '',
-    'Size: width, height, depth. In square brackets: only with these options. The first value after `=` is the default; after `:` the seed chooses. `~`: can change in a moving scene. A wrong value is answered with the right ones.',
+    'In brackets: width x height x depth in cm, whether a hand can hold it, whether other props can stand on its top, and places to touch; in square brackets: only with these options. Then its options: the first value after `=` is the default, with its range; after `:` the seed chooses. `~`: can change in a moving scene. A wrong value is answered with the right ones.',
     '',
     ...props(),
     '',
     '## Places',
     '',
-    'As `"backdrop": {"id": "office", "options": {"light": "evening"}}`.',
+    'As `"backdrop": {"id": "office", "options": {"light": "evening"}}`. The options follow each.',
     '',
     ...[...registry.backdrops.values()].filter(({ id }) => id !== 'room').map((def) => { const own = source(`backdrops/${def.id}`); return `- **${def.id}**: ${said(own, 'export default', 1)} ${choices(def.options, fromSource(own), () => true)}`; }),
     '',
@@ -126,7 +126,7 @@ export function menu(): string {
     '',
     'As `"motion": {"duration":4,"moves":["wave"]}`. `"motion": {}` alone lets him breathe and blink. A prop option marked `~` changes like this: `"motion": {"props":{"monitor":{"drawn":[{"at":0,"to":0,"ease":"cut"},{"at":0.5,"to":1,"take":1.5}]}}}`.',
     '',
-    ...[...registry.moves.values()].map(({ id, says, needs }) => `- **${id}**${needs ? ` (needs ${{ touch: 'a hand that touches something', drink: 'a mug in the hand', free: 'a free hand' }[needs]})` : ''}: ${says}`),
+    ...[...registry.moves.values()].map(({ id, says, needs }) => `- **${id}**${needs ? ` (needs ${{ touch: 'a touching hand', drink: 'a mug in the hand', free: 'a free hand' }[needs]})` : ''}: ${says}`),
     '',
     '## Examples',
     ...Object.entries(SHOWN).flatMap(([name, title]) => ['', `${title} (${name}):`, '', '```json', written(EXAMPLES[name]!), '```']),
