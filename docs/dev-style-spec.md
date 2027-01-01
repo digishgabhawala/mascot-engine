@@ -540,7 +540,7 @@ Best possible score: **120** (3 × the sum of the weights, 40). A build that fai
 
 ## Reproduce or change the numbers
 ```
-PY=/Users/sthira/workspace/personal-productivity-tools/comfyui-env/bin/python
+PY=python3   # with numpy, scipy and Pillow
 $PY tools/measure/make_spec.py    # writes dev-spec.json and refreshes the tables above
 $PY tools/measure/overlay.py      # draws the spec over the references, in out/measure
 $PY tools/measure/canon_poses.py  # scores the poses and draws the skeleton over the references

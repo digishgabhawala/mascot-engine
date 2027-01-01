@@ -9,7 +9,7 @@ Status: `[ ]` not started, `[~]` in progress, `[x]` done and checked.
 - [x] **T5 Four proof poses.** Standing, pointing, cable, crawling, plus faces and hand shapes.
 - [x] **T5b Appeal pass.** The measured poses are accurate but stiff. Rework the four proof poses for life: a clear line of action, weight on one leg, tilted shoulders and hips, head tilt, uneven arms, stronger expressions. Judge by eye against the old Qwen images, not by joint angles.
 - [x] **T5c Finish quality.** Owner's verdict on the first scenes: consistent but average, like early AI images. Fix the face, line sharpness, straight tube arms, lumpy hands and unnatural grips. Bar: at full size, a stranger can't tell which is ours and which is the reference by drawing quality.
-- [x] **GATE: Digish looks at Dev.** Approved 25 Dec, hands locked. Nothing connects to the LinkedIn app before this.
+- [x] **GATE: the owner looks at Dev.** Approved 25 Dec, hands locked. Nothing connects to the LinkedIn app before this.
 - [ ] **T6 Pose and face library.** About 20 poses and 10 faces. Menu decided in LIBRARY.md.
 - [~] **T7 Props and backdrops.** Desk, laptop, mug, whiteboard, cable, net, scales; office, home desk, cafe.
 - [~] **T8 Scene menu and checks.** Text model output to scene file; catch overlaps, floating props and cropped heads.
