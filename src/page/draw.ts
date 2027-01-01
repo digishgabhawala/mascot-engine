@@ -63,6 +63,13 @@ export function magnify(source: HTMLCanvasElement, [x, y, w, h]: [number, number
   return canvas;
 }
 
+/** The room a thing takes up, without what is hidden now, such as the floors of a pile that has not grown yet. */
+function seenBox(root: THREE.Object3D): THREE.Box3 {
+  const box = new THREE.Box3();
+  root.traverseVisible((n) => { const { geometry } = n as THREE.Mesh; if (geometry) { geometry.computeBoundingBox(); box.union(geometry.boundingBox!.clone().applyMatrix4(n.matrixWorld)); } });
+  return box;
+}
+
 /** One prop by itself, seen from `angle` degrees round its front. Lines are as thick as in a scene. */
 export interface PropShot { id: string; options?: Record<string, unknown>; seed?: number; angle: number; size: number; background?: string }
 
@@ -77,7 +84,7 @@ export function drawProp({ id, options = {}, seed = 1, angle, size, background =
   markObject(prop.root, id);
   scene.add(prop.root);
   scene.updateMatrixWorld(true);
-  const ball = new THREE.Box3().setFromObject(prop.root).getBoundingSphere(new THREE.Sphere());
+  const ball = seenBox(prop.root).getBoundingSphere(new THREE.Sphere());
   const lens = 18, pitch = (12 * Math.PI) / 180, yaw = (angle * Math.PI) / 180, away = (ball.radius * 1.06) / Math.sin((lens * Math.PI) / 360);
   const camera = new THREE.PerspectiveCamera(lens, 1, away * 0.1, away + 10);
   camera.position.copy(ball.center).add(new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(away));
