@@ -18,7 +18,7 @@
   },
   "options": {
     "count": { "type": "number", "whole": true, "min": 3, "max": 12, "default": 8 },
-    "fall": { "type": "number", "min": 0, "max": 1, "default": 0, "moving": true, "about": "0 = all stand, 1 = all lie." },
+    "fall": { "type": "number", "min": 0, "max": 1, "default": 0, "words": { "standing": 0, "falling": 0.45, "fallen": 1 }, "moving": true, "about": "0 = all stand, 1 = all lie." },
     "raised": { "type": "number", "min": 0, "max": 12, "default": 0, "moving": true, "about": "How many of the fallen ones stand again, from the left: 1.5 = one stands and the second is half way up." },
     "color": { "type": "choice", "of": ["cream", "mixed", "slate"], "default": "cream" },
     "row": { "type": "choice", "of": ["bow", "straight"], "default": "bow", "about": "Straight across, or bowed towards the front." }

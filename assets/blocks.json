@@ -24,8 +24,8 @@
     "build": { "type": "choice", "of": ["tower", "pyramid"], "default": "tower" },
     "count": { "type": "number", "whole": true, "min": 1, "max": 7, "default": 5, "about": "How many in the tower." },
     "size": { "type": "number", "min": 0.08, "max": 0.30, "default": 0.12, "about": "Edge of a block. One of 0.26 fills both hands." },
-    "wobble": { "type": "number", "min": 0, "max": 1, "default": 0.35, "about": "How badly the tower is stacked: 0 = neat, 1 = it only just stands." },
-    "sway": { "type": "number", "min": -1, "max": 1, "default": 0, "moving": true, "about": "The tower leans now: -1 = far to the left of the picture, 1 = far to the right." },
+    "wobble": { "type": "number", "min": 0, "max": 1, "default": 0.35, "words": { "neat": 0, "crooked": 0.6, "very crooked": 1 }, "about": "How badly the tower is stacked: 0 = neat, 1 = it only just stands." },
+    "sway": { "type": "number", "min": -1, "max": 1, "default": 0, "words": { "upright": 0, "leaning left": -0.8, "leaning right": 0.8 }, "moving": true, "about": "The tower leans: -1 = far to the left of the picture." },
     "lift": { "type": "number", "min": 0, "max": 0.4, "default": 0, "moving": true, "about": "Metres between the top block and the one it goes on." }
   },
   "parts": [{ "kind": "behaviour", "do": "blocks", "with": { "build": "build", "count": "count", "size": "size", "wobble": "wobble", "sway": "sway", "lift": "lift" } }]

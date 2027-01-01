@@ -11,13 +11,15 @@ const COLOURS = { pale: ['#e4e8ec', '#aab3be'], yellow: ['#f3bb45', '#c48d2a'], 
 
 const COLOUR = z.enum(['pale', 'yellow', 'coral', 'blue', 'slate']);
 export default behaviour({
-  says: 'A cable in a pile, whose ends run through both fists.',
+  says: 'A cable in a pile, whose ends run through both fists, or lie beside it.',
   settings: z.strictObject({
+    /** `false`: nobody holds it. */
+    held: z.boolean(),
     state: z.enum(['tangled', 'free', 'straight']), color: COLOUR, second: COLOUR,
     /** 0 = the pile lies there, 1 = its loops rise and draw together. */
     pull: z.number(),
   }),
-  create({ state, color, second, pull }, { seed }) {
+  create({ held: inFists, state, color, second, pull }, { seed }) {
     const root = new THREE.Group(), pile = new THREE.Group(), chance = new Chance(seed, 'cable');
     let count = 0;
     // Every length of cable is a region of its own, so there is a line wherever two cross.
@@ -62,6 +64,15 @@ export default behaviour({
       loop.rotation.y = 0.05 * k * (i % 2 ? -1 : 1);
     });
     if (pull) change({ pull });
+    if (!inFists) {
+      // By itself each cord comes out of the pile on both sides, and its plugs lie flat.
+      const lie = (side: 1 | -1, look: Surface, far: number) => strand([
+        [side * 0.33 + spread, R, far], [side * 0.26 + spread, R, far - 0.01], [side * 0.16, R + 0.018, far * 0.6], [side * 0.05, R + 0.062, far * 0.2], [-side * 0.06, R + 0.062, -far * 0.3], [-side * 0.17, R + 0.016, -far * 0.7], [-side * 0.25, R, -far], [-side * 0.31, R, -far * 0.9],
+      ], look, [0, 1]);
+      if (state === 'straight') strand([[-0.30, R, 0.02], [-0.22, R, 0.03], [-0.08, R, -0.02], [0.08, R, 0.02], [0.22, R, -0.03], [0.30, R, -0.02]], looks[0]!, [0, 1]);
+      else { lie(-1, looks[0]!, 0.13); lie(1, looks[1]!, 0.10); }
+      return { root, change };
+    }
 
     return {
       root, change,

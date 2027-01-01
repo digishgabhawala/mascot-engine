@@ -18,7 +18,7 @@
     ]
   },
   "options": {
-    "flame": { "type": "number", "min": 0, "max": 1, "default": 0, "moving": true },
+    "flame": { "type": "number", "min": 0, "max": 1, "default": 0, "words": { "off": 0, "burning": 1 }, "moving": true },
     "lift": { "type": "number", "min": 0, "max": 3, "default": 0, "moving": true, "about": "metres." },
     "smoke": { "type": "yes/no", "default": true },
     "color": { "type": "choice", "of": ["red", "blue", "coral", "yellow"], "default": "red" }

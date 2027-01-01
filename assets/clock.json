@@ -20,7 +20,7 @@
   "options": {
     "place": { "type": "choice", "of": ["desk", "wall"], "default": "desk" },
     "time": { "type": "number", "min": 0, "max": 24, "default": 10.15, "moving": true, "about": "in hours." },
-    "ring": { "type": "number", "min": -1, "max": 1, "default": 0, "moving": true, "about": "0 = silent." },
+    "ring": { "type": "number", "min": -1, "max": 1, "default": 0, "words": { "silent": 0, "ringing": 1 }, "moving": true, "about": "0 = silent." },
     "color": { "type": "choice", "of": ["red", "blue", "coral", "yellow", "slate"], "default": "red" }
   },
   "values": { "wall": "place == wall", "R": "wall ? 0.28 : 0.125", "D": "wall ? 0.070 : 0.110", "cy": "wall ? 1.56 : 0.168", "dial": "D / 2 - 0.0125", "loud": "not wall and abs(ring) > 0.08" },

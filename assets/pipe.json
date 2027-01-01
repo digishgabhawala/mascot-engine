@@ -18,8 +18,8 @@
     ]
   },
   "options": {
-    "leak": { "type": "number", "min": 0, "max": 1, "default": 1, "moving": true, "about": "Water from the crack: 0 = dry, 1 = a strong jet. A patch that is on stops it." },
-    "patch": { "type": "number", "min": 0, "max": 1, "default": 0, "moving": true, "about": "The patch: 0 = not there, in between = on its way to the pipe, 1 = wrapped on." },
+    "leak": { "type": "number", "min": 0, "max": 1, "default": 1, "words": { "dry": 0, "dripping": 0.3, "bursting": 1 }, "moving": true, "about": "Water from the crack: 0 = dry, 1 = a strong jet. A patch that is on stops it." },
+    "patch": { "type": "number", "min": 0, "max": 1, "default": 0, "words": { "none": 0, "patched": 1 }, "moving": true, "about": "0 = no patch, 1 = wrapped on." },
     "flow": { "type": "number", "default": 0, "moving": true, "about": "Rounds the water has run; let it grow to make the drops move." },
     "valve": { "type": "number", "default": 0, "moving": true, "about": "Rounds of the hand wheel." },
     "color": { "type": "choice", "of": ["yellow", "steel", "coral", "blue"], "default": "yellow" },

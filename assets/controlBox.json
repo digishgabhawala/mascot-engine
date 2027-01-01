@@ -19,7 +19,7 @@
   },
   "options": {
     "control": { "type": "choice", "of": ["lever", "dial", "lock"], "default": "lever" },
-    "value": { "type": "number", "min": 0, "max": 1, "default": 0.7, "moving": true, "about": "How far the part has moved: 0 to 1. The gauge and the lamps follow." },
+    "value": { "type": "number", "min": 0, "max": 1, "default": 0.7, "moving": true, "about": "How far the part has moved. Gauge and lamps follow." },
     "needle": { "type": "number", "min": -0.05, "max": 1.05, "default": "value", "moving": true, "about": "Where the needle points, 0 to 1, when it lags behind the lever. Default: the same as `value`." },
     "color": { "type": "choice", "of": ["blue", "yellow", "pale", "slate"], "default": "blue" }
   },

@@ -31,7 +31,7 @@ const saysOf = (what: string): string => what.split(/(?<=\.) /)[0]!.replace(/,? 
 /** One line for a model: what it is, where it may stand, its ways and its choices. */
 export function lineOf(id: string): string {
   const { card } = recipeOf(id), ways = waysOf(id).map((w) => JSON.stringify(w.name)), places = [...(mayStandOn(id) ? ['on a table'] : []), ...placesOf(id)];
-  const choices = Object.entries(choicesOf(id)).map(([name, { words }]) => `${name}=${words.join('|') === levels ? 'LEVEL' : words.join('|')}`);
+  const choices = Object.entries(choicesOf(id)).map(([name, { words, names = words }]) => `${name}=${names.join('|') === levels ? 'LEVEL' : names.join('|')}`);
   return `- ${id}: ${saysOf(card.what)} stands: ${places.join(', ') || 'only in his hand'}${withTop(id) ? ' (things can stand on it)' : ''}; ways: ${ways.join(', ') || 'none, it only stands there'}${choices.length ? `; choices: ${choices.join(', ')}` : ''}`;
 }
 /** All that a model needs to write a plan, besides docs/PLANS.md. */

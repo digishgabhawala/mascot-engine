@@ -17,7 +17,7 @@
     ]
   },
   "options": {
-    "state": { "type": "choice", "of": ["fine", "busy", "broken", "off"], "default": "fine", "about": "its lamps; `broken`: one unit is red." },
+    "state": { "type": "choice", "of": ["fine", "busy", "broken", "off"], "default": "fine", "about": "its lamps; `broken`: one unit is red; `off`: all dark." },
     "blink": { "type": "number", "min": 0, "max": 1, "default": 0, "moving": true },
     "pull": { "type": "number", "min": 0, "max": 1, "default": 0, "moving": true, "about": "a unit slides out." }
   },
@@ -27,8 +27,8 @@
     "frame": { "tone": "slate", "shadowAt": 0.3 },
     "rim": { "tone": "slate", "shadowAt": 0.2 },
     "gap": { "color": "#252d3b", "shadowAt": -1 },
-    "unit": { "tone": "steel", "shadowAt": 0.1 },
-    "metal": { "tone": "pale", "outline": 0.009 },
+    "unit": { "tone": "state == off ? dark : steel", "shadowAt": 0.1 },
+    "metal": { "tone": "state == off ? slate : pale", "outline": 0.009 },
     "foot": { "tone": "dark" },
     "coral": { "tone": "coral", "outline": 0.008 },
     "yellow": { "tone": "yellow", "outline": 0.008 }
@@ -46,32 +46,32 @@
     { "kind": "group", "note": "servers", "repeat": { "i": [1, 3] }, "at": [0, "first - i * pitch", 0], "parts": [
       { "kind": "box", "look": "unit", "size": [0.532, 0.196, 0.40], "round": 0.008, "at": [0, 0, 0.120] },
       { "kind": "print", "region": "front", "note": "three drives", "at": [0, 0, "face"], "shapes": [
-        { "box": ["-0.150 + k * 0.093", 0, 0.080, 0.120], "color": "#4c5a70", "round": 0.010, "repeat": { "k": 3 } },
-        { "box": ["-0.150 + k * 0.093", 0.034, 0.050, 0.016], "color": "#a9b7c9", "layer": 2, "round": 0.008, "repeat": { "k": 3 } }
+        { "box": ["-0.150 + k * 0.093", 0, 0.080, 0.120], "color": "state == off ? #2b3446 : #4c5a70", "round": 0.010, "repeat": { "k": 3 } },
+        { "box": ["-0.150 + k * 0.093", 0.034, 0.050, 0.016], "color": "state == off ? #4c5a70 : #a9b7c9", "layer": 2, "round": 0.008, "repeat": { "k": 3 } }
       ] },
       { "kind": "tube", "look": "metal", "note": "handles", "repeat": { "side": [-1, 1] }, "radius": 0.0085, "straight": true, "path": [["side * 0.232", -0.055, 0.315], ["side * 0.232", -0.055, 0.342], ["side * 0.232", 0.055, 0.342], ["side * 0.232", 0.055, 0.315]] }
     ] },
     { "kind": "group", "name": "drawer", "note": "the server that slides out", "at": [0, "first - 2 * pitch", "pull * 0.26"], "parts": [
       { "kind": "box", "look": "unit", "size": [0.532, 0.196, 0.40], "round": 0.008, "at": [0, 0, 0.120] },
       { "kind": "print", "region": "front", "note": "three drives", "at": [0, 0, "face"], "shapes": [
-        { "box": ["-0.150 + k * 0.093", 0, 0.080, 0.120], "color": "#4c5a70", "round": 0.010, "repeat": { "k": 3 } },
-        { "box": ["-0.150 + k * 0.093", 0.034, 0.050, 0.016], "color": "#a9b7c9", "layer": 2, "round": 0.008, "repeat": { "k": 3 } }
+        { "box": ["-0.150 + k * 0.093", 0, 0.080, 0.120], "color": "state == off ? #2b3446 : #4c5a70", "round": 0.010, "repeat": { "k": 3 } },
+        { "box": ["-0.150 + k * 0.093", 0.034, 0.050, 0.016], "color": "state == off ? #4c5a70 : #a9b7c9", "layer": 2, "round": 0.008, "repeat": { "k": 3 } }
       ] },
       { "kind": "tube", "look": "metal", "note": "handles", "repeat": { "side": [-1, 1] }, "radius": 0.0085, "straight": true, "path": [["side * 0.232", -0.055, 0.315], ["side * 0.232", -0.055, 0.342], ["side * 0.232", 0.055, 0.342], ["side * 0.232", 0.055, 0.315]] }
     ] },
     { "kind": "group", "note": "storage: a row of upright disks", "at": [0, "first - 4 * pitch", 0], "parts": [
       { "kind": "box", "look": "unit", "size": [0.532, 0.196, 0.05], "round": 0.008, "at": [0, 0, 0.295] },
       { "kind": "print", "region": "front", "at": [0, 0, "face"], "shapes": [
-        { "box": ["-0.210 + k * 0.047", 0, 0.034, 0.140], "color": "#4c5a70", "round": 0.008, "repeat": { "k": 7 } },
-        { "box": ["-0.210 + k * 0.047", -0.042, 0.014, 0.030], "color": "#a9b7c9", "layer": 2, "round": 0.006, "repeat": { "k": 7 } }
+        { "box": ["-0.210 + k * 0.047", 0, 0.034, 0.140], "color": "state == off ? #2b3446 : #4c5a70", "round": 0.008, "repeat": { "k": 7 } },
+        { "box": ["-0.210 + k * 0.047", -0.042, 0.014, 0.030], "color": "state == off ? #4c5a70 : #a9b7c9", "layer": 2, "round": 0.006, "repeat": { "k": 7 } }
       ] }
     ] },
     { "kind": "group", "note": "power supply behind a grille", "at": [0, "first - 5 * pitch", 0], "parts": [
       { "kind": "box", "look": "unit", "size": [0.532, 0.196, 0.05], "round": 0.008, "at": [0, 0, 0.295] },
-      { "kind": "print", "region": "front", "at": [0, 0, "face"], "shapes": [{ "box": [-0.069, "0.054 - k * 0.036", 0.310, 0.018], "color": "#4c5a70", "round": 0.009, "repeat": { "k": 4 } }] }
+      { "kind": "print", "region": "front", "at": [0, 0, "face"], "shapes": [{ "box": [-0.069, "0.054 - k * 0.036", 0.310, 0.018], "color": "state == off ? #2b3446 : #4c5a70", "round": 0.009, "repeat": { "k": 4 } }] }
     ] },
     { "kind": "print", "region": "front", "note": "lamps: dark, and over them those that are lit now", "repeat": { "i": 6, "j": 2 }, "at": ["0.116 + j * 0.058", "first - i * pitch", "face + (i == 2 ? pull * 0.26 : 0)"], "shapes": [
-      { "disc": [0, 0, 0.0250], "color": "#33405a", "layer": 2 }, { "disc": [0, 0, 0.0185], "color": "#5d6b82", "layer": 3 }
+      { "disc": [0, 0, 0.0250], "color": "#33405a", "layer": 2 }, { "disc": [0, 0, 0.0185], "color": "state == off ? #1d2431 : #5d6b82", "layer": 3 }
     ] },
     { "kind": "print", "region": "front", "repeat": { "i": 6, "j": 2 }, "if": "state != off and (state == broken and i == 2 ? true : (i * 2 + j * 3 + floor(blink * 4.99)) % 5 > 0)", "at": ["0.116 + j * 0.058", "first - i * pitch", "face + (i == 2 ? pull * 0.26 : 0)"], "shapes": [
       { "disc": [0, 0, 0.0190], "color": "state == broken and i == 2 ? #f0503c : state == busy and j == 1 or state == broken and i == 3 ? #ffc83d : #5fd068", "layer": 4 },

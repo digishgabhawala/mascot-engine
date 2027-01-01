@@ -18,7 +18,7 @@
     ]
   },
   "options": {
-    "open": { "type": "number", "min": 0, "max": 1, "default": 0, "moving": true, "about": "0 = shut, 1 = wide open." },
+    "open": { "type": "number", "min": 0, "max": 1, "default": 0, "words": { "shut": 0, "half open": 0.5, "open": 1 }, "moving": true, "about": "0 = shut, 1 = wide open." },
     "color": { "type": "choice", "of": ["red", "blue", "yellow", "slate"], "default": "red" }
   },
   "values": { "w": 0.46, "h": 0.15, "rim": "h + 0.004" },

@@ -19,7 +19,7 @@
     ]
   },
   "options": {
-    "open": { "type": "number", "min": 0, "max": 1, "default": 0, "moving": true },
+    "open": { "type": "number", "min": 0, "max": 1, "default": 0, "words": { "shut": 0, "half open": 0.5, "open": 1 }, "moving": true },
     "color": { "type": "choice", "of": ["cork", "pale", "blue", "coral"], "default": "cork" }
   },
   "values": { "W": 0.44, "H": 0.28, "D": 0.32, "card": 0.010, "wide": "soft(min(1, open * 1.5))", "short": "soft(max(0, open * 1.5 - 0.5))" },

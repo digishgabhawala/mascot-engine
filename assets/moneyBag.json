@@ -16,7 +16,7 @@
   },
   "options": {
     "coins": { "type": "number", "whole": true, "min": 0, "max": 12, "default": 9 },
-    "full": { "type": "number", "min": 0.3, "max": 1, "default": 1, "moving": true },
+    "full": { "type": "number", "min": 0.3, "max": 1, "default": 1, "words": { "nearly empty": 0.3, "half full": 0.6, "full": 1 }, "moving": true },
     "color": { "type": "choice", "of": ["cork", "leaf", "blue", "coral"], "default": "cork" }
   },
   "lines": { "outline": 0.0120, "edge": 0.0060, "fold": 0.0060 },

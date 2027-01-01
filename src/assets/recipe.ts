@@ -127,11 +127,13 @@ const look = z.strictObject({
   outline: line.optional(), edge: line.optional(), fold: line.optional(), inside: part01.optional(), shadowAt: num.optional(), casts: z.boolean().optional(), opacity: part01.optional(), layer: z.int().min(1).max(9).optional(),
 }).check((c) => { if ((c.value.tone === undefined) === (c.value.color === undefined)) c.issues.push({ code: 'custom', input: c.value, path: [], message: 'needs either a tone or a color' }); });
 
+/** What a plan may call a value: `{"shut": 0, "open": 1}`. Levels and yes/no say less. */
+const called = <T extends z.ZodType>(of: T) => z.record(z.string().min(1).max(LIMITS.word), of).optional();
 const option = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('choice'), of: z.array(z.string().max(LIMITS.word)).min(1).max(40), default: z.string().max(LIMITS.word), about: z.string().optional(), moving: z.literal(true).optional() }),
   /** A formula as default is worked out for as long as nobody sets the option. */
-  z.strictObject({ type: z.literal('number'), default: num, min: z.number().optional(), max: z.number().optional(), whole: z.literal(true).optional(), about: z.string().optional(), moving: z.literal(true).optional() }),
-  z.strictObject({ type: z.literal('yes/no'), default: z.boolean(), about: z.string().optional(), moving: z.literal(true).optional() }),
+  z.strictObject({ type: z.literal('number'), default: num, min: z.number().optional(), max: z.number().optional(), whole: z.literal(true).optional(), words: called(z.number()), about: z.string().optional(), moving: z.literal(true).optional() }),
+  z.strictObject({ type: z.literal('yes/no'), default: z.boolean(), words: called(z.boolean()), about: z.string().optional(), moving: z.literal(true).optional() }),
   /** A row of numbers, such as a place. */
   z.strictObject({ type: z.literal('numbers'), count: z.int().min(2).max(4), default: z.array(z.number()).optional(), about: z.string().optional(), moving: z.literal(true).optional() }),
 ]);
@@ -276,6 +278,7 @@ function faultsIn({ card, options, values, looks, parts }: Recipe): Finding[] {
       if (min > max) wrong(['options', n], `its min, ${min}, is more than its max, ${max}`, `set its min to ${max} and its max to ${min}`);
       else if (typeof o.default === 'number' && (o.default < min || o.default > max)) wrong(at, `${o.default} is ${o.default < min ? `less than its min, ${min}` : `more than its max, ${max}`}`, set(at, Math.max(min, Math.min(max, o.default))));
       if (o.whole) for (const key of ['min', 'max', 'default'] as const) { const v = o[key]; if (typeof v === 'number' && !Number.isInteger(v)) wrong(['options', n, key], `${v} is not a whole number, but the option is "whole"`, set(['options', n, key], Math.round(v))); }
+      for (const [w, v] of Object.entries(o.words ?? {})) if (v < min || v > max) wrong(['options', n, 'words', w], `${v} is ${v < min ? `less than its min, ${min}` : `more than its max, ${max}`}`, set(['options', n, 'words', w], Math.max(min, Math.min(max, v))));
       check(o.default, at, new Set(Object.keys(options)), true);
     }
     if (o.type === 'numbers' && o.default && o.default.length !== o.count) wrong(at, `has ${o.default.length} numbers, not ${o.count}`, set(at, Array.from({ length: o.count }, (_, i) => o.default![i] ?? 0)));

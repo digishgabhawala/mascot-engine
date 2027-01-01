@@ -6,15 +6,17 @@
     "size": [0.39, 0.11, 0.35],
     "front": "any side",
     "stands": ["table", "both hands"],
+    "as": { "table": { "held": false } },
     "ways": [
       { "name": "untangled on a desk", "pose": "holdCable", "headTurn": 24, "on": "desk", "position": [-0.02, 0, 0], "options": { "state": "tangled" }, "with": [{ "id": "desk", "position": [0, 0, 0.6], "options": { "width": 1.4 } }], "camera": { "angle": 60, "framing": "waist", "pitch": 13, "zoom": 0.78, "shift": [0.16, 0.04] } }
     ]
   },
   "options": {
     "state": { "type": "choice", "of": ["tangled", "free", "straight"], "default": "tangled", "about": "`tangled`: a knot of loops. `free`: fewer loops, one strand out. `straight`: one clean line between the hands." },
+    "held": { "type": "yes/no", "default": true, "about": "`false`: it only lies there, for a cable that he does not use." },
     "color": { "type": "choice", "of": ["pale", "yellow", "coral", "blue", "slate"], "default": "pale" },
     "second": { "type": "choice", "of": ["pale", "yellow", "coral", "blue", "slate"], "default": "coral", "about": "Colour of the second cable in the tangle." },
     "pull": { "type": "number", "min": -0.2, "max": 1.2, "default": 0, "moving": true, "about": "How hard the pile is pulled at: 0 = it lies there, 1 = its loops rise and draw together." }
   },
-  "parts": [{ "kind": "behaviour", "do": "cable", "with": { "state": "state", "color": "color", "second": "second", "pull": "pull" } }]
+  "parts": [{ "kind": "behaviour", "do": "cable", "with": { "held": "held", "state": "state", "color": "color", "second": "second", "pull": "pull" } }]
 }

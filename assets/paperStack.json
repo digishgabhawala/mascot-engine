@@ -17,7 +17,7 @@
   },
   "options": {
     "height": { "type": "number", "min": 0.05, "max": 1.15, "default": 0.32, "moving": true },
-    "lean": { "type": "number", "min": -1, "max": 1, "default": 0.25, "moving": true }
+    "lean": { "type": "number", "min": -1, "max": 1, "default": 0.25, "words": { "straight": 0, "leaning": 0.8, "about to fall": 1 }, "moving": true, "about": "above 0.6 it is about to fall." }
   },
   "values": { "t": 0.046, "levels": "max(1, round((height - 0.007) / t))", "high": "0.007 + levels * t" },
   "lines": { "outline": 0.0118, "edge": 0.0058, "fold": 0.0058 },
@@ -30,7 +30,7 @@
     "loose": { "color": "#fdfcf8", "shade": "#d6d4ca", "shadowAt": 0.1, "outline": 0.008 }
   },
   "parts": [
-    { "kind": "group", "note": "bundles, each turned a little", "repeat": { "i": 25, "file": ["i % 7 == 2 ? blueFile : i % 7 == 5 ? coralFile : i % 14 == 10 ? yellowFile : i % 2 == 0 ? white : ivory"], "flat": ["i % 7 == 2 or i % 7 == 5 or i % 14 == 10"] }, "if": "i < levels", "at": ["(chance(i * 3 + 2) - 0.5) * 0.034 + lean * 0.00024 * i * i", "0.007 + i * t", "(chance(i * 5 + 1) - 0.5) * 0.026"], "turn": [0, "(chance(i * 7 + 3) - 0.5) * 17", 0], "parts": [
+    { "kind": "group", "note": "bundles, each turned a little", "repeat": { "i": 25, "file": ["i % 7 == 2 ? blueFile : i % 7 == 5 ? coralFile : i % 14 == 10 ? yellowFile : i % 2 == 0 ? white : ivory"], "flat": ["i % 7 == 2 or i % 7 == 5 or i % 14 == 10"] }, "if": "i < levels", "at": ["(chance(i * 3 + 2) - 0.5) * 0.034 + lean * 0.00024 * i * i + max(0, lean - 0.6) * 0.4 * (i / levels) * (i / levels)", "0.007 + i * t", "(chance(i * 5 + 1) - 0.5) * 0.026"], "turn": [0, "(chance(i * 7 + 3) - 0.5) * 17", 0], "parts": [
       { "kind": "box", "look": "file", "if": "not flat", "size": [0.305, "t", 0.218], "round": 0.004, "at": [0, "t / 2", 0] },
       { "kind": "box", "look": "file", "note": "covers of a folder", "if": "flat", "repeat": { "k": 2 }, "size": [0.330, 0.010, 0.240], "round": 0.004, "at": [0, "k == 0 ? 0.005 : t - 0.005", 0] },
       { "kind": "box", "look": "file", "note": "its back", "if": "flat", "size": [0.010, "t", 0.240], "round": 0.004, "at": [-0.160, "t / 2", 0] },
@@ -40,7 +40,7 @@
       { "kind": "box", "look": "white", "note": "sheets in the folder", "if": "flat", "size": [0.305, "t - 0.014", 0.226], "round": 0.002, "at": [0.004, "t / 2", 0] },
       { "kind": "plate", "look": "loose", "note": "a sheet that sticks out", "if": "i % 3 == 0", "shape": { "rect": [0.290, 0.205], "round": 0.003 }, "thick": 0.005, "turn": [90, 0, "i % 2 == 0 ? 17 : -19"], "at": ["i % 2 == 0 ? 0.040 : -0.042", "t", 0.022] }
     ] },
-    { "kind": "group", "name": "top", "at": ["lean * 0.00024 * levels * levels", "high", 0], "turn": [0, -7, 0], "parts": [
+    { "kind": "group", "name": "top", "at": ["lean * 0.00024 * levels * levels + max(0, lean - 0.6) * 0.4", "high", 0], "turn": [0, -7, 0], "parts": [
       { "kind": "box", "look": "loose", "size": [0.290, 0.006, 0.206], "round": 0.002, "at": [0, 0.003, 0] },
       { "kind": "patch", "look": "loose", "note": "heading", "tint": "#5b8fc9", "shape": { "rect": [0.110, 0.016], "round": 0.008 }, "turn": [-90, 0, 0], "at": [-0.060, 0.0066, -0.072] },
       { "kind": "patch", "look": "loose", "note": "lines of writing", "tint": "#b9c2cc", "repeat": { "k": 5 }, "shape": { "rect": ["k == 4 ? 0.140 : 0.230", 0.011], "round": 0.0055 }, "turn": [-90, 0, 0], "at": ["k == 4 ? -0.045 : 0", 0.0066, "k * 0.028 - 0.038"] }

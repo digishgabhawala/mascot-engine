@@ -22,7 +22,7 @@
     ]
   },
   "options": {
-    "tip": { "type": "number", "min": -1.2, "max": 1.2, "default": -0.6, "moving": true, "about": "Which side is heavier: -1 = the left one in the picture, 0 = level, 1 = the right one." },
+    "tip": { "type": "number", "min": -1.2, "max": 1.2, "default": -0.6, "words": { "left heavier": -1, "level": 0, "right heavier": 1 }, "moving": true, "about": "Which side is heavier: -1 = the left one in the picture." },
     "metal": { "type": "choice", "of": ["brass", "steel", "slate"], "default": "brass" },
     "left": { "type": "choice", "of": ["weights", "block", "coins", "ball", "none"], "default": "weights", "about": "What lies in the pans, as seen from the front." },
     "right": { "type": "choice", "of": ["weights", "block", "coins", "ball", "none"], "default": "block" },

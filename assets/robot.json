@@ -20,7 +20,7 @@
   "options": {
     "color": { "type": "choice", "of": ["pale", "yellow", "coral", "blue"], "default": "pale" },
     "holds": { "type": "choice", "of": ["page", "none"], "default": "page" },
-    "marked": { "type": "number", "min": 0, "max": 1, "default": 0, "moving": true, "about": "Corrected in red: 0 = clean, 1 = fully." },
+    "marked": { "type": "number", "min": 0, "max": 1, "default": 0, "words": { "clean": 0, "corrected": 1 }, "moving": true, "about": "Corrected in red: 0 = clean, 1 = fully." },
     "pen": { "type": "yes/no", "default": false, "about": "A red pen, for a hand that meets `pen`." },
     "mood": { "type": "choice", "of": ["happy", "unsure"], "default": "happy" }
   },

@@ -14,7 +14,7 @@
     ]
   },
   "options": {
-    "glow": { "type": "number", "min": 0, "max": 1, "default": 1, "moving": true, "about": "0 = dark." }
+    "glow": { "type": "number", "min": 0, "max": 1, "default": 1, "words": { "off": 0, "dim": 0.4, "bright": 1 }, "moving": true, "about": "0 = dark." }
   },
   "values": { "on": "glow > 0.12", "mid": 0.215, "R": 0.095 },
   "lines": { "outline": 0.0110, "edge": 0.0056, "fold": 0.0056 },

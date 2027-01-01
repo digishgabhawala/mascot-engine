@@ -41,7 +41,8 @@ export const POSES: Readonly<Record<string, Free>> = {
   crawls: { pose: 'crawl', says: 'on hands and feet, carefully', alone: [45, 30], among: [45, 30, 60], pitch: 10 },
 };
 
-export interface Choice { words: readonly (string | boolean)[]; value(word: string | boolean): unknown }
+/** `names`: the plain words of the recipe, which say more than levels and yes/no do; those count too. */
+export interface Choice { words: readonly (string | boolean)[]; names?: readonly string[]; value(word: string | boolean): unknown }
 /** Sizes are the program's business. Only the height of what may stand on a table says something: how much there is. */
 const SIZES = ['width', 'depth', 'size', 'seat', 'bottom', 'height'];
 /** Marks that only make sense while something moves. */
@@ -57,12 +58,12 @@ export function choicesOf(id: string, way?: Use): Record<string, Choice> {
   return Object.fromEntries(Object.entries(options).flatMap(([name, o]): [string, Choice][] => {
     if (taken.has(name) || FLASHES.includes(name)) return [];
     if (o.type === 'choice' || o.type === 'yes/no') {
-      const words = o.type === 'choice' ? o.of : [true, false];
-      return way?.options && name in way.options && !/colou?r|wood|design/.test(name) || (name === 'held' || name === 'handle') ? [] : [[name, { words, value: (w) => w }]];
+      const called = (o.type === 'yes/no' && o.words) || {}, names = Object.keys(called), words = o.type === 'choice' ? o.of : [...names, true, false];
+      return way?.options && name in way.options && !/colou?r|wood|design/.test(name) || (name === 'held' || name === 'handle') ? [] : [[name, { words, ...(names.length ? { names } : {}), value: (w) => called[w as string] ?? w }]];
     }
     if (o.type !== 'number' || !plain(o.min) || !plain(o.max) || (SIZES.includes(name) && !(name === 'height' && card.stands.includes('table')))) return [];
-    const { min, max, whole } = o;
-    return [[name, { words: Object.keys(LEVELS), value: (w) => { const v = min + (max - min) * LEVELS[w as keyof typeof LEVELS]; return whole ? Math.round(v) : Math.round(v * 100) / 100; } }]];
+    const { min, max, whole, words: called = {} } = o, names = Object.keys(called);
+    return [[name, { words: [...names, ...Object.keys(LEVELS)], ...(names.length ? { names } : {}), value: (w) => { if (Object.hasOwn(called, w as string)) return called[w as string]; const v = min + (max - min) * LEVELS[w as keyof typeof LEVELS]; return whole ? Math.round(v) : Math.round(v * 100) / 100; } }]];
   }));
 }
 /** The options of a scene for what a plan chose. */
@@ -99,7 +100,7 @@ export interface Plan { does: Does; things?: Thing[]; face?: string; backdrop?: 
 const list = (words: readonly string[]) => z.enum(words as [string, ...string[]]);
 const chosen = (id: string, way?: Use) => {
   const all = Object.entries(choicesOf(id, way));
-  return all.length ? { choices: z.strictObject(Object.fromEntries(all.map(([name, { words }]) => [name, (typeof words[0] === 'boolean' ? z.boolean() : list(words as string[])).optional()]))).optional() } : {};
+  return all.length ? { choices: z.strictObject(Object.fromEntries(all.map(([name, { words }]) => [name, (words.includes(true) ? z.union([z.boolean(), ...words.flatMap((w) => (typeof w === 'string' ? [z.literal(w)] : []))]) : list(words as string[])).optional()]))).optional() } : {};
 };
 /** `tables`: what it may stand on. */
 export const thingSchema = (id: string, tables: readonly string[]) => {

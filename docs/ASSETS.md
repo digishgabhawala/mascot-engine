@@ -75,7 +75,7 @@ Fix the worst thing, look again, three times. Rare things, imports, sketches: [A
 
 - Metres and degrees. x runs to the right, y up, z towards the viewer. The ground is y = 0, the middle x = z = 0. Dev is 1.75 tall, his fist 0.12 wide; draw things for the hand 1.5 times their real size.
 - Any number may be a formula: `"width / 2 - 0.1"`, `"open > 0.5 ? 1 : 0"`. Words stand plain: `"kind == wood"`. `values` gives formulas a name; each may use those before it.
-- Options: `choice`, `number`, `yes/no`, `numbers`; each has a `default` and may have an `about`. One with `"moving": true` may stand only in `at`, `turn`, `scale`, `if` and a behaviour's `with`.
+- Options: `choice`, `number`, `yes/no`, `numbers`; each has a `default` and may have an `about`. `words` names values for plans: `{"shut": 0, "open": 1}`. One with `"moving": true` may stand only in `at`, `turn`, `scale`, `if` and a behaviour's `with`.
 - `stands` takes floor, table, hand, both hands, wall, air. `tops` lists flat tops: `{"height", "size": [w, d]}`. `contacts` lie on the surface; `in` ties them, and the grip, to a named group, not to a box.
 
 ## Hands and ways
@@ -92,10 +92,10 @@ Each may have `at`, `turn`, `if`, `repeat`, `name`, `note`. All that are drawn h
 
 - `lathe`: `profile` of [radius, height], bottom to top, both ends at radius 0
 - `box`: `size`, `round`
-- `plate`: `shape`, `thick`, `bevel`; a flat shape facing the viewer
+- `plate`: `shape`, `thick`, `bevel`; flat, facing the viewer
 - `tube`: `path`, `radius`, `closed`, `straight`
 - `ball`, `disc`, `ring`: `radius`, `thick`, `stretch` [x, y, z]
-- `pen`: `points`, `width`, `closed`, `out` (away from the surface, one direction for the whole line)
+- `pen`: `points`, `width`, `closed`, `out` (away from the surface)
 - `patch`: `shape` with `lit` (share), `dim` or `tint` (colour); no outline
 - `print`: flat colours without lines: `region`, `shapes` with a `color`: `{"box": [x, y, w, h]}`, `disc`, `poly`, `line`
 - `shadow`: `shape` on the ground
@@ -103,7 +103,7 @@ Each may have `at`, `turn`, `if`, `repeat`, `name`, `note`. All that are drawn h
 
 `on: "cup"` lays a pen line or patch on a named part before it in the same group; give `facing: 90` for another side. Such a patch needs `lit`, `dim`, `tint` or `layer`.
 
-Shapes: `rect` + `round`, `circle`, `ellipse`, `polygon`, `smooth`, `brush` + `width`, `sickle`; also `holes`. In a list of points, `{"arc": [x, y, r, from, to], "steps": 20}` and `flow` make many.
+Shapes: `rect` + `round`, `circle`, `ellipse`, `polygon`, `smooth`, `brush` + `width`, `sickle`; also `holes`. Among points, `{"arc": [x, y, r, from, to], "steps": 20}` and `flow` make many.
 
 `repeat`: `{"i": 5}` counts 0 to 4, `{"side": [-1, 1]}` takes each value, `[{"x": 0, "tall": 1}, ...]` takes rows.
 
@@ -122,5 +122,5 @@ Shapes: `rect` + `round`, `circle`, `ellipse`, `polygon`, `smooth`, `brush` + `w
 - The base begins 5 to 10 mm above the ground, or its outline is lost.
 - One light patch, upper left; at most one `dim`, lower right. Lift them 0.0004 off a flat face; on round parts use `on`.
 - A patch takes the look it lies on. Round profiles need `flow`, or corners show.
-- Two or three signs of how it is made: a hinge, a seam, a screw. No letters or logos.
+- Two or three signs of how it is made, such as a hinge. No letters or logos.
 - Tilt dials and pages towards the viewer. Check every colour, also small.
