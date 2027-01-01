@@ -29,7 +29,7 @@ export function thingOf(name: string, roots: readonly THREE.Object3D[], { skip, 
 }
 
 /** Calls `hit` for each upright line of a grid that passes through a triangle, with the height where it does. Lines stand at whole numbers of `cell` from (x0, z0). */
-function drop({ points }: Faces, x0: number, z0: number, cell: number, nx: number, nz: number, hit: (column: number, y: number) => void): void {
+export function drop({ points }: Faces, x0: number, z0: number, cell: number, nx: number, nz: number, hit: (column: number, y: number) => void): void {
   for (let t = 0; t < points.length; t += 9) {
     const ax = (points[t]! - x0) / cell, ay = points[t + 1]!, az = (points[t + 2]! - z0) / cell, bx = (points[t + 3]! - x0) / cell, by = points[t + 4]!, bz = (points[t + 5]! - z0) / cell, cx = (points[t + 6]! - x0) / cell, cy = points[t + 7]!, cz = (points[t + 8]! - z0) / cell;
     const left = Math.max(0, Math.ceil(Math.min(ax, bx, cx))), right = Math.min(nx - 1, Math.floor(Math.max(ax, bx, cx))), near = Math.max(0, Math.ceil(Math.min(az, bz, cz))), far = Math.min(nz - 1, Math.floor(Math.max(az, bz, cz)));
