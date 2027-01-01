@@ -1,0 +1,12 @@
+{
+  "mascot": "dev",
+  "pose": "mark",
+  "face": { "name": "smile", "gaze": [0.006, -0.002] },
+  "headTurn": 6,
+  "props": [
+    { "id": "calendar", "meet": { "to": "handL", "at": "pen" }, "rotation": [0, -22, 0], "options": { "place": "wall", "pen": true, "day": 14, "done": 0.3 } }
+  ],
+  "backdrop": { "id": "homeDesk", "seed": 4 },
+  "seed": 2,
+  "camera": { "angle": -20, "framing": "waist", "pitch": 8, "zoom": 0.78, "shift": [-0.2, 0.02] }
+}

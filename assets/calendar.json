@@ -1,0 +1,72 @@
+{
+  "card": {
+    "what": "Calendar for desk or wall, one day ringed.",
+    "when": "a date, a deadline, planning, a schedule, time passing, an appointment",
+    "words": ["date", "deadline", "month", "schedule", "plan", "appointment", "day", "due", "event"],
+    "size": [0.40, 0.35, 0.21],
+    "front": "the page",
+    "stands": ["table", "wall"],
+    "contacts": {
+      "page": { "in": "page", "at": [0, "h * 0.4", 0.0066], "faces": "front", "area": ["w * 0.4", "h * 0.3"] },
+      "pen": { "if": "pen", "in": "pencil", "at": [0, 0.080, 0], "faces": "front" }
+    },
+    "ways": [
+      { "name": "a day ringed on the wall", "pose": "mark", "headTurn": 6, "gaze": [0.006, -0.002], "meet": { "to": "handL", "at": "pen" }, "rotation": [0, -22, 0], "options": { "place": "wall", "pen": true, "day": 14, "done": 0.3 }, "camera": { "angle": [-20, -30], "framing": "waist", "pitch": 8, "zoom": 0.78, "shift": [-0.2, 0.02] } },
+      { "name": "standing on a table", "camera": { "angle": [0, 20], "framing": "waist", "zoom": 0.8, "shift": [-0.19, 0.02] } },
+      { "name": "shown on the wall", "pose": ["present", "think"], "headTurn": 8, "position": [0.86, 0, -0.14], "options": { "place": "wall" }, "camera": { "angle": [0, 10], "framing": "waist", "zoom": 0.76, "shift": [-0.25, 0] } }
+    ]
+  },
+  "options": {
+    "place": { "type": "choice", "of": ["desk", "wall"], "default": "desk" },
+    "done": { "type": "number", "min": 0, "max": 1, "default": 0.4, "moving": true, "about": "days crossed out." },
+    "day": { "type": "number", "whole": true, "min": 1, "max": 31, "default": 19, "about": "the ringed one." },
+    "ringed": { "type": "number", "min": 0, "max": 1, "default": 1, "moving": true, "about": "how much of its ring is drawn." },
+    "pen": { "type": "yes/no", "default": false },
+    "color": { "type": "choice", "of": ["red", "blue", "coral", "yellow"], "default": "red" }
+  },
+  "values": {
+    "wall": "place == wall", "w": "wall ? 0.66 : 0.40", "h": "wall ? 0.70 : 0.34", "head": "h * 0.21",
+    "cw": "w * 0.90 / 7", "top": "h - head - w * 0.035", "ch": "(top - w * 0.045) / 5", "front": 0.0066,
+    "cell": "day + 1", "ringX": "(cell % 7 - 3) * cw", "ringY": "top - (floor(cell / 7) + 0.5) * ch"
+  },
+  "lines": { "outline": "wall ? 0.0135 : 0.0115", "edge": 0.0060, "fold": 0.0060 },
+  "looks": {
+    "paper": { "color": "#fbfaf4", "shade": "#d5d3ca", "shadowAt": 0.1 },
+    "head": { "tone": "color", "shadowAt": 0.1 },
+    "board": { "tone": "slate" },
+    "metal": { "tone": "steel", "outline": 0.0075, "inside": 0.25 },
+    "cord": { "tone": "dark", "outline": 0.0055, "inside": 0.25 },
+    "nib": { "tone": "dark", "outline": 0.007 },
+    "barrel": { "tone": "red", "outline": 0.0085 }
+  },
+  "parts": [
+    { "kind": "group", "name": "page", "note": "turns at its lower edge", "at": [0, "wall ? 1.00 : 0.0085", "wall ? 0.010 : 0.098"], "turn": ["wall ? 0 : -16", 0, 0], "parts": [
+      { "kind": "plate", "look": "paper", "shape": { "rect": ["w", "h"], "round": 0.007, "middle": [0, "h / 2"] }, "thick": 0.012, "bevel": 0.002 },
+      { "kind": "plate", "look": "head", "shape": { "rect": ["w", "head"], "round": 0.006, "middle": [0, "h - head / 2"] }, "thick": 0.018, "bevel": 0.003 },
+      { "kind": "patch", "look": "head", "note": "where the name of the month would be", "tint": "mix(light(color), #ffffff, 0.55)", "shape": { "rect": ["w * 0.36", "head * 0.24"], "round": "head * 0.12" }, "at": [0, "h - head * 0.62", 0.0096] },
+      { "kind": "print", "region": "page", "note": "31 days, the weekend darker", "at": [0, 0, "front"], "shapes": [
+        { "box": ["((d + 2) % 7 - 3) * cw", "top - (floor((d + 2) / 7) + 0.5) * ch", "cw * 0.84", "ch * 0.82"], "color": "(d + 2) % 7 > 4 ? #c3d0e0 : #e1e8f0", "round": "cw * 0.12", "repeat": { "d": 31 } }
+      ] },
+      { "kind": "print", "region": "page", "note": "days that are over", "repeat": { "d": 31 }, "if": "d + 0.5 < done * 31", "at": ["((d + 2) % 7 - 3) * cw", "top - (floor((d + 2) / 7) + 0.5) * ch", "front"], "shapes": [
+        { "line": [["-s * cw * 0.24", "-ch * 0.22"], ["s * cw * 0.24", "ch * 0.22"]], "width": "cw * 0.11", "color": "#74839a", "layer": 2, "repeat": { "s": [-1, 1] } }
+      ] },
+      { "kind": "group", "name": "marks", "parts": [
+        { "kind": "pen", "look": "paper", "points": [{ "repeat": { "i": 25, "a": ["130 + i * 16"] }, "point": ["ringX + cw * (0.60 + i * 0.004) * cos(a)", "ringY + ch * (0.60 + i * 0.004) * sin(a)", "front + 0.0008"] }], "out": [0, 0, 1], "width": "cw * 0.16", "color": "#d8412f", "taper": [0.03, 0.05] }
+      ] },
+      { "kind": "group", "name": "pencil", "if": "pen", "turn": [45.3, 16.7, 38.8], "parts": [
+        { "kind": "lathe", "look": "nib", "sides": 24, "profile": [[0, 0], [0.0028, 0.003], [0.0085, 0.026], [0, 0.026]] },
+        { "kind": "lathe", "look": "barrel", "sides": 24, "profile": [[0, 0.026], [0.0105, 0.026], [0.0118, 0.055], [0.0118, 0.223], [0.008, 0.235], [0, 0.235]] }
+      ] },
+      { "kind": "behaviour", "do": "writing", "with": { "lines": "marks", "pen": "pencil", "done": "ringed" } },
+      { "kind": "ring", "look": "metal", "note": "binding", "repeat": { "side": [-1, 1] }, "radius": "wall ? 0.026 : 0.021", "thick": 0.0062, "turn": [0, 90, 0], "at": ["side * w * 0.27", "h - 0.004", "wall ? 0 : -0.006"] }
+    ] },
+    { "kind": "group", "if": "wall", "note": "cord and nail", "parts": [
+      { "kind": "tube", "look": "cord", "repeat": { "side": [-1, 1] }, "radius": 0.0045, "straight": true, "path": [["side * w * 0.27", "1.018 + h", 0.006], [0, "1.110 + h", 0.008]] },
+      { "kind": "ball", "look": "metal", "radius": 0.014, "at": [0, "1.110 + h", 0.014] }
+    ] },
+    { "kind": "group", "if": "not wall", "note": "the other leg of the tent", "at": [0, 0.0085, -0.098], "turn": [16, 0, 0], "parts": [
+      { "kind": "plate", "look": "board", "shape": { "rect": ["w", "h"], "round": 0.007, "middle": [0, "h / 2"] }, "thick": 0.010, "bevel": 0.002 }
+    ] },
+    { "kind": "shadow", "if": "not wall", "shape": { "rect": ["w + 0.03", 0.24], "round": 0.03 } }
+  ]
+}
