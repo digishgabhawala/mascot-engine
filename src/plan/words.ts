@@ -24,6 +24,8 @@ export interface Free {
   shows?: true;
   /** He turns his head to what the picture is about. */
   looks?: true;
+  /** His whole body says it, so his face must not say the opposite. Without a word in the plan it says the same. */
+  feels?: 'glad' | 'low';
   props?: NonNullable<SceneInput['props']>;
 }
 const SEATED: Free['props'] = [{ id: 'chair', meet: 'seat', options: { seat: 0.31 } }, { id: 'desk', position: [0.05, 0, 0.62], options: { height: 0.61, width: 1.4 } }];
@@ -35,9 +37,9 @@ export const POSES: Readonly<Record<string, Free>> = {
   'points up': { pose: 'pointUp', says: 'a finger at something high up', alone: [0, 14], among: [5, 14, -8], pitch: 8, shows: true, looks: true },
   thinks: { pose: 'think', says: 'a finger at his chin', alone: [42, 20], among: [0, -10, 10], pitch: 8, looks: true },
   waves: { pose: 'wave', says: 'hello or goodbye, one hand open beside his head', alone: [0, 12], among: [0, 12, -12], pitch: 6 },
-  cheers: { pose: 'cheer', says: 'a fist straight up, the other arm flung wide, one foot off the ground', alone: [0, 14], among: [0, 14, -14], pitch: 6, looks: true },
-  'pumps his fist': { pose: 'fistPump', says: 'got it: a fist beside his head', alone: [0, 14], among: [0, 14, -14], pitch: 8, looks: true },
-  'holds his head': { pose: 'headInHands', says: 'seated at a desk, his head in both hands', alone: [38, 20], among: [20, 30, 12], pitch: 10, props: SEATED },
+  cheers: { pose: 'cheer', says: 'a fist straight up, the other arm flung wide, one foot off the ground', alone: [0, 14], among: [0, 14, -14], pitch: 6, looks: true, feels: 'glad' },
+  'pumps his fist': { pose: 'fistPump', says: 'got it: a fist beside his head', alone: [0, 14], among: [0, 14, -14], pitch: 8, looks: true, feels: 'glad' },
+  'holds his head': { pose: 'headInHands', says: 'seated at a desk, his head in both hands', alone: [38, 20], among: [20, 30, 12], pitch: 10, feels: 'low', props: SEATED },
   crawls: { pose: 'crawl', says: 'on hands and feet, carefully', alone: [45, 30], among: [45, 30, 60], pitch: 10 },
 };
 
@@ -93,6 +95,12 @@ export const mayStandOn = (id: string): boolean => recipeOf(id).card.stands.incl
 const dev = registry.characters.get('dev')!;
 export const FACES: readonly string[] = [...new Set([...registry.faces.keys(), ...Object.keys(dev.faces ?? {})])];
 export const BACKDROPS: readonly string[] = [...registry.backdrops.keys()].filter((id) => id !== 'room').sort();
+/** The faces that say so too, the usual one first. Anger is in neither: it may go with a raised fist. */
+export const FEELINGS: Readonly<Record<NonNullable<Free['feels']>, readonly string[]>> = {
+  glad: ['bigSmile', 'smile', 'grin', 'laugh', 'excited', 'proud', 'hopeful', 'relieved'],
+  low: ['tired', 'sad', 'worried', 'frustrated', 'embarrassed', 'confused', 'asleep'],
+};
+export const faceFor = (free?: Free): string => (free?.feels ? FEELINGS[free.feels][0]! : 'smile');
 const LIGHTS = ['day', 'evening'] as const;
 type WithMood = { shape: { mood: z.ZodOptional<z.ZodEnum<Record<string, string>>> } };
 /** The colours that the studio has. */

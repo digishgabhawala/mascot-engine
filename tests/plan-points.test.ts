@@ -53,6 +53,28 @@ describe('the finger and the open hand', () => {
   });
 });
 
+describe('at a desk, with the thing beyond it', () => {
+  /** What the plan stands in front of him, and how much of that his showing arm covers. */
+  const at = (pose: string, asset: string, table: string, things: Plan['things'] = [], place: 'beside him' | 'on the wall' = 'beside him'): View => viewed({ does: { pose }, things: [{ asset, place }, { asset: table, place: 'in front of him' }, ...things], backdrop: 'homeDesk' });
+  test.each([['points', 'whiteboard', 'desk'], ['shows', 'serverRack', 'desk'], ['points', 'robot', 'counter'], ['points', 'door', 'desk']])('%s, %s, %s: he stands at the end nearer to it, and his arm is free', (pose, asset, table) => {
+    const v = at(pose, asset, table, [{ asset: 'laptop', on: table }]), { left, right } = v.box(table), { tip, from } = v.arm(), body = v.box('body');
+    expect(right).toBeLessThan((body.right + from[0]) / 2 + 0.02);
+    expect(left).toBeLessThan(body.left - 0.05);
+    expect(tip[0]).toBeGreaterThan(right);
+    expect(v.box('laptop').right).toBeLessThan(from[0]);
+  });
+  test('a bare desk is not cut by the edge of the picture', () => expect(shownOf(at('points', 'warningSign', 'desk', [], 'on the wall'), 'desk')).toBeGreaterThan(0.95));
+  test('with something over his head he stands in the middle of it', () => {
+    const v = viewed({ does: { pose: 'points up' }, things: [{ asset: 'lightBulb', place: 'in the air' }, { asset: 'desk', place: 'in front of him' }] }), desk = v.box('desk'), body = v.box('body');
+    expect(Math.abs((desk.left + desk.right) / 2 - (body.left + body.right) / 2)).toBeLessThan(0.1);
+  });
+});
+
+test('of two things on a table neither hides the other', () => {
+  const v = viewed({ does: { pose: 'thinks' }, things: [{ asset: 'padlock', on: 'desk' }, { asset: 'key', on: 'desk' }], backdrop: 'office' });
+  for (const name of ['padlock', 'key']) expect(shownOf(v, name), name).toBeGreaterThan(0.95);
+});
+
 describe('his eyes', () => {
   const turn = (plan: Plan): number => viewed(plan).scene.headTurn ?? 0;
   test('go to what he points at or shows', () => {

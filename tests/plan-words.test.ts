@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { registry } from '../src/engine/registry.ts';
 import { find, findText, lineOf } from '../src/plan/find.ts';
 import { readPlan } from '../src/plan/read.ts';
+import { makeScene } from '../src/plan/scene.ts';
 import { ASSETS, POSES, choicesOf, jsonSchema, optionsFor, placesOf, planSchema, recipeOf, waysOf, type Plan } from '../src/plan/words.ts';
 
 describe('find', () => {
@@ -88,6 +89,11 @@ const WRONG: [name: string, plan: unknown, says: RegExp][] = [
   ['a board in front of him', { does: { pose: 'thinks' }, things: [{ asset: 'whiteboard', place: 'in front of him' }] }, /a whiteboard in front of him would hide him.*-> .*beside him/],
   ['a spot that a place does not have', { does: { pose: 'thinks' }, things: [{ asset: 'plant', place: 'beside him', at: 'front' }] }, /"front" is a spot on something with a top.*-> .*left.*right/],
   ['what he points at on the wrong side', { does: { pose: 'points' }, things: [{ asset: 'rocket', place: 'beside him', at: 'left' }] }, /he points to the right of the picture.*-> .*"right"/],
+  ['a cheer with a sad face', { does: { pose: 'cheers' }, things: [{ asset: 'confetti' }], face: 'sad' }, /^face: "sad" does not fit, as he cheers -> set face to "bigSmile", or set does to \{"pose": "stands"\}$/],
+  ['a raised fist with a worried face', { does: { pose: 'pumps his fist' }, face: 'worried' }, /"worried" does not fit, as he pumps his fist -> set face to "bigSmile"/],
+  ['a head in his hands with a grin', { does: { pose: 'holds his head' }, face: 'grin' }, /"grin" does not fit, as he holds his head -> set face to "tired"/],
+  ['a tired face in confetti', { does: { asset: 'laptop', way: 'typed on' }, things: [{ asset: 'confetti' }], face: 'tired' }, /"tired" does not fit, as confetti is for joy -> set face to "bigSmile", or leave out the confetti/],
+  ['a head in his hands in confetti', { does: { pose: 'holds his head' }, things: [{ asset: 'laptop' }, { asset: 'confetti' }] }, /things\[1\]: he holds his head, but confetti is for joy -> remove things\[1\]/],
   ['no action', { things: [] }, /does: is missing.*-> add "does"/],
   ['no object', 'a man with a mug', /one JSON object/],
 ];
@@ -97,6 +103,13 @@ describe('a wrong plan says in words what to change', () => {
     const { mistakes, plan: read } = readPlan(plan), text = mistakes.map((m) => `${m.what}: ${m.problem} -> ${m.try}`).join('\n');
     expect(text).toMatch(says);
     expect(read).toBeUndefined();
+  });
+  test('a raised fist may be angry, and who only stands there may feel anything', () => {
+    for (const plan of [{ does: { pose: 'cheers' }, face: 'angry' }, { does: { pose: 'holds his head' }, face: 'focused' }, { does: { pose: 'stands' }, face: 'sad' }, { does: { pose: 'thinks' }, face: 'bigSmile' }]) expect(readPlan(plan).mistakes, JSON.stringify(plan)).toEqual([]);
+  });
+  test('without a word for it his face says what his pose says', () => {
+    const face = (pose: string) => { const { scene } = makeScene({ does: { pose } }); return typeof scene!.face === 'object' ? scene!.face.name : scene!.face; };
+    expect(['cheers', 'holds his head', 'stands'].map(face)).toEqual(['bigSmile', 'tired', 'smile']);
   });
   test('a right one has nothing to say', () => {
     expect(readPlan({ does: { asset: 'monitor', way: 'its screen touched' }, things: [{ asset: 'mug', on: 'desk', at: 'left', choices: { color: 'coral' } }], face: 'smile', backdrop: 'office', mood: 'day' }).mistakes).toEqual([]);

@@ -3,7 +3,7 @@ import { against, isObject, say, unknown, type Path } from '../check/mistakes.ts
 import { z } from 'zod';
 import { registry } from '../engine/registry.ts';
 import { find } from './find.ts';
-import { ASSETS, BACKDROPS, COLOURS, FACES, MOODS, MOST_THINGS, POSES, a, aroundSchema, inWords, mayStandOn, optionsFor, placesOf, recipeOf, thingSchema, waySchema, waysOf, withTop, type Chosen, type Plan, type Thing } from './words.ts';
+import { ASSETS, BACKDROPS, COLOURS, FACES, FEELINGS, MOODS, MOST_THINGS, POSES, a, aroundSchema, inWords, mayStandOn, optionsFor, placesOf, recipeOf, thingSchema, waySchema, waysOf, withTop, type Chosen, type Plan, type Thing } from './words.ts';
 import type { Use } from '../assets/recipe.ts';
 
 // Is this a plan, and can it work at all? What is wrong is said in words, with what to write instead.
@@ -76,7 +76,7 @@ function readThing(t: unknown, i: number, out: Finding[]): void {
 }
 
 /** What the things want of each other. */
-function readTogether({ does, things = [] }: Plan, out: Finding[]): void {
+function readTogether({ does, things = [], face }: Plan, out: Finding[]): void {
   const brought = ['desk', ...('asset' in does ? [does.asset, ...(wayOf(does)?.with ?? []).map((p) => p.id)] : [])];
   things.forEach((t, i) => {
     const at = `things[${i}]`;
@@ -86,6 +86,10 @@ function readTogether({ does, things = [] }: Plan, out: Finding[]): void {
     for (let under: Thing | undefined = base, steps = 0; under; under = things.find((o) => o.asset === under!.on), steps++) if (under === t || steps > things.length) { out.push(say(at, `the ${inWords(t.asset)} and the ${inWords(t.on)} stand on each other`, `set ${at}.on to "desk"`)); return; }
     if (base && propOf(base.asset, optionsFor(base.asset, base.choices)).top === undefined) out.push(say(at, `nothing can stand on ${a(t.on)} with these choices`, `remove things[${things.indexOf(base)}].choices, or set ${at}.on to "desk"`));
   });
+  // Joy and sorrow in one picture: nobody would know which is meant.
+  const pose = 'pose' in does ? does.pose : undefined, feels = pose && POSES[pose]!.feels, falls = things.findIndex((t) => t.asset === 'confetti'), mood = feels || (falls >= 0 || ('asset' in does && does.asset === 'confetti') ? 'glad' : undefined);
+  if (feels === 'low' && falls >= 0) out.push(say(`things[${falls}]`, `he ${pose}, but confetti is for joy`, `remove things[${falls}], or set does to {"pose": "cheers"}`));
+  else if (mood && face && FEELINGS[mood === 'glad' ? 'low' : 'glad'].includes(face)) out.push(say('face', `"${face}" does not fit, as ${feels ? `he ${pose}` : 'confetti is for joy'}`, `set face to "${FEELINGS[mood][0]}", or ${feels ? 'set does to {"pose": "stands"}' : 'leave out the confetti'}`));
   const shows = 'pose' in does && POSES[does.pose]!.shows, shown = things.findIndex((t) => t.place === 'beside him' && t.at !== undefined);
   if (shows && shown >= 0 && things[shown]!.at === 'left' && !things.some((t) => t.at !== 'left' && t.on === undefined)) out.push(say(`things[${shown}].at`, `he ${(does as { pose: string }).pose} to the right of the picture, so the ${inWords(things[shown]!.asset)} must be there`, `set things[${shown}].at to "right"`));
 }

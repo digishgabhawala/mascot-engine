@@ -100,7 +100,7 @@ export function place(eye: Eye, bodies: readonly Body[], item: New, { spots, y, 
       // Outlines that only just meet look like one thing: clearly beside, or clearly behind.
       if (b.clear && both < 0.1 * Math.min(shape.count, b.shape.count) && shared(shape, b.clear, sx, sy)) cost += 0.15;
       if (!both) continue;
-      if (near > b.shape.near) { const share = both / b.shape.count; if (share > HIDES[b.part] && !first) { bad = true; break; } cost += share * (b.part === 'leg' ? 0.05 : 0.4); } else { covered += both / shape.count; heartless += shared(heart, b.shape, sx, sy) / heart.count; if (b.part === 'head' || b.part === 'body') byHim += both / shape.count; if (b.name === 'left arm' || b.name === 'left hand') byArm += both / shape.count; if (b.part === 'arm' || b.part === 'hand') crossed += both / shape.count; }
+      if (near > b.shape.near) { const share = both / b.shape.count; if (share > HIDES[b.part] && !first) { bad = true; break; } cost += share * (b.part === 'leg' ? 0.05 : b.part === 'thing' ? 1.5 : 0.4); } else { covered += both / shape.count; heartless += shared(heart, b.shape, sx, sy) / heart.count; if (b.part === 'head' || b.part === 'body') byHim += both / shape.count; if (b.name === 'left arm' || b.name === 'left hand') byArm += both / shape.count; if (b.part === 'arm' || b.part === 'hand') crossed += both / shape.count; }
     }
     if (bad || ((covered > hidden || byHim > behind || byArm > arm) && !first)) continue;
     // What is hollow, such as a bent pipe, shows little of itself in its middle, but that is where one looks.
@@ -143,12 +143,16 @@ export function onTop(base: Body, at: Spot | undefined, angle: number, faces: 'v
   return { spots, y: top.level, yaw: yawOf(faces, angle, mid[0]! + right.x * side * hu * 0.6, mid[1]! + right.z * side * hu * 0.6, side, 8), on: base };
 }
 
+/** So far from his middle his showing arm begins. */
+const SHOULDER = 0.26;
 /** Spots on the ground, or on the wall. One region for each side of him that will do. */
-export function onGround(word: PlaceWord, { size, top, yaw: own }: { size: THREE.Vector3; top: boolean; yaw?: number }, angle: number, { at, likes, faces, wall = -1, body, table }: { at?: Spot | undefined; likes?: 'left' | 'right' | undefined; faces?: 'viewer' | 'him' | undefined; wall?: number; body: THREE.Vector3; table?: THREE.Box3 | undefined }): Region[] {
+export function onGround(word: PlaceWord, { size, top, yaw: own }: { size: THREE.Vector3; top: boolean; yaw?: number }, angle: number, { at, likes, faces, wall = -1, body, table, ends = false }: { at?: Spot | undefined; likes?: 'left' | 'right' | undefined; faces?: 'viewer' | 'him' | undefined; wall?: number; body: THREE.Vector3; table?: THREE.Box3 | undefined; ends?: boolean }): Region[] {
   const { right, near } = ground(angle), spot = (u: number, d: number, cost: number): [number, number, number] => [body.x + right.x * u + near.x * d, body.z + right.z * u + near.z * d, cost], half = Math.max(size.x, size.z * 0.6) / 2;
   if (word === 'in front of him') {
     // His own front, not the viewer's: that is where his hands are. Furniture comes as close as his body lets it.
-    if (top) return [{ spots: steps(size.z / 2 + 0.02, size.z / 2 + 0.7, 0.02).map((z) => [0.05, z, z]), y: 0, yaw: 0, first: true }];
+    // `ends`: in the picture it ends where his showing arm begins, so he stands at that end of it.
+    const along = (z: number): number => (ends ? body.x + (SHOULDER - z * right.z) / right.x - size.x / 2 : 0.05);
+    if (top) return [{ spots: steps(size.z / 2 + 0.02, size.z / 2 + 0.7, 0.02).map((z) => [along(z), z, z]), y: 0, yaw: 0, first: true }];
     const spots = steps(-0.6, 0.6).flatMap((x) => steps(0.3, 1).map((z): [number, number, number] => [x, z, Math.abs(z - 0.55) + Math.abs(x) * 0.5]));
     return [{ spots, y: 0, yaw: own ?? yawOf(faces, angle, 0, 0.6, 0) }];
   }
