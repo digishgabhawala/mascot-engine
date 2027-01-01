@@ -2,7 +2,7 @@
   "card": {
     "what": "Warning sign: a triangle with an exclamation mark, on a stand or on the wall.",
     "when": "a warning, a risk, a danger, an error, take care, a known problem",
-    "words": ["warning", "danger", "risk", "caution", "alert", "attention", "careful", "hazard", "error", "mistake", "problem", "beware"],
+    "words": ["warning", "danger", "risk", "risky", "dangerous", "watch out", "caution", "alert", "attention", "careful", "hazard", "error", "mistake", "problem", "beware"],
     "size": [0.61, 1.28, 0.38],
     "front": "the exclamation mark",
     "stands": ["floor", "wall"],

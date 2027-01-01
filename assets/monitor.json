@@ -2,7 +2,7 @@
   "card": {
     "what": "Computer screen on a foot, standing at the origin.",
     "when": "results, charts, code or a diagram that matters",
-    "words": ["screen", "computer", "display", "chart", "dashboard"],
+    "words": ["screen", "computer", "display", "chart", "dashboard", "error", "crash", "failed"],
     "size": [0.64, 0.52, 0.17],
     "front": "the screen",
     "stands": ["table"],

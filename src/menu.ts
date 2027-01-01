@@ -57,17 +57,17 @@ const handsOf = ({ hands = {} }: Pose): string => (['L', 'R'] as const).flatMap(
 
 const fromSource = (text: string) => (name: string): string => said(text, `${name}: z\\.`);
 
-/** What the cards say: how large, whether he can hold it, what can stand on it, and where to touch it. In square brackets: only with these options. */
+/** What the cards say: the first words on what it is, as the options tell the rest, how large, whether he can hold it, what can stand on it, and where to touch it. In square brackets: only with these options. */
 function props(): string[] {
   /** Things with nothing to choose and nowhere to touch: their names say enough, and the page must stay short. */
   const plain: string[] = [];
   const lines = [...registry.props.values()].flatMap(({ id, recipe, options, moving }) => {
     if (!recipe || id.startsWith('dev-')) return [];
-    const { card } = recipe, only = (spots: readonly { if?: unknown }[]): string => { const when = spots.at(-1)?.if; return when instanceof Formula ? ` [${when.text.replace(/ ([=!<>]+) /g, '$1')}]` : ''; };
+    const { card } = recipe, only = (spots: readonly { if?: unknown }[]): string => { const when = spots.at(-1)?.if; return when instanceof Formula ? ` [${when.text.replace(/ ([=!<>]+) /g, '$1').replaceAll(' and ', '&')}]` : ''; };
     const spots = Object.entries(card.contacts).map(([name, spot]) => name + only([spot].flat())), held = card.grip ? [card.grip].flat() : Object.values(EXAMPLES).some((s) => s.props?.some((p) => p.id === id && p.hand)) ? [{}] : [];
     const facts = [card.size.map((v) => Math.round(v * 100)).join('x'), ...(held.length ? [`holdable${only(held)}`] : []), ...(card.tops.length ? [`top${only(card.tops)}`] : []), ...(spots.length ? [`touch: ${spots.join(', ')}`] : [])];
     if (!Object.keys(recipe.options).length && !card.tops.length && !spots.length) { plain.push(`**${id}** (${facts.join('; ')})`); return []; }
-    return [`- **${id}** (${facts.join('; ')}). ${card.what.split(/(?<=\.) /)[0]} ${choices(options, (name) => recipe.options[name]!.about ?? '', (name) => name === 'color' || USED.has(`${id}.${name}`) || ![...USED].some((u) => u.startsWith(`${id}.`)), moving)}`];
+    return [`- **${id}** (${facts.join('; ')}). ${card.what.split(/[,:;.](?: |$)/)[0]}. ${choices(options, (name) => recipe.options[name]!.about ?? '', (name) => name === 'color' || USED.has(`${id}.${name}`) || ![...USED].some((u) => u.startsWith(`${id}.`)), moving)}`];
   });
   return [...lines, ...(plain.length ? [`- Without options: ${plain.join(', ')}`] : [])];
 }
@@ -91,13 +91,13 @@ export function menu(): string {
     '- Lengths are metres, angles degrees. `[x, y, z]`: x to his left (the right of the picture from the front), y up, z ahead of him, towards the viewer. He stands at `[0, 0, 0]`.',
     '- Fields: `mascot` ("dev"), `pose`, `face`, `hands`, `headTurn`, `reach` (puts a hand at a point: `{"handL": [x, y, z]}`), `props`, `backdrop`, `seed`, `camera`, `motion`. Use only names from this page.',
     '- A prop has an `id` and one of these: `"hand": "R"` (held in that hand); `"position"` (stands there); `"on": "desk"` (stands on an earlier prop, `position` then counts from the middle of its top); `"meet": {"to": "handR", "at": "lever"}` (slides until that place touches his hand). `to`: `handL`, `handR`, `fingerL`, `fingerR` or `seat`. `on` and `meet` go together. Choices go into `"options": {}`.',
-    '- Props face the viewer (+z). When he uses a laptop or a monitor, turn it to him with `"rotation": [0, 180, 0]`.',
+    '- Props face the viewer (+z). When he uses a laptop, a monitor or a book, turn it to him with `"rotation": [0, 180, 0]`.',
     '',
     '## Poses',
     '',
     'In brackets: the shape of his hands; L and R are his own left and right. Then the camera angle and props of an approved scene with this pose: copy them, then change options.',
     '',
-    ...Object.entries(dev.poses ?? {}).map(([id, pose]) => { const about = said(text, `${id}: `, 1), shape = handsOf(typeof pose === 'function' ? pose(0) : pose); return `- **${id}**${shape ? ` (${shape})` : ''}${about ? `: ${about}` : ''}${recipe(id)}`; }),
+    ...Object.entries(dev.poses ?? {}).map(([id, pose]) => { const about = said(text, `${id}: `, 1).replace(/;.*/, '.'), shape = handsOf(typeof pose === 'function' ? pose(0) : pose); return `- **${id}**${shape ? ` (${shape})` : ''}${about ? `: ${about}` : ''}${recipe(id)}`; }),
     `- Plain ones: ${other.join(', ')}`,
     '',
     '## Faces',

@@ -2,7 +2,7 @@
   "card": {
     "what": "Laptop with its keys towards +Z: whoever uses it faces -Z. Its middle is at the origin.",
     "when": "work, typing, a late fix, carrying work along",
-    "words": ["computer", "notebook computer", "typing", "screen", "remote work"],
+    "words": ["computer", "notebook computer", "typing", "screen", "remote work", "error", "crash", "failed"],
     "size": [0.42, 0.29, 0.37],
     "front": "the keys and the screen",
     "stands": ["table", "hand"],

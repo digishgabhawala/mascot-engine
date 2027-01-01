@@ -2,7 +2,7 @@
   "card": {
     "what": "Door in its frame, closed, ajar or open with light behind it.",
     "when": "an opportunity, a new start, leaving, an entrance, something that stays shut, an open door",
-    "words": ["opportunity", "entrance", "exit", "open", "closed", "start", "leave", "enter", "access", "chance", "welcome", "shut", "way out"],
+    "words": ["opportunity", "entrance", "exit", "open", "closed", "start", "leave", "quit", "enter", "access", "chance", "welcome", "shut", "way out"],
     "size": [1.06, 2.05, 0.24],
     "front": "the side to which it opens",
     "stands": ["floor"],

@@ -15,6 +15,10 @@ describe('find', () => {
     expect(first('launching a startup', 1)).toEqual(['rocket']);
     expect(first('comparing two options fairly', 1)).toEqual(['scales']);
   });
+  test.each([
+    ['locked out of my account', 'padlock'], ['one key insight', 'key'], ['an email nobody answered', 'envelope'], ['my to-do list is done', 'sheet'], ['we won an award', 'trophy'], ['watch out, this is risky', 'warningSign'], ['the roof leaks', 'bucket'], ['searching for the bug in the logs', 'magnifier'],
+    ['we hit our goal', 'target'], ['prices go up again', 'priceTag'], ['time is running out', 'hourglass'], ['a new opportunity opens', 'door'], ['the app crashed', 'laptop'],
+  ])('%s: %s is among the first', (words, id) => { expect(first(words)).toContain(id); });
   test('ten at most, the same each time, and none for words that fit nothing', () => {
     expect(find('work office computer screen notes plan idea box tool time money').length).toBe(10);
     expect(find('server outage')).toEqual(find('server outage'));

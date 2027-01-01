@@ -143,7 +143,7 @@ Only `mascot` is required. Mistakes are listed with their place, and an unknown 
 
 **Places.** `office`, `homeDesk`, `meetingRoom` and `studio` all take `light` (`day`, `evening`) and `foreground` (`left`, `right`, `none`). `office` also takes `middle` and `clock`; `homeDesk` takes `wall`, `window`, `sillPlant`, `cupboard` and `shelf`; `meetingRoom` takes `wall`, `screen`, `table` and `lamps`. `studio` has no room, only colour shapes: `mood` (`sand`, `coral`, `sky`, `lilac`, `butter`, `mist`) and `shape` (`sun`, `arch`, `hills`, `sweep`, `pebble`). They arrange themselves around the mascot's head for every camera.
 
-**Screens, boards and notes** show a drawing from `src/drawings`: `line`, `falling`, `bars`, `nodes`, `flow`, `notes`, `terminal` or `off`. The same design and seed always give the same picture.
+**Screens, boards and notes** show a drawing from `src/drawings`: `line`, `falling`, `bars`, `nodes`, `flow`, `notes`, `terminal` or `off`, and on a `laptop` or `monitor` also `error`. The same design and seed always give the same picture.
 
 The `scenes/lib-*.json` files are finished examples, `scenes/loop-*.json` the moving ones.
 
@@ -206,7 +206,10 @@ A **track** is a list of changes: `{ "at": 1.5, "to": ..., "take": 0.5, "ease": 
 | `compass` | `needle` in degrees |
 | `pipe` | `leak`, `patch` 0 to 1; `flow` and `valve` in rounds |
 | `cctv` | `pan` and `tilt` in degrees; `on`: its red lamp |
-| `toolbox` | `open` from 0 to 1 |
+| `toolbox`, `padlock`, `door` | `open` from 0 to 1 |
+| `bucket` | `water` from 0 to 1 |
+| `hourglass` | `run` from 0 to 1: the sand that is below |
+| `sheet` | `done` from 0 to 1: one tick after another |
 | `umbrella` | `open` from 0 (rolled up) to 1 |
 
 Feet stay on the floor and hands stay on what they touch: they are fixed to that spot after everything else has moved, and only a move may lift them.

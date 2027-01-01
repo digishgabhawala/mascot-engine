@@ -14,6 +14,8 @@ describe('the words for a state', () => {
     ['cctv', /on=watching\|switched off/], ['dominoes', /fall=standing\|falling\|fallen/], ['paperStack', /lean=straight\|leaning\|about to fall/], ['parcel', /open=shut\|half open\|open/],
     ['toolbox', /open=shut\|half open\|open/], ['lightBulb', /glow=off\|dim\|bright/], ['clock', /ring=silent\|ringing/], ['pipe', /leak=dry\|dripping\|bursting/],
     ['scales', /tip=left heavier\|level\|right heavier/], ['blocks', /wobble=neat\|crooked\|very crooked, sway=upright\|leaning left\|leaning right/], ['laptop', /open=shut\|open/], ['serverRack', /state=fine\|busy\|broken\|off/],
+    ['padlock', /open=locked\|open/], ['envelope', /state=closed\|open/], ['sheet', /content=list\|ticks\|text\|blank, done=nothing ticked\|half ticked\|all ticked/], ['bucket', /water=empty\|half full\|full/], ['target', /arrow=middle\|missed\|none/],
+    ['priceTag', /sign=percent\|rising\|blank/], ['hourglass', /run=just started\|half over\|nearly over\|over/], ['door', /open=closed\|half open\|open/], ['monitor', /design=.*\|error\|off/],
   ])('%s has them in what find says', (id, says) => { expect(lineOf(id)).toMatch(says); });
   test('they stand for what the recipe takes, and the levels still count', () => {
     expect(optionsFor('dominoes', { fall: 'falling' }).fall).toBeGreaterThan(0.2);
@@ -43,6 +45,20 @@ describe('a state is seen', () => {
     expect(Math.abs(out('straight'))).toBeLessThan(0.01);
     expect(out('leaning')).toBeGreaterThan(0.05);
     expect(out('about to fall')).toBeGreaterThan(out('leaning') + 0.05);
+  });
+  test('an error makes the screen red, and only then', () => {
+    for (const id of ['laptop', 'monitor']) {
+      const print = (design: string): string[] => colours(id, { design });
+      expect(print('error'), id).toContain('#d4463a');
+      for (const design of ['terminal', 'bars', 'off']) expect(print(design), `${id} ${design}`).not.toContain('#d4463a');
+    }
+  });
+  test('a door opens towards the viewer, a lock lifts its shackle, and more sand lies below', () => {
+    const box = (id: string, options: object): THREE.Box3 => new THREE.Box3().setFromObject(make(id, options).root, true);
+    const handle = (open: number): number => make('door', { open }).contacts!.handle!.at.getWorldPosition(new THREE.Vector3()).z;
+    expect(handle(1)).toBeGreaterThan(handle(0) + 0.5);
+    expect(box('padlock', { open: 1 }).max.y).toBeGreaterThan(box('padlock', { open: 0 }).max.y + 0.05);
+    expect(new Set([0, 0.5, 1].map((run) => fingerprint(make('hourglass', { run }).root))).size).toBe(3);
   });
   test('a server that is off is dark all over', () => {
     const brightest = (state: string): number => Math.max(...colours('serverRack', { state }).map(light));
