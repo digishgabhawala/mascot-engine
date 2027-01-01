@@ -1,0 +1,60 @@
+{
+  "card": {
+    "what": "Metal toolbox with two latches; its lid opens and shows hammer, spanner and screwdriver.",
+    "when": "repairs, maintenance, being prepared, setting to work, the right tools",
+    "words": ["tools", "tool kit", "fix", "repair", "maintenance", "hammer", "wrench"],
+    "size": [0.47, 0.30, 0.22],
+    "front": "the two latches",
+    "stands": ["floor", "table", "hand"],
+    "grip": { "in": "lid", "at": [0, 0.132, 0.10], "thumb": "left", "fingers": "down" },
+    "contacts": {
+      "handle": { "in": "lid", "at": [0, 0.132, 0.10], "faces": "front" },
+      "lid": { "in": "lid", "at": [0, 0.015, 0.206], "faces": "front", "area": [0.08, 0] }
+    }
+  },
+  "options": {
+    "open": { "type": "number", "min": 0, "max": 1, "default": 0, "moving": true, "about": "0 = shut, 1 = wide open." },
+    "color": { "type": "choice", "of": ["red", "blue", "yellow", "slate"], "default": "red" }
+  },
+  "values": { "w": 0.46, "h": 0.15, "rim": "h + 0.004" },
+  "lines": { "outline": 0.0125, "edge": 0.006, "fold": 0.006 },
+  "looks": {
+    "body": { "tone": "color" },
+    "base": { "tone": "color", "outline": 0.0125 },
+    "lid": { "tone": "color" },
+    "inside": { "tone": "dark", "shadowAt": -1 },
+    "metal": { "tone": "steel" },
+    "grip": { "tone": "dark" },
+    "head": { "tone": "steel", "outline": 0.010 },
+    "wood": { "tone": "oak", "outline": 0.010 },
+    "plastic": { "tone": "color == yellow ? coral : yellow", "outline": 0.010 }
+  },
+  "parts": [
+    { "kind": "plate", "look": "body", "note": "four walls", "shape": { "rect": ["w", 0.20], "round": 0.018, "holes": [{ "rect": ["w - 0.030", 0.170], "round": 0.008 }] }, "thick": "h - 0.010", "bevel": 0.004, "turn": [-90, 0, 0], "at": [0, "h / 2 + 0.007", 0] },
+    { "kind": "box", "look": "base", "note": "floor, with a rim all round", "size": ["w + 0.010", 0.020, 0.210], "round": 0.006, "at": [0, 0.0125, 0] },
+    { "kind": "box", "look": "inside", "size": ["w - 0.020", 0.090, 0.18], "round": 0.004, "at": [0, 0.070, 0] },
+    { "kind": "pen", "look": "body", "note": "a pressed field", "closed": true, "points": [[-0.145, 0.040, 0.1002], [0.145, 0.040, 0.1002], [0.155, 0.050, 0.1002], [0.155, 0.088, 0.1002], [0.145, 0.098, 0.1002], [-0.145, 0.098, 0.1002], [-0.155, 0.088, 0.1002], [-0.155, 0.050, 0.1002]], "straight": true, "out": [0, 0, 1], "width": 0.0045, "taper": [0, 0] },
+    { "kind": "patch", "look": "body", "lit": 0.35, "shape": { "brush": [[-0.200, 0.048], [-0.200, 0.084], [-0.200, 0.124]], "width": 0.012 }, "at": [0, 0, 0.1004] },
+    { "kind": "box", "look": "metal", "note": "catches for the latches", "repeat": { "side": [-1, 1] }, "size": [0.030, 0.016, 0.012], "round": 0.004, "at": ["side * 0.135", 0.118, 0.102] },
+    { "kind": "group", "note": "hammer", "at": [-0.120, 0.100, 0.010], "turn": [-8, 0, 12], "scale": 1.28, "parts": [
+      { "kind": "tube", "look": "wood", "radius": 0.0105, "path": [[0, -0.02, 0], [0, 0.078, 0]] },
+      { "kind": "box", "look": "head", "size": [0.085, 0.030, 0.028], "round": 0.007, "at": [0.008, 0.078, 0] }
+    ] },
+    { "kind": "group", "note": "spanner", "at": [0.008, 0.100, -0.005], "turn": [-6, 0, -8], "scale": 1.28, "parts": [
+      { "kind": "plate", "look": "head", "shape": { "polygon": [[-0.012, -0.02], [0.012, -0.02], [0.012, 0.035], { "arc": [0, 0.062, 0.030, -60, 62], "steps": 14 }, [0.010, 0.066], [-0.010, 0.066], { "arc": [0, 0.062, 0.030, 118, 240], "steps": 14 }, [-0.012, 0.035]] }, "thick": 0.014, "bevel": 0.002 }
+    ] },
+    { "kind": "group", "note": "screwdriver", "at": [0.118, 0.100, 0.010], "turn": [-6, 0, -14], "scale": 1.28, "parts": [
+      { "kind": "lathe", "look": "plastic", "profile": [[0, -0.01], { "flow": [[0.010, -0.01], [0.012, 0.010], [0.018, 0.028], [0.019, 0.070], [0.012, 0.086]], "steps": 20 }, [0, 0.088]] },
+      { "kind": "pen", "look": "plastic", "note": "grooves", "repeat": { "side": [-1, 0, 1] }, "points": [["side * 0.0085", 0.026, "0.0195 - 0.003 * side * side"], ["side * 0.0085", 0.068, "0.0200 - 0.003 * side * side"]], "straight": true, "out": [0, 0, 1], "width": 0.003, "taper": [0, 0] }
+    ] },
+    { "kind": "group", "name": "lid", "note": "turns at its back edge", "at": [0, "rim", -0.10], "turn": ["open * -105", 0, 0], "parts": [
+      { "kind": "plate", "look": "lid", "note": "shaped like a roof", "shape": { "polygon": [[-0.103, 0], [0.103, 0], [0.103, 0.030], [0.064, 0.082], [-0.064, 0.082], [-0.103, 0.030]] }, "thick": "w + 0.006", "bevel": 0.005, "turn": [0, 90, 0], "at": [0, 0, 0.10] },
+      { "kind": "patch", "look": "lid", "lit": 0.35, "shape": { "brush": [[-0.200, 0.030], [-0.196, 0.048], [-0.190, 0.066]], "width": 0.010 }, "turn": [-36.9, 0, 0], "at": [0, 0.0064, 0.2210] },
+      { "kind": "patch", "look": "inside", "note": "the hollow of the lid", "layer": 1, "shape": { "rect": ["w - 0.040", 0.160], "round": 0.014 }, "turn": [90, 0, 0], "at": [0, -0.0004, 0.10] },
+      { "kind": "box", "look": "metal", "note": "feet of the handle", "repeat": { "side": [-1, 1] }, "size": [0.046, 0.014, 0.044], "round": 0.005, "at": ["side * 0.092", 0.086, 0.10] },
+      { "kind": "tube", "look": "grip", "radius": "0.0115 + 0.0045 * soft(min(t, 1 - t) * 5 - 0.9)", "path": [[-0.092, 0.084, 0.10], [-0.088, 0.112, 0.10], [-0.062, 0.131, 0.10], [0, 0.134, 0.10], [0.062, 0.131, 0.10], [0.088, 0.112, 0.10], [0.092, 0.084, 0.10]] },
+      { "kind": "box", "look": "metal", "note": "latches", "repeat": { "side": [-1, 1] }, "size": [0.044, 0.056, 0.012], "round": 0.005, "at": ["side * 0.135", -0.006, 0.209] }
+    ] },
+    { "kind": "shadow", "shape": { "rect": ["w + 0.040", 0.24], "round": 0.03 }, "at": [0.004, 0, 0.004] }
+  ]
+}

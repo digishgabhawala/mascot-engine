@@ -1,0 +1,12 @@
+{
+  "mascot": "dev",
+  "pose": "carry",
+  "face": "smile",
+  "props": [
+    { "id": "toolbox", "hand": "L", "rotation": [28, 0, 0] }
+  ],
+  "reach": { "handL": [0.33, 0.66, 0.18] },
+  "backdrop": { "id": "office", "seed": 5, "options": { "middle": "none" } },
+  "seed": 2,
+  "camera": { "angle": 50, "framing": "full", "pitch": 8, "zoom": 0.92, "shift": [0.05, -0.01] }
+}
