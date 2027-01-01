@@ -1,0 +1,64 @@
+{
+  "card": {
+    "what": "Small shop counter with a striped valance and a free flat top. Dev stands on its -Z side.",
+    "when": "a shop, selling, serving customers, an offer, small business, a service at hand",
+    "words": ["shop", "store", "stall", "sell", "customer", "kiosk", "bar", "reception"],
+    "size": [1.20, 0.72, 0.52],
+    "front": "the side with the stripes, where customers stand",
+    "stands": ["floor"],
+    "tops": [{ "height": "height", "size": ["width", "D"] }],
+    "contacts": {
+      "edge": { "at": [0, "height", "-D / 2 + 0.06"], "faces": "up", "area": ["width / 2 - 0.1", 0.03] },
+      "bell": { "if": "bell", "at": ["bellX", "height + 0.071", 0.07], "faces": "up" }
+    }
+  },
+  "options": {
+    "height": { "type": "number", "min": 0.6, "max": 1, "default": 0.72 },
+    "width": { "type": "number", "min": 0.8, "max": 1.6, "default": 1.2 },
+    "color": { "type": "choice", "of": ["coral", "blue", "yellow", "leaf"], "default": "coral" },
+    "bell": { "type": "yes/no", "default": false }
+  },
+  "values": {
+    "D": 0.52, "thick": 0.05, "under": "height - thick", "foot": 0.065,
+    "w": "width - 0.09", "d": "D - 0.10", "tall": "under - foot", "n": "2 * round((width - 0.02) / 0.26) + 1", "one": "(width - 0.030) / n", "deep": "D - 0.030",
+    "boards": "round(w / 0.14)", "bellX": "width / 2 - 0.17"
+  },
+  "lines": { "edge": 0.0065, "fold": 0.0065 },
+  "looks": {
+    "rim": { "color": "mix(light(oak), dark(oak), 0.55)", "shade": "dark(oak)", "edge": 0.006, "fold": "heavy", "shadowAt": 0.1 },
+    "top": { "tone": "oak", "layer": 1, "edge": 0.006, "shadowAt": -1 },
+    "body": { "tone": "slate", "shadowAt": 0.1 },
+    "inside": { "tone": "slate", "shadowAt": 0.9 },
+    "shelf": { "tone": "oak" },
+    "foot": { "tone": "dark" },
+    "stripe": { "tone": "color", "outline": 0.0125 },
+    "plain": { "tone": "cream", "outline": 0.0125 },
+    "card": { "tone": "cork", "outline": 0.011 },
+    "tape": { "tone": "cream", "outline": 0.011 },
+    "metal": { "tone": "brass", "outline": 0.0085 },
+    "base": { "tone": "dark", "outline": 0.0085 }
+  },
+  "parts": [
+    { "kind": "box", "look": "foot", "size": ["w - 0.06", "foot + 0.010", "d - 0.06"], "round": 0.006, "at": [0, "(foot + 0.010) / 2 + 0.010", 0] },
+    { "kind": "box", "look": "body", "note": "the boarded front", "size": ["w", "tall", 0.03], "round": 0.006, "at": [0, "foot + tall / 2", "d / 2 - 0.015"] },
+    { "kind": "box", "look": "body", "note": "sides", "repeat": { "side": [-1, 1] }, "size": [0.03, "tall", "d"], "round": 0.006, "at": ["side * (w / 2 - 0.015)", "foot + tall / 2", 0] },
+    { "kind": "pen", "look": "body", "note": "joints between the boards", "repeat": { "i": "boards - 1" }, "points": [["(i + 1) * w / boards - w / 2", "foot + 0.008", "d / 2 + 0.0004"], ["(i + 1) * w / boards - w / 2", "under", "d / 2 + 0.0004"]], "straight": true, "out": [0, 0, 1], "width": 0.006, "taper": [0, 0] },
+    { "kind": "pen", "look": "body", "note": "joints at the sides", "repeat": { "side": [-1, 1], "k": [-1, 0, 1] }, "points": [["side * (w / 2 + 0.0004)", "foot + 0.008", "k * d / 4"], ["side * (w / 2 + 0.0004)", "under", "k * d / 4"]], "straight": true, "out": ["side", 0, 0], "width": 0.006, "taper": [0, 0] },
+    { "kind": "patch", "look": "inside", "note": "in the shade behind the shelf", "layer": 1, "shape": { "rect": ["w - 0.056", "tall - 0.01"] }, "turn": [0, 180, 0], "at": [0, "foot + tall / 2", "d / 2 - 0.0305"] },
+    { "kind": "box", "look": "shelf", "note": "floor and shelf", "repeat": { "up": [0, 0.47] }, "size": ["w - 0.05", 0.025, "d - 0.05"], "round": 0.004, "at": [0, "foot + 0.015 + up * tall", -0.01] },
+    { "kind": "group", "note": "parcels on the shelf", "repeat": [{ "x": -0.22, "s": 0.24, "h": 0.16 }, { "x": 0.13, "s": 0.18, "h": 0.12 }], "at": ["x * w", "foot + 0.0275", 0], "parts": [
+      { "kind": "box", "look": "card", "size": ["s", "h", 0.22], "round": 0.006, "at": [0, "h / 2", 0] },
+      { "kind": "box", "look": "tape", "size": [0.035, "h + 0.004", 0.224], "round": 0.002, "at": [0, "h / 2", 0] }
+    ] },
+    { "kind": "plate", "look": "i % 2 == 0 ? stripe : plain", "note": "valance in front", "repeat": { "i": "n" }, "shape": { "polygon": [["-one / 2", 0], ["-one / 2", -0.055], { "arc": [0, -0.055, "one / 2", 180, 360], "steps": 12 }, ["one / 2", 0]] }, "thick": 0.014, "at": ["(i - (n - 1) / 2) * one", "under + 0.002", "deep / 2"] },
+    { "kind": "plate", "look": "i % 2 == 0 ? plain : stripe", "note": "and at the sides", "repeat": { "side": [-1, 1], "i": 4 }, "shape": { "polygon": [["-deep / 8", 0], ["-deep / 8", -0.055], { "arc": [0, -0.055, "deep / 8", 180, 360], "steps": 12 }, ["deep / 8", 0]] }, "thick": 0.014, "turn": [0, 90, 0], "at": ["side * (width / 2 - 0.022)", "under + 0.002", "(1.5 - i) * deep / 4 - 0.008"] },
+    { "kind": "group", "at": [0, "height - thick / 2", 0], "parts": [{ "kind": "plate", "look": "rim", "shape": { "rect": ["width", "D"], "round": 0.03 }, "thick": "thick", "bevel": 0.002, "turn": [-90, 0, 0] }] },
+    { "kind": "patch", "name": "top", "look": "top", "shape": { "rect": ["width - 0.004", "D - 0.004"], "round": 0.028 }, "at": [0, "height + 0.0002", 0], "turn": [-90, 0, 0] },
+    { "kind": "group", "note": "bell for customers", "if": "bell", "at": ["bellX", "height", 0.07], "parts": [
+      { "kind": "lathe", "look": "base", "profile": [[0, 0.001], [0.058, 0.001], [0.058, 0.014], [0, 0.014]] },
+      { "kind": "lathe", "look": "metal", "profile": [[0, 0.014], { "flow": [[0.050, 0.014], [0.046, 0.034], [0.028, 0.050], [0, 0.056]], "steps": 20 }] },
+      { "kind": "lathe", "look": "base", "profile": [[0, 0.052], [0.012, 0.054], [0.013, 0.066], [0.008, 0.071], [0, 0.071]] }
+    ] },
+    { "kind": "shadow", "shape": { "rect": ["width - 0.02", "D + 0.02"], "round": 0.05 }, "strength": 0.16 }
+  ]
+}
