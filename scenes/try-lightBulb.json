@@ -1,0 +1,13 @@
+{
+  "mascot": "dev",
+  "pose": "holdMug",
+  "face": { "name": "bigSmile", "gaze": [-0.004, -0.001] },
+  "headTurn": -18,
+  "reach": { "handR": [-0.40, 1.30, 0.25] },
+  "props": [
+    { "id": "lightBulb", "hand": "R", "rotation": [154, -50, 92] }
+  ],
+  "backdrop": { "id": "studio", "seed": 3 },
+  "seed": 2,
+  "camera": { "angle": -8, "framing": "waist", "shift": [-0.06, -0.02] }
+}

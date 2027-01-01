@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { Surface } from '../engine/surface.ts';
 
-/** The outer faces of one mesh in world space: nine numbers for each triangle. */
-export interface Faces { points: Float32Array; box: THREE.Box3 }
+/** The outer faces of one mesh in world space: nine numbers for each triangle. `glass`: only what shows its front side is drawn. */
+export interface Faces { points: Float32Array; box: THREE.Box3; glass?: true }
 /** One thing in the scene, such as his head or a desk. */
 export interface Thing { name: string; faces: Faces[]; box: THREE.Box3 }
 
@@ -12,7 +12,7 @@ export function thingOf(name: string, roots: readonly THREE.Object3D[], { skip, 
   const walk = (n: THREE.Object3D): void => {
     if (!n.visible || skip?.has(n)) return;
     const { geometry, material } = n as THREE.Mesh;
-    if (geometry && material instanceof Surface && (clear || (material.options.opacity ?? 1) === 1) && (flat || !material.options.layer)) {
+    if (geometry && material instanceof Surface && (clear || (material.options.opacity ?? 1) === 1) && (flat || n.userData.glass || !material.options.layer)) {
       const at = geometry.getAttribute('position'), { index, drawRange } = geometry, from = drawRange.start, count = Math.min((index ?? at).count - from, drawRange.count);
       const points = new Float32Array(count * 3), own = new THREE.Box3();
       for (let i = 0; i < count; i++) {
@@ -20,7 +20,7 @@ export function thingOf(name: string, roots: readonly THREE.Object3D[], { skip, 
         points[i * 3] = p.x; points[i * 3 + 1] = p.y; points[i * 3 + 2] = p.z;
         own.expandByPoint(p);
       }
-      if (count) { faces.push({ points, box: own }); box.union(own); }
+      if (count) { faces.push({ points, box: own, ...(n.userData.glass ? { glass: true } : {}) }); box.union(own); }
     }
     n.children.forEach(walk);
   };

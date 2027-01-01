@@ -1,0 +1,45 @@
+{
+  "card": {
+    "what": "Light bulb with a filament, twice its real size.",
+    "when": "an idea, a solution, insight, energy, something switched on",
+    "words": ["idea", "bulb", "lamp", "light", "insight", "solution", "electricity", "energy", "eureka"],
+    "size": [0.35, 0.40, 0.19],
+    "front": "the side on which the filament and the rays spread",
+    "stands": ["hand", "air"],
+    "grip": { "at": [0, 0.055, 0], "thumb": "up", "fingers": "left" },
+    "contacts": { "glass": { "at": [0, 0.215, 0.095], "faces": "front" } },
+    "ways": [
+      { "name": "held up", "pose": "holdMug", "reach": { "handR": [-0.40, 1.30, 0.25] }, "headTurn": -18, "gaze": [-0.004, -0.001], "hand": "R", "rotation": [154, -50, 92], "camera": { "angle": [-8, 6], "framing": "waist", "shift": [-0.06, -0.02] } },
+      { "name": "an idea over his head", "pose": "pointUp", "headTurn": 12, "gaze": [0.004, 0.004], "position": [0.3, 1.72, 0.05], "rotation": [0, 0, -12], "scale": 1.3, "camera": { "angle": [0, -20], "framing": "waist", "zoom": 0.85, "shift": [-0.04, -0.24] } }
+    ]
+  },
+  "options": {
+    "glow": { "type": "number", "min": 0, "max": 1, "default": 1, "moving": true, "about": "0 = dark." }
+  },
+  "values": { "on": "glow > 0.12", "mid": 0.215, "R": 0.095 },
+  "lines": { "outline": 0.0110, "edge": 0.0056, "fold": 0.0056 },
+  "looks": {
+    "bright": { "color": "#ffe184", "shade": "#f3bb45", "layer": 1, "shadowAt": -1 },
+    "dark": { "color": "#dde8f1", "shade": "#bcc7d4", "layer": 1, "shadowAt": -1 },
+    "shine": { "color": "#fff8dc", "shadowAt": -1, "layer": 2 },
+    "cap": { "tone": "steel", "shadowAt": 0.3 },
+    "foot": { "tone": "dark" },
+    "wire": { "tone": "slate", "outline": 0.0060, "inside": 0.25, "shadowAt": -1 },
+    "hot": { "color": "#f0782c", "shadowAt": -1, "outline": 0.0060, "inside": 0.25 },
+    "cold": { "tone": "steel", "shadowAt": -1, "outline": 0.0060, "inside": 0.25 },
+    "ray": { "tone": "yellow", "shadowAt": -1, "outline": 0.0085 }
+  },
+  "parts": [
+    { "kind": "group", "note": "glass, drawn on its far side only", "repeat": [{ "lit": 1, "glass": "bright" }, { "lit": 0, "glass": "dark" }], "if": "on == (lit == 1)", "parts": [
+      { "kind": "lathe", "name": "glass", "look": "glass", "profile": [{ "arc": [0, "mid", "R", 90, -22], "steps": 30 }, { "flow": [[0.0845, 0.172], [0.0720, 0.143], [0.0560, 0.117], [0.0460, 0.095], [0.0430, 0.080]], "steps": 16 }, [0, 0.080]] }
+    ] },
+    { "kind": "tube", "look": "wire", "repeat": { "side": [-1, 1] }, "radius": 0.0042, "path": [["side * 0.014", 0.084, 0], ["side * 0.016", 0.130, 0], ["side * 0.026", 0.170, 0], ["side * 0.040", 0.206, 0]] },
+    { "kind": "tube", "look": "metal", "note": "filament", "repeat": [{ "lit": 1, "metal": "hot" }, { "lit": 0, "metal": "cold" }], "if": "on == (lit == 1)", "radius": 0.0048, "path": [{ "repeat": { "i": 25 }, "point": ["-0.040 + 0.080 * i / 24", "0.212 + 0.013 * cos(i * 45)", "0.006 * sin(i * 45)"] }] },
+    { "kind": "band", "look": "shine", "note": "light on the glass", "path": [{ "arc": [0, "mid", 0.068, 108, 156], "steps": 14, "point": ["x", "y", 0.0668] }], "out": ["x", "y - mid", 0.0668], "width": "0.017 * sin(20 + 140 * t)" },
+    { "kind": "lathe", "look": "cap", "note": "screw cap", "profile": [[0, 0.026], [0.034, 0.026], { "repeat": { "i": 4 }, "point": ["i % 2 == 0 ? 0.0455 : 0.0400", "0.034 + i * 0.008"] }, [0.0455, 0.066], [0.0455, 0.088], [0.043, 0.091], [0, 0.091]] },
+    { "kind": "lathe", "look": "foot", "profile": [[0, 0.005], [0.014, 0.005], [0.018, 0.010], [0.033, 0.028], [0, 0.028]] },
+    { "kind": "group", "note": "rays grow with the glow", "if": "on", "at": [0, "mid", 0], "scale": "0.8 + 0.2 * soft(glow)", "parts": [
+      { "kind": "tube", "look": "ray", "repeat": { "i": 7, "a": ["i * 36 - 18"] }, "radius": 0.0085, "straight": true, "path": [["0.130 * cos(a)", "0.130 * sin(a)", 0], ["0.168 * cos(a)", "0.168 * sin(a)", 0]] }
+    ] }
+  ]
+}

@@ -107,6 +107,12 @@ describe('measuring an asset', () => {
   });
   test('another size than the card says', () => expect(found(recipe({ card: { size: [0.2, 0.3, 0.2] } }))).toMatch(/card\.size: says 30 cm high, but it is 10 cm -> set card\.size to \[0\.2, 0\.1, 0\.2\]/));
   test('a part inside another', () => expect(found(recipe({ parts: [box, { ...ball, at: [0, 0.05, 0] }] }))).toMatch(/warning picture parts\[1\] \(ball\): cannot be seen/));
+  test('what stands in glass is seen, and the glass belongs to the whole', () => {
+    // Glass is a solid with a layer whose points run the other way round: only its far side is drawn.
+    const jar = (profile: unknown[]): Json => recipe({ card: { size: [0.2, 0.2, 0.2] }, looks: { wood: { tone: 'oak' }, glass: { tone: 'pale', layer: 1 } }, parts: [{ kind: 'lathe', look: 'glass', profile }, { ...ball, at: [0, 0.03, 0] }] }), up = [[0, 0], [0.1, 0], [0.1, 0.2], [0, 0.2]];
+    expect(found(jar([...up].reverse()))).toBe('');
+    expect(found(jar(up))).toMatch(/warning picture parts\[1\] \(ball\): cannot be seen/);
+  });
   test('a light patch that lies inside its part', () => {
     const patch = { kind: 'patch', look: 'wood', lit: 0.4, shape: { circle: 0.02 } };
     expect(found(recipe({ parts: [box, { ...patch, at: [0, 0.05, 0.08] }] }))).toMatch(/error picture parts\[1\] \(patch\): cannot be seen: it lies 20 mm inside .*set parts\[1\]\.at to \[0, 0\.05, 0\.1\]/);

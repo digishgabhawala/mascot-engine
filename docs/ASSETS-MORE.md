@@ -24,10 +24,12 @@ Also `and or not == !=`, `sin cos sqrt pow abs sign round floor min max`, `soft`
 ## Looks
 
 - `region`: looks of one region join without a line. `apart`: copies of a repeated part get a line between them, one for each value, as in `"apart": "i"`.
-- `layer` lifts a whole look over what it lies on, `opacity` makes glass, `casts` lets a part shade others nearby.
+- `layer` lifts a whole look over what it lies on, `opacity` makes a part clear but takes its outline, `casts` lets a part shade others nearby.
+- Glass with something inside, such as a bulb: a `lathe` whose `profile` runs from top to bottom, in a look with `"layer": 1`. Only its far side is drawn, so the outline stays and what is inside is seen from everywhere. `lightBulb` shows how, also for the light on the glass (a `band`).
 
 ## Cards
 
+- A thing with `"air"` in `stands` may float, as a sign over his head does.
 - A thing that hangs on a wall starts well above y = 0, so that a scene need not lift it. One whose top is y = 0 is a floor.
 - `tops`, `grip` and `contacts` may be lists with `if`, of which the first that applies counts.
 - A way may also have `scale`. What stands on the thing, such as scales on a counter, goes into `with` and says `"on": "counter"`.

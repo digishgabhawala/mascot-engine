@@ -134,6 +134,7 @@ class Builder {
       return;
     }
     object.userData.part = path;
+    if (SOLIDS.has(part.kind) && ((object as THREE.Mesh).material as Surface | undefined)?.options.layer) object.userData.glass = true;
     this.weigh(object);
   }
 
@@ -319,6 +320,8 @@ class Builder {
   /** The place for a marker: in a named group, or in the whole. */
   inside(name: string | undefined): THREE.Object3D { return (name && this.groups.get(name)) || this.root; }
 }
+/** Kinds that have a body of their own. With a look that has a layer only their front side is drawn: glass, see docs/ASSETS-MORE.md. */
+const SOLIDS = new Set<Part['kind']>(['lathe', 'box', 'plate', 'tube', 'ball', 'disc', 'ring']);
 class PlaceError extends Error {}
 /** Not wrong, but more than there is time for. */
 export class TooLong extends Error {}

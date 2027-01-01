@@ -40,14 +40,17 @@ const surfaceUnder = (things: readonly Thing[], [x, z]: P, below: number, floor:
 };
 const standsOn = (item: Item, other: Item): boolean => item.on === other || (!!item.on && standsOn(item.on, other));
 
+const standsOf = (id: string): readonly string[] => registry.props.get(id)?.recipe?.card.stands ?? [];
 /** Nobody puts these on the floor, as their cards say. */
-const isForTables = (id: string): boolean => { const stands = registry.props.get(id)?.recipe?.card.stands; return !!stands?.includes('table') && !stands.includes('floor'); };
+const isForTables = (id: string): boolean => standsOf(id).includes('table') && !standsOf(id).includes('floor');
+/** These fly, float or fall, such as confetti or an idea over his head. */
+const isForAir = ({ spec, on }: Item): boolean => !on && standsOf(spec.id).includes('air') && !isForTables(spec.id);
 
 /** Props that hang in the air, have sunk into something, or stand half beside it. */
 export function checkProps({ items, floor }: Shot): Finding[] {
   const out: Finding[] = [];
   for (const item of items) {
-    if (item.held || (item.both && item.on === undefined) || item.name === 'confetti' || (!item.on && isFloor(item))) continue; // confetti falls, and a floor lies in the ground
+    if (item.held || (item.both && item.on === undefined) || isForAir(item) || (!item.on && isFloor(item))) continue; // a floor lies in the ground
     const { thing, name, on } = item, own = new THREE.Matrix4().copy(item.place.matrixWorld).invert(), p = new THREE.Vector3();
     let least = Infinity;
     for (const { points } of thing.faces) for (let i = 0; i < points.length; i += 3) least = Math.min(least, p.fromArray(points, i).applyMatrix4(own).y);

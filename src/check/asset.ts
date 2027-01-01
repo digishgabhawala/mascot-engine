@@ -28,9 +28,10 @@ const variantsOf = ({ options }: Recipe): Record<string, unknown>[] => [{}, ...O
 /** Does a ray meet any of them? */
 function hits(from: THREE.Vector3, way: THREE.Vector3, things: readonly Thing[]): boolean {
   const ray = new THREE.Ray(from, way), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), spot = new THREE.Vector3();
-  return things.some(({ faces }) => faces.some(({ points, box }) => {
+  return things.some(({ faces }) => faces.some(({ points, box, glass = false }) => {
     if (!box.containsPoint(from) && !ray.intersectBox(box, spot)) return false;
-    for (let i = 0; i < points.length; i += 9) if (ray.intersectTriangle(a.fromArray(points, i), b.fromArray(points, i + 3), c.fromArray(points, i + 6), false, spot)) return true;
+    // Seen from the eye, so the ray must leave a face of glass through its front.
+    for (let i = 0; i < points.length; i += 9) if (ray.intersectTriangle(a.fromArray(points, i), c.fromArray(points, i + 6), b.fromArray(points, i + 3), glass, spot)) return true;
     return false;
   }));
 }

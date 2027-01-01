@@ -102,6 +102,11 @@ test('the command: JSON for programs, and 1 at the end when there are errors', a
   expect(findings.map((f) => f.scene)).toEqual([...Array<string>(3).fill('tests/broken/file-names.json'), 'no-such.json']);
 });
 
+test('what is made for the air may float, a mug may not', () => {
+  const floating = (id: string) => checkScene({ mascot: 'dev', pose: 'pointUp', props: [{ id, position: [0.3, 1.72, 0.05] }] }).filter((f) => f.check === 'stand');
+  expect(floating('lightBulb')).toEqual([]);
+  expect(floating('mug')).toHaveLength(1);
+});
 test('confetti falls, whatever the seed: it never hangs in the air', () => {
   for (const seed of [2, 7, 9]) {
     const found = checkScene({ mascot: 'dev', pose: 'cheer', props: [{ id: 'confetti', options: { count: 60, height: 2.5 } }], seed });
