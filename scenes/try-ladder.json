@@ -1,0 +1,13 @@
+{
+  "mascot": "dev",
+  "pose": { "name": "pointUp", "joints": { "ankleL": [0, 0, -25] } },
+  "face": { "name": "hopeful", "gaze": [0.005, 0.005] },
+  "headTurn": 14,
+  "reach": { "footL": [0.352, 0.301, 0.148] },
+  "props": [
+    { "id": "ladder", "position": [0.63, 0, -0.13], "rotation": [0, -45, 0] }
+  ],
+  "backdrop": { "id": "studio", "seed": 3, "options": { "mood": "sky", "shape": "hills" } },
+  "seed": 2,
+  "camera": { "angle": 5, "framing": "all" }
+}

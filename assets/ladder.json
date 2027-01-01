@@ -1,0 +1,53 @@
+{
+  "card": {
+    "what": "Wooden step ladder.",
+    "when": "growth, a career, the next step, reaching higher, renovation, levels",
+    "words": ["steps", "climb", "career", "growth", "higher", "level", "progress", "stairs", "stepladder"],
+    "size": [0.62, 1.42, 0.90],
+    "front": "the steps",
+    "stands": ["floor"],
+    "contacts": {
+      "rail": { "at": ["-0.236 - widen * H * 0.35", "H * 0.65", "spread * 0.35"], "faces": "left" },
+      "top": { "at": [0, "H + 0.038", 0], "faces": "up", "area": [0.15, 0.08] },
+      "step": { "at": [0, "pitch + 0.019", "spread * (1 - pitch / H) + 0.014"], "faces": "up", "area": [0.14, 0.03] }
+    },
+    "tops": [{ "height": "H + 0.038", "size": [0.44, 0.23] }],
+    "ways": [
+      { "name": "a foot on its first step", "pose": { "name": "pointUp", "joints": { "ankleL": [0, 0, -25] } }, "headTurn": 14, "gaze": [0.005, 0.005], "reach": { "footL": [0.352, 0.301, 0.148] }, "position": [0.63, 0, -0.13], "rotation": [0, -45, 0], "camera": { "angle": [5, 0], "framing": "all" } },
+      { "name": "stood beside", "pose": ["present", "pointUp", "stand"], "position": [0.95, 0, -0.15], "rotation": [0, -30, 0], "camera": { "angle": [5, 14], "framing": "all" } }
+    ]
+  },
+  "options": {
+    "steps": { "type": "number", "whole": true, "min": 2, "max": 7, "default": 5 },
+    "color": { "type": "choice", "of": ["oak", "birch", "red", "blue", "steel"], "default": "oak" }
+  },
+  "values": { "pitch": 0.28, "H": "steps * pitch", "spread": "0.28 * H", "lean": 2.6, "widen": 0.0454 },
+  "lines": { "outline": 0.0150, "edge": 0.0075, "fold": 0.0070 },
+  "looks": {
+    "rail": { "tone": "color", "shadowAt": 0.3 },
+    "step": { "tone": "color", "shadowAt": 0.3 },
+    "back": { "tone": "color", "shadowAt": 0.3 },
+    "cap": { "tone": "color == red ? slate : red" },
+    "metal": { "tone": "steel", "outline": 0.0085 },
+    "foot": { "tone": "dark" }
+  },
+  "parts": [
+    { "kind": "group", "note": "rails, a little wider apart at the foot", "repeat": { "side": [-1, 1] }, "at": ["side * 0.190", "H", 0], "turn": [0, 0, "side * lean"], "parts": [
+      { "kind": "group", "note": "flat shapes, turned to face sideways", "turn": [0, -90, 0], "parts": [
+        { "kind": "plate", "look": "back", "shape": { "polygon": [[-0.030, -0.004], [0.006, -0.004], ["-spread + 0.016", "0.046 - H"], ["-spread - 0.024", "0.046 - H"]] }, "thick": 0.030, "bevel": 0.004, "at": [0, 0, "side * 0.010"] },
+        { "kind": "plate", "look": "rail", "shape": { "polygon": [[-0.016, 0.004], [0.040, 0.004], ["spread + 0.030", "0.046 - H"], ["spread - 0.030", "0.046 - H"]] }, "thick": 0.036, "bevel": 0.005, "at": [0, 0, "side * -0.026"] },
+        { "kind": "plate", "look": "foot", "shape": { "polygon": [["spread - 0.033", "0.050 - H"], ["spread + 0.033", "0.050 - H"], ["spread + 0.039", "0.009 - H"], ["spread - 0.027", "0.009 - H"]] }, "thick": 0.046, "bevel": 0.006, "at": [0, 0, "side * -0.026"] },
+        { "kind": "plate", "look": "foot", "shape": { "polygon": [["-spread - 0.028", "0.050 - H"], ["-spread + 0.020", "0.050 - H"], ["-spread + 0.016", "0.009 - H"], ["-spread - 0.032", "0.009 - H"]] }, "thick": 0.040, "bevel": 0.006, "at": [0, 0, "side * 0.010"] },
+        { "kind": "tube", "look": "metal", "note": "stay that keeps it from sliding apart", "radius": 0.0080, "straight": true, "path": [["spread * 0.50", "H * -0.50", "side * 0.024"], ["spread * -0.50", "H * -0.50", "side * 0.034"]] },
+        { "kind": "disc", "look": "metal", "note": "its two screws", "repeat": { "s": [-1, 1] }, "radius": 0.016, "thick": 0.014, "turn": [90, 0, 0], "at": ["spread * 0.50 * s", "H * -0.50", "side * 0.034"] }
+      ] },
+      { "kind": "patch", "look": "rail", "lit": 0.35, "if": "side < 0", "shape": { "rect": [0.011, 0.24], "round": 0.0055 }, "turn": [-15.7, 0, 0], "at": [-0.030, "0.004 - H * 0.26", "0.0407 + H * 0.26 * 0.2813"] }
+    ] },
+    { "kind": "box", "look": "step", "note": "steps", "repeat": { "k": 6, "y": ["(k + 1) * pitch"] }, "if": "k < steps - 1", "size": ["0.400 + 2 * widen * (H - y)", 0.038, 0.118], "round": 0.007, "at": [0, "y", "spread * (1 - y / H) + 0.014"] },
+    { "kind": "pen", "look": "step", "note": "groove that keeps a shoe from slipping", "repeat": { "k": 6, "y": ["(k + 1) * pitch"] }, "if": "k < steps - 1", "points": [["-0.14 - widen * (H - y)", "y + 0.0194", "spread * (1 - y / H) + 0.046"], ["0.14 + widen * (H - y)", "y + 0.0194", "spread * (1 - y / H) + 0.046"]], "out": [0, 1, 0], "width": 0.005 },
+    { "kind": "box", "look": "back", "note": "bars between the legs behind", "repeat": { "at": [0.24, 0.66] }, "size": ["0.380 + 2 * widen * H * (1 - at)", 0.044, 0.022], "round": 0.005, "at": [0, "H * at", "-spread * (1 - at) - 0.006"] },
+    { "kind": "box", "look": "cap", "note": "top board", "size": [0.470, 0.040, 0.250], "round": 0.012, "at": [0, "H + 0.018", 0] },
+    { "kind": "patch", "look": "cap", "lit": 0.4, "shape": { "rect": [0.120, 0.010], "round": 0.005 }, "at": [-0.130, "H + 0.024", 0.1254] },
+    { "kind": "shadow", "shape": { "rect": ["0.50 + 2 * widen * H", "2 * spread + 0.10"], "round": 0.05 } }
+  ]
+}
