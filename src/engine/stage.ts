@@ -146,11 +146,11 @@ export function buildStage(spec: SceneSpec): BuiltStage {
       under.add(place);
       loose.push(place);
     }
-    if (prop.top !== undefined && !standing.has(p.id)) {
+    if (prop.top !== undefined) {
       const top = new THREE.Group();
       top.position.y = prop.top;
       place.add(top);
-      standing.set(p.id, top);
+      for (const name of [p.id, entry.name]) if (!standing.has(name)) standing.set(name, top);
     }
     if (p.meet) {
       const { to, at, spot = [0, 0] } = typeof p.meet === 'string' ? { to: p.meet } : p.meet;

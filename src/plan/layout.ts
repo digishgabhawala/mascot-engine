@@ -78,6 +78,8 @@ export function place(eye: Eye, bodies: readonly Body[], item: New, { spots, y, 
     let cost = want, covered = 0, heartless = 0, byHim = 0, bad = false;
     for (const b of others) {
       const both = shared(shape, b.shape, sx, sy);
+      // Two of a kind, one before the other, look like one.
+      if (!first && b.name.replace(/ \d+$/, '') === item.id && shared(shape, b.shape, sx, sy)) { bad = true; break; }
       // Outlines that only just meet look like one thing: clearly beside, or clearly behind.
       if (b.clear && both < 0.1 * Math.min(shape.count, b.shape.count) && shared(shape, b.clear, sx, sy)) cost += 0.15;
       if (!both) continue;
@@ -99,11 +101,11 @@ export function place(eye: Eye, bodies: readonly Body[], item: New, { spots, y, 
 export const ground = (angle: number) => ({ right: new THREE.Vector3(Math.cos(angle * RAD), 0, -Math.sin(angle * RAD)), near: new THREE.Vector3(Math.sin(angle * RAD), 0, Math.cos(angle * RAD)) });
 const steps = (from: number, to: number, by = 0.04): number[] => Array.from({ length: Math.max(1, Math.floor((to - from) / by + 1e-6) + 1) }, (_, i) => from + i * by);
 
-/** Turned to the viewer, and a little towards the middle; or to him, as far as its front can still be seen. */
+/** Turned to the viewer, and a little towards the middle; or to him, as far as its front can still be read. */
 export function yawOf(faces: 'viewer' | 'him' | undefined, angle: number, x: number, z: number, aside: number, turn = 20): number {
   if (faces !== 'him') return Math.round(angle - Math.sign(Math.round(aside * 10)) * turn);
   const off = ((Math.atan2(-x, -z) / RAD - angle + 540) % 360) - 180;
-  return Math.round(angle + Math.max(-70, Math.min(70, off)));
+  return Math.round(angle + Math.max(-40, Math.min(40, off)));
 }
 
 /** Spots on a top, as the picture shows it. */
@@ -123,7 +125,7 @@ export function onTop(base: Body, at: Spot | undefined, angle: number, faces: 'v
 }
 
 /** Spots on the ground, or on the wall. One region for each side of him that will do. */
-export function onGround(word: PlaceWord, { size, top, yaw: own }: { size: THREE.Vector3; top: boolean; yaw?: number }, angle: number, { at, faces, only, wall = -1, body }: { at?: Spot | undefined; faces?: 'viewer' | 'him' | undefined; only?: 1 | -1 | undefined; wall?: number; body: THREE.Vector3 }): Region[] {
+export function onGround(word: PlaceWord, { size, top, yaw: own }: { size: THREE.Vector3; top: boolean; yaw?: number }, angle: number, { at, likes, faces, only, wall = -1, body }: { at?: Spot | undefined; likes?: 'left' | 'right' | undefined; faces?: 'viewer' | 'him' | undefined; only?: 1 | -1 | undefined; wall?: number; body: THREE.Vector3 }): Region[] {
   const { right, near } = ground(angle), spot = (u: number, d: number, cost: number): [number, number, number] => [body.x + right.x * u + near.x * d, body.z + right.z * u + near.z * d, cost], half = Math.max(size.x, size.z * 0.6) / 2;
   if (word === 'in front of him') {
     // His own front, not the viewer's: that is where his hands are. Furniture comes as close as his body lets it.
@@ -132,12 +134,13 @@ export function onGround(word: PlaceWord, { size, top, yaw: own }: { size: THREE
     return [{ spots, y: 0, yaw: own ?? yawOf(faces, angle, 0, 0.6, 0) }];
   }
   const sides = ([1, -1] as const).filter((s) => (at === 'left' ? s < 0 : at === 'right' ? s > 0 : only === undefined || s === only));
-  return sides.map((s) => {
-    const away = (from: number, to: number, depths: number[], cost: (u: number, d: number) => number) => steps(from, to).flatMap((u) => depths.map((d) => spot(s * u, d, cost(u, d))));
+  return sides.flatMap((s): Region | Region[] => {
+    // `likes`: the side that would be nicer.
+    const more = likes === (s > 0 ? 'left' : 'right') ? 0.3 : 0, away = (from: number, to: number, depths: number[], cost: (u: number, d: number) => number) => steps(from, to).flatMap((u) => depths.map((d) => spot(s * u, d, cost(u, d) + more)));
     const turned = (d: number) => { const [x, z] = spot(s * (0.4 + half), d, 0); return own ?? yawOf(faces, angle, x, z, s, size.x > 1 ? 12 : 20); };
-    if (word === 'on the wall') return { spots: away(0, 1.5, [wall], (u) => u * 0.5), y: 0, yaw: Math.round(angle), hidden: 0.1 };
-    // Big things stand behind small ones, and behind his arm.
-    if (word === 'behind him') return { spots: away(0, 1.5, steps(-1.5, -0.45, 0.08), (u, d) => u * 0.35 + Math.abs(d + 0.7) * 0.3), y: 0, yaw: turned(-0.7), hidden: 0.3, gap: 2 };
+    if (word === 'on the wall') return [0.1, 0.25].map((hidden, i) => ({ spots: away(0, 2.2, [wall], (u) => u * 0.5 + i * 0.5), y: 0, yaw: Math.round(angle), hidden }));
+    // Big things stand behind small ones, and behind his arm. A low one is lost behind a table, so it does that only where nothing else is free.
+    if (word === 'behind him') return (size.y > 0.9 ? [0.3] : [0.1, 0.3]).map((hidden, i) => ({ spots: away(0, 1.5, steps(-1.5, -0.45, 0.08), (u, d) => u * 0.35 + Math.abs(d + 0.7) * 0.3 + i * 0.5), y: 0, yaw: turned(-0.7), hidden, gap: 2 }));
     const deep = size.y > 0.9 ? -0.15 : 0.08;
     return { spots: away(0.16, 1.7, steps(-0.5, 0.4), (u, d) => u * 0.6 + Math.abs(d - deep) * 0.4), y: 0, yaw: turned(deep), behind: 0.04, gap: 3 };
   });

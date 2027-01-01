@@ -80,6 +80,12 @@ export function placesOf(id: string): PlaceWord[] {
 }
 /** How it floats in an approved way, if it does. */
 export const hanging = (id: string): Use | undefined => { const { stands, ways } = recipeOf(id).card; return stands.includes('air') ? ways.find((w) => w.position && !w.hand && !w.meet) : undefined; };
+/** Lower than this, nobody sees it on the floor. */
+const SMALL = 0.28;
+/** What stands on a table even where the plan names another place. */
+export const needsTable = (id: string): boolean => { const { stands, size } = recipeOf(id).card; return stands.includes('table') && (!stands.includes('floor') || size[1] < SMALL); };
+/** A size that the engine sets, within what the recipe allows. */
+export const within = (id: string, option: string, v: number): number => { const { min, max } = recipeOf(id).options[option] as { min?: unknown; max?: unknown }; return Math.round(Math.max(plain(min) ? min : -Infinity, Math.min(plain(max) ? max : Infinity, v)) * 10) / 10; };
 /** Things on which something can stand, as their cards say. */
 export const withTop = (id: string): boolean => recipeOf(id).card.tops.length > 0;
 export const mayStandOn = (id: string): boolean => recipeOf(id).card.stands.includes('table');

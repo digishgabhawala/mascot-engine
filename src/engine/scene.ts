@@ -113,7 +113,7 @@ export const sceneSchema = z.strictObject({
     /** Degrees around x, y, z. */
     rotation: vec3.optional(),
     scale: finite.positive().optional(),
-    /** Stands on an earlier prop, by its id. `position` then starts from the middle of its top and turns with it. */
+    /** Stands on an earlier prop, by its id; the second desk is `desk 2`. `position` then starts from the middle of its top and turns with it. */
     on: z.string().optional(),
     /**
      * Slides the prop, without lifting it, until this place on it is at the mascot's hand, fingertip

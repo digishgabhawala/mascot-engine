@@ -48,7 +48,7 @@ export function shotOf(spec: SceneSpec, stage: BuiltStage, hands: Shot['hands'],
   parts.body = thingOf('body', [stage.character.root], { skip: without() });
   const items: Item[] = [];
   stage.props.forEach(({ name, prop, place }, index) => {
-    const own = spec.props[index]!, on = own.hand || own.on === undefined ? undefined : items.find((i) => i.spec.id === own.on), given = typeof own.meet === 'string' ? { to: own.meet } : own.meet;
+    const own = spec.props[index]!, on = own.hand || own.on === undefined ? undefined : items.find((i) => i.name === own.on && i.prop.top !== undefined) ?? items.find((i) => i.spec.id === own.on), given = typeof own.meet === 'string' ? { to: own.meet } : own.meet;
     const contact = given && Object.entries(prop.contacts ?? {}).find(([n], i) => (given.at === undefined ? i === 0 : n === given.at))?.[1];
     items.push({
       index, name, spec: own, prop, place, thing: thingOf(name, [place], { skip: without(place) }), both: !!prop.follow, ...(on ? { on } : {}), ...(own.hand ? { held: own.hand } : {}),

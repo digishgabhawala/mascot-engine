@@ -40,7 +40,7 @@ export function checkFile(input: unknown): Finding[] {
     if (wrong.length) return;
     // Building it is the only way to know its grip, top and places to touch.
     const made = (def as PropDef).create(def.options.parse(p.options ?? {}) as never, 1), spots = Object.keys(made.contacts ?? {});
-    if (made.top !== undefined && p.hand === undefined) tops.push(String(p.id));
+    if (made.top !== undefined && p.hand === undefined) tops.push(...new Set([String(p.id), names[i]!]));
     if (p.hand !== undefined && !made.grip) out.push(say(`${pathOf(at)}.hand`, `the ${def.id} cannot be held: no grip`, `remove ${pathOf(at)}.hand and give it a position${tops.length ? ` with "on": "${tops[0]}"` : ''}`));
     if (p.meet !== undefined && !spots.length) out.push(say(`${pathOf(at)}.meet`, `no place to touch on the ${def.id}`, `remove ${pathOf(at)}.meet`));
     else if (isObject(p.meet)) known(`place to touch on the ${def.id}`, [...at, 'meet', 'at'], p.meet.at, spots);
