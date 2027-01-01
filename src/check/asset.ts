@@ -64,9 +64,9 @@ const isIn = (things: readonly Thing[], p: THREE.Vector3): boolean => things.som
 function clusters(things: readonly Thing[], cell: number, watch: () => void): number[] {
   const own = things.map((_, i) => i), top = (i: number): number => { while (own[i] !== i) i = own[i] = own[own[i]!]!; return i; };
   const cubes = new Map<number, number>(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), key = (x: number, y: number, z: number): number => (x + 4096) * 67108864 + (y + 4096) * 8192 + z + 4096;
-  things.forEach(({ faces }, i) => { for (const { points } of faces) for (let t = 0; t < points.length; t += 9) {
+  for (const [i, { faces }] of things.entries()) for (const { points } of faces) for (let t = 0; t < points.length; t += 9) {
     if (t % 900 === 0) watch();
-    if (cubes.size > CUBES) throw new TooLong('it has too much surface');
+    if (cubes.size > CUBES) { if (cell < 0.01) return clusters(things, cell * 1.6, watch); throw new TooLong('it has too much surface'); } // what is as large as a wardrobe may have larger cubes
     // From an end of the shortest side, so that a sliver takes few steps.
     const side = (k: number): number => Math.hypot(points[t + k]! - points[t + (k + 3) % 9]!, points[t + k + 1]! - points[t + (k + 4) % 9]!, points[t + k + 2]! - points[t + (k + 5) % 9]!), first = side(0) <= side(3) ? (side(0) <= side(6) ? 0 : 6) : side(3) <= side(6) ? 3 : 6;
     a.fromArray(points, t + first); b.fromArray(points, t + (first + 3) % 9).sub(a); c.fromArray(points, t + (first + 6) % 9).sub(a);
@@ -77,7 +77,7 @@ function clusters(things: readonly Thing[], cell: number, watch: () => void): nu
       const before = cubes.get(last = k);
       if (before === undefined) cubes.set(k, i); else if (before !== i) own[top(i)] = top(before);
     }
-  } });
+  }
   // Most already share cubes. Of those that do not, one side lies outside the largest cluster, so only such cubes look at the next ones.
   const many = things.map(() => 0);
   for (const i of cubes.values()) many[top(i)]!++;
