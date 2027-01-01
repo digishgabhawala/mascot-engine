@@ -1,0 +1,13 @@
+{
+  "mascot": "dev",
+  "pose": "holdMug",
+  "face": { "name": "proud", "gaze": [-0.0055, 0.0045] },
+  "headTurn": -14,
+  "props": [
+    { "id": "cctv", "meet": { "to": "handR", "at": "pole" }, "options": { "height": 1.75, "pan": 32, "tilt": 18 } }
+  ],
+  "reach": { "handR": [-0.56, 1.02, 0.18] },
+  "backdrop": { "id": "office", "seed": 4, "options": { "middle": "none" } },
+  "seed": 2,
+  "camera": { "angle": 0, "framing": "full", "pitch": 7, "zoom": 0.88, "shift": [0.13, -0.03] }
+}

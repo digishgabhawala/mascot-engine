@@ -163,7 +163,7 @@ export function checkAsset(id: string, input: unknown, patience: number = LIMITS
     if (stands && box.max.y > 0.012) { // what lies wholly in the ground is a floor
       const low = box.min.y;
       if (low < -0.012) add({ level: low < -0.03 ? 'error' : 'warning', check: 'stand', what: 'ground', problem: `it reaches ${cm(-low)} cm below the ground${where}`, amount: cm(-low), unit: 'cm', try: `move the lowest part up by ${metres(-low)}: the ground is y = 0` });
-      else if (low > 0.02 && !(!first && card.stands.includes('air'))) add({ level: first ? 'error' : 'warning', check: 'stand', what: 'ground', problem: `it hangs ${cm(low)} cm above the ground${where}`, amount: cm(low), unit: 'cm', try: `move everything down by ${metres(low)}: the ground is y = 0` });
+      else if (low > 0.02 && (first || !card.stands.some((s) => s === 'air' || s === 'wall'))) add({ level: first ? 'error' : 'warning', check: 'stand', what: 'ground', problem: `it hangs ${cm(low)} cm above the ground${where}`, amount: cm(low), unit: 'cm', try: `move everything down by ${metres(low)}: the ground is y = 0` });
     }
 
     const whole: Thing = { name: '', faces: [...things, ...glass].flatMap((t) => t.faces), box };

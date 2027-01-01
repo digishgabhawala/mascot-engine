@@ -200,6 +200,7 @@ A **track** is a list of changes: `{ "at": 1.5, "to": ..., "take": 0.5, "ease": 
 | `balls` | juggled, they go round with the move `juggle`; without it, over still hands. `slip` 0 to 1: one goes wrong |
 | `compass` | `needle` in degrees |
 | `pipe` | `leak`, `patch` 0 to 1; `flow` and `valve` in rounds |
+| `cctv` | `pan` and `tilt` in degrees; `on`: its red lamp |
 
 Feet stay on the floor and hands stay on what they touch: they are fixed to that spot after everything else has moved, and only a move may lift them.
 

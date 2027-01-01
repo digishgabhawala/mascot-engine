@@ -131,6 +131,12 @@ describe('asset check finds', () => {
     expect(contact([0.12, 0.05, 0.1], 'front', { area: [0.05, 0.02] })).toBe('');
     expect(found(recipe({ card: { ...size(0.036, 0.1, 0.2), contacts: { bar: { at: [0, 0.05, 0], faces: 'right' } } }, parts: [{ ...box, size: [0.036, 0.1, 0.2] }] }))).toBe('');
   });
+  test('a thing that hangs above the ground with an option, but not one for a wall', () => {
+    const hung = (...stands: string[]): string => found(recipe({ card: { stands }, options: { up: { type: 'choice', of: ['no', 'yes'], default: 'no' } }, parts: [{ ...box, at: [0, 'up == yes ? 1.5 : 0.05', 0] }] }));
+    expect(hung('floor')).toMatch(/warning stand ground: it hangs 145 cm above the ground, with \{"up":"yes"\}/);
+    expect(hung('floor', 'wall')).toBe('');
+    expect(found(recipe({ card: { stands: ['floor', 'wall'] }, parts: [{ ...box, at: [0, 1.5, 0] }] }))).toMatch(/error stand ground: it hangs 145 cm/);
+  });
   test('two solids 7 millimetres apart', () => expect(found(recipe({ card: size(0.2, 0.157, 0.2), parts: [box, { ...box, size: [0.1, 0.05, 0.1], at: [0, 0.132, 0] }] }))).toMatch(/error stand parts\[1\] \(box\): hangs 0\.7 cm away/));
 });
 
