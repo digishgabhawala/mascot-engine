@@ -1,0 +1,14 @@
+{
+  "mascot": "dev",
+  "pose": "cheer",
+  "face": { "name": "excited" },
+  "hands": { "L": "grip" },
+  "headTurn": 38,
+  "reach": { "handL": [0.24, 1.33, 0.13] },
+  "props": [
+    { "id": "megaphone", "hand": "L", "rotation": [77, 27, -31], "options": { "sound": 1 } }
+  ],
+  "backdrop": { "id": "studio", "seed": 3, "options": { "mood": "lilac", "shape": "hills" } },
+  "seed": 2,
+  "camera": { "angle": -20, "framing": "waist", "zoom": 0.82, "shift": [-0.1, 0] }
+}

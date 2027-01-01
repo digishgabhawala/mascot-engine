@@ -71,6 +71,7 @@ In brackets: width x height x depth in cm, whether a hand can hold it, whether o
 - **gear** (22x22x5; holdable [wheels==1]; touch: left [wheels==1], right [wheels==1], under [wheels==1], crank [wheels>1], board [wheels>1]). One toothed wheel to hold by its rim, or a small train on a board with a crank. wheels=1(1..3) (1 = a loose wheel, standing on its teeth. 2 or 3 = a train on a board); turn=0~ (rounds the first wheel has made); color=yellow|coral|blue|steel|terracotta; wood=birch|oak|walnut; also size.
 - **laptop** (42x29x37; holdable; top [open<5]; touch: keys, lid). Laptop with its keys towards +Z: whoever uses it faces -Z. open=108(0..150)~ (degrees between lid and keys: 0 is closed); design=terminal|line|falling|bars|nodes|flow|notes|off; also paper, body, drawn~.
 - **lightBulb** (35x40x19; holdable; touch: glass). Light bulb with a filament, twice its real size. glow=1(0..1)~ (0 = dark).
+- **megaphone** (29x39x43; holdable; touch: mouthpiece, side). Megaphone. sound=0(0..1)~ (0 = silent); color=red|blue|coral|yellow.
 - **moneyBag** (57x41x40; holdable; touch: belly, coin [coins>2]). Money bag, tied, with gold coins. coins=9(0..12); full=1(0.3..1)~; color=cork|leaf|blue|coral.
 - **monitor** (64x52x17; touch: screen). Computer screen on a foot, standing at the origin. design=line|falling|bars|nodes|flow|notes|terminal|off; drawn=1(0..2)~; also paper, tilt, body, glow, pulse~, pulseAt~.
 - **mug** (11x13x16; holdable; touch: rim). Coffee mug, 13 cm tall because Dev's hands are big. color=cream|coral|yellow|blue|slate; steam=false; also heat~.
