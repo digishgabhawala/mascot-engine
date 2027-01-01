@@ -6,6 +6,7 @@
     "size": [0.18, 0.24, 0.15],
     "front": "the dial",
     "stands": ["table", "hand", "floor"],
+    "as": { "hand": { "state": "held" } },
     "grip": { "in": "case", "at": [0, "-r * 0.96", 0], "thumb": "up", "fingers": "front" },
     "contacts": {
       "glass": { "in": "case", "at": [0, 0, "front"], "faces": "front", "area": ["r * 0.5", "r * 0.5"] },

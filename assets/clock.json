@@ -6,6 +6,7 @@
     "size": [0.28, 0.35, 0.12],
     "front": "the dial",
     "stands": ["table", "wall"],
+    "as": { "wall": { "place": "wall" } },
     "contacts": {
       "dial": { "at": [0, "cy - R * 0.55", "wall ? D - 0.012 : dial"], "faces": "front" },
       "top": { "if": "not wall", "in": "hammer", "at": [0, 0.0695, 0], "faces": "up" }

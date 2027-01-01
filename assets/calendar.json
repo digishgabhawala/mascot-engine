@@ -6,6 +6,7 @@
     "size": [0.40, 0.35, 0.21],
     "front": "the page",
     "stands": ["table", "wall"],
+    "as": { "wall": { "place": "wall" } },
     "contacts": {
       "page": { "in": "page", "at": [0, "h * 0.4", 0.0066], "faces": "front", "area": ["w * 0.4", "h * 0.3"] },
       "pen": { "if": "pen", "in": "pencil", "at": [0, 0.080, 0], "faces": "front" }

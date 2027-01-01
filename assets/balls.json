@@ -6,6 +6,7 @@
     "size": [0.20, 0.10, 0.19],
     "front": "any side",
     "stands": ["floor", "table", "hand", "air"],
+    "as": { "floor": { "state": "resting" }, "table": { "state": "resting" } },
     "grip": { "if": "state == resting", "in": "top", "at": [0, 0, 0], "thumb": "up", "fingers": "front" },
     "contacts": { "ball": { "if": "state == resting", "in": "top", "at": [0, "size / 2", 0], "faces": "up" } },
     "ways": [

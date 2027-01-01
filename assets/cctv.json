@@ -6,6 +6,7 @@
     "size": [0.40, 1.74, 0.44],
     "front": "the lens, when pan is 0",
     "stands": ["floor", "wall"],
+    "as": { "wall": { "mount": "wall" } },
     "contacts": {
       "lens": { "in": "camera", "at": [0, 0.007, 0.168], "faces": "front" },
       "pole": { "if": "pole", "at": [0, "height - 0.68", 0], "faces": "front" }

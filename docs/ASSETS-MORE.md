@@ -32,6 +32,7 @@ Also `and or not == !=`, `sin cos sqrt pow abs sign round floor min max`, `soft`
 
 - A thing with `"air"` in `stands` may float, as a sign over his head does.
 - A small copy may stand on his open palm: pose `holdUp`, a `grip` at the foot of the thing, `scale` in the way. `rocket` does it.
+- `as` says which options a thing needs in one of its places, where the defaults will not do: `"as": { "wall": { "stand": false } }`. [Plans](PLANS.md) put it there with them.
 - A thing that hangs on a wall starts well above y = 0, so that a scene need not lift it. One whose top is y = 0 is a floor.
 - `tops`, `grip` and `contacts` may be lists with `if`, of which the first that applies counts.
 - A way may also have `scale`. What stands on the thing, such as scales on a counter, goes into `with` and says `"on": "counter"`.

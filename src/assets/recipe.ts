@@ -154,13 +154,16 @@ const use = z.strictObject({
 });
 /** One thing, or a list of which the first that applies counts. */
 const first = <T extends z.ZodType>(of: T) => z.union([of, z.array(of).min(1).max(8)]);
+export const STANDS = ['floor', 'table', 'hand', 'both hands', 'wall', 'air'] as const;
 /** Places and sizes may depend on moving options too, but count as they are at the start, unless a place is `in` a group that moves. */
 const card = z.strictObject({
   what: text, when: text, words: z.array(text).min(1),
   /** Width, height and depth in metres, as it is without any option set. */
   size: z.tuple([z.number().positive(), z.number().positive(), z.number().positive()]).meta({ example: [0.2, 0.1, 0.2] }),
   /** What one sees from the front, which is always the side towards +z. */
-  front: text, stands: z.array(z.enum(['floor', 'table', 'hand', 'both hands', 'wall', 'air'])).min(1),
+  front: text, stands: z.array(z.enum(STANDS)).min(1),
+  /** Options that it needs in one of these places, where its defaults will not do: `{"wall": {"place": "wall"}}`. */
+  as: z.partialRecord(z.enum(STANDS), z.record(z.string(), z.unknown())).default({}),
   /** Flat tops for other things: how high, how wide and how deep. */
   tops: many(z.strictObject({ height: far, size: size2, if: yes.optional() })).default([]),
   /** The middle of the fist, where its thumb side points and where its fingers close. */

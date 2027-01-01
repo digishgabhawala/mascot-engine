@@ -6,6 +6,7 @@
     "size": [0.11, 0.22, 0.03],
     "front": "the screen",
     "stands": ["table", "hand"],
+    "as": { "table": { "state": "leaning" } },
     "grip": { "in": "body", "at": [-0.003, -0.088, -0.009], "thumb": "up", "fingers": "left" },
     "contacts": {
       "screen": { "in": "body", "at": [0, 0, "t / 2 + 0.003"], "faces": "front", "area": ["w / 2 - 0.025", "h / 2 - 0.03"] }
