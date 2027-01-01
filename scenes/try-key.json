@@ -1,0 +1,13 @@
+{
+  "mascot": "dev",
+  "pose": "holdMug",
+  "face": { "name": "bigSmile", "gaze": [-0.004, -0.001] },
+  "headTurn": -14,
+  "reach": { "handR": [-0.42, 1.03, 0.38] },
+  "props": [
+    { "id": "key", "hand": "R" }
+  ],
+  "backdrop": { "id": "studio", "seed": 3, "options": { "mood": "lilac", "shape": "hills" } },
+  "seed": 2,
+  "camera": { "angle": 10, "framing": "waist", "shift": [0.02, 0] }
+}

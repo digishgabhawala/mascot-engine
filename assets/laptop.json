@@ -20,7 +20,7 @@
   },
   "options": {
     "open": { "type": "number", "min": 0, "max": 150, "default": 108, "words": { "shut": 0, "open": 108 }, "moving": true, "about": "Degrees between lid and keys: 0 is closed." },
-    "design": { "type": "choice", "of": ["line", "falling", "bars", "nodes", "flow", "notes", "terminal", "off"], "default": "terminal" },
+    "design": { "type": "choice", "of": ["line", "falling", "bars", "nodes", "flow", "notes", "terminal", "error", "off"], "default": "terminal" },
     "paper": { "type": "choice", "of": ["light", "dark"], "default": "dark" },
     "body": { "type": "choice", "of": ["steel", "pale", "slate", "coral", "blue"], "default": "steel" },
     "drawn": { "type": "number", "min": 0, "max": 2, "default": 1, "moving": true, "about": "How far the screen has drawn itself: 0 = blank, 1 = finished, 2 = wiped off again." }

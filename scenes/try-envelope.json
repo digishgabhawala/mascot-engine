@@ -1,0 +1,13 @@
+{
+  "mascot": "dev",
+  "pose": "wave",
+  "face": { "name": "excited", "gaze": [-0.003, 0] },
+  "hands": { "R": "cup" },
+  "headTurn": -10,
+  "props": [
+    { "id": "envelope", "hand": "R", "rotation": [-9, -2, -9] }
+  ],
+  "backdrop": { "id": "homeDesk", "seed": 3 },
+  "seed": 2,
+  "camera": { "angle": 10, "framing": "waist", "zoom": 0.9, "shift": [0.06, -0.02] }
+}

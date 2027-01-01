@@ -14,7 +14,7 @@
     ]
   },
   "options": {
-    "design": { "type": "choice", "of": ["line", "falling", "bars", "nodes", "flow", "notes", "terminal", "off"], "default": "line" },
+    "design": { "type": "choice", "of": ["line", "falling", "bars", "nodes", "flow", "notes", "terminal", "error", "off"], "default": "line" },
     "paper": { "type": "choice", "of": ["light", "dark"], "default": "light" },
     "tilt": { "type": "number", "min": -5, "max": 20, "default": 6, "about": "Degrees the screen leans back." },
     "body": { "type": "choice", "of": ["dark", "steel", "pale"], "default": "dark" },

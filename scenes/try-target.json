@@ -1,0 +1,11 @@
+{
+  "mascot": "dev",
+  "pose": "present",
+  "face": "proud",
+  "props": [
+    { "id": "target", "position": [1.2, 0, -0.1], "rotation": [0, -12, 0] }
+  ],
+  "backdrop": { "id": "studio", "seed": 3, "options": { "mood": "sky", "shape": "hills" } },
+  "seed": 2,
+  "camera": { "angle": 0, "framing": "all" }
+}

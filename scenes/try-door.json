@@ -1,0 +1,11 @@
+{
+  "mascot": "dev",
+  "pose": "present",
+  "face": "excited",
+  "props": [
+    { "id": "door", "position": [1.27, 0, -0.2], "options": { "open": 1 } }
+  ],
+  "backdrop": { "id": "studio", "seed": 3, "options": { "mood": "butter", "shape": "hills" } },
+  "seed": 2,
+  "camera": { "angle": 0, "framing": "all" }
+}

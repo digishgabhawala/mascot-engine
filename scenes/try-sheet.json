@@ -1,0 +1,14 @@
+{
+  "mascot": "dev",
+  "pose": "holdCable",
+  "face": "proud",
+  "hands": { "L": "cup", "R": "cup" },
+  "headTurn": 0,
+  "reach": { "handL": [0.17, 0.93, 0.44], "handR": [-0.178, 0.93, 0.44] },
+  "props": [
+    { "id": "sheet", "hand": "R", "options": { "content": "ticks" } }
+  ],
+  "backdrop": { "id": "office", "seed": 4 },
+  "seed": 2,
+  "camera": { "angle": 0, "framing": "waist", "zoom": 0.95 }
+}

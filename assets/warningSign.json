@@ -1,0 +1,45 @@
+{
+  "card": {
+    "what": "Warning sign: a triangle with an exclamation mark, on a stand or on the wall.",
+    "when": "a warning, a risk, a danger, an error, take care, a known problem",
+    "words": ["warning", "danger", "risk", "caution", "alert", "attention", "careful", "hazard", "error", "mistake", "problem", "beware"],
+    "size": [0.61, 1.28, 0.38],
+    "front": "the exclamation mark",
+    "stands": ["floor", "wall"],
+    "as": { "floor": { "place": "stand" }, "wall": { "place": "wall" } },
+    "heart": "mark",
+    "contacts": { "mark": { "at": [0, "middle + 0.02", 0.0300], "faces": "front", "area": [0.05, 0.08] } },
+    "ways": [
+      { "name": "pointed at", "pose": ["point", "present"], "position": [1.20, 0, 0.0], "camera": { "angle": [-10, 8], "framing": "all" } },
+      { "name": "shown on the wall", "pose": ["present", "think"], "headTurn": 10, "position": [0.90, 0, -0.16], "options": { "place": "wall" }, "camera": { "angle": [0, 10], "framing": "waist", "zoom": 0.74, "shift": [-0.22, 0] } }
+    ]
+  },
+  "options": {
+    "place": { "type": "choice", "of": ["stand", "wall"], "default": "stand" },
+    "color": { "type": "choice", "of": ["yellow", "red"], "default": "yellow" }
+  },
+  "values": { "wall": "place == wall", "middle": "wall ? 1.40 : 0.93", "far": 0.28, "r": 0.062, "warm": "color == yellow" },
+  "lines": { "outline": 0.0140, "edge": 0.0068, "fold": 0.0068 },
+  "looks": {
+    "border": { "tone": "warm ? dark : red", "shadowAt": 0.1 },
+    "face": { "tone": "warm ? yellow : cream", "shadowAt": -1 },
+    "pole": { "tone": "steel" },
+    "foot": { "tone": "slate" }
+  },
+  "parts": [
+    { "kind": "group", "name": "sign", "at": [0, "middle", 0], "parts": [
+      { "kind": "plate", "look": "border", "thick": 0.034, "bevel": 0.006, "shape": { "polygon": [{ "arc": [0, "far", "r", 150, 30], "steps": 12 }, { "arc": ["far * cos(30)", "-far / 2", "r", 30, -90], "steps": 12 }, { "arc": ["-far * cos(30)", "-far / 2", "r", 270, 150], "steps": 12 }] } },
+      { "kind": "plate", "look": "face", "thick": 0.010, "bevel": 0.001, "at": [0, 0, 0.0170], "shape": { "polygon": [{ "arc": [0, "far - 0.012", 0.030, 150, 30], "steps": 10 }, { "arc": ["(far - 0.012) * cos(30)", "(0.012 - far) / 2", 0.030, 30, -90], "steps": 10 }, { "arc": ["(0.012 - far) * cos(30)", "(0.012 - far) / 2", 0.030, 270, 150], "steps": 10 }] } },
+      { "kind": "print", "region": "mark", "at": [0, 0, 0.0228], "shapes": [
+        { "poly": [{ "arc": [0, 0.128, 0.036, 180, 0], "steps": 12 }, { "arc": [0, -0.022, 0.0185, 0, -180], "steps": 10 }], "color": "#2c3547" },
+        { "disc": [0, -0.088, 0.0330], "color": "#2c3547" }
+      ] },
+      { "kind": "patch", "look": "face", "lit": 0.5, "shape": { "brush": [[-0.190, -0.092], [-0.128, 0.018], [-0.066, 0.128]], "width": 0.016 }, "at": [0, 0, 0.0226] }
+    ] },
+    { "kind": "group", "if": "not wall", "note": "a pole on a heavy foot", "parts": [
+      { "kind": "lathe", "look": "foot", "profile": [[0, 0.006], { "flow": [[0.176, 0.006], [0.188, 0.022], [0.160, 0.044], [0.070, 0.060], [0.040, 0.100]], "steps": 28 }, [0, 0.100]] },
+      { "kind": "tube", "look": "pole", "radius": 0.0235, "path": [[0, 0.05, -0.030], [0, 1.06, -0.030]] },
+      { "kind": "shadow", "shape": { "ellipse": [0.225, 0.20] } }
+    ] }
+  ]
+}

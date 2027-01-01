@@ -1,0 +1,52 @@
+{
+  "card": {
+    "what": "Large envelope, closed with a seal, or open with its letter.",
+    "when": "a message, an email, a newsletter, an invitation, an offer, news, feedback",
+    "words": ["email", "mail", "letter", "message", "inbox", "newsletter", "invitation", "offer", "post", "feedback", "application"],
+    "size": [0.34, 0.23, 0.02],
+    "front": "the side with the flap",
+    "stands": ["hand", "table"],
+    "as": { "table": { "foot": true } },
+    "grip": { "at": [0, 0.022, -0.038], "thumb": "right", "fingers": "up" },
+    "ways": [
+      { "name": "held up to the viewer", "pose": "wave", "hands": { "R": "cup" }, "headTurn": -10, "gaze": [-0.003, 0], "hand": "R", "rotation": [-9, -2, -9], "camera": { "angle": [0, 10], "framing": "waist", "zoom": 0.9, "shift": [0.06, -0.02] } },
+      { "name": "on a table beside him", "options": { "foot": true }, "camera": { "angle": [0, 16], "framing": "waist", "zoom": 0.8, "shift": [-0.19, 0.02] } }
+    ]
+  },
+  "options": {
+    "state": { "type": "choice", "of": ["closed", "open"], "default": "closed", "about": "`open`: a letter looks out." },
+    "color": { "type": "choice", "of": ["cream", "yellow", "coral", "blue"], "default": "cream" },
+    "foot": { "type": "yes/no", "default": false }
+  },
+  "values": { "w": 0.33, "h": 0.22, "low": "foot ? 0.020 : 0.006", "shut": "state == closed", "tip": "h * 0.40" },
+  "lines": { "outline": 0.0108, "edge": 0.0055, "fold": 0.0055 },
+  "looks": {
+    "paper": { "tone": "color", "shadowAt": 0.1 },
+    "flap": { "color": "light(color)", "shade": "dark(color)", "shadowAt": 0.1 },
+    "inside": { "color": "dark(color)", "shadowAt": -1 },
+    "letter": { "color": "#fdfcf8", "shade": "#d6d4ca", "shadowAt": 0.1 },
+    "seal": { "tone": "color == coral ? blue : coral", "outline": 0.0085 },
+    "wood": { "tone": "walnut" }
+  },
+  "parts": [
+    { "kind": "group", "name": "envelope", "at": [0, "low", 0], "turn": ["foot ? -6 : 0", 0, 0], "parts": [
+      { "kind": "plate", "look": "inside", "shape": { "rect": ["w", "h"], "round": 0.010, "middle": [0, "h / 2"] }, "thick": 0.006, "bevel": 0.001, "at": [0, 0, -0.007] },
+      { "kind": "plate", "look": "flap", "note": "the flap, folded up", "if": "not shut", "shape": { "polygon": [["-w / 2 + 0.006", "h - 0.004"], ["w / 2 - 0.006", "h - 0.004"], [0.020, "h + 0.124"], [0, "h + 0.132"], [-0.020, "h + 0.124"]] }, "thick": 0.006, "bevel": 0.001, "at": [0, 0, -0.009] },
+      { "kind": "group", "if": "not shut", "note": "the letter", "at": [0, 0.085, 0], "parts": [
+        { "kind": "plate", "look": "letter", "shape": { "rect": ["w - 0.050", 0.225], "round": 0.004, "middle": [0, 0.1125] }, "thick": 0.005, "bevel": 0.001 },
+        { "kind": "print", "region": "letter", "at": [0, 0, 0.0031], "shapes": [
+          { "box": [-0.055, 0.192, 0.110, 0.016], "color": "#4b86c6", "round": 0.008 },
+          { "box": ["k == 3 ? -0.03 : 0", "0.158 - k * 0.026", "k == 3 ? 0.160 : 0.220", 0.010], "color": "#b2bdc9", "round": 0.005, "repeat": { "k": 4 } }
+        ] }
+      ] },
+      { "kind": "plate", "look": "paper", "note": "the front, cut out below the flap", "shape": { "polygon": [["0.008 - w / 2", 0], ["w / 2 - 0.008", 0], ["w / 2", 0.008], ["w / 2", "h - 0.004"], [0.012, "tip + 0.008"], [-0.012, "tip + 0.008"], ["-w / 2", "h - 0.004"], ["-w / 2", 0.008]] }, "thick": 0.006, "bevel": 0.001, "at": [0, 0, 0.006] },
+      { "kind": "pen", "look": "paper", "note": "the folds from the lower corners", "repeat": { "side": [-1, 1] }, "points": [["side * (w / 2 - 0.008)", 0.006, 0.0094], ["side * 0.020", "tip + 0.002", 0.0094]], "straight": true, "out": [0, 0, 1], "width": 0.0050, "taper": [0, 0] },
+      { "kind": "plate", "look": "flap", "note": "the flap, shut", "if": "shut", "shape": { "polygon": [["0.004 - w / 2", "h - 0.002"], ["0.004 - w / 2", "h - 0.012"], [-0.022, "tip - 0.004"], [-0.008, "tip - 0.013"], [0.008, "tip - 0.013"], [0.022, "tip - 0.004"], ["w / 2 - 0.004", "h - 0.012"], ["w / 2 - 0.004", "h - 0.002"]] }, "thick": 0.006, "bevel": 0.001, "at": [0, 0, 0.0125] },
+      { "kind": "lathe", "look": "seal", "note": "a seal of wax", "if": "shut", "turn": [90, 0, 0], "at": [0, "tip + 0.008", 0.0150], "profile": [[0, 0], [0.027, 0], [0.0285, 0.004], [0.026, 0.009], [0.017, 0.010], [0.016, 0.0075], [0, 0.0075]] }
+    ] },
+    { "kind": "group", "if": "foot", "note": "a foot of wood with a slot", "parts": [
+      { "kind": "box", "look": "wood", "size": [0.150, 0.034, 0.072], "round": 0.010, "at": [0, 0.023, -0.002] },
+      { "kind": "shadow", "shape": { "rect": [0.19, 0.10], "round": 0.03 } }
+    ] }
+  ]
+}

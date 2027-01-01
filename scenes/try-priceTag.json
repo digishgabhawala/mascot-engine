@@ -1,0 +1,13 @@
+{
+  "mascot": "dev",
+  "pose": "holdMug",
+  "face": { "name": "excited", "gaze": [-0.004, -0.002] },
+  "headTurn": -14,
+  "reach": { "handR": [-0.4, 1.2, 0.38] },
+  "props": [
+    { "id": "priceTag", "hand": "R", "rotation": [28, 4, 29] }
+  ],
+  "backdrop": { "id": "studio", "seed": 3, "options": { "mood": "sky", "shape": "sweep" } },
+  "seed": 2,
+  "camera": { "angle": 10, "framing": "waist", "shift": [0.02, 0] }
+}

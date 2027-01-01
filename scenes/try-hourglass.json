@@ -1,0 +1,13 @@
+{
+  "mascot": "dev",
+  "pose": "holdUp",
+  "face": { "name": "worried", "gaze": [-0.004, -0.001] },
+  "headTurn": -14,
+  "reach": { "handR": [-0.3, 0.92, 0.32] },
+  "props": [
+    { "id": "hourglass", "hand": "R", "position": [0.045, 0.006, 0.01], "rotation": [-1, -18, 8], "scale": 0.9, "options": { "run": 0.8 } }
+  ],
+  "backdrop": { "id": "office", "seed": 5, "options": { "light": "evening", "middle": "none" } },
+  "seed": 2,
+  "camera": { "angle": 6, "framing": "waist", "shift": [-0.02, 0] }
+}

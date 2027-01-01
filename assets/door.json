@@ -1,0 +1,47 @@
+{
+  "card": {
+    "what": "Door in its frame, closed, ajar or open with light behind it.",
+    "when": "an opportunity, a new start, leaving, an entrance, something that stays shut, an open door",
+    "words": ["opportunity", "entrance", "exit", "open", "closed", "start", "leave", "enter", "access", "chance", "welcome", "shut", "way out"],
+    "size": [1.06, 2.05, 0.24],
+    "front": "the side to which it opens",
+    "stands": ["floor"],
+    "heart": "handle",
+    "contacts": { "handle": { "in": "leaf", "at": [-0.752, 0.930, 0.088], "faces": "front" }, "frame": { "at": [-0.485, 1.10, 0.055], "faces": "front" } },
+    "ways": [
+      { "name": "shown", "pose": ["present", "point"], "position": [1.27, 0, -0.20], "options": { "open": 1 }, "camera": { "angle": [0, 14], "framing": "all" } },
+      { "name": "a hand on its handle", "pose": "present", "hands": { "L": "grip" }, "headTurn": 12, "gaze": [0.003, 0], "meet": { "to": "handL", "at": "handle" }, "rotation": [0, -20, 0], "options": { "open": 0.25 }, "camera": { "angle": [0, 14], "framing": "all" } }
+    ]
+  },
+  "options": {
+    "open": { "type": "number", "min": 0, "max": 1, "default": 0, "words": { "closed": 0, "half open": 0.45, "open": 1 }, "moving": true },
+    "color": { "type": "choice", "of": ["coral", "blue", "yellow", "oak"], "default": "coral" }
+  },
+  "values": { "w": 0.84, "h": 1.94 },
+  "lines": { "outline": 0.0158, "edge": 0.0075, "fold": 0.0072 },
+  "looks": {
+    "frame": { "tone": "cream", "shadowAt": 0.2 },
+    "leaf": { "tone": "color", "shadowAt": 0.1 },
+    "panel": { "tone": "color", "shadowAt": 0.1 },
+    "light": { "color": "#fff0b8", "shade": "#ffe694", "shadowAt": -1 },
+    "metal": { "tone": "brass", "outline": 0.0110 },
+    "hinge": { "tone": "steel", "outline": 0.0095 },
+    "sill": { "tone": "slate" },
+    "beam": { "color": "#ffe9a0", "opacity": 0.45, "shadowAt": -1, "outline": "none" }
+  },
+  "parts": [
+    { "kind": "box", "look": "sill", "size": [1.06, 0.030, 0.20], "round": 0.008, "at": [0, 0.021, 0] },
+    { "kind": "plate", "look": "frame", "thick": 0.11, "bevel": 0.010, "shape": { "polygon": [[-0.515, 0.034], [-0.428, 0.034], [-0.428, 1.975], [0.428, 1.975], [0.428, 0.034], [0.515, 0.034], [0.515, 2.05], [-0.515, 2.05]] } },
+    { "kind": "box", "look": "light", "note": "what is behind it: nothing but light", "if": "open > 0.01", "size": [0.850, 1.930, 0.012], "round": 0.002, "at": [0, 1.005, -0.040] },
+    { "kind": "patch", "look": "beam", "note": "it falls on the ground", "if": "open > 0.15", "shape": { "polygon": [[-0.42, -0.11], [0.42, -0.11], [0.62, -0.66], [-0.66, -0.66]] }, "at": [0, 0.002, 0], "turn": [-90, 0, 0] },
+    { "kind": "group", "name": "leaf", "note": "turns on its right edge", "at": ["w / 2", 0.045, 0.030], "turn": [0, "open * 112", 0], "parts": [
+      { "kind": "plate", "look": "leaf", "shape": { "rect": ["w", "h - 0.02"], "round": 0.006, "middle": ["-w / 2", "h / 2 - 0.005"] }, "thick": 0.050, "bevel": 0.006 },
+      { "kind": "plate", "look": "panel", "repeat": { "y": [0.460, 1.380], "side": [1, -1], "tall": ["y < 1 ? 0.620 : 0.840"] }, "shape": { "rect": [0.285, "tall"], "round": 0.022 }, "thick": 0.014, "bevel": 0.005, "at": ["-w / 2 + side * 0.178", "y", "0.025"] },
+      { "kind": "plate", "look": "panel", "note": "the same on its other side", "repeat": { "y": [0.460, 1.380], "side": [1, -1], "tall": ["y < 1 ? 0.620 : 0.840"] }, "shape": { "rect": [0.285, "tall"], "round": 0.022 }, "thick": 0.014, "bevel": 0.005, "at": ["-w / 2 + side * 0.178", "y", "-0.025"] },
+      { "kind": "patch", "look": "leaf", "lit": 0.4, "shape": { "brush": [[-0.800, 1.840], [-0.800, 1.620], [-0.800, 1.340]], "width": 0.018 }, "at": [0, 0, 0.0256] },
+      { "kind": "lathe", "look": "metal", "note": "plate and knob", "repeat": { "face": [0, 180] }, "turn": ["90 + face", 0, 0], "at": [-0.752, 0.930, "face == 0 ? 0.022 : -0.022"], "profile": [[0, 0], [0.040, 0], [0.043, 0.004], [0.040, 0.010], [0.016, 0.012], [0.014, 0.026], { "flow": [[0.026, 0.032], [0.036, 0.046], [0.030, 0.060], [0, 0.066]], "steps": 16 }] },
+      { "kind": "tube", "look": "hinge", "repeat": { "y": [0.300, 1.640] }, "radius": 0.0150, "straight": true, "path": [[0.010, "y - 0.055", 0.026], [0.010, "y + 0.055", 0.026]] }
+    ] },
+    { "kind": "shadow", "shape": { "rect": [1.12, 0.26], "round": 0.05 } }
+  ]
+}

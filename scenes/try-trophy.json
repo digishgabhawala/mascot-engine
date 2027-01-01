@@ -1,0 +1,14 @@
+{
+  "mascot": "dev",
+  "pose": "fistPump",
+  "face": { "name": "bigSmile", "gaze": [-0.004, 0.003] },
+  "hands": { "R": "grip" },
+  "headTurn": -14,
+  "reach": { "handR": [-0.42, 1.18, 0.3] },
+  "props": [
+    { "id": "trophy", "hand": "R", "rotation": [0, 30, 0] }
+  ],
+  "backdrop": { "id": "studio", "seed": 3, "options": { "mood": "coral", "shape": "sun" } },
+  "seed": 2,
+  "camera": { "angle": -6, "framing": "waist", "zoom": 0.92, "shift": [0.02, -0.06] }
+}

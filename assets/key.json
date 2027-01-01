@@ -1,0 +1,50 @@
+{
+  "card": {
+    "what": "Very large key, for the hand, on a small stand, or on a hook on the wall.",
+    "when": "access, a solution, the answer, ownership, a login, something handed over",
+    "words": ["access", "unlock", "answer", "solution", "password", "login", "credentials", "secret", "token", "permission", "handover"],
+    "size": [0.15, 0.42, 0.04],
+    "front": "the flat side, its teeth to the right",
+    "stands": ["hand", "table", "wall"],
+    "as": { "hand": { "place": "hand" }, "table": { "place": "stand" }, "wall": { "place": "wall" } },
+    "grip": { "if": "place == hand", "at": [0, 0.196, 0], "thumb": "up", "fingers": "front" },
+    "ways": [
+      { "name": "held up", "pose": "holdMug", "reach": { "handR": [-0.42, 1.03, 0.38] }, "headTurn": -14, "gaze": [-0.004, -0.001], "hand": "R", "camera": { "angle": [-8, 10], "framing": "waist", "shift": [0.02, 0] } },
+      { "name": "on a table beside him", "options": { "place": "stand" }, "camera": { "angle": [0, 16], "framing": "waist", "zoom": 0.8, "shift": [-0.19, 0.02] } },
+      { "name": "on its hook on the wall", "pose": ["present", "think"], "headTurn": 10, "position": [0.96, 0, -0.16], "options": { "place": "wall" }, "camera": { "angle": [0, 10], "framing": "waist", "zoom": 0.76, "shift": [-0.22, 0] } }
+    ]
+  },
+  "options": {
+    "place": { "type": "choice", "of": ["hand", "stand", "wall"], "default": "hand" },
+    "color": { "type": "choice", "of": ["yellow", "steel", "coral", "blue"], "default": "yellow" }
+  },
+  "values": { "hung": "place != hand", "wall": "place == wall", "hook": "wall ? 1.52 : 0.50", "k": "wall ? 1.25 : 1", "out": "wall ? 0.050 : 0.028" },
+  "lines": { "outline": 0.0108, "edge": 0.0055, "fold": 0.0055 },
+  "looks": {
+    "metal": { "tone": "color", "shadowAt": 0.3 },
+    "band": { "tone": "color", "shadowAt": 0.1 },
+    "wood": { "tone": "walnut" },
+    "iron": { "tone": "slate", "outline": 0.0085 }
+  },
+  "parts": [
+    { "kind": "group", "name": "key", "note": "in the hand its teeth are up; on a hook they hang down", "at": [0, "hung ? hook : 0", "hung ? out : 0"], "turn": [0, 0, "hung ? 180 : 0"], "scale": "k", "parts": [
+      { "kind": "group", "at": [0, "hung ? -0.100 : 0", 0], "parts": [
+        { "kind": "plate", "look": "metal", "note": "the bow", "shape": { "ellipse": [0.074, 0.066], "holes": [{ "ellipse": [0.041, 0.034], "sides": 48 }] }, "thick": 0.030, "bevel": 0.008, "at": [0, 0.073, 0] },
+        { "kind": "lathe", "look": "band", "note": "two collars", "repeat": [{ "y": 0.136, "r": 0.0265 }, { "y": 0.262, "r": 0.0210 }], "at": [0, "y", 0], "profile": [[0, 0], ["r - 0.004", 0], ["r", 0.004], ["r", 0.013], ["r - 0.004", 0.017], [0, 0.017]] },
+        { "kind": "lathe", "name": "shaft", "look": "metal", "profile": [[0, 0.130], [0.0155, 0.130], [0.0155, 0.405], [0.0110, 0.414], [0, 0.416]] },
+        { "kind": "plate", "look": "metal", "note": "the teeth", "shape": { "polygon": [[0, 0.292], [0.082, 0.292], [0.082, 0.322], [0.052, 0.322], [0.052, 0.340], [0.082, 0.340], [0.082, 0.394], [0.060, 0.394], [0.060, 0.376], [0.036, 0.376], [0.036, 0.394], [0, 0.394]] }, "thick": 0.022, "bevel": 0.003 },
+        { "kind": "patch", "look": "metal", "lit": 0.5, "shape": { "sickle": 0.0575, "from": 118, "to": 172, "width": 0.011 }, "at": [0, 0.071, 0.0154] },
+        { "kind": "patch", "look": "metal", "on": "shaft", "lit": 0.45, "shape": { "brush": [[-0.006, 0.290], [-0.006, 0.330], [-0.006, 0.385]], "width": 0.007 } }
+      ] }
+    ] },
+    { "kind": "group", "note": "a small stand with a hook", "if": "place == stand", "parts": [
+      { "kind": "lathe", "look": "wood", "profile": [[0, 0.006], { "flow": [[0.088, 0.006], [0.094, 0.014], [0.086, 0.026], [0.050, 0.032]], "steps": 16 }, [0, 0.032]], "at": [-0.030, 0, 0], "stretch": [1.3, 1, 1] },
+      { "kind": "tube", "look": "iron", "radius": 0.0105, "path": [[-0.100, 0.02, 0], [-0.100, 0.30, 0], [-0.100, 0.540, 0], [-0.088, 0.576, 0], [-0.050, 0.590, 0], [-0.014, 0.580, 0], [0, 0.550, 0.004], [0, 0.508, 0.014], [0, 0.494, 0.032], [0, 0.512, 0.050]] },
+      { "kind": "shadow", "shape": { "ellipse": [0.134, 0.095] }, "at": [-0.026, 0, 0.004] }
+    ] },
+    { "kind": "group", "note": "a board with a hook", "if": "wall", "at": [0, "hook + 0.066", 0], "parts": [
+      { "kind": "plate", "look": "wood", "shape": { "rect": [0.24, 0.12], "round": 0.03 }, "thick": 0.022, "bevel": 0.005, "at": [0, 0.01, 0.011] },
+      { "kind": "tube", "look": "iron", "radius": 0.0105, "path": [[0, 0.016, 0.018], [0, 0.010, 0.036], [0, -0.050, 0.046], [0, -0.066, 0.066], [0, -0.044, 0.084]] }
+    ] }
+  ]
+}

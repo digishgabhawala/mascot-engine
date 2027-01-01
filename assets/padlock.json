@@ -1,0 +1,43 @@
+{
+  "card": {
+    "what": "Large padlock, locked or open.",
+    "when": "security, a password, access, privacy, something blocked or set free, a lock-in",
+    "words": ["lock", "security", "password", "secure", "locked", "unlock", "access", "encryption", "safe", "blocked", "login", "protection"],
+    "size": [0.21, 0.30, 0.09],
+    "front": "the keyhole",
+    "stands": ["table", "hand"],
+    "grip": { "at": [0, 0.015, 0], "thumb": "left", "fingers": "front" },
+    "heart": "keyhole",
+    "contacts": { "keyhole": { "at": [0, 0.084, 0.0445], "faces": "front" } },
+    "ways": [
+      { "name": "shown on his palm", "pose": "holdUp", "reach": { "handR": [-0.30, 0.94, 0.32] }, "headTurn": -14, "gaze": [-0.004, -0.002], "hand": "R", "position": [0.045, 0.006, 0.01], "rotation": [-1, -18, 8], "camera": { "angle": [6, 16], "framing": "waist", "shift": [-0.02, 0] } },
+      { "name": "on a table beside him", "camera": { "angle": [0, 16], "framing": "waist", "zoom": 0.8, "shift": [-0.19, 0.02] } }
+    ]
+  },
+  "options": {
+    "open": { "type": "number", "min": 0, "max": 1, "default": 0, "words": { "locked": 0, "open": 1 }, "moving": true },
+    "color": { "type": "choice", "of": ["yellow", "blue", "coral", "steel"], "default": "yellow" }
+  },
+  "values": { "w": 0.206, "h": 0.158, "low": 0.006, "top": "low + h", "leg": 0.060, "t": 0.084 },
+  "lines": { "outline": 0.0112, "edge": 0.0056, "fold": 0.0056 },
+  "looks": {
+    "body": { "tone": "color" },
+    "metal": { "tone": "color == steel ? slate : steel" },
+    "collar": { "tone": "color == steel ? dark : slate", "outline": 0.009 }
+  },
+  "parts": [
+    { "kind": "group", "name": "shackle", "note": "rises, and swings round its left leg", "at": ["-leg", "top + open * 0.074", 0], "turn": [0, "open * -28", 0], "parts": [
+      { "kind": "tube", "look": "metal", "radius": 0.0170, "path": [[0, -0.100, 0], [0, 0.030, 0], [0, 0.056, 0], { "arc": ["leg", 0.060, "leg", 165, 15], "steps": 10 }, ["2 * leg", 0.056, 0], ["2 * leg", 0.030, 0], ["2 * leg", -0.018, 0]] }
+    ] },
+    { "kind": "lathe", "look": "collar", "note": "where the legs go in", "repeat": { "side": [-1, 1] }, "at": ["side * leg", "top - 0.004", 0], "profile": [[0, 0], [0.027, 0], [0.027, 0.010], [0.023, 0.014], [0, 0.014]] },
+    { "kind": "plate", "look": "body", "shape": { "rect": ["w", "h"], "round": 0.036 }, "thick": "t", "bevel": 0.012, "at": [0, "low + h / 2", 0] },
+    { "kind": "print", "region": "front", "note": "the keyhole on its plate", "at": [0, "low + h / 2", "t / 2 + 0.0008"], "shapes": [
+      { "disc": [0, 0, 0.049], "color": "#f7f3ea" },
+      { "disc": [0, 0.012, 0.0175], "color": "#333d4f", "layer": 2 },
+      { "poly": [[-0.0085, 0.008], [0.0085, 0.008], [0.0155, -0.031], [-0.0155, -0.031]], "color": "#333d4f", "layer": 2 }
+    ] },
+    { "kind": "patch", "look": "body", "lit": 0.45, "shape": { "brush": [[-0.076, 0.022], [-0.078, 0.050], [-0.066, 0.060], [-0.040, 0.063]], "width": 0.013 }, "at": [0, "low + h / 2", "t / 2 + 0.0005"] },
+    { "kind": "patch", "look": "body", "dim": true, "shape": { "brush": [[0.030, -0.064], [0.066, -0.060], [0.080, -0.040], [0.081, -0.010]], "width": 0.011 }, "at": [0, "low + h / 2", "t / 2 + 0.0005"] },
+    { "kind": "shadow", "shape": { "ellipse": [0.125, 0.066] }, "at": [0.004, 0, 0.004] }
+  ]
+}

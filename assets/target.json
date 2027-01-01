@@ -1,0 +1,54 @@
+{
+  "card": {
+    "what": "Round target with rings, on an easel or on the wall; an arrow in its middle, beside it, or none.",
+    "when": "a goal, hitting the mark, a missed goal, focus, precision, a plan that works",
+    "words": ["goal", "aim", "arrow", "bullseye", "hit", "miss", "focus", "objective", "precision", "strategy", "success", "archery"],
+    "size": [0.70, 1.36, 0.74],
+    "front": "the rings",
+    "stands": ["floor", "wall"],
+    "as": { "floor": { "place": "easel" }, "wall": { "place": "wall" } },
+    "heart": "middle",
+    "contacts": { "middle": { "in": "board", "at": [0, 0, 0.0285], "faces": "front", "area": [0.05, 0.05] } },
+    "ways": [
+      { "name": "shown", "pose": ["present", "point"], "position": [1.20, 0, -0.10], "rotation": [0, -12, 0], "camera": { "angle": [0, 14], "framing": "all" } },
+      { "name": "shown on the wall", "pose": ["present", "think"], "headTurn": 10, "position": [1.04, 0, -0.16], "options": { "place": "wall" }, "camera": { "angle": [0, 10], "framing": "waist", "zoom": 0.70, "shift": [-0.25, 0] } }
+    ]
+  },
+  "options": {
+    "arrow": { "type": "choice", "of": ["middle", "missed", "none"], "default": "middle", "about": "`middle`: a hit. `missed`: near the edge." },
+    "place": { "type": "choice", "of": ["easel", "wall"], "default": "easel" },
+    "color": { "type": "choice", "of": ["red", "blue", "coral"], "default": "red" }
+  },
+  "values": { "wall": "place == wall", "R": 0.34, "mid": "wall ? 1.36 : 1.02", "deep": 0.050, "off": "arrow == missed", "ax": "off ? 0.205 : 0", "ay": "off ? -0.185 : 0" },
+  "lines": { "outline": 0.0140, "edge": 0.0068, "fold": 0.0068 },
+  "looks": {
+    "board": { "tone": "color", "shadowAt": 0.1 },
+    "wood": { "tone": "oak" },
+    "shaft": { "tone": "walnut", "outline": 0.0085, "inside": 0.25 },
+    "feather": { "tone": "color == red ? blue : yellow", "outline": 0.0085 },
+    "nock": { "tone": "dark", "outline": 0.0085 }
+  },
+  "parts": [
+    { "kind": "group", "name": "board", "at": [0, "mid", "wall ? deep / 2 : 0"], "turn": ["wall ? 0 : -7", 0, 0], "parts": [
+      { "kind": "lathe", "look": "board", "turn": [90, 0, 0], "sides": 64, "profile": [[0, "-deep / 2"], ["R - 0.006", "-deep / 2"], ["R", "0.006 - deep / 2"], ["R", "deep / 2 - 0.006"], ["R - 0.006", "deep / 2"], [0, "deep / 2"]] },
+      { "kind": "patch", "look": "board", "note": "the rings", "tint": "#fbf7ee", "layer": 2, "sides": 64, "shape": { "circle": 0.278 }, "at": [0, 0, "deep / 2 + 0.0009"] },
+      { "kind": "patch", "look": "board", "tint": "light(color)", "layer": 3, "sides": 64, "shape": { "circle": 0.21 }, "at": [0, 0, "deep / 2 + 0.0011"] },
+      { "kind": "patch", "look": "board", "tint": "#fbf7ee", "layer": 4, "sides": 64, "shape": { "circle": 0.142 }, "at": [0, 0, "deep / 2 + 0.0013"] },
+      { "kind": "patch", "look": "board", "tint": "light(color)", "layer": 5, "sides": 64, "shape": { "circle": 0.074 }, "at": [0, 0, "deep / 2 + 0.0015"] },
+      { "kind": "patch", "look": "board", "lit": 0.4, "layer": 1, "shape": { "sickle": 0.310, "from": 112, "to": 164, "width": 0.018 }, "at": [0, 0, "deep / 2 + 0.0010"] },
+      { "kind": "group", "if": "arrow != none", "note": "the arrow: it came from the front, a little from above", "at": ["ax", "ay", "deep / 2"], "turn": ["off ? -20 : -30", "off ? 24 : 42", 0], "parts": [
+        { "kind": "tube", "look": "shaft", "radius": 0.0110, "straight": true, "path": [[0, 0, -0.014], [0, 0, 0.400]] },
+        { "kind": "group", "note": "feathers", "repeat": { "a": [30, 150, 270] }, "turn": [0, 0, "a"], "at": [0, 0, 0.290], "parts": [
+          { "kind": "plate", "look": "feather", "turn": [90, 0, 0], "shape": { "polygon": [[0.006, 0], [0.056, 0.034], [0.056, 0.116], [0.006, 0.092]] }, "thick": 0.010, "bevel": 0.002 }
+        ] },
+        { "kind": "ball", "look": "nock", "radius": 0.0145, "at": [0, 0, 0.400] }
+      ] }
+    ] },
+    { "kind": "group", "if": "not wall", "note": "an easel: two legs in front, one behind, and a shelf", "parts": [
+      { "kind": "tube", "look": "wood", "repeat": { "side": [-1, 1] }, "radius": 0.0210, "straight": true, "path": [["side * 0.060", 1.34, -0.100], ["side * 0.330", 0.024, 0.090]] },
+      { "kind": "tube", "look": "wood", "radius": 0.0200, "straight": true, "path": [[0, 1.30, -0.120], [0, 0.023, -0.420]] },
+      { "kind": "box", "look": "wood", "size": [0.56, 0.040, 0.075], "round": 0.008, "at": [0, 0.655, 0.045] },
+      { "kind": "shadow", "shape": { "ellipse": [0.40, 0.30] }, "at": [0, 0, -0.14] }
+    ] }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "mascot": "dev",
+  "pose": "holdMug",
+  "face": { "name": "curious", "gaze": [-0.005, -0.001] },
+  "headTurn": -16,
+  "reach": { "handR": [-0.4, 1.03, 0.38] },
+  "props": [
+    { "id": "magnifier", "hand": "R" }
+  ],
+  "backdrop": { "id": "studio", "seed": 3, "options": { "mood": "mist", "shape": "pebble" } },
+  "seed": 2,
+  "camera": { "angle": 10, "framing": "waist", "shift": [0.02, 0] }
+}

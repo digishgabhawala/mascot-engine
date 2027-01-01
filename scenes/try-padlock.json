@@ -1,0 +1,13 @@
+{
+  "mascot": "dev",
+  "pose": "holdUp",
+  "face": { "name": "proud", "gaze": [-0.004, -0.002] },
+  "headTurn": -14,
+  "reach": { "handR": [-0.3, 0.94, 0.32] },
+  "props": [
+    { "id": "padlock", "hand": "R", "position": [0.045, 0.006, 0.01], "rotation": [-1, -18, 8] }
+  ],
+  "backdrop": { "id": "studio", "seed": 3, "options": { "mood": "sky", "shape": "arch" } },
+  "seed": 2,
+  "camera": { "angle": 16, "framing": "waist", "shift": [-0.02, 0] }
+}

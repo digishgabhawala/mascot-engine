@@ -1,0 +1,44 @@
+{
+  "card": {
+    "what": "Hourglass in a wooden frame, its sand running down.",
+    "when": "time that runs out, waiting, a deadline, patience, a slow process",
+    "words": ["time", "sand", "timer", "wait", "waiting", "deadline", "patience", "slow", "countdown", "hour", "late"],
+    "size": [0.23, 0.37, 0.23],
+    "front": "the side between the two posts",
+    "stands": ["table", "hand"],
+    "grip": { "at": [0, 0.015, 0], "thumb": "left", "fingers": "front" },
+    "contacts": { "glass": { "at": [0, "mid", 0.02], "faces": "front" } },
+    "ways": [
+      { "name": "shown on his palm", "pose": "holdUp", "reach": { "handR": [-0.30, 0.92, 0.32] }, "headTurn": -14, "gaze": [-0.004, -0.001], "hand": "R", "position": [0.045, 0.006, 0.01], "rotation": [-1, -18, 8], "scale": 0.9, "camera": { "angle": [6, 16], "framing": "waist", "shift": [-0.02, 0] } },
+      { "name": "on a table beside him", "camera": { "angle": [0, 16], "framing": "waist", "zoom": 0.8, "shift": [-0.19, 0.02] } }
+    ]
+  },
+  "options": {
+    "run": { "type": "number", "min": 0, "max": 1, "default": 0.5, "words": { "just started": 0.08, "half over": 0.5, "nearly over": 0.9, "over": 1 }, "moving": true, "about": "the share of the sand that is below." },
+    "color": { "type": "choice", "of": ["yellow", "coral", "blue"], "default": "yellow" }
+  },
+  "values": { "mid": 0.186, "half": 0.144, "up": "pow(max(0.0001, 1 - run), 0.34)", "down": "pow(max(0.0001, run), 0.34)" },
+  "lines": { "outline": 0.0112, "edge": 0.0056, "fold": 0.0056 },
+  "looks": {
+    "wood": { "tone": "walnut" },
+    "post": { "tone": "walnut", "shadowAt": 0.1 },
+    "glass": { "color": "#dcebf5", "shade": "#bcd3e3", "layer": 1, "shadowAt": -1 },
+    "sand": { "tone": "color", "shadowAt": 0.1, "layer": 2, "outline": 0.007, "edge": 0.0050 },
+    "shine": { "color": "#ffffff", "shadowAt": -1, "layer": 3, "outline": "none", "edge": "none", "region": "glass" }
+  },
+  "parts": [
+    { "kind": "lathe", "look": "wood", "repeat": { "y": [0.006, 0.334] }, "at": [0, "y", 0], "profile": [[0, 0], [0.104, 0], [0.110, 0.006], [0.110, 0.022], [0.104, 0.028], [0, 0.028]] },
+    { "kind": "lathe", "look": "post", "repeat": { "side": [-1, 1] }, "at": ["side * 0.092", 0, 0], "profile": [[0, 0.030], [0.0095, 0.030], { "flow": [[0.0095, 0.050], [0.0105, 0.110], [0.0125, 0.160], [0.0150, 0.186], [0.0125, 0.212], [0.0105, 0.262], [0.0095, 0.322]], "steps": 36 }, [0.0095, 0.338], [0, 0.338]] },
+    { "kind": "lathe", "look": "glass", "note": "drawn on its far side only, so that the sand is seen", "profile": [[0, 0.336], [0.070, 0.336], { "flow": [[0.074, 0.318], [0.066, 0.284], [0.036, 0.232], [0.0125, 0.198], [0.0100, 0.186], [0.0125, 0.174], [0.036, 0.140], [0.066, 0.088], [0.074, 0.054]], "steps": 44 }, [0.070, 0.034], [0, 0.034]] },
+    { "kind": "group", "name": "above", "note": "the sand that is left: a cone that shrinks towards the neck", "if": "run < 0.985", "at": [0, "mid", 0], "scale": "up", "parts": [
+      { "kind": "lathe", "look": "sand", "profile": [[0, 0.004], [0.005, 0.006], { "flow": [[0.029, 0.044], [0.055, 0.088], [0.0625, 0.108]], "steps": 14 }, [0.050, 0.110], [0, 0.103]] }
+    ] },
+    { "kind": "tube", "look": "sand", "note": "the stream", "if": "run > 0.01 and run < 0.985", "radius": 0.0042, "straight": true, "path": [[0, "mid + 0.006", 0], [0, 0.045, 0]] },
+    { "kind": "group", "name": "below", "note": "the heap", "if": "run > 0.01", "at": [0, 0.036, 0], "scale": "down", "parts": [
+      { "kind": "lathe", "look": "sand", "profile": [[0, 0], [0.066, 0], { "flow": [[0.0685, 0.010], [0.060, 0.034], [0.032, 0.066], [0.010, 0.088], [0, 0.092]], "steps": 20 }] }
+    ] },
+    { "kind": "band", "look": "shine", "note": "light on the glass", "path": [[-0.050, 0.308, 0.0525], [-0.047, 0.290, 0.0490], [-0.036, 0.262, 0.0400]], "out": [-0.5, 0, 0.8], "width": "0.011 * sin(20 + 140 * t)" },
+    { "kind": "band", "look": "shine", "path": [[-0.036, 0.112, 0.0400], [-0.047, 0.084, 0.0490], [-0.050, 0.064, 0.0525]], "out": [-0.5, 0, 0.8], "width": "0.010 * sin(20 + 140 * t)" },
+    { "kind": "shadow", "shape": { "ellipse": [0.130, 0.112] }, "at": [0.004, 0, 0.004] }
+  ]
+}

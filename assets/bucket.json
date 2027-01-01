@@ -1,0 +1,54 @@
+{
+  "card": {
+    "what": "Metal bucket with a handle, empty or with water.",
+    "when": "cleaning up, a leak, carrying water, collecting drops, putting out a fire",
+    "words": ["pail", "water", "clean", "leak", "drip", "collect", "fire", "wash", "empty", "full", "cleanup"],
+    "size": [0.37, 0.50, 0.36],
+    "front": "any side",
+    "stands": ["floor", "hand", "table"],
+    "grip": { "in": "handle", "at": [0, 0.197, 0], "thumb": "left", "fingers": "down" },
+    "contacts": { "handle": { "in": "handle", "at": [0, 0.197, 0.016], "faces": "front" }, "rim": { "at": [0, 0.295, 0.168], "faces": "front" } },
+    "ways": [
+      { "name": "carried by its handle", "pose": "carry", "reach": { "handL": [0.36, 0.70, 0.18] }, "hand": "L", "rotation": [28, 0, 0], "camera": { "angle": [50, 70], "pitch": 9, "zoom": 0.92, "shift": [0.02, 0.01] } },
+      { "name": "stood beside him", "pose": ["think", "stand"], "headTurn": 18, "gaze": [0.006, -0.007], "position": [0.58, 0, 0.16], "camera": { "angle": [0, 16], "pitch": 12, "zoom": 0.92, "shift": [-0.12, 0] } }
+    ]
+  },
+  "options": {
+    "water": { "type": "number", "min": 0, "max": 1, "default": 0, "words": { "empty": 0, "half full": 0.5, "full": 1 }, "moving": true, "about": "how full it is." },
+    "color": { "type": "choice", "of": ["steel", "blue", "coral", "yellow"], "default": "steel" }
+  },
+  "values": { "H": 0.295, "top": 0.160, "foot": 0.112, "level": "0.045 + 0.243 * water", "wide": "foot + (top - foot) * level / H - 0.007" },
+  "lines": { "outline": 0.0122, "edge": 0.0060, "fold": 0.0060 },
+  "looks": {
+    "body": { "tone": "color" },
+    "band": { "tone": "color", "shadowAt": 0.3 },
+    "inside": { "color": "dark(color)", "shadowAt": 0.5 },
+    "rim": { "tone": "color", "shadowAt": 0.15 },
+    "water": { "color": "#8fd0f2", "shade": "#5da9da", "shadowAt": -1, "outline": 0.0092 },
+    "wire": { "tone": "color == steel ? slate : steel", "outline": 0.0092 },
+    "wood": { "tone": "walnut", "outline": 0.0105 }
+  },
+  "parts": [
+    { "kind": "lathe", "name": "wall", "look": "body", "profile": [[0, 0.006], ["foot - 0.006", 0.006], ["foot", 0.012], ["top", "H"], ["top - 0.006", "H"], ["foot - 0.006", 0.030]] },
+    { "kind": "lathe", "look": "inside", "note": "the wall from within, and the floor", "profile": [["top - 0.005", "H - 0.002"], ["foot - 0.005", 0.032], [0, 0.032]] },
+    { "kind": "ring", "look": "band", "note": "two hoops pressed into the wall", "repeat": [{ "y": 0.085 }, { "y": 0.215 }], "radius": "foot + (top - foot) * y / H - 0.001", "thick": 0.0052, "turn": [90, 0, 0], "at": [0, "y", 0] },
+    { "kind": "ring", "look": "rim", "radius": "top + 0.001", "thick": 0.0095, "turn": [90, 0, 0], "at": [0, "H", 0] },
+    { "kind": "patch", "look": "body", "on": "wall", "lit": 0.6, "shape": { "brush": [[-0.108, 0.262], [-0.098, 0.180], [-0.082, 0.110]], "width": 0.018 } },
+    { "kind": "group", "if": "water > 0.02", "note": "the water: it gets wider as it rises", "at": [0, "level", 0], "scale": ["wide", 1, "wide"], "parts": [
+      { "kind": "lathe", "look": "water", "profile": [[0, -0.004], [1, -0.004], [1, 0], [0.9, 0.005], [0, 0.007]] },
+      { "kind": "group", "at": [0, 0.0074, 0], "turn": [-90, 0, 0], "parts": [
+        { "kind": "patch", "look": "water", "lit": 0.75, "shape": { "sickle": 0.72, "from": 100, "to": 205, "width": 0.13 } },
+        { "kind": "patch", "look": "water", "lit": 0.75, "shape": { "sickle": 0.42, "from": 285, "to": 350, "width": 0.10 } }
+      ] }
+    ] },
+    { "kind": "group", "if": "water > 0.9", "note": "so full that it runs over", "parts": [
+      { "kind": "tube", "look": "water", "repeat": [{ "a": 22, "long": 0.082 }, { "a": 37, "long": 0.040 }], "radius": "0.0085 + 0.0065 * t * t", "path": [["0.155 * sin(a)", "H + 0.004", "0.155 * cos(a)"], ["0.171 * sin(a)", "H + 0.002", "0.171 * cos(a)"], ["0.170 * sin(a)", "H - long * 0.5", "0.170 * cos(a)"], ["(0.172 - long * 0.16) * sin(a)", "H - long", "(0.172 - long * 0.16) * cos(a)"]] }
+    ] },
+    { "kind": "group", "name": "handle", "at": [0, "H - 0.012", 0], "parts": [
+      { "kind": "ball", "look": "wire", "note": "ears", "repeat": { "side": [-1, 1] }, "radius": 0.0165, "at": ["side * 0.168", 0, 0] },
+      { "kind": "tube", "look": "wire", "radius": 0.0070, "path": [[-0.170, 0, 0], [-0.172, 0.060, 0], [-0.140, 0.150, 0], [-0.070, 0.193, 0], [0, 0.197, 0], [0.070, 0.193, 0], [0.140, 0.150, 0], [0.172, 0.060, 0], [0.170, 0, 0]] },
+      { "kind": "lathe", "look": "wood", "note": "a roll of wood to hold it by", "turn": [0, 0, 90], "at": [0, 0.197, 0], "profile": [[0, -0.062], [0.012, -0.062], { "flow": [[0.0150, -0.056], [0.0185, 0], [0.0150, 0.056]], "steps": 12 }, [0.012, 0.062], [0, 0.062]] }
+    ] },
+    { "kind": "shadow", "shape": { "ellipse": [0.150, 0.132] }, "at": [0.006, 0, 0.006] }
+  ]
+}

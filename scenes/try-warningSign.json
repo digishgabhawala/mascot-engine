@@ -1,0 +1,11 @@
+{
+  "mascot": "dev",
+  "pose": "point",
+  "face": "worried",
+  "props": [
+    { "id": "warningSign", "position": [1.2, 0, 0] }
+  ],
+  "backdrop": { "id": "studio", "seed": 3, "options": { "mood": "mist", "shape": "hills" } },
+  "seed": 2,
+  "camera": { "angle": -10, "framing": "all" }
+}

@@ -13,7 +13,7 @@ export const PAPER = {
 export type PaperName = keyof typeof PAPER;
 
 /** What can be shown. No words, digits or logos: shapes only. */
-export const DESIGNS = ['line', 'falling', 'bars', 'nodes', 'flow', 'notes', 'terminal', 'off'] as const;
+export const DESIGNS = ['line', 'falling', 'bars', 'nodes', 'flow', 'notes', 'terminal', 'error', 'off'] as const;
 export type Design = (typeof DESIGNS)[number];
 
 interface Sheet { w: number; h: number; paper: Paper; chance: Chance; s: Sketch; u: number }
@@ -128,6 +128,14 @@ const DRAW: Record<Design, (sheet: Sheet) => void> = {
     }
   },
 
+  /** Something failed: a large cross on red, and below it a message that nobody reads. */
+  error({ s, w, h, u, chance }) {
+    const arm = h * 0.17, y = h * 0.10;
+    s.appear(0, 0.30).line([[-arm, y + arm], [arm, y - arm]], u * 1.5, '#ffffff', 3);
+    s.appear(0.30, 0.60).line([[-arm, y - arm], [arm, y + arm]], u * 1.5, '#ffffff', 3);
+    [chance.between(0.44, 0.54), chance.between(0.24, 0.34)].forEach((wide, i) => s.appear(0.60 + i * 0.20, 0.80 + i * 0.20).box(0, -h * (0.235 + i * 0.105), w * wide, u * 0.50, '#f6b3a8', { layer: 2, round: u * 0.25 }));
+  },
+
   off() { /* only the sheet and its gleam */ },
 };
 
@@ -141,7 +149,7 @@ export function livingDrawing(design: Design, { width: w, height: h, seed, paper
   const paper = PAPER[name], s = new Sketch();
   // `u` sets the thickness of everything, so a design is as bold on a small screen as on a large board.
   const sheetOf: Sheet = { w, h, paper, s, u: Math.min(w * 0.7, h) * 0.075, chance: new Chance(seed, design) };
-  s.box(0, 0, w, h, sheet ?? (design === 'off' ? '#2b3240' : paper.sheet), { layer: 0 });
+  s.box(0, 0, w, h, sheet ?? (design === 'off' ? '#2b3240' : design === 'error' ? '#d4463a' : paper.sheet), { layer: 0 });
   if (design === 'off') s.poly([[-w * 0.10, h / 2], [w * 0.16, h / 2], [-w * 0.20, -h / 2], [-w * 0.46, -h / 2]], '#39424f').poly([[w * 0.24, h / 2], [w * 0.32, h / 2], [-w * 0.04, -h / 2], [-w * 0.12, -h / 2]], '#39424f');
   DRAW[design](sheetOf);
   return { root: s.build(), show: (share) => s.show(share) };

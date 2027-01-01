@@ -1,0 +1,61 @@
+{
+  "card": {
+    "what": "One sheet of paper: a list, a list with ticks, text, or nothing on it.",
+    "when": "a list, a plan, a checklist, rules, a contract, a document, a blank page, tasks done",
+    "words": ["paper", "list", "checklist", "todo", "tasks", "document", "page", "note", "contract", "report", "ticks", "form", "text", "agenda"],
+    "size": [0.32, 0.43, 0.02],
+    "front": "the side with the writing",
+    "stands": ["both hands", "table", "wall"],
+    "as": { "table": { "place": "foot" }, "wall": { "place": "wall" } },
+    "grip": { "if": "place == hand", "at": [-0.166, 0.118, -0.004], "thumb": "up", "fingers": "front" },
+    "contacts": {
+      "page": { "in": "page", "at": [0, "h * 0.5", 0.0040], "faces": "front", "area": ["w * 0.35", "h * 0.35"] }
+    },
+    "ways": [
+      { "name": "held up to the viewer", "pose": "holdCable", "hands": { "L": "cup", "R": "cup" }, "reach": { "handR": [-0.178, 0.93, 0.44], "handL": [0.170, 0.93, 0.44] }, "headTurn": 0, "hand": "R", "camera": { "angle": [0, 12], "framing": "waist", "zoom": 0.95 } },
+      { "name": "on a table beside him", "options": { "place": "foot" }, "camera": { "angle": [0, 16], "framing": "waist", "zoom": 0.8, "shift": [-0.19, 0.02] } },
+      { "name": "shown on the wall", "pose": ["present", "think"], "headTurn": 8, "position": [1.04, 0, -0.14], "options": { "place": "wall" }, "camera": { "angle": [0, 10], "framing": "waist", "zoom": 0.74, "shift": [-0.23, 0] } },
+      { "name": "lying on a desk", "on": "desk", "rotation": [0, -10, 0], "options": { "place": "lying" }, "with": [{ "id": "desk", "position": [0.70, 0, 0.1], "options": { "width": 0.76 } }], "camera": { "framing": "waist", "pitch": 24, "zoom": 0.72, "shift": [-0.2, 0.12] } }
+    ]
+  },
+  "options": {
+    "content": { "type": "choice", "of": ["list", "ticks", "text", "blank"], "default": "list", "about": "`ticks`: boxes to tick." },
+    "done": { "type": "number", "min": 0, "max": 1, "default": 1, "words": { "nothing ticked": 0, "half ticked": 0.5, "all ticked": 1 }, "moving": true, "about": "share of the boxes that are ticked." },
+    "color": { "type": "choice", "of": ["blue", "coral", "yellow", "leaf"], "default": "blue" },
+    "place": { "type": "choice", "of": ["hand", "foot", "wall", "lying"], "default": "hand" }
+  },
+  "values": { "wall": "place == wall", "k": "wall ? 1.5 : 1", "w": 0.32, "h": 0.42, "ear": 0.058 },
+  "lines": { "outline": 0.0108, "edge": 0.0055, "fold": 0.0055 },
+  "looks": {
+    "paper": { "color": "#fdfcf8", "shade": "#d6d4ca", "shadowAt": 0.1 },
+    "ear": { "color": "#dcd9cd", "shade": "#c6c3b6", "shadowAt": -1 },
+    "pin": { "tone": "red", "outline": 0.0085 },
+    "wood": { "tone": "walnut" }
+  },
+  "parts": [
+    { "kind": "group", "name": "page", "at": [0, "wall ? 1.06 : place == lying ? 0.007 : place == foot ? 0.020 : 0.006", "wall ? 0.008 : place == lying ? h / 2 : 0"], "turn": ["place == foot ? -7 : place == lying ? -90 : 0", 0, 0], "scale": "k", "parts": [
+      { "kind": "plate", "look": "paper", "shape": { "polygon": [["0.005 - w / 2", 0], ["w / 2 - 0.005", 0], ["w / 2", 0.005], ["w / 2", "h - ear"], ["w / 2 - ear", "h"], ["0.005 - w / 2", "h"], ["-w / 2", "h - 0.005"], ["-w / 2", 0.005]] }, "thick": 0.007, "bevel": 0.001 },
+      { "kind": "plate", "look": "ear", "note": "a corner turned down", "shape": { "polygon": [["w / 2 - ear", "h"], ["w / 2", "h - ear"], ["w / 2 - ear + 0.006", "h - ear + 0.006"]] }, "thick": 0.004, "at": [0, 0, 0.005] },
+      { "kind": "print", "region": "paper", "note": "the heading", "if": "content != blank", "at": [0, 0, 0.0042], "shapes": [{ "box": [-0.040, 0.368, 0.140, 0.025], "color": "light(color)", "round": 0.012 }] },
+      { "kind": "print", "region": "paper", "if": "content == list", "at": [0, 0, 0.0042], "shapes": [
+        { "disc": [-0.096, "0.306 - i * 0.060", 0.0140], "color": "light(color)", "repeat": { "i": 5 } },
+        { "box": ["-0.064 + long / 2", "0.306 - i * 0.060", "long", 0.016], "color": "#aab6c4", "round": 0.008, "repeat": { "i": 5, "long": ["i == 1 ? 0.130 : i == 4 ? 0.110 : 0.180"] } }
+      ] },
+      { "kind": "print", "region": "paper", "if": "content == ticks", "at": [0, 0, 0.0042], "shapes": [
+        { "box": [-0.090, "0.302 - i * 0.073", 0.048, 0.048], "color": "#7c8ba0", "round": 0.009, "repeat": { "i": 4 } },
+        { "box": [-0.090, "0.302 - i * 0.073", 0.034, 0.034], "color": "#fdfcf8", "round": 0.005, "layer": 2, "repeat": { "i": 4 } },
+        { "box": ["-0.046 + long / 2", "0.302 - i * 0.073", "long", 0.017], "color": "#aab6c4", "round": 0.0085, "repeat": { "i": 4, "long": ["i == 1 ? 0.120 : i == 3 ? 0.140 : 0.170"] } }
+      ] },
+      { "kind": "print", "region": "paper", "if": "content == ticks and i + 0.5 < done * 4", "note": "the ticks", "repeat": { "i": 4 }, "at": [-0.090, "0.302 - i * 0.073", 0.0044], "shapes": [{ "line": [[-0.017, 0.002], [-0.004, -0.013], [0.026, 0.029]], "width": 0.0125, "color": "#2f9e68", "layer": 4 }] },
+      { "kind": "print", "region": "paper", "if": "content == text", "at": [0, 0, 0.0042], "shapes": [
+        { "box": ["-0.112 + long / 2", "0.318 - i * 0.036 - (i > 3 ? 0.016 : 0)", "long", 0.0135], "color": "#aab6c4", "round": 0.0068, "repeat": { "i": 8, "long": ["i == 3 ? 0.120 : i == 7 ? 0.090 : i % 2 == 0 ? 0.224 : 0.208"] } }
+      ] },
+      { "kind": "ball", "look": "pin", "if": "wall", "radius": 0.0155, "at": [0, "h - 0.018", 0.012] }
+    ] },
+    { "kind": "group", "if": "place == foot", "note": "a foot of wood with a slot", "parts": [
+      { "kind": "box", "look": "wood", "size": [0.150, 0.034, 0.072], "round": 0.010, "at": [0, 0.023, -0.002] },
+      { "kind": "shadow", "shape": { "rect": [0.19, 0.10], "round": 0.03 } }
+    ] },
+    { "kind": "shadow", "if": "place == lying", "shape": { "rect": ["w + 0.016", "h + 0.016"], "round": 0.01 }, "at": [0.004, 0, 0.004] }
+  ]
+}

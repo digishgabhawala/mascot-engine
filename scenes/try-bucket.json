@@ -1,0 +1,12 @@
+{
+  "mascot": "dev",
+  "pose": "think",
+  "face": { "name": "worried", "gaze": [0.006, -0.007] },
+  "headTurn": 18,
+  "props": [
+    { "id": "bucket", "position": [0.58, 0, 0.16], "options": { "water": 1 } }
+  ],
+  "backdrop": { "id": "homeDesk", "seed": 4, "options": { "cupboard": false } },
+  "seed": 2,
+  "camera": { "angle": 0, "pitch": 12, "zoom": 0.92, "shift": [-0.12, 0] }
+}
