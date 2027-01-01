@@ -1,0 +1,14 @@
+{
+  "mascot": "dev",
+  "pose": "holdCable",
+  "hands": { "L": "open", "R": "open" },
+  "face": "bigSmile",
+  "headTurn": 0,
+  "reach": { "handR": [-0.25, 0.94, 0.48], "handL": [0.215, 0.94, 0.48] },
+  "props": [
+    { "id": "parcel", "hand": "R", "rotation": [-24, 15, 13] }
+  ],
+  "backdrop": { "id": "studio", "seed": 3, "options": { "mood": "sky", "shape": "hills" } },
+  "seed": 2,
+  "camera": { "angle": 14, "framing": "waist", "zoom": 0.9 }
+}

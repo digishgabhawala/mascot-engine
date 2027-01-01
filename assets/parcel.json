@@ -1,0 +1,57 @@
+{
+  "card": {
+    "what": "Cardboard parcel, taped shut or open.",
+    "when": "a delivery, a package, a dependency, shipping, a surprise, moving house",
+    "words": ["package", "box", "delivery", "shipping", "cardboard", "dependency", "post", "module", "gift"],
+    "size": [0.44, 0.29, 0.33],
+    "front": "the label",
+    "stands": ["both hands", "floor", "table"],
+    "grip": { "at": [-0.232, 0.11, 0.02], "thumb": "up", "fingers": "front" },
+    "contacts": {
+      "label": { "at": [0.11, 0.1, 0.162], "faces": "front" },
+      "right": { "at": [0.22, 0.14, 0], "faces": "right", "area": [0.08, 0.06] },
+      "left": { "at": [-0.22, 0.14, 0], "faces": "left", "area": [0.08, 0.06] }
+    },
+    "tops": [{ "if": "open < 0.02", "height": 0.290, "size": [0.44, 0.32] }],
+    "ways": [
+      { "name": "carried in both hands", "pose": "holdCable", "hands": { "L": "open", "R": "open" }, "reach": { "handR": [-0.25, 0.94, 0.48], "handL": [0.215, 0.94, 0.48] }, "headTurn": 0, "hand": "R", "rotation": [-24, 15, 13], "camera": { "angle": [14, -16, 30], "framing": "waist", "zoom": 0.9 } },
+      { "name": "open on a desk", "pose": "think", "headTurn": 16, "gaze": [0.003, -0.004], "on": "desk", "options": { "open": 1 }, "with": [{ "id": "desk", "position": [0.80, 0, 0], "options": { "width": 0.76 } }], "camera": { "angle": [0, 16], "framing": "waist", "pitch": 14, "zoom": 0.7, "shift": [-0.24, 0.02] } }
+    ]
+  },
+  "options": {
+    "open": { "type": "number", "min": 0, "max": 1, "default": 0, "moving": true },
+    "color": { "type": "choice", "of": ["cork", "pale", "blue", "coral"], "default": "cork" }
+  },
+  "values": { "W": 0.44, "H": 0.28, "D": 0.32, "card": 0.010, "wide": "soft(min(1, open * 1.5))", "short": "soft(max(0, open * 1.5 - 0.5))" },
+  "lines": { "outline": 0.0125, "edge": 0.0062, "fold": 0.0062 },
+  "looks": {
+    "card": { "tone": "color" },
+    "flap": { "tone": "color", "shadowAt": 0.3 },
+    "under": { "tone": "color", "shadowAt": 0.5 },
+    "inside": { "color": "dark(color)", "shadowAt": 0.6 },
+    "tape": { "color": "#f0dcae", "shade": "#d3b983", "shadowAt": 0.1, "outline": 0.008 }
+  },
+  "parts": [
+    { "kind": "box", "look": "inside", "note": "floor", "size": ["W - 0.012", 0.012, "D - 0.012"], "round": 0.002, "at": [0, 0.014, 0] },
+    { "kind": "plate", "look": "card", "note": "front and back", "repeat": { "z": [1, -1] }, "shape": { "rect": ["W", "H"], "round": 0.004 }, "thick": "card", "bevel": 0.002, "at": [0, "H / 2 + 0.006", "z * (D - card) / 2"] },
+    { "kind": "box", "look": "card", "note": "sides", "repeat": { "x": [1, -1] }, "size": ["card", "H", "D - card"], "round": 0.002, "at": ["x * (W - card) / 2", "H / 2 + 0.006", 0] },
+    { "kind": "box", "look": "inside", "note": "the walls from within, darker", "repeat": [{ "w": "W - 0.022", "d": 0.003, "x": 0, "z": 1 }, { "w": "W - 0.022", "d": 0.003, "x": 0, "z": -1 }, { "w": 0.003, "d": "D - 0.022", "x": 1, "z": 0 }, { "w": 0.003, "d": "D - 0.022", "x": -1, "z": 0 }], "size": ["w", "H - 0.018", "d"], "round": 0.001, "at": ["x * (W / 2 - 0.0112)", "H / 2 + 0.004", "z * (D / 2 - 0.0112)"] },
+    { "kind": "group", "note": "short flaps, front and back", "repeat": [{ "z": 1, "far": 218 }, { "z": -1, "far": 118 }], "at": [0, "H + 0.001", "z * (D / 2 - 0.004)"], "turn": ["z * short * far", 0, 0], "parts": [
+      { "kind": "box", "look": "under", "size": ["W - 0.016", 0.008, "D * 0.40"], "round": 0.002, "at": [0, 0, "z * D * -0.20"] }
+    ] },
+    { "kind": "group", "note": "wide flaps, left and right, each with half of the tape", "repeat": { "x": [1, -1] }, "at": ["x * (W / 2 - 0.004)", "H + 0.008", 0], "turn": [0, 0, "x * wide * -152"], "parts": [
+      { "kind": "box", "look": "flap", "size": ["W / 2 - 0.004", 0.008, "D"], "round": 0.002, "at": ["x * -(W / 4 - 0.002)", 0, 0] },
+      { "kind": "box", "look": "tape", "size": [0.026, 0.0025, "D + 0.004"], "round": 0.001, "at": ["x * -(W / 2 - 0.017)", 0.0048, 0] }
+    ] },
+    { "kind": "box", "look": "tape", "note": "end of the tape", "repeat": { "z": [1, -1] }, "size": [0.052, 0.058, 0.003], "round": 0.001, "at": [0, "H - 0.030", "z * (D / 2 + 0.0015)"] },
+    { "kind": "print", "region": "label", "note": "label without words, and the two arrows for this way up", "at": [0, 0, "D / 2 + 0.0006"], "shapes": [
+      { "box": [0.128, 0.088, 0.140, 0.098], "color": "#fbfaf4", "round": 0.006 },
+      { "box": ["0.110 - (i == 2 ? 0.012 : 0)", "0.117 - i * 0.020", "i == 2 ? 0.060 : 0.084", 0.009], "color": "#9aa7b8", "round": 0.0045, "layer": 2, "repeat": { "i": 3 } },
+      { "box": [0.177, 0.108, 0.024, 0.036], "color": "#5b8fc9", "round": 0.003, "layer": 2 },
+      { "poly": [["-0.165 + i * 0.048", 0.112], ["-0.143 + i * 0.048", 0.084], ["-0.187 + i * 0.048", 0.084]], "color": "dark(color)", "repeat": { "i": 2 } },
+      { "box": ["-0.165 + i * 0.048", 0.066, 0.016, 0.042], "color": "dark(color)", "repeat": { "i": 2 } }
+    ] },
+    { "kind": "patch", "look": "card", "lit": 0.4, "shape": { "brush": [[-0.196, 0.245], [-0.196, 0.150]], "width": 0.014 }, "at": [0, 0, "D / 2 + 0.0004"] },
+    { "kind": "shadow", "shape": { "rect": [0.47, 0.35], "round": 0.03 } }
+  ]
+}
