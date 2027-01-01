@@ -314,7 +314,7 @@ function faultsIn({ card, options, values, looks, parts }: Recipe): Finding[] {
       if (p.name) { solids.push(p.name); single.set(p.name, { kind: p.kind, path: at }); }
     }
     const { name: _n, note: _o, if: _i, repeat: _r, at: _a, turn: _t, ...rest } = p;
-    for (const [key, v] of Object.entries(rest)) if (key !== 'look' && key !== 'tint') checkPoints(v, [...at, key], new Set([...names, ...((key === 'radius' && p.kind === 'tube') || (key === 'width' && p.kind === 'band') ? ['t'] : key === 'out' ? ['x', 'y', 'i', 't'] : [])]));
+    for (const [key, v] of Object.entries(rest)) if (key !== 'look' && key !== 'tint') checkPoints(v, [...at, key], new Set([...names, ...((key === 'radius' && p.kind === 'tube') || (key === 'width' && p.kind === 'band') ? ['t'] : key === 'profile' ? ['around'] : key === 'out' ? ['x', 'y', 'i', 't'] : [])]));
   });
   /** Inside a run of points, `point` knows more names than the rest. */
   const checkPoints = (v: unknown, path: Path, names: ReadonlySet<string>): void => {

@@ -5,7 +5,7 @@ import { against, unknown } from '../check/mistakes.ts';
 import type { Contact, Prop, PropDef } from '../engine/define.ts';
 import { Surface, surface } from '../engine/surface.ts';
 import { Sketch, arc } from '../drawings/sketch.ts';
-import { FINE, SurfaceProjector, ellipse, extrude, inkLine, lathe, mirroredPart, roundedBox, smoothShape, tube } from '../shapes/index.ts';
+import { FINE, SurfaceProjector, ellipse, extrude, inkLine, lathe, mirroredPart, roundedBox, smoothShape, tube, unevenLathe } from '../shapes/index.ts';
 import { BEHAVIOURS } from './behaviours/index.ts';
 import { band, dim, flow, lit, mesh, pen, sickle, stitches, swash, tint, type P2, type P3 } from './finish.ts';
 import { Formula, formulas, solve, type Scope } from './formula.ts';
@@ -154,9 +154,12 @@ class Builder {
     switch (part.kind) {
       case 'group': { const g = new THREE.Group(); this.add(part.parts, g, s, [...path, 'parts'], new Map(isPlaced(part) ? [] : solids)); return { object: g }; }
       case 'lathe': {
-        const profile = this.points<P2>(part.profile, s, 2), segments = part.sides ?? 64;
+        const segments = part.sides ?? 64, outline = (around: number): P2[] => this.points<P2>(part.profile, Object.assign(Object.create(s) as Scope, { around }), 2), profile = outline(0);
         this.room(profile.length * segments * 2);
-        return shaped(lathe(profile, { segments }), this.look(part.look, s));
+        if (![...formulas(part.profile)].some(([f]) => f.names.some((m) => m.name === 'around'))) return shaped(lathe(profile, { segments }), this.look(part.look, s));
+        const all = Array.from({ length: segments }, (_, i) => outline((i / segments) * 360)), other = all.findIndex((p) => p.length !== profile.length);
+        if (other >= 0) throw new Error(`the profile has ${profile.length} points at the front and ${all[other]!.length} at ${Math.round((other / segments) * 360)} degrees, but needs as many points all round; let "around" change where the points are, not how many`);
+        return shaped(unevenLathe(all), this.look(part.look, s));
       }
       case 'box': {
         const size = solve(part.size, s) as P3, round = or(part.round, 0.008), look = this.look(part.look, s);

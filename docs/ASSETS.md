@@ -78,7 +78,7 @@ Fix the worst thing, look again, three times.
 
 Each may have `at`, `turn`, `if`, `repeat`, `name`, `note`. All that are drawn have a `look`.
 
-- `lathe`: `profile` of [radius, height], bottom to top, both ends at radius 0
+- `lathe`: `profile` of [radius, height], bottom to top, both ends at radius 0; formulas in it may use `around`, the degrees from the front, as in `"0.1 - 0.02 * abs(sin(around * 4))"`: crowns, scalloped edges, pleats
 - `box`: `size`, `round`, `lines` (pen lines on its edges)
 - `plate`: `shape`, `thick`, `bevel`; a flat shape facing the viewer
 - `tube`: `path`, `radius` (may use `t`, 0 to 1), `closed`, `straight`

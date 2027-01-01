@@ -15,6 +15,25 @@ export function lathe(profile: readonly (readonly [number, number])[], { smooth 
   return new THREE.LatheGeometry(points, segments);
 }
 
+/** A `lathe` with one outline for each step of the way round, all with as many points: crowns, umbrellas, bottle caps. The first looks to the front, the next ones follow to the right. */
+export function unevenLathe(profiles: readonly (readonly (readonly [number, number])[])[]): THREE.BufferGeometry {
+  const sides = profiles.length, rows = profiles[0]!.length, g = lathe(profiles[0]!, { segments: sides }), at = g.getAttribute('position');
+  for (let i = 0; i <= sides; i++) {
+    const turn = (i / sides) * Math.PI * 2;
+    profiles[i % sides]!.forEach(([r, y], j) => at.setXYZ(i * rows + j, r * Math.sin(turn), y, r * Math.cos(turn)));
+  }
+  g.computeVertexNormals();
+  // The last row of points lies on the first: both get the same normal, or a seam shows.
+  const out = g.getAttribute('normal'), a = new THREE.Vector3(), b = new THREE.Vector3();
+  for (let j = 0; j < rows; j++) {
+    const end = sides * rows + j;
+    a.fromBufferAttribute(out, j).add(b.fromBufferAttribute(out, end)).normalize();
+    out.setXYZ(j, a.x, a.y, a.z);
+    out.setXYZ(end, a.x, a.y, a.z);
+  }
+  return g;
+}
+
 type Point = readonly [number, number, number];
 
 /** Round tube through points: cables, handles, glasses. `radius` may change along the way (0..1). */

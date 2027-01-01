@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync } from 'node:fs';
+import * as THREE from 'three';
 import { describe, expect, test } from 'vitest';
 import { Formula } from '../src/assets/formula.ts';
 import { LIMITS } from '../src/assets/recipe.ts';
@@ -71,6 +72,25 @@ describe('building', () => {
     expect(grip!.getWorldPosition(root.position.clone()).toArray()).toEqual([0, 0.2, 0]);
     expect(contacts!.side!.area).toEqual([0.02, 0.02]);
     expect(top).toBe(0.1);
+  });
+  test('a lathe whose profile knows how far round it is', () => {
+    const turned = (profile: unknown, more: Json = {}): Json => recipe({ parts: [{ kind: 'lathe', look: 'wood', sides: 32, profile, ...more }] });
+    const made = (input: Json): THREE.BufferGeometry => { let g: THREE.BufferGeometry | undefined; create(input).root.traverse((n) => { g ??= (n as THREE.Mesh).geometry; }); return g!; };
+    const spots = (g: THREE.BufferGeometry, name: string): THREE.Vector3[] => { const a = g.getAttribute(name); return Array.from({ length: a.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(a, i)); };
+    // Where the angle changes nothing it is the same body as without.
+    const plain = made(turned([[0, 0], [0.1, 0], [0.1, 0.1], [0, 0.1]])), same = made(turned([[0, 0], ['0.1 + 0 * around', 0], [0.1, 0.1], [0, 0.1]]));
+    expect(same.index!.array).toEqual(plain.index!.array);
+    spots(same, 'position').forEach((p, i) => expect(p.distanceTo(spots(plain, 'position')[i]!)).toBeLessThan(1e-7));
+    // A crown with four points: the first looks to the front, the next to the right.
+    const crown = made(turned([[0, 0], [0.1, 0], [0.1, '0.1 - 0.04 * abs(sin(around * 2))'], [0, 0.05]])), at = spots(crown, 'position'), out = spots(crown, 'normal');
+    const high = (x: number, z: number): number => Math.max(...at.filter((p) => Math.hypot(p.x - x, p.z - z) < 1e-6).map((p) => p.y));
+    expect([high(0, 0.1), high(0.1, 0), high(0.1 * Math.SQRT1_2, 0.1 * Math.SQRT1_2)].map((y) => Math.round(y * 1000))).toEqual([100, 100, 60]);
+    // No seam where the end meets the beginning, and every side looks outwards.
+    for (let j = 0; j < 4; j++) expect(out[j]!.distanceTo(out[32 * 4 + j]!)).toBeLessThan(1e-6);
+    out.forEach((n, i) => { expect(n.length()).toBeCloseTo(1, 5); if (at[i]!.y === 0 && Math.hypot(at[i]!.x, at[i]!.z) > 0.05) expect(n.x * at[i]!.x + n.z * at[i]!.z).toBeGreaterThan(0); });
+    // Only a lathe knows the word, and each side needs the same points.
+    expect(mistakes(recipe({ parts: [{ ...box, size: ['0.2 + around', 0.1, 0.2] }] })).join()).toMatch(/"around"/);
+    expect(found(turned([[0, 0], { repeat: { i: 3 }, if: 'i < 2 or around < 90', point: [0.1, 'i * 0.05'] }, [0, 0.1]]))).toMatch(/parts\[0\]: .*as many points.*all round/);
   });
 });
 
