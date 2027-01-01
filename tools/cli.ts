@@ -284,6 +284,6 @@ async function main(): Promise<void> {
 
 main().catch((e: Error) => {
   // Errors from the page arrive with the browser's stack; only the message helps the reader.
-  console.error(e.message.replace(/^page\.evaluate: (Scene)?Error: /, '').replace(/\n\s+at .*/g, ''));
+  console.error(e.message.replace(/^page\.evaluate: (Scene|Recipe)?Error: /, '').replace(/\n\s+at .*/g, ''));
   process.exitCode = 1;
 });
