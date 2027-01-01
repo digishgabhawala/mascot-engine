@@ -9,7 +9,7 @@
     "as": { "table": { "foot": true } },
     "grip": { "at": [0, 0.022, -0.038], "thumb": "right", "fingers": "up" },
     "ways": [
-      { "name": "held up to the viewer", "pose": "wave", "hands": { "R": "cup" }, "headTurn": -10, "gaze": [-0.003, 0], "hand": "R", "rotation": [-9, -2, -9], "camera": { "angle": [0, 10], "framing": "waist", "zoom": 0.9, "shift": [0.06, -0.02] } },
+      { "name": "held up to the viewer", "pose": "wave", "hands": { "R": "cup" }, "headTurn": -10, "gaze": [-0.003, 0], "hand": "R", "rotation": [-9, -2, -9], "camera": { "angle": [10, 0], "framing": "waist", "zoom": 0.9, "shift": [0.06, -0.02] } },
       { "name": "on a table beside him", "options": { "foot": true }, "camera": { "angle": [0, 16], "framing": "waist", "zoom": 0.8, "shift": [-0.19, 0.02] } }
     ]
   },

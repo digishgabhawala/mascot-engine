@@ -11,7 +11,7 @@
     "heart": "glass",
     "contacts": { "glass": { "in": "lens", "at": [0, 0, 0.008], "faces": "front", "area": [0.05, 0.05] } },
     "ways": [
-      { "name": "held up", "pose": "holdMug", "reach": { "handR": [-0.40, 1.03, 0.38] }, "headTurn": -16, "gaze": [-0.005, -0.001], "hand": "R", "camera": { "angle": [-8, 10], "framing": "waist", "shift": [0.02, 0] } },
+      { "name": "held up", "pose": "holdMug", "reach": { "handR": [-0.40, 1.03, 0.38] }, "headTurn": -16, "gaze": [-0.005, -0.001], "hand": "R", "camera": { "angle": [10, -8], "framing": "waist", "shift": [0.02, 0] } },
       { "name": "on a table beside him", "options": { "foot": true }, "camera": { "angle": [0, 16], "framing": "waist", "zoom": 0.8, "shift": [-0.19, 0.02] } }
     ]
   },

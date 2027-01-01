@@ -10,7 +10,7 @@
     "heart": "keyhole",
     "contacts": { "keyhole": { "at": [0, 0.084, 0.0445], "faces": "front" } },
     "ways": [
-      { "name": "shown on his palm", "pose": "holdUp", "reach": { "handR": [-0.30, 0.94, 0.32] }, "headTurn": -14, "gaze": [-0.004, -0.002], "hand": "R", "position": [0.045, 0.006, 0.01], "rotation": [-1, -18, 8], "camera": { "angle": [6, 16], "framing": "waist", "shift": [-0.02, 0] } },
+      { "name": "shown on his palm", "pose": "holdUp", "reach": { "handR": [-0.30, 0.94, 0.32] }, "headTurn": -14, "gaze": [-0.004, -0.002], "hand": "R", "position": [0.045, 0.006, 0.01], "rotation": [-1, -18, 8], "camera": { "angle": [16, 6], "framing": "waist", "shift": [-0.02, 0] } },
       { "name": "on a table beside him", "camera": { "angle": [0, 16], "framing": "waist", "zoom": 0.8, "shift": [-0.19, 0.02] } }
     ]
   },

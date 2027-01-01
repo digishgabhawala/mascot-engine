@@ -14,7 +14,7 @@ describe('the words for a state', () => {
     ['cctv', /on=watching\|switched off/], ['dominoes', /fall=standing\|falling\|fallen/], ['paperStack', /lean=straight\|leaning\|about to fall/], ['parcel', /open=shut\|half open\|open/],
     ['toolbox', /open=shut\|half open\|open/], ['lightBulb', /glow=off\|dim\|bright/], ['clock', /ring=silent\|ringing/], ['pipe', /leak=dry\|dripping\|bursting/],
     ['scales', /tip=left heavier\|level\|right heavier/], ['blocks', /wobble=neat\|crooked\|very crooked, sway=upright\|leaning left\|leaning right/], ['laptop', /open=shut\|open/], ['serverRack', /state=fine\|busy\|broken\|off/],
-    ['padlock', /open=locked\|open/], ['envelope', /state=closed\|open/], ['sheet', /content=list\|ticks\|text\|blank, done=nothing ticked\|half ticked\|all ticked/], ['bucket', /water=empty\|half full\|full/], ['target', /arrow=middle\|missed\|none/],
+    ['padlock', /open=locked\|open/], ['envelope', /state=closed\|open/], ['sheet', /content=list\|ticks\|text\|blank, done=nothing ticked\|half ticked\|all ticked/], ['bucket', /water=empty\|full/], ['target', /arrow=middle\|missed\|none/],
     ['priceTag', /sign=percent\|rising\|blank/], ['hourglass', /run=just started\|half over\|nearly over\|over/], ['door', /open=closed\|half open\|open/], ['monitor', /design=.*\|error\|off/],
   ])('%s has them in what find says', (id, says) => { expect(lineOf(id)).toMatch(says); });
   test('they stand for what the recipe takes, and the levels still count', () => {

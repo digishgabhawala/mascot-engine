@@ -9,7 +9,7 @@
     "as": { "hand": { "place": "hand" }, "table": { "place": "stand" }, "wall": { "place": "wall" } },
     "grip": { "if": "place == hand", "at": [0, 0.196, 0], "thumb": "up", "fingers": "front" },
     "ways": [
-      { "name": "held up", "pose": "holdMug", "reach": { "handR": [-0.42, 1.03, 0.38] }, "headTurn": -14, "gaze": [-0.004, -0.001], "hand": "R", "camera": { "angle": [-8, 10], "framing": "waist", "shift": [0.02, 0] } },
+      { "name": "held up", "pose": "holdMug", "reach": { "handR": [-0.42, 1.03, 0.38] }, "headTurn": -14, "gaze": [-0.004, -0.001], "hand": "R", "camera": { "angle": [10, -8], "framing": "waist", "shift": [0.02, 0] } },
       { "name": "on a table beside him", "options": { "place": "stand" }, "camera": { "angle": [0, 16], "framing": "waist", "zoom": 0.8, "shift": [-0.19, 0.02] } },
       { "name": "on its hook on the wall", "pose": ["present", "think"], "headTurn": 10, "position": [0.96, 0, -0.16], "options": { "place": "wall" }, "camera": { "angle": [0, 10], "framing": "waist", "zoom": 0.76, "shift": [-0.22, 0] } }
     ]

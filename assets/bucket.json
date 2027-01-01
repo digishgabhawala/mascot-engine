@@ -14,7 +14,7 @@
     ]
   },
   "options": {
-    "water": { "type": "number", "min": 0, "max": 1, "default": 0, "words": { "empty": 0, "half full": 0.5, "full": 1 }, "moving": true, "about": "how full it is." },
+    "water": { "type": "number", "min": 0, "max": 1, "default": 0, "words": { "empty": 0, "full": 1 }, "moving": true, "about": "how full it is." },
     "color": { "type": "choice", "of": ["steel", "blue", "coral", "yellow"], "default": "steel" }
   },
   "values": { "H": 0.295, "top": 0.160, "foot": 0.112, "level": "0.045 + 0.243 * water", "wide": "foot + (top - foot) * level / H - 0.007" },
