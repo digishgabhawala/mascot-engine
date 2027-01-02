@@ -1,0 +1,6 @@
+{
+  "who": "kabir",
+  "does": {"asset": "serverRack", "way": "a unit touched"},
+  "things": [{"asset": "toolbox", "place": "beside him", "at": "left"}],
+  "face": "focused", "backdrop": "office", "mood": "evening"
+}

@@ -14,24 +14,25 @@ import { backdropOf, hangs, tidied } from './backdrop.ts';
 import { bodyOf, onGround, onTop, place, propThing, type Body, type New, type Region, type Wishes } from './layout.ts';
 import { readPlan, wayOf } from './read.ts';
 import { CELL, frameOf, seen, type Eye, type Frame } from './spots.ts';
-import { POSES, a, faceFor, hanging, inWords, mayStandOn, needsTable, optionsFor, recipeOf, within, type Free, type Plan, type PlaceWord, type Spot } from './words.ts';
+import { POSES, USUAL, a, faceFor, hanging, inWords, mayStandOn, needsTable, optionsFor, recipeOf, within, type Free, type Plan, type PlaceWord, type Spot } from './words.ts';
 
 type Props = NonNullable<SceneInput['props']>;
 type Camera = NonNullable<SceneInput['camera']>;
 
-/** Making Dev takes longer than all the rest, so while `work` runs there is only one, used again for each scene. */
-let dev: Character | undefined;
-export function withOneDev<T>(work: () => T): T {
-  const def = registry.characters.get('dev')!;
-  registry.characters.set('dev', { ...def, create() {
-    dev ??= def.create();
-    dev.root.removeFromParent();
-    for (const grip of Object.values(dev.grips)) grip.clear();
+/** Making a person takes longer than all the rest, so while `work` runs there is only one of them, used again for each scene. */
+const made = new Map<string, Character>();
+export function withOne<T>(id: string, work: () => T): T {
+  const def = registry.characters.get(id)!;
+  registry.characters.set(id, { ...def, create() {
+    const one = made.get(id) ?? def.create();
+    made.set(id, one);
+    one.root.removeFromParent();
+    for (const grip of Object.values(one.grips)) grip.clear();
     // The camera is aimed at his head, which is still tipped back for the last picture.
-    dev.setView?.({ body: 0, head: 0, pitch: 0 });
-    return dev;
+    one.setView?.({ body: 0, head: 0, pitch: 0 });
+    return one;
   } });
-  try { return work(); } finally { registry.characters.set('dev', def); }
+  try { return work(); } finally { registry.characters.set(id, def); }
 }
 
 /** One thing still to be placed. `i`: its number in the plan; furniture that the engine adds has none. `under`: what it stands on, where that is also still to be placed. */
@@ -52,15 +53,15 @@ function aboutOf(things: readonly { asset: string; on?: string; at?: Spot }[], r
 }
 
 /** Rule 1: what he does gives pose, hands and camera, and brings what it needs. What the plan says about those things is taken over. `spilt`: for which things the plan's table has no room. */
-function baseOf({ does, things = [], backdrop }: Plan, angle: number, spilt: ReadonlySet<number>): Base {
+function baseOf({ who = USUAL, does, things = [], backdrop }: Plan, angle: number, spilt: ReadonlySet<number>): Base {
   let scene: SceneInput, main: string | undefined, free: Free | undefined, way: Use | undefined;
   if ('pose' in does) {
     free = POSES[does.pose]!;
-    scene = { mascot: 'dev', pose: free.pose, props: structuredClone(free.props ?? []), camera: { angle, pitch: free.pitch } };
+    scene = { mascot: who, pose: free.pose, props: structuredClone(free.props ?? []), camera: { angle, pitch: free.pitch } };
   } else {
     way = wayOf(does)!;
     main = does.asset;
-    scene = structuredClone(sceneOf(main, recipeOf(main).card, way, { options: optionsFor(main, does.choices, way) }));
+    scene = { ...structuredClone(sceneOf(main, recipeOf(main).card, way, { options: optionsFor(main, does.choices, way) })), mascot: who };
     scene.camera = { ...scene.camera, angle };
   }
   const props = scene.props ??= [], rest: Rest[] = [];
@@ -335,7 +336,7 @@ export interface Made { scene?: SceneInput; mistakes: Finding[]; warnings: Findi
 export function makeScene(input: unknown, seed = 1): Made {
   const { plan, mistakes } = readPlan(input);
   if (!plan) return { mistakes, warnings: [], tries: 0 };
-  return withOneDev(() => {
+  return withOne(plan.who ?? USUAL, () => {
     const spilt = new Set<number>(), first = tryAll(plan, seed, spilt);
     // What a full table has no room for goes beside it, one thing after another.
     for (let made = first; ; made = tryAll(plan, seed, spilt)) {
@@ -358,7 +359,7 @@ function tryAll(plan: Plan, seed: number, spilt: ReadonlySet<number>): Made & { 
       if (laid.failed) { failed ??= laid.failed; full ??= laid.full; break; }
       const { scene: own } = base, camera = aim(base, laid, EDGE + 0.02 * round);
       const whole: SceneInput = {
-        mascot: 'dev', pose: laid.pose ?? own.pose!, ...(own.hands ? { hands: own.hands } : {}), ...(own.reach ? { reach: own.reach } : {}), ...lookAt(base, laid, plan.face ?? faceFor(base.free)),
+        mascot: own.mascot, pose: laid.pose ?? own.pose!, ...(own.hands ? { hands: own.hands } : {}), ...(own.reach ? { reach: own.reach } : {}), ...lookAt(base, laid, plan.face ?? faceFor(base.free)),
         props: laid.props, backdrop: placeOf(plan, laid)!, seed, camera,
       };
       if (!laid.props.length) delete whole.props;

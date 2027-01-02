@@ -5,7 +5,7 @@ import { checkScene } from '../src/check/index.ts';
 import { shotOf } from '../src/check/shot.ts';
 import { parseScene, type SceneInput } from '../src/engine/scene.ts';
 import { buildStage } from '../src/engine/stage.ts';
-import { makeScene, withOneDev } from '../src/plan/scene.ts';
+import { makeScene, withOne } from '../src/plan/scene.ts';
 import type { Plan, Spot } from '../src/plan/words.ts';
 
 const made = (plan: Plan, seed = 1): SceneInput => { const { scene, mistakes } = makeScene(plan, seed); expect(mistakes).toEqual([]); return scene!; };
@@ -16,7 +16,7 @@ const read = (file: string): SceneInput => JSON.parse(readFileSync(file, 'utf8')
 describe('the rules', () => {
   test('one Dev used again and again is checked like a new one', () => {
     const files = ['lib-late-fix', 'try-toolbox', 'lib-catch', 'lib-rising'].map((f) => read(`scenes/${f}.json`)), fresh = files.map(checkScene);
-    expect(withOneDev(() => [...files, ...files].map(checkScene))).toEqual([...fresh, ...fresh]);
+    expect(withOne('dev', () => [...files, ...files].map(checkScene))).toEqual([...fresh, ...fresh]);
   });
 
   test('what he does decides pose, hands and camera: a way alone is the approved scene', () => {

@@ -3,12 +3,14 @@ import { against, isObject, say, unknown, type Path } from '../check/mistakes.ts
 import { z } from 'zod';
 import { registry } from '../engine/registry.ts';
 import { find } from './find.ts';
-import { ASSETS, BACKDROPS, COLOURS, FACES, FEELINGS, MOODS, MOST_THINGS, POSES, a, aroundSchema, inWords, mayStandOn, optionsFor, placesOf, recipeOf, thingSchema, waySchema, waysOf, withTop, type Chosen, type Plan, type Thing } from './words.ts';
+import { ASSETS, BACKDROPS, COLOURS, FACES, FEELINGS, MOODS, MOST_THINGS, PEOPLE, POSES, a, aroundSchema, inWords, mayStandOn, optionsFor, placesOf, recipeOf, thingSchema, waySchema, waysOf, withTop, type Chosen, type Plan, type Thing } from './words.ts';
 import type { Use } from '../assets/recipe.ts';
 
 // Is this a plan, and can it work at all? What is wrong is said in words, with what to write instead.
 
 const KNOWN = ['does', 'things', ...Object.keys(aroundSchema)];
+/** What others call it. */
+const ALSO: Readonly<Record<string, string>> = { mascot: 'who', person: 'who', character: 'who' };
 const PLACED: Readonly<Record<string, string>> = { floor: 'on the floor', table: 'on a table', wall: 'on the wall', air: 'in the air', hand: 'in his hand', 'both hands': 'in both hands' };
 const standsIn = (id: string): string => recipeOf(id).card.stands.map((s) => PLACED[s]).filter((s, _, all) => all.length === 1 || !/hand/.test(s!)).join(' or ') || 'in his hand';
 /** How to write a place where it may be. */
@@ -98,13 +100,13 @@ function readTogether({ does, things = [], face }: Plan, out: Finding[]): void {
 export function readPlan(input: unknown): { plan?: Plan; mistakes: Finding[] } {
   const out: Finding[] = [];
   if (!isObject(input)) return { mistakes: [say('plan', 'a plan is one JSON object', 'start with {"does": {"pose": "thinks"}}')] };
-  for (const key of Object.keys(input)) if (!KNOWN.includes(key)) { const [near] = nearest(key, KNOWN.filter((k) => !(k in input)), 1); out.push(say(key, `there is no field "${key}" in a plan; it knows: ${KNOWN.join(', ')}`, near ? `rename ${key} to "${near}"` : `remove ${key}`)); }
+  for (const key of Object.keys(input)) if (!KNOWN.includes(key)) { const near = [ALSO[key], ...nearest(key, KNOWN, 1)].find((k) => k && !(k in input)); out.push(say(key, `there is no field "${key}" in a plan; it knows: ${KNOWN.join(', ')}`, near ? `rename ${key} to "${near}"` : `remove ${key}`)); }
   readDoes(input.does, out);
-  const { things, face, backdrop, mood } = input;
+  const { things, who, face, backdrop, mood } = input;
   if (things !== undefined && !Array.isArray(things)) out.push(say('things', 'must be a list', 'set things to [{"asset": "mug", "on": "desk"}]'));
   else if (things && things.length > MOST_THINGS) out.push(say('things', `a picture takes at most ${MOST_THINGS} things besides what he does; these are ${things.length}`, `leave out ${things.length - MOST_THINGS} of them, those that say least`));
   else (things ?? []).forEach((t: unknown, i: number) => readThing(t, i, out));
-  for (const [field, value, names] of [['face', face, FACES], ['backdrop', backdrop, BACKDROPS], ['mood', mood, MOODS]] as const) if (value !== undefined && !names.includes(value as string)) out.push(typeof value === 'string' ? unknown(field, [field], value, names) : say(field, 'must be one word', `set ${field} to ${json(names[0])}`));
+  for (const [field, value, names] of [['who', who, PEOPLE], ['face', face, FACES], ['backdrop', backdrop, BACKDROPS], ['mood', mood, MOODS]] as const) if (value !== undefined && !names.includes(value as string)) out.push(typeof value === 'string' ? unknown(field, [field], value, names) : say(field, 'must be one word', `set ${field} to ${json(names[0])}`));
   if (COLOURS.includes(mood as string) && backdrop !== undefined && backdrop !== 'studio') out.push(say('mood', `${String(mood)} is a colour of the studio, not of the ${String(backdrop)}`, `set "mood" to "day" or "evening", or "backdrop": "studio"`));
   if (!out.length) readTogether(input as unknown as Plan, out);
   return out.length ? { mistakes: out } : { plan: input as unknown as Plan, mistakes: [] };

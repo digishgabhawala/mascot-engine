@@ -1,0 +1,6 @@
+{
+  "who": "tara",
+  "does": {"asset": "book", "way": "written in at a desk"},
+  "things": [{"asset": "mug", "on": "desk", "at": "left"}, {"asset": "lightBulb", "place": "in the air"}],
+  "face": "curious", "backdrop": "homeDesk"
+}

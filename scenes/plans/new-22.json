@@ -1,0 +1,6 @@
+{
+  "who": "meera",
+  "does": {"pose": "shows"},
+  "things": [{"asset": "whiteboard", "place": "beside him", "choices": {"design": "bars"}}],
+  "face": "proud", "backdrop": "meetingRoom"
+}

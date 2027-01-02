@@ -1,4 +1,4 @@
-import { ASSETS, BACKDROPS, COLOURS, FACES, LEVELS, MOODS, POSES, SPOTS, choicesOf, inWords, mayStandOn, placesOf, recipeOf, waysOf, withTop } from './words.ts';
+import { ASSETS, BACKDROPS, COLOURS, FACES, LEVELS, MOODS, POSES, SPOTS, choicesOf, inWords, mayStandOn, peopleText, placesOf, recipeOf, waysOf, withTop } from './words.ts';
 
 // Which assets suit some words? Only the cards are asked, no model.
 
@@ -40,6 +40,7 @@ export function findText(words: string): string {
   return [
     found.length ? `Assets for "${words}", the best first:` : `No asset fits "${words}". Say it with other words, or use a pose.`, ...found.map(({ id }) => lineOf(id)), '',
     `LEVEL: ${levels}`, `Spots on a thing with a top: ${SPOTS.join(', ')}. A desk is always there for "on".`, '',
+    `People, for "who": ${peopleText()}`, '',
     'Poses without a thing:', ...Object.entries(POSES).map(([name, { says }]) => `- ${name}: ${says}`), '',
     `Faces: ${FACES.join(', ')}`, `Backdrops: ${BACKDROPS.join(', ')}`, `Moods: ${MOODS.filter((m) => !COLOURS.includes(m)).join(', ')}; only in the studio: ${COLOURS.join(', ')}`, '',
   ].join('\n');

@@ -1,0 +1,6 @@
+{
+  "who": "rao",
+  "does": {"asset": "priceTag", "way": "held up by its string"},
+  "things": [{"asset": "counter", "place": "in front of him"}, {"asset": "paperBag", "on": "counter", "at": "left"}],
+  "face": "worried"
+}
