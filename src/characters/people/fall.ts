@@ -51,7 +51,7 @@ export class Fall {
       const curve = new THREE.CatmullRomCurve3(strand.path.map((p) => new THREE.Vector3(...p)), false, 'centripetal');
       const places = curve.getSpacedPoints(KNOTS - 1), knots = places.map((at, i) => ({ at, head: ease(at.y, 0.690, 0.780), length: i ? at.distanceTo(places[i - 1]!) : 0 }));
       const free = knots.findIndex((k) => k.head < 0.5), line = new THREE.CatmullRomCurve3(places, false, 'centripetal');
-      const brush = new Brush(host, light, STEPS, { joint: JOINT.chest, middle: MIDDLE, lean: 0.45 });
+      const brush = new Brush(host, light, STEPS, { joint: JOINT.chest, middle: MIDDLE, lean: strand.lean ?? 0.45 });
       const short = free < 0 || free > KNOTS - 4;
       (short ? joints.head : joints.chest).add(brush.root);
       brush.root.name = 'hanging';

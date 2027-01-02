@@ -92,7 +92,12 @@ export const within = (id: string, option: string, v: number): number => { const
 export const withTop = (id: string): boolean => recipeOf(id).card.tops.length > 0;
 export const mayStandOn = (id: string): boolean => recipeOf(id).card.stands.includes('table');
 
-const dev = registry.characters.get('dev')!;
+/** Who can be in the picture, and who it is if the plan does not say. */
+export const USUAL = 'dev';
+export const PEOPLE: readonly string[] = [USUAL, ...[...registry.characters.values()].filter((c) => c.about && c.id !== USUAL).map((c) => c.id).sort()];
+/** `"dev" (developer: glasses, green T-shirt)`, for everybody. */
+export const peopleText = (): string => PEOPLE.map((id) => `"${id}" (${registry.characters.get(id)!.about})`).join(', ');
+const dev = registry.characters.get(USUAL)!;
 export const FACES: readonly string[] = [...new Set([...registry.faces.keys(), ...Object.keys(dev.faces ?? {})])];
 export const BACKDROPS: readonly string[] = [...registry.backdrops.keys()].filter((id) => id !== 'room').sort();
 /** The faces that say so too, the usual one first. Anger is in neither: it may go with a raised fist. */
@@ -109,7 +114,7 @@ export const MOODS: readonly string[] = [...LIGHTS, ...COLOURS];
 
 export interface Thing { asset: string; choices?: Chosen; on?: string; place?: PlaceWord; at?: Spot; faces?: 'viewer' | 'him' }
 export type Does = { pose: string } | { asset: string; way: string; choices?: Chosen };
-export interface Plan { does: Does; things?: Thing[]; face?: string; backdrop?: string; mood?: string }
+export interface Plan { who?: string; does: Does; things?: Thing[]; face?: string; backdrop?: string; mood?: string }
 
 const list = (words: readonly string[]) => z.enum(words as [string, ...string[]]);
 const chosen = (id: string, way?: Use) => {
@@ -129,7 +134,7 @@ export const waySchema = (id: string, way: Use) => z.strictObject({ asset: z.lit
 export const poseSchema = z.strictObject({ pose: list(Object.keys(POSES)) });
 /** More than this is a crowd. */
 export const MOST_THINGS = 5;
-export const aroundSchema = { face: list(FACES).optional(), backdrop: list(BACKDROPS).optional(), mood: list(MOODS).optional() };
+export const aroundSchema = { who: list(PEOPLE).optional(), face: list(FACES).optional(), backdrop: list(BACKDROPS).optional(), mood: list(MOODS).optional() };
 
 /** The whole plan for these assets. A model that answers within this schema cannot name what does not exist. */
 export function planSchema(ids: readonly string[] = ASSETS): z.ZodType {

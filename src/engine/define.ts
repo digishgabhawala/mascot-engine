@@ -13,6 +13,8 @@ import type { Character, FaceState, Pose, Side } from './types.ts';
 export interface CharacterDef {
   kind: 'character';
   id: string;
+  /** Who they are and how to know them, in a few words, for whoever chooses. Without it nobody is offered this mascot. */
+  about?: string;
   create(): Character;
   /** Poses that suit only this mascot. They win over shared poses with the same name. */
   poses?: Record<string, PoseSource>;

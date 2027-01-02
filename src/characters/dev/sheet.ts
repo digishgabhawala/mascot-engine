@@ -4,6 +4,7 @@ import { fromFront } from '../people/size.ts';
 /** Developer: glasses, swept dark hair, green T-shirt. Measured from drawings; see `docs/dev-style-spec.md`. */
 export const DEV: Sheet = {
   id: 'dev',
+  about: 'developer: glasses, green T-shirt',
   skin: { color: '#fac28f', shade: '#d38663', light: '#ffdfb0' },
   head: {
     neck: 1,

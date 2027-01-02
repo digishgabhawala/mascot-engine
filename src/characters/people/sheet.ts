@@ -9,13 +9,20 @@ import type { P3, Slice } from './form.ts';
  */
 export interface Sheet {
   id: string;
+  /** Who they are and how to know them, in a few words: whoever plans a picture chooses by this. */
+  about: string;
+  /** How tall they are, 1 being the height everything here is a share of. The whole body grows alike, and so does what they hold. */
+  height?: number;
   skin: Required<Tone>;
   head: HeadSheet;
   face: FaceSheet;
   glasses?: GlassesSheet;
   hair: HairSheet;
   beard?: BeardSheet;
+  moustache?: MoustacheSheet;
   top: TopSheet;
+  /** What is worn over it: an open jacket, a vest. It is cut like a top, a little wider all round. */
+  over?: TopSheet;
   trousers: TrousersSheet;
   shoes: ShoeSheet;
   /** Poses and faces of their own. They win over the shared ones with the same name. */
@@ -44,7 +51,7 @@ export interface HeadSheet {
     drawn: { wide: number; rise: number; base: number };
   };
   /** Middle of the left ear, its size as a share of Dev's, and the colour of a small earring. */
-  ear: { at: P3; size: number; ring?: Tone };
+  ear: { at: P3; size: number; ring?: Tone; /** Under the hair, so there is nothing to draw. */ covered?: true };
 }
 
 export interface FaceSheet {
@@ -64,9 +71,11 @@ export interface FaceSheet {
   /** Lips with a colour of their own, and how full they are. Without them the mouth is a line. */
   lips?: { color: string; upper: number; lower: number };
   /** Middle line of a calm brow, from the nose outwards, heights as seen; its thickness from there (0) to its end (1), and where it begins and ends. */
-  brow: { line: Points; thick: Points; from: number; to: number };
+  brow: { line: Points; thick: Points; from: number; to: number; /** Default: black. */ color?: string };
   /** Edge of the cheek that carries a sliver of shade: [height, distance from the middle]. Not under a beard. */
   cheek?: Points;
+  /** Lines that a life has drawn, on the left: points across and up as seen, and width. `eye`: they keep to the corner of the eye in a turned head. */
+  lines?: { color: string; strokes: readonly { at: Points; width: number; eye?: true }[] };
 }
 
 export interface GlassesSheet {
@@ -74,6 +83,8 @@ export interface GlassesSheet {
   lens: { x: number; y: number; z: number; rx: number; ry: number; sweep: number; frame: number };
   /** Skin as seen through the glass. */
   tint: string;
+  /** The frame: default black with a grey gleam. `light` is the gleam on it. */
+  tone?: Required<Tone>;
 }
 
 /** Points of a lock as drawn: across the picture, height, and depth, which that picture does not show. */
@@ -117,6 +128,8 @@ export interface HairSheet {
   cap: readonly Slice[];
   /** Its lower edge: degrees round the head (0 = front, + = their left), height as seen. */
   edge: Points;
+  /** Bald on top: the upper edge of the hair, by degrees away from the front. Where it is not above the lower one there is no hair. */
+  bald?: Points;
   /** How far the cap goes up on its inside. Less where its edge comes near the crown. */
   lining?: number;
   /** Height where its colour turns to shade, by degrees away from the front: uneven points leaning back, as if locks ended there. */
@@ -134,13 +147,16 @@ export interface HairSheet {
  * as it lies on somebody who stands straight and looks ahead; it then follows head, chest, arm and the pull of the earth.
  */
 export interface FallSheet {
-  strands: readonly (Pick<Lock, 'narrow' | 'root' | 'under' | 'shaded' | 'rim' | 'streaks' | 'over'> & { path: readonly P3[]; width: number; /** Shifts its waves against those of the others, in turns. */ phase?: number })[];
+  strands: readonly (Pick<Lock, 'narrow' | 'root' | 'under' | 'shaded' | 'rim' | 'streaks' | 'over'> & { path: readonly P3[]; width: number; /** Shifts its waves against those of the others, in turns. */ phase?: number; /** How closely it lies on the head, instead of showing its broad side to the viewer: 0.45 as a rule, 2 for a fringe on the forehead. */ lean?: number })[];
   /** How far the waves swing out, their length, and the height where they begin. */
   wave: { size: number; length: number; from: number };
 }
 
 /** Short curls all over the cap: how thick (half) at the sides and on top, the height where they begin, and how far their middle stands off, as a share of their size. */
 export interface CurlSheet { size: P2; from: number; lift: number }
+
+/** A moustache in two halves: the middle line of the left one from under the nose outwards [across, height as seen], its height and how far it stands off along the way (0 to 1). */
+export interface MoustacheSheet { line: Points; high: Points; off: number; streaks: readonly (readonly [number, number, number, number])[] }
 
 export interface BeardSheet {
   /** Its upper edge: degrees away from the front round the jaw, height as seen. */
@@ -156,26 +172,34 @@ export interface Edge { side: 1 | -1; from: number; to: number }
 export interface Fold { on: 'front' | 'back'; look: 'shade' | 'lit'; curves: readonly (Points | Edge)[]; /** Gone when they bend far over. */ upright?: boolean }
 
 /** A pen line on cloth, as seen from the front or from behind: smooth through its points, its width, and the share of it that runs out at both ends. */
-export interface Seam { on: 'front' | 'back'; points: Points; width: number; taper?: P2; /** Corners stay corners. */ straight?: boolean }
+export interface Seam { on: 'front' | 'back'; points: Points; width: number; taper?: P2; /** Corners stay corners. */ straight?: boolean; /** Thread of another colour. */ color?: string }
 
 export interface TopSheet {
   tone: Required<Tone>;
   region: string;
   /** Height of the neck opening at the sides, how deep it dips in front and rises behind, and how far below it the band is stitched: at the sides, and more in front. */
-  collar: { at: number; front: number; back: number; band: P2 };
+  collar: { at: number; front: number; back: number; band?: P2 };
   /** Level slices of the trunk, hem to neck, before the neck is dipped. */
   trunk: readonly Slice[];
-  /** The left sleeve on a straight arm: y down from the shoulder, outside towards +X. */
-  sleeve: readonly Slice[];
+  /** The left sleeve on a straight arm: y down from the shoulder, outside towards +X. A vest has none, or what is under it is not seen. */
+  sleeve?: readonly Slice[];
   /** How far down the arm that sleeve ends, and how much shorter it is on the outside. */
-  cuff: P2;
+  cuff?: P2;
   /** The rest of a longer sleeve, along the arm from the shoulder, with lines round it. It takes over inside the short one. */
-  long?: { rings: readonly Ring[]; lines: readonly number[]; /** Short lines along the arm, from and to. */ ribs?: P2 };
+  long?: { rings: readonly Ring[]; lines: readonly number[]; /** Short lines along the arm, from and to. */ ribs?: P2; /** Turned up at the end: colour, and from where. */ turnUp?: { tone: Tone; from: number } };
   /** Distance of the armhole from the middle, at the height of the armpit. */
   armhole: number;
   hem: number;
   /** A knitted band along the hem, this high. */
   ribs?: number;
+  /** A stitched band along the hem, this high. */
+  waistband?: number;
+  /** Open in front: half its width by height. */
+  open?: Points;
+  /** A V-neck: its lowest point, how steeply it opens (up for each step aside), and the width of the knitted band round neck and arms. Without a sleeve it ends at the armhole. */
+  vee?: { at: number; slope: number; band: number };
+  leaves?: LeavesSheet;
+  stripes?: { tone: Tone; /** Height of the lowest and the highest, from one to the next, and how high each is. */ from: number; to: number; every: number; high: number; /** How far they go to each side. */ half: number };
   /** Where the always shaded flank ends, by degrees away from the front. */
   flank: Points;
   folds: readonly Fold[];
@@ -183,6 +207,9 @@ export interface TopSheet {
   hood?: HoodSheet;
   skirt?: SkirtSheet;
 }
+
+/** A collar that is folded over, for the left half from behind to the front: its fold round the neck, and its outer edge down to the point. It is kept on the cloth below. */
+export interface LeavesSheet { fold: readonly P3[]; edge: readonly P3[]; thick: number; tone?: Required<Tone>; region?: string }
 
 /** A hood that lies on the shoulders: the roll round the neck, for the left half from behind to the front, with its thickness, and the bag behind: middle and half size. */
 export interface HoodSheet { roll: readonly P3[]; thick: readonly number[]; bag: readonly [P3, P3]; cord: Tone }
@@ -204,7 +231,9 @@ export interface TrousersSheet {
   seat: P2;
   /** Turned up at the end: colour, and from where. */
   turnUp?: { tone: Tone; from: number };
+  /** A pressed crease down the front. */
+  pressed?: true;
 }
 
-/** `slip-on`: closed and plain. `trainer`: thick sole, toe cap, laces. `flat`: cut low, the instep is bare. */
-export interface ShoeSheet { kind: 'slip-on' | 'trainer' | 'flat'; upper: Required<Tone>; sole: Tone }
+/** `slip-on`: closed and plain. `trainer`: thick sole, toe cap, laces. `flat`: cut low, the instep is bare. `lace-up`: leather, with a heel. */
+export interface ShoeSheet { kind: 'slip-on' | 'trainer' | 'flat' | 'lace-up'; upper: Required<Tone>; sole: Tone }

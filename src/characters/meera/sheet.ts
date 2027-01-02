@@ -4,6 +4,8 @@ import type { Sheet } from '../people/sheet.ts';
 /** Founder, mid 30s: long wavy hair, mustard kurta. Decides; confident and calm. An oval face, the hair over her left shoulder. */
 export const MEERA: Sheet = {
   id: 'meera',
+  about: 'founder, mid 30s: long hair, mustard kurta',
+  height: 0.97,
   skin: { color: '#cf945f', shade: '#a86843', light: '#ecbd8a' },
   head: {
     neck: 0.88,

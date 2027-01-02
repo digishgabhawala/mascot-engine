@@ -25,7 +25,9 @@ export function buildBody(joints: Joints, sheet: Sheet): Body {
   const skin = surface({ ...sheet.skin, region: 'skin', edge: 'heavy', inside: 0.2, shadowAt: 0.16, receives: false }); // the band under the sleeve is painted
   const denim = surface({ ...trousers.tone, region: 'trousers', edge: 'heavy', shadowAt: -0.05 });
 
-  const top = buildTop(joints, sheet.top);
+  const worn = [sheet.top, ...(sheet.over ? [sheet.over] : [])], top = worn.flatMap((layer, i) => buildTop(joints, layer, worn.slice(0, i)));
+  /** The layer that the arms come out of. */
+  const sleeved = worn.findLast((layer) => layer.sleeve)!, lowestHem = Math.min(...worn.map((layer) => layer.skirt?.hem ?? layer.hem));
   // Heights of drawn shapes are as seen in the front picture, like those of the face; `deep` is how far the cloth stands out in the middle.
   const f = (points: readonly (readonly [number, number])[], deep = 0) => points.map(([x, y]) =>
     [x * H, ((deep ? fromFront(y, deep * Math.max(0, 1 - Math.abs(x / 0.1) ** 2.5) ** 0.4) : y) - JOINT.hips[1]) * H] as const);
@@ -58,7 +60,7 @@ export function buildBody(joints: Joints, sheet: Sheet): Body {
   const seatShape: Field = (x, y, z) => plainSeat(x / wide, y, z / deep) * Math.min(wide, deep);
   const hips = seat(solid(seatShape, { min: [-0.11 * wide, 0.28, -0.08 * deep], max: [0.11 * wide, 0.44, 0.085 * deep], cell: 0.0042 }), JOINT.hips);
   // The shirt drops a shadow on it, a little lower in front, like the hem. Seat and legs lie in one another, so both get the same.
-  const shadeTo = (sheet.top.skirt?.hem ?? sheet.top.hem) - 0.011;
+  const shadeTo = lowestHem - 0.011;
   const underHem = (x: number, y: number, z: number) => (y - (shadeTo - 0.0135 * Math.max(0, Math.min(1, z / 0.03)) * (1 - Math.min(1, Math.abs(x) / 0.1) ** 2))) * 60;
   paintShadow(hips, (at) => 0.5 + underHem(at.x / H, at.y / H + JOINT.hips[1], at.z / H));
   joints.hips.add(new THREE.Mesh(hips, surface({ ...trousers.tone, region: 'trousers', edge: 'heavy', shadowAt: -0.4, receives: false })));
@@ -121,10 +123,11 @@ export function buildBody(joints: Joints, sheet: Sheet): Body {
       rolled.attach(new THREE.Mesh(ridden(rolled.rest.clone()), rolled.mesh.material));
       limbs.push(rolled);
     } else if (trousers.ride > 0.005) trouser.attach(cuff.stroke(curved([[k * 0.0200, -0.2700], [k * 0.0020, -0.2720], [k * -0.0180, -0.2820]]).map(([x, y]) => [x * H, y * H] as const), { host: denim, width: 0.0042 * H, taper: [0.4, 0.4] }));
+    if (trousers.pressed) trouser.attach(cuff.stroke([[k * 0.0035, -0.0900], [k * 0.0045, -0.1600], [k * 0.0050, -0.2300], [k * 0.0048, -0.2860]].map(([x, y]) => [x! * H, y! * H] as const), { host: denim, width: 0.0028 * H, taper: [0.35, 0.10] }));
     // One fold on the thigh grows out of the shade on its inner side and goes with the leg, so it stays whole in a wide stance.
     const fold = curved(FOLD).map(([x, y]) => new THREE.Vector2(k * (x - JOINT.hip[0]) * H, (y - JOINT.hip[1]) * H));
     trouser.attach(cuff.shape(new THREE.Shape(fold), shadowPatch(denim)));
-    const { long, cuff: [short] } = sheet.top, covered = long ? Math.max(...long.rings.map((r) => r.at)) : short, band = Math.round((covered + 0.0075) * 1e4) / 1e4;
+    const { long, cuff: [short] = [0, 0] } = sleeved, covered = long ? Math.max(...long.rings.map((r) => r.at)) : short, band = Math.round((covered + 0.0075) * 1e4) / 1e4;
     const bare = new Limb({
       joints: arm, surface: skin, step: 0.006, sides: 40, bend: 0.017 * H,
       rings: own(([

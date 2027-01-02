@@ -46,9 +46,9 @@ export function heavyJaw(geometry: THREE.BufferGeometry): void {
 }
 
 export function buildHead(sheet: Sheet): Head {
-  const { skin, head: { skull, nose: { ridge, r, wing: [[wx, wy, wz], wing] }, ear: { at: earAt, size, ring } } } = sheet, turn = turnedFace(sheet);
+  const { skin, head: { skull, nose: { ridge, r, wing: [[wx, wy, wz], wing] }, ear: { at: earAt, size, ring, covered } } } = sheet, turn = turnedFace(sheet);
   const nose = blend(0.006, chain(ridge, r, 0.006), egg([wx, wy, wz], wing), egg([-wx, wy, wz], wing));
-  const shape = seat(solid(blend(0.007, loft(skull, 0.016), nose), { min: [-0.085, 0.725, -0.075], max: [0.085, 0.985, 0.125], cell: 0.0032 }), JOINT.head);
+  const shape = seat(solid(blend(0.007, loft(skull, 0.016), nose), { min: [-0.085, Math.min(0.725, skull[0]!.y - 0.009), Math.min(-0.075, ...skull.map((s) => s.back - 0.010))], max: [0.085, 0.985, 0.125], cell: 0.0032 }), JOINT.head);
   heavyJaw(shape);
   // The nose takes no shade from the light; the patch under it is drawn (see face.ts).
   const position = shape.getAttribute('position'), normal = shape.getAttribute('normal'), n = new THREE.Vector3();
@@ -85,7 +85,7 @@ export function buildHead(sheet: Sheet): Head {
   }
   const rest = shape.getAttribute('position').clone() as THREE.BufferAttribute;
   return {
-    mesh, turn, ears: [ear, mirroredPart(ear)],
+    mesh, turn, ears: covered ? [] : [ear, mirroredPart(ear)],
     look(yaw, pitch) {
       turn(shape, yaw, rest);
       // Seen from his right the front of the face turns away from the light; only the jaw keeps its shade there.

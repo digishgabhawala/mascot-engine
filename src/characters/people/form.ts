@@ -104,6 +104,12 @@ export function onSection(s: Sections, y: number, degrees: number): THREE.Vector
     s.x(y) + Math.sign(sin) * Math.abs(sin) ** e * s.w(y), y, (front + back) / 2 + (Math.sign(cos) * Math.abs(cos) ** e * (front - back)) / 2);
 }
 
+/** A way over a form: degrees round it (0 = front, 90 = their left), height, and how far off it. For strands that are combed along a head. */
+export const over = (slices: readonly Slice[], way: readonly (readonly [number, number, number?])[]): P3[] => {
+  const form = sections(slices), middle = new THREE.Vector3();
+  return way.map(([degrees, y, off = 0]) => { const p = onSection(form, y, degrees); return p.addScaledVector(middle.copy(p).sub(new THREE.Vector3(0, 0.84, 0.01)).normalize(), off).toArray(); });
+};
+
 /** The same body as a field, so that a nose or a shoulder can be blended into it. */
 export function loft(slices: readonly Slice[], soft = 0): Field {
   const exact = sections(slices, soft), { low, high } = exact;

@@ -11,6 +11,7 @@ import { Glasses } from './glasses.ts';
 import { buildHair } from './hair.ts';
 import { FINGER_LINE, GRIP, PEN, handShape } from './hands.ts';
 import { buildHead } from './head.ts';
+import { Moustache } from './moustache.ts';
 import { POSES } from './poses.ts';
 import { moveShoulders } from './posing.ts';
 import type { Sheet } from './sheet.ts';
@@ -18,11 +19,12 @@ import { H, HEAD_SCALE, PLAN } from './size.ts';
 
 function create(sheet: Sheet): Character {
   const { root, joints } = createRig(PLAN);
+  root.scale.setScalar(sheet.height ?? 1);
   const { parts } = buildBody(joints, sheet);
-  const head = buildHead(sheet), glasses = sheet.glasses && new Glasses(sheet.glasses), beard = sheet.beard && new Beard(sheet.beard, sheet, head.turn), face = new Face(head, sheet, { glasses, beard: beard?.mesh }), hair = buildHair(sheet.hair);
+  const head = buildHead(sheet), glasses = sheet.glasses && new Glasses(sheet.glasses), beard = sheet.beard && new Beard(sheet.beard, sheet, head.turn), moustache = sheet.moustache && new Moustache(sheet.moustache, sheet, head.mesh.geometry, head.turn), face = new Face(head, sheet, { glasses, beard: beard?.mesh }), hair = buildHair(sheet.hair);
   const top = new THREE.Group();
   top.scale.set(...HEAD_SCALE);
-  top.add(head.mesh, ...head.ears, face.root, ...(glasses ? [glasses.root] : []), ...(beard ? [beard.root] : []), hair.root);
+  top.add(head.mesh, ...head.ears, face.root, ...(glasses ? [glasses.root] : []), ...(beard ? [beard.root] : []), ...(moustache ? [moustache.root] : []), hair.root);
   joints.head.add(top);
   const fall = sheet.hair.fall && new Fall(joints, sheet.hair.fall, sheet);
 
@@ -63,6 +65,7 @@ function create(sheet: Sheet): Character {
       head.look(seen.head, seen.pitch);
       glasses?.look(seen.head, seen.pitch);
       beard?.look(seen.head);
+      moustache?.look(seen.head);
       face.look(seen);
       hair.look(seen.head, seen.pitch);
       fall?.look(view.head, view.pitch);
@@ -79,4 +82,4 @@ function create(sheet: Sheet): Character {
 
 /** A mascot from its sheet. */
 export const definePerson = (sheet: Sheet): CharacterDef =>
-  defineCharacter({ id: sheet.id, create: () => create(sheet), poses: { ...POSES, ...sheet.poses }, faces: { ...FACES, ...sheet.faces } });
+  defineCharacter({ id: sheet.id, about: sheet.about, create: () => create(sheet), poses: { ...POSES, ...sheet.poses }, faces: { ...FACES, ...sheet.faces } });

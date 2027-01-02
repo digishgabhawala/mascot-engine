@@ -5,6 +5,7 @@ import { buildCurls } from './curls.ts';
 import { ease, gridMesh, onSection, perVertex, sections, strip, through, type Sections } from './form.ts';
 import type { HairSheet, Lock, Points, Tuft } from './sheet.ts';
 import { JOINT, fromFront, seat } from './size.ts';
+import { wreath } from './wreath.ts';
 
 /**
  * Hair: a cap with a drawn hairline, and large locks on top that make the outline.
@@ -45,7 +46,7 @@ export function buildHair(sheet: HairSheet): Hair {
   const turns: number[] = [];
   for (let d = -180; d < 180; d += 1.5) turns.push(d);
   const outer = 30, rise = (i: number) => Math.sin((i / outer) * Math.PI / 2) ** 0.9;
-  const cap = gridMesh(outer + 6, turns.length, (i, j) => {
+  const cap = sheet.bald ? wreath(CAP, (d) => edgeAt(sheet.edge, d), sheet.bald) : gridMesh(outer + 6, turns.length, (i, j) => {
     const d = turns[j]!, edge = edgeAt(sheet.edge, d);
     if (i >= 5) return onSection(CAP, edge + (TOP - edge) * rise(i - 5), d);
     const y = [edge + lining, edge + lining / 2, edge + 0.004, edge + 0.0005, edge - 0.0006][i]!, k = [0.012, 0.011, 0.010, 0.006, 0.0025][i]!;
@@ -54,7 +55,7 @@ export function buildHair(sheet: HairSheet): Hair {
   }, { loop: true });
   const pole = cap.getAttribute('normal'); // all of the top row is one point
   const point = cap.getAttribute('position'), last = pole.count - turns.length;
-  for (let i = last; i < pole.count; i++) { pole.setXYZ(i, 0, 1, 0); point.setXYZ(i, 0, point.getY(last), 0.016); }
+  if (!sheet.bald) for (let i = last; i < pole.count; i++) { pole.setXYZ(i, 0, 1, 0); point.setXYZ(i, 0, point.getY(last), 0.016); }
   // The lower part at the back and round the ears is in shadow, with a zigzag edge.
   const position = cap.getAttribute('position');
   perVertex(cap, 'shadowMask', (i) => {

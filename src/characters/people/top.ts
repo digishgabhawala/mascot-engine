@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { lineScale, shadowPatch, surface, type JointName, type Side, type Surface } from '../../engine/kit.ts';
-import { Limb, SurfaceProjector, blend, inkLine, overlap, place, solid, type Field } from '../../shapes/index.ts';
+import { Limb, SurfaceProjector, blend, cut, inkLine, overlap, place, solid, type Field } from '../../shapes/index.ts';
 import { contour, ease, loft, onSection, perVertex, sections, strip, through, type OnForm, type P3, type Sections, type Slice } from './form.ts';
 import { Garment, type Hinge } from './garment.ts';
 import { hoodOf } from './hood.ts';
+import { leavesOf } from './leaves.ts';
 import type { Edge, Fold, P2, TopSheet } from './sheet.ts';
 import { H, JOINT, fromFront, seat } from './size.ts';
 import { Skirt } from './skirt.ts';
@@ -29,8 +30,21 @@ function field({ sheet, trunk: slices, hem }: Cut): Field {
   const trunk = loft(slices), collar: Field = (_x, y) => y - sheet.collar.at;
   const neck = overlap(trunk, collar, 0.003);
   const body = overlap((x, y, z) => neck(x, upright(y, z, sheet.collar), z) * 0.85, (x, y, z) => hem(x, z) - y, 0.004);
-  const sleeve = place(overlap(loft(sheet.sleeve), (x, y) => (-y - cuffAt(x, sheet.cuff)) * 0.95, 0.004), JOINT.shoulder, [0, 0, SPREAD]);
+  return opened(sheet, sheet.sleeve ? sleeved(body, sheet.sleeve, sheet.cuff!) : overlap(body, (x, y, z) => pastArmhole(Math.abs(x), y, z, sheet.armhole), 0.004));
+}
+function sleeved(body: Field, slices: readonly Slice[], cuff: P2): Field {
+  const sleeve = place(overlap(loft(slices), (x, y) => (-y - cuffAt(x, cuff)) * 0.95, 0.004), JOINT.shoulder, [0, 0, SPREAD]);
   return blend(0.022, body, (x, y, z) => sleeve(Math.abs(x), y, z));
+}
+/** How far a place lies outside the line where a sleeve is set in. Below the armpit there is none. */
+const pastArmhole = (x: number, y: number, z: number, armhole: number): number => x - armhole - (y - 0.605) * 0.25 + 0.05 * Math.abs(z + 0.02) ** 1.4 - 0.05 * ease(y, 0.600, 0.570);
+/** Above a V-neck, in front. */
+const aboveVee = (x: number, y: number, { at, slope }: NonNullable<TopSheet['vee']>): number => (y - at - slope * (Math.sqrt(x * x + 1.6e-5) - 0.004)) / Math.hypot(1, slope);
+/** Takes away what is open in front. */
+function opened({ open, vee }: TopSheet, body: Field): Field {
+  const half = open && through(open);
+  const inFront = (f: Field): Field => (x, y, z) => Math.max(f(x, y, z), -z);
+  return half ? cut(body, inFront((x, y) => Math.abs(x) - half(y)), 0.004) : vee ? cut(body, inFront((x, y) => -aboveVee(x, y, vee)), 0.004) : body;
 }
 
 /** Metres from the hips to shares of his height, and back. */
@@ -43,8 +57,12 @@ function onArm([x, y]: P3): { down: number; across: number } {
   return { down: dx * sin - dy * cos, across: dx * cos + dy * sin };
 }
 
-export function buildTop(joints: Record<JointName, THREE.Object3D>, sheet: TopSheet): { update(): void }[] {
-  const trunk = sheet.trunk.map((s) => ({ n: 2.35, ...s })), deep = Math.max(...trunk.map((s) => s.front)), cut: Cut = { sheet, trunk, sections: sections(trunk), hem: (x, z) => hemAt(sheet.hem, x, z) };
+/** The top as a cut. */
+const cutOf = (sheet: TopSheet): Cut => { const trunk = sheet.trunk.map((s) => ({ n: 2.35, ...s })); return { sheet, trunk, sections: sections(trunk), hem: (x, z) => hemAt(sheet.hem, x, z) }; };
+
+/** `under`: what is worn below it. */
+export function buildTop(joints: Record<JointName, THREE.Object3D>, sheet: TopSheet, under: readonly TopSheet[] = []): { update(): void }[] {
+  const cut = cutOf(sheet), deep = Math.max(...cut.trunk.map((s) => s.front));
   const cloth = seat(solid(field(cut), { min: [-0.262, Math.min(0.365, sheet.hem - 0.015), -0.09], max: [0.262, 0.732, Math.max(0.095, deep + 0.012)], cell: 0.0041 }), JOINT.hips);
   hemStraight(cloth, cut);
   const hinges: Hinge[] = [];
@@ -70,7 +88,8 @@ export function buildTop(joints: Record<JointName, THREE.Object3D>, sheet: TopSh
     joint: joints[name], pivot: metres(JOINT[name]), weight: (p) => ease(shares(p)[1], JOINT[name][1] - soft, JOINT[name][1] + soft),
   });
   const shirt = new Garment(joints.hips, [...hinges, bend('chest', 0.055), bend('spine', 0.045)]);
-  const host = surface({ ...sheet.tone, region: sheet.region, edge: 'none', fold: 'heavy', casts: true, shadowAt: 0.1 });
+  // What lies over another cloth has an edge of its own, and a thin shadow below it.
+  const host = surface({ ...sheet.tone, region: sheet.region, edge: under.length ? 'medium' : 'none', fold: 'heavy', casts: true, shadowAt: 0.1, ...(under.length ? { drops: 0.011 } : {}) });
 
   // Always in shade: the inner side of the sleeves, and his sides below a slanted edge.
   const flank = through(sheet.flank);
@@ -80,7 +99,7 @@ export function buildTop(joints: Record<JointName, THREE.Object3D>, sheet: TopSh
     const at = shares(p.fromBufferAttribute(position, i)), s = Math.sign(at[0]) || 1, { down } = onArm(at);
     const inner = -normal.getX(i) * s * Math.cos(SPREAD * RAD) - normal.getY(i) * Math.sin(SPREAD * RAD);
     const around = Math.abs(Math.atan2(at[0], at[2] - 0.006) / RAD), side = (flank(around) - at[1]) * 50;
-    sleeves.push(sheet.long ? -1 : Math.min((inner - 0.50) * 2, (down - 0.045) * 30));
+    sleeves.push(sheet.long || !sheet.sleeve ? -1 : Math.min((inner - 0.50) * 2, (down - 0.045) * 30));
     sides.push(side - 40 * ease(Math.abs(at[0]), 0.108, 0.114));
     bellies.push(Math.min(sides[i]!, (86 - around) * 0.1));
   }
@@ -100,8 +119,10 @@ export function buildTop(joints: Record<JointName, THREE.Object3D>, sheet: TopSh
   shirt.add(new THREE.Mesh(cloth, host));
   drawSeams(shirt, cloth, host, cut);
   drawFolds(shirt, joints, cloth, host, cut);
+  if (sheet.stripes) drawStripes(shirt, cloth, sheet);
+  if (sheet.leaves) for (const part of leavesOf(sheet.leaves, sheet, blend(0, ...[...under, sheet].map((s) => field(cutOf(s)))))) { seat(part.geometry, JOINT.hips); shirt.add(part); }
   if (sheet.hood) for (const part of hoodOf(sheet.hood, sheet)) { seat(part.geometry, JOINT.hips); shirt.add(part); }
-  const sleeved = sheet.long ? (['L', 'R'] as const).map((side) => longSleeve(joints, side, sheet.long!, host)) : [];
+  const sleeved = sheet.long ? (['L', 'R'] as const).flatMap((side) => longSleeve(joints, side, sheet.long!, host)) : [];
   return [{ update: () => { shadeSides(); shirt.update(); } }, ...sleeved, ...(sheet.skirt ? [new Skirt(joints, sheet, cut.sections, host)] : [])];
 }
 
@@ -139,7 +160,7 @@ function hemStraight(cloth: THREE.BufferGeometry, { trunk: slices, hem }: Cut): 
   }
 }
 
-function drawSeams(shirt: Garment, cloth: THREE.BufferGeometry, host: Surface, { sheet: { collar, cuff, long, armhole, ribs, seams = [] }, sections: trunk, hem }: Cut): void {
+function drawSeams(shirt: Garment, cloth: THREE.BufferGeometry, host: Surface, { sheet: { collar, cuff, sleeve, long, armhole, ribs, waistband, vee, seams = [] }, sections: trunk, hem }: Cut): void {
   const seam = (side: (p: P3) => number, here: (p: P3) => boolean): void => {
     for (const path of contour(cloth, (p) => side(shares(p)), 14)) {
       const inside = path.map((p) => here(shares(p.at))), cut = inside.indexOf(false);
@@ -151,6 +172,7 @@ function drawSeams(shirt: Garment, cloth: THREE.BufferGeometry, host: Surface, {
       for (const run of runs) if (run.length > 6) shirt.add(inkLine(run, { host, width: 'fine', taper: cut < 0 ? [0, 0] : [0.22, 0.22] }));
     }
   };
+  const { band } = collar;
   // Collar band: at an even distance from the neck opening, a little further in front, where it is seen from above.
   const rim = Array.from({ length: 72 }, (_, i): P3 => {
     const at = onSection(trunk, collar.at, i * 5);
@@ -158,10 +180,18 @@ function drawSeams(shirt: Garment, cloth: THREE.BufferGeometry, host: Surface, {
     for (let k = 0; k < 40; k++) y += (collar.at - upright(y, at.z, collar)) * 0.5;
     return [at.x, y, at.z];
   });
-  seam(([x, y, z]) => Math.min(...rim.map(([a, b, c]) => Math.hypot(x - a, y - b, z - c))) - collar.band[0] - collar.band[1] * ease(z, -0.01, 0.035), ([, y]) => y > 0.63);
+  const from = (points: readonly P3[], [x, y, z]: P3) => Math.min(...points.map(([a, b, c]) => Math.hypot(x - a, y - b, z - c)));
+  if (band) seam((p) => from(rim, p) - band[0] - band[1] * ease(p[2], -0.01, 0.035), ([, y]) => y > 0.63);
+  if (vee) {
+    // Round the neck, where the V meets the opening behind, and round each arm.
+    const front = Array.from({ length: 81 }, (_, i): P3 => { const x = (i - 40) * 0.0014, y = vee.at + vee.slope * Math.abs(x), w = trunk.w(y), b = trunk.back(y); return [x, y, (trunk.front(y) + b) / 2 + ((trunk.front(y) - b) / 2) * Math.max(0, 1 - (Math.abs(x) / w) ** 2.35) ** (1 / 2.35)]; }).filter(([, y]) => y < collar.at);
+    const neck = [...front, ...rim.filter(([, , z]) => z < 0.004)];
+    seam((p) => from(neck, p) - vee.band, ([, y]) => y > vee.at - 0.03);
+    for (const s of [1, -1]) seam(([x, y, z]) => pastArmhole(x * s, y, z, armhole) + vee.band, ([x, y]) => x * s > 0.02 && y > 0.560);
+  }
   // Stitches above the sleeve hem, and the armhole.
-  if (!long) seam((p) => { const { down, across } = onArm(p); return down - (cuffAt(across, cuff) - 0.0125); }, (p) => onArm(p).down > 0.05 && p[1] > 0.5);
-  for (const s of [1, -1]) seam(([x, y, z]) => x * s - armhole - (y - 0.605) * 0.25 + 0.05 * Math.abs(z + 0.02) ** 1.4, ([x, y]) => x * s > 0.02 && y > 0.580);
+  if (sleeve && !long) seam((p) => { const { down, across } = onArm(p); return down - (cuffAt(across, cuff!) - 0.0125); }, (p) => onArm(p).down > 0.05 && p[1] > 0.5);
+  if (sleeve) for (const s of [1, -1]) seam(([x, y, z]) => x * s - armhole - (y - 0.605) * 0.25 + 0.05 * Math.abs(z + 0.02) ** 1.4, ([x, y]) => x * s > 0.02 && y > 0.580);
   if (ribs) {
     const band = (x: number, z: number) => hem(x, z) + ribs;
     seam(([x, y, z]) => y - band(x, z), ([x, y]) => y < 0.45 && Math.abs(x) < 0.13);
@@ -170,19 +200,30 @@ function drawSeams(shirt: Garment, cloth: THREE.BufferGeometry, host: Surface, {
       return { at: metres([on.x, y, on.z]), normal: on.clone().setY(0).normalize() };
     }), { host, width: 'fine', taper: [0.3, 0.3] }));
   }
+  if (waistband) seam(([x, y, z]) => y - hem(x, z) - waistband, ([x, y]) => y < 0.47 && Math.abs(x) < 0.13);
   const sides = { front: new SurfaceProjector(cloth), back: new SurfaceProjector(cloth, { facing: 180 }) };
-  for (const { on, points, width, taper, straight } of seams) shirt.add(sides[on].stroke(points.map(([x, y]) => [x * H, seenOn(x, y, trunk)] as const), { host, width: width * H, ...(taper ? { taper } : {}), ...(straight ? { straight } : {}) }));
+  for (const { on, points, width, taper, straight, color } of seams) shirt.add(sides[on].stroke(points.map(([x, y]) => [x * H, seenOn(x, y, trunk)] as const), { host, width: width * H, ...(taper ? { taper } : {}), ...(straight ? { straight } : {}), ...(color ? { color, layer: 2 } : {}) }));
 }
 
 /** Metres over the hips of a height as seen in the front picture, like those of the face; the cloth stands out most in the middle. */
 const seenOn = (x: number, y: number, trunk?: Sections): number =>
   (fromFront(y, (trunk ? trunk.front(y) : 0.073) * Math.max(0, 1 - Math.abs(x / 0.1) ** 2.5) ** 0.4) - JOINT.hips[1]) * H;
 
+/** Level stripes on the front, each a little lower in the middle, as on a round body. */
+function drawStripes(shirt: Garment, cloth: THREE.BufferGeometry, { region, stripes }: TopSheet): void {
+  const { tone, from, to, every, high, half } = stripes!, front = new SurfaceProjector(cloth), look = surface({ ...tone, region, edge: 'none', fold: 'none', shadowAt: 0.1, layer: 1 });
+  for (let y = from; y < to; y += every) {
+    const line = (y: number) => Array.from({ length: 21 }, (_, i): P2 => { const x = ((i - 10) / 10) * half; return [x * H, seenOn(x, y + 0.006 * (x / half) ** 2)]; });
+    shirt.add(front.shape(new THREE.Shape([...line(y), ...line(y + high).reverse()].map(([x, y]) => new THREE.Vector2(x, y))), look));
+  }
+}
+
 /** The part of a sleeve that bends with the elbow. */
-function longSleeve(joints: Record<JointName, THREE.Object3D>, side: Side, { rings, lines, ribs }: NonNullable<TopSheet['long']>, host: Surface): Limb {
+function longSleeve(joints: Record<JointName, THREE.Object3D>, side: Side, { rings, lines, ribs, turnUp }: NonNullable<TopSheet['long']>, host: Surface): Limb[] {
   const k = side === 'L' ? 1 : -1, size = (r: number) => r * H;
+  const arm = [joints[`shoulder${side}`], joints[`elbow${side}`], joints[`wrist${side}`]];
   const limb = new Limb({
-    joints: [joints[`shoulder${side}`], joints[`elbow${side}`], joints[`wrist${side}`]], surface: host, end: 'flat', step: 0.006, bend: 0.030 * H,
+    joints: arm, surface: host, end: 'flat', step: 0.006, bend: 0.030 * H,
     rings: rings.map(({ at, r, shift: [x, z] = [0, 0] }) => ({ at: size(at), r: typeof r === 'number' ? size(r) : [size(r[0]), size(r[1])] as const, shift: [size(x) * k, size(z)] as const })),
   });
   // The shade on the inner side begins as a point below the armpit.
@@ -190,7 +231,12 @@ function longSleeve(joints: Record<JointName, THREE.Object3D>, side: Side, { rin
   perVertex(limb.mesh.geometry, 'shadowMask', (i) => 0.5 + (-normal.getX(i) * k - 0.5 - 0.6 * ease(-position.getY(i) / H, 0.135, 0.065)) * 2);
   for (const at of lines) limb.ring(size(at));
   if (ribs) for (let d = 0; d < 360; d += 30) limb.attach(new SurfaceProjector(limb.rest, { facing: d }).stroke([[0, -size(ribs[0])], [0, -size(ribs[1])]], { host, taper: [0.3, 0.3] }));
-  return limb;
+  if (!turnUp) return [limb];
+  const last = rings.at(-1)!, grown = (r: number) => size(r + 0.0026);
+  return [limb, new Limb({
+    joints: arm, surface: surface({ ...turnUp.tone, region: 'turn-up', edge: 'heavy', shadowAt: -0.05 }), start: 'flat', end: 'flat', step: 0.006, bend: 0.030 * H,
+    rings: [turnUp.from, last.at + 0.0012].map((at) => ({ at: size(at), r: typeof last.r === 'number' ? grown(last.r) : [grown(last.r[0]), grown(last.r[1])] as const, shift: [size(last.shift?.[0] ?? 0) * k, size(last.shift?.[1] ?? 0)] as const })),
+  })];
 }
 
 /** Smooth curve through points, for the outline of a fold. */

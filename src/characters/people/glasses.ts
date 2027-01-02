@@ -61,15 +61,18 @@ export class Glasses {
   private readonly bridge: THREE.Mesh;
   private readonly far: (degrees: number) => number;
   private readonly sheet: GlassesSheet;
+  /** Thickness of arms and bridge, as a share of Dev's. */
+  private readonly thin: number;
 
   constructor(sheet: GlassesSheet) {
     this.sheet = sheet;
-    const LENS = sheet.lens;
+    const LENS = sheet.lens, { color, shade, light } = sheet.tone ?? { color: PALETTE.black, shade: PALETTE.black, light: PALETTE.frameLight };
     this.far = farTurn(LENS.sweep);
+    this.thin = LENS.frame / 0.0072;
     // Black already, so no line is added around it: the frame keeps its drawn weight.
-    const black = surface({ color: PALETTE.black, shade: PALETTE.black, region: 'glasses', edge: 'none', fold: 'none', outline: 'none', shadowAt: -1, drops: 0.0075 });
+    const black = surface({ color, shade, region: 'glasses', edge: 'none', fold: 'none', outline: 'none', shadowAt: -1, drops: 0.0075 });
     const gleam = surface({ color: PALETTE.white, region: 'glasses', edge: 'none', fold: 'none', outline: 'none', shadowAt: -1 });
-    const sheen = surface({ color: PALETTE.frameLight, region: 'glasses', edge: 'none', fold: 'none', outline: 'none', shadowAt: -1 });
+    const sheen = surface({ color: light, region: 'glasses', edge: 'none', fold: 'none', outline: 'none', shadowAt: -1 });
     const mesh = (g: THREE.BufferGeometry, s = black) => new THREE.Mesh(seat(g, JOINT.head), s);
     for (const side of ['L', 'R'] as const) {
       const lens = this.lens[side], hinge = this.hinge[side], pivot = this.pivot(side);
@@ -129,7 +132,7 @@ export class Glasses {
       this.glint[side].geometry.dispose();
       // From the lens to the top of the ear, where it slips under the hair.
       const arm = [[at.x, at.y, at.z], [m * 0.0790 * tuck, 0.8560, Math.min(0.074, at.z - 0.012)], [m * 0.0850 * tuck, 0.8550, 0.040], [m * 0.0845 * tuck, 0.8540, 0.014], [m * 0.0790 * tuck, 0.8525, -0.002]] as const;
-      this.bar[side].geometry = seat(tube(arm, 0.0045 * Math.max(0.05, shown), { sides: 12 }), JOINT.head);
+      this.bar[side].geometry = seat(tube(arm, 0.0045 * this.thin * Math.max(0.05, shown), { sides: 12 }), JOINT.head);
       const top = arm.map(([x, y, z], k) => {
         const a = arm[Math.max(0, k - 1)]!, b = arm[Math.min(4, k + 1)]!, l = Math.hypot(b[0] - a[0], b[2] - a[2]);
         return [x - (m * 0.0038 * (b[2] - a[2])) / l, y + 0.0024, z + (m * 0.0038 * (b[0] - a[0])) / l] as const;
@@ -138,7 +141,7 @@ export class Glasses {
     }
     const { L, R } = inner, on = (k: number, up: number) => { const p = R.clone().lerp(L, k); return [p.x, p.y + up, p.z + up * 0.3] as const; };
     this.bridge.geometry.dispose();
-    this.bridge.geometry = seat(tube([on(0, -0.0005), on(0.25, 0.0030), on(0.5, 0.0040), on(0.75, 0.0030), on(1, -0.0005)], 0.0044, { sides: 12 }), JOINT.head);
+    this.bridge.geometry = seat(tube([on(0, -0.0005), on(0.25, 0.0030), on(0.5, 0.0040), on(0.75, 0.0030), on(1, -0.0005)], 0.0044 * this.thin, { sides: 12 }), JOINT.head);
   }
 
   private pivot(side: Side): THREE.Vector3 {

@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { checkScene, type Check, type Finding } from '../src/check/index.ts';
 import { checkWays } from '../src/check/ways.ts';
-import { PEOPLE } from './people.ts';
+import { SHEETS } from './people.ts';
 
 export const read = (file: string): unknown => JSON.parse(readFileSync(file, 'utf8'));
 const text = (found: Finding[]): string => found.map((f) => `${f.level} ${f.check}: ${f.problem} -> ${f.try}`).join('\n');
@@ -15,10 +15,11 @@ export function checkApproved(kind: 'lib' | 'loop', part = 0, parts = 1): void {
   test.each(files)('%s has no errors', (file) => expect(errors(read(`scenes/${file}`))).toBe(''));
 }
 
-/** The approved scenes also hold for everybody who shares his skeleton. */
+/** The approved scenes also hold for everybody who shares his skeleton; those that move for the shortest and the tallest. */
 export function checkEverybody(part: number, parts: number): void {
-  const files = readdirSync('scenes').filter((f) => f.startsWith('lib-')), others = PEOPLE.filter((id) => id !== 'dev');
-  test.each(files.flatMap((file) => others.map((id) => [file, id] as const)).filter((_, i) => i % parts === part))('%s has no errors with %s', (file, mascot) => expect(errors({ ...read(`scenes/${file}`) as object, mascot })).toBe(''));
+  const others = SHEETS.filter(({ id }) => id !== 'dev'), byHeight = others.toSorted((a, b) => (a.height ?? 1) - (b.height ?? 1)), all = { 'lib-': others, 'loop-': [byHeight[0]!, byHeight.at(-1)!] };
+  const pairs = Object.entries(all).flatMap(([kind, who]) => readdirSync('scenes').filter((f) => f.startsWith(kind)).flatMap((file) => who.map(({ id }) => [file, id] as const)));
+  test.each(pairs.filter((_, i) => i % parts === part))('%s has no errors with %s', (file, mascot) => expect(errors({ ...read(`scenes/${file}`) as object, mascot })).toBe(''));
 }
 
 /** Every way, pose and angle on the card of each asset gives a scene without errors. */

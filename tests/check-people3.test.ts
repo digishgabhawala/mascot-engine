@@ -1,3 +1,3 @@
 import { checkEverybody } from './checking.ts';
 
-checkEverybody(2, 3);
+checkEverybody(2, 6);

@@ -74,10 +74,10 @@ export class Face {
     return ((x * this.view.head < 0 ? x * (1 - this.squeeze) : x) + this.slide) * H;
   }
 
-  private stroke(points: readonly P2[], width: number, taper: P2 = [0, 0], layer = 8, side?: Side): void {
+  private stroke(points: readonly P2[], width: number, taper: P2 = [0, 0], layer = 8, side?: Side, color?: string): void {
     if (width < 0.0004) return;
     const glass = side && this.glass?.[side];
-    const mesh = (glass ?? this.on).stroke(points.map(([x, y]) => [this.across(x, side), (y - JOINT.head[1]) * H] as const), { host: this.line, width: width * H, taper, layer });
+    const mesh = (glass ?? this.on).stroke(points.map(([x, y]) => [this.across(x, side), (y - JOINT.head[1]) * H] as const), { host: this.line, width: width * H, taper, layer, ...(color ? { color } : {}) });
     if (!glass) this.head.turn(mesh.geometry, this.view.head);
     (glass ? this.eyes[side!] : this.root).add(mesh);
   }
@@ -106,6 +106,7 @@ export class Face {
     }
     this.shades();
     for (const side of ['L', 'R'] as const) { this.eye(side); this.brow(side); }
+    this.lines(); // the eyes have their places now
     // A drawing cheat: past three quarters the mouth slides towards the viewer, as in the side drawings.
     this.slide = Math.sign(this.view.head) * ease(Math.abs(this.view.head), 34, 88) * 0.028 * (this.sheet.face.mouthWide ?? 1) ** 2;
     this.squeeze = this.state.mouth.kind === 'open' ? 0.50 * ease(Math.abs(this.view.head), 34, 74) : 0;
@@ -123,6 +124,15 @@ export class Face {
       const cheek = through(side);
       const ys = steps(14).map((k) => 0.744 + 0.068 * k);
       this.patch([...ys.map((y): P2 => [-cheek(y) * 0.985, y]), ...ys.map((y, i): P2 => [-cheek(y) * 0.985 + thick * Math.sin((Math.PI * i) / 14) ** 0.6, y]).reverse().slice(1, -1)], this.sheet.skin.shade, 1);
+    }
+  }
+
+  /** Friendly lines round the eyes and beside the mouth. On the far side of a turned head they run out. */
+  private lines(): void {
+    const { lines } = this.sheet.face;
+    if (lines) for (const m of [-1, 1] as const) for (const { at, width, eye } of lines.strokes) {
+      const left = 1 - ease(-m * this.view.head, 22, 44);
+      this.stroke(at.map(([x, y]): P2 => [m * x, fromFront(y, 0.09)]), width * left, [0.45, 0.45], 7, eye && !this.glass ? (m > 0 ? 'L' : 'R') : undefined, lines.color);
     }
   }
 
@@ -293,7 +303,7 @@ export class Face {
       const wide = through(brow.thick), out = new THREE.Vector3(Math.sin((this.view.head * Math.PI) / 180), 0.1, Math.cos((this.view.head * Math.PI) / 180));
       const b = ribbon({ path, width: (t) => wide(t * part) * left * (part < 0.98 ? 1 - 0.55 * ease(t, 0.55, 1) : 1), thick: (t) => 0.003 + 0.003 * Math.min(1, t * 8, (1 - t) * 3), out: () => out, segments: 34, sides: 14 });
       perVertex(b.geometry, 'lineScale', () => 0);
-      const black = surface({ color: PALETTE.black, shade: PALETTE.black, region: 'brow', edge: 'none', fold: 'none', outline: 'none', shadowAt: -1 });
+      const { color = PALETTE.black } = brow, black = surface({ color, shade: color, region: 'brow', edge: 'none', fold: 'none', outline: 'none', shadowAt: -1 });
       this.root.add(new THREE.Mesh(seat(b.geometry, JOINT.head), black));
     };
     if (!this.sheet.glasses) {

@@ -9,7 +9,7 @@ import { BONE, H, JOINT } from './size.ts';
 const FLOOR = -(JOINT.hip[1] - BONE.thigh - BONE.shin);
 
 /** What is on a foot: toe to the front, ankle at the origin. The same for both. */
-export const buildShoe = (sheet: ShoeSheet, skin: Sheet['skin']): THREE.Mesh[] => ({ 'slip-on': slipOn, trainer, flat })[sheet.kind](sheet, skin);
+export const buildShoe = (sheet: ShoeSheet, skin: Sheet['skin']): THREE.Mesh[] => ({ 'slip-on': slipOn, trainer, flat, 'lace-up': laceUp })[sheet.kind](sheet, skin);
 
 /** Outline of a sole from above: two circles joined, `wider` than a foot. */
 const outline = (wider = 0) => (x: number, z: number): number => {
@@ -73,6 +73,32 @@ function trainer({ upper: cloth, sole: rubber }: ShoeSheet): THREE.Mesh[] {
     line(aside, [[0.012 * s, 0.0165], [0.004 * s, 0.032], [0.000 * s, 0.050]]);
   }
   return [shoe, new THREE.Mesh(solid(slab(round, FLOOR, top, 0.0040), box).scale(H, H, H), surface({ ...rubber, region: 'sole', edge: 'medium', shadowAt: 0.3 }))];
+}
+
+/** A leather shoe: a slim sole with a heel, a seam across the toes, and laces over the instep. */
+function laceUp({ upper: cloth, sole: rubber }: ShoeSheet): THREE.Mesh[] {
+  const floor = FLOOR, top = floor + 0.0125, round = outline(-0.0006);
+  const upper: Field = cut(
+    blend(0.014,
+      stick([0, -0.006, -0.007], [0, -0.024, -0.011], 0.0226, 0.0226),
+      chain([[0, -0.016, 0.004], [0, floor + 0.0225, 0.040], [0, floor + 0.0170, 0.070]], [0.0212, 0.0180, 0.0155], 0.006),
+      slab((x, z) => round(x, z) + 0.0022, floor + 0.004, floor + 0.024, 0.008),
+      egg([0, floor + 0.0145, 0.070], [0.0250, 0.0185, 0.0300])),
+    block([0, top - 0.05, 0], [0.3, 0.1, 0.4]), 0.0015);
+  const leather = solid(upper, box), host = surface({ ...cloth, region: 'shoe', edge: 'medium', shadowAt: 0.15 });
+  shaded(leather);
+  const shoe = new THREE.Mesh(leather.scale(H, H, H), host), ahead = new SurfaceProjector(leather);
+  const line = (from: SurfaceProjector, points: readonly (readonly [number, number])[], width = 0.0028) =>
+    shoe.add(from.stroke(points.map(([x, y]) => [x * H, (FLOOR + y) * H] as const), { host, width: width * H, taper: [0.15, 0.15], layer: 2 }));
+  for (const [y, w] of [[0.0415, 0.0085], [0.0485, 0.0082], [0.0555, 0.0078]] as const) line(ahead, [[-w, y + 0.0012], [0, y - 0.0012], [w, y + 0.0012]], 0.0036);
+  for (const s of [1, -1]) {
+    const aside = new SurfaceProjector(leather, { facing: 90 * s });
+    line(aside, [[-0.066 * s, 0.0345], [-0.061 * s, 0.026], [-0.062 * s, 0.0140]]);
+    line(aside, [[-0.030 * s, 0.0430], [-0.018 * s, 0.0300], [-0.004 * s, 0.0250], [0.014 * s, 0.0140]]);
+  }
+  // The sole is thin in front and has a heel behind, so there is a gap of light between the two.
+  const sole: Field = blend(0.001, slab(round, floor + 0.0062, top, 0.0022), overlap(slab(round, floor, top, 0.0022), (_x, _y, z) => Math.min(z + 0.004, 0.024 - z), 0.002));
+  return [shoe, new THREE.Mesh(solid(sole, box).scale(H, H, H), surface({ ...rubber, region: 'sole', edge: 'medium', shadowAt: 0.3 }))];
 }
 
 /** A thin shoe cut low: it covers the toes, a rim round the foot and the heel. */
