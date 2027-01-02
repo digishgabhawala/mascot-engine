@@ -77,6 +77,13 @@ What makes two people look drawn by the same hand, and still different:
 - The same for all: line widths, direction of the light, size of the head, whites and pupils of the eyes, light streaks and a shaded edge on every lock of hair, folds as narrow leaves.
 - Different for each: shape of skull and jaw, brows, nose, size and slant of the eyes, mouth, and the outline of hair and build. Compare them as black shapes, and with the hair hidden.
 - Darker skin needs a light trim that stands off further, or the face goes flat: 1.3 times as bright as the skin on Kabir, 1.1 times on Dev.
+- Age is a few thin lines in the colour of the shade at eyes and cheeks, grey brows, and a longer face. Black lines there make a caricature.
+- Hair that is one dark area looks empty beside Dev's. Give every strand on top two or three lights of different length, and lay one or two thin strands across the wide ones.
+
+Cloth that lies on other cloth:
+- It needs a `region` of its own, or no line is drawn between the two: the pocket on Kabir's hoodie, the jacket over Tara's top.
+- A hand in a pocket is hidden by a cloth that stands off at its openings. The cuff goes in and no skin shows; a hand against a drawn pocket looks like a stub. Elbows stand out, so that the arm is clear of the body.
+- An open sheet seen from its edge turns into one thick black line. Let it curve round the body, so that some of its width shows from every side.
 
 ## Known weak spots
 - Inside of a knee bent beyond about 130°: a dot about 2 pixels wide can show.

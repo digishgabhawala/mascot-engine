@@ -185,11 +185,10 @@ function drawSeams(shirt: Garment, cloth: THREE.BufferGeometry, host: Surface, {
   const from = (points: readonly P3[], [x, y, z]: P3) => Math.min(...points.map(([a, b, c]) => Math.hypot(x - a, y - b, z - c)));
   if (band) seam((p) => from(rim, p) - band[0] - band[1] * ease(p[2], -0.01, 0.035), ([, y]) => y > 0.63);
   if (vee) {
-    // Round the neck, where the V meets the opening behind, and round each arm.
+    // Round the neck, where the V meets the opening behind.
     const front = Array.from({ length: 81 }, (_, i): P3 => { const x = (i - 40) * 0.0014, y = vee.at + vee.slope * Math.abs(x), w = trunk.w(y), b = trunk.back(y); return [x, y, (trunk.front(y) + b) / 2 + ((trunk.front(y) - b) / 2) * Math.max(0, 1 - (Math.abs(x) / w) ** 2.35) ** (1 / 2.35)]; }).filter(([, y]) => y < collar.at);
     const neck = [...front, ...rim.filter(([, , z]) => z < 0.004)];
     seam((p) => from(neck, p) - vee.band, ([, y]) => y > vee.at - 0.03);
-    for (const s of [1, -1]) seam(([x, y, z]) => pastArmhole(x * s, y, z, armhole) + vee.band, ([x, y]) => x * s > 0.02 && y > 0.560);
   }
   // Stitches above the sleeve hem, and the armhole.
   if (sleeve && !long) seam((p) => { const { down, across } = onArm(p); return down - (cuffAt(across, cuff!) - 0.0125); }, (p) => onArm(p).down > 0.05 && p[1] > 0.5);

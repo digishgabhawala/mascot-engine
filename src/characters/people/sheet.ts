@@ -85,6 +85,8 @@ export interface GlassesSheet {
   tint: string;
   /** The frame: default black with a grey gleam. `light` is the gleam on it. */
   tone?: Required<Tone>;
+  /** How far apart the arms are, as a share of the usual: less where they go in under long hair. */
+  arms?: number;
 }
 
 /** Points of a lock as drawn: across the picture, height, and depth, which that picture does not show. */
@@ -196,7 +198,7 @@ export interface TopSheet {
   waistband?: number;
   /** Open in front: half its width by height. */
   open?: Points;
-  /** A V-neck: its lowest point, how steeply it opens (up for each step aside), and the width of the knitted band round neck and arms. Without a sleeve it ends at the armhole. */
+  /** A V-neck: its lowest point, how steeply it opens (up for each step aside), and the width of the knitted band round the neck. Without a sleeve it ends at the armhole. */
   vee?: { at: number; slope: number; band: number };
   leaves?: LeavesSheet;
   stripes?: { tone: Tone; /** Height of the lowest and the highest, from one to the next, and how high each is. */ from: number; to: number; every: number; high: number; /** How far they go to each side. */ half: number };

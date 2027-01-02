@@ -124,7 +124,7 @@ export class Glasses {
       const at = placed(m * (LENS.rx - 0.001), 0.0085, -0.003);
       inner[side] = placed(-m * (LENS.rx - 0.0005), 0.008, 0);
       // The far one goes behind its lens, and does so sooner when seen from above, where it would stand clear of the brow.
-      const shown = 1 - ease(-m * yaw, 30 - 16 * above, 48 - 22 * above), tuck = 0.80 + 0.20 * shown;
+      const shown = 1 - ease(-m * yaw, 30 - 16 * above, 48 - 22 * above), tuck = (0.80 + 0.20 * shown) * (this.sheet.arms ?? 1);
       this.bar[side].visible = shown > 0.05;
       const lit = ease(m * yaw, 10, 26);
       this.glint[side].visible = lit > 0.02;

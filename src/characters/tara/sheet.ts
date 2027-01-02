@@ -49,7 +49,7 @@ export const TARA: Sheet = {
     },
     cheek: [[0.748, 0.0330], [0.758, 0.0470], [0.770, 0.0580], [0.784, 0.0660], [0.798, 0.0705], [0.812, 0.0720]],
   },
-  glasses: { lens: { x: 0.0412, y: fromFront(0.8315, 0.105), z: 0.1040, rx: 0.0330, ry: 0.0305, sweep: 13, frame: 0.0050 }, tint: '#eab78a', tone: { color: '#d9453f', shade: '#a82e2f', light: '#ff9c8c' } },
+  glasses: { lens: { x: 0.0412, y: fromFront(0.8315, 0.105), z: 0.1040, rx: 0.0330, ry: 0.0305, sweep: 13, frame: 0.0050 }, tint: '#eab78a', tone: { color: '#d9453f', shade: '#a82e2f', light: '#ff9c8c' }, arms: 0.90 },
   hair: {
     tone: { color: '#33222c', shade: '#1c1218', light: '#704c5c' },
     cap: CAP,

@@ -25,3 +25,17 @@ test.each(hangs.flatMap((s) => [[s.id, 'poses'], [s.id, 'legs and heads']] as co
     }
   }
 });
+
+test('a panel of cloth keeps its width from the side when somebody stands, and its slit stays at the side', () => {
+  for (const { id } of SHEETS.filter((s) => s.top.skirt)) {
+    const who = person(id);
+    show(who, posesOf(id).find(([name]) => name === 'stand')![1], 20);
+    const panels = hangingOn(who).filter((h) => h.kind === 'cloth');
+    expect(panels).toHaveLength(2);
+    for (const { points } of panels) {
+      // Its lower third, from the slit to the middle: seen from the side it must not shrink to a line.
+      const low = Math.min(...points.map((p) => p.y)), z = points.filter((p) => p.y < low + 0.10).map((p) => p.z);
+      expect(Math.max(...z) - Math.min(...z)).toBeGreaterThan(0.06);
+    }
+  }
+});

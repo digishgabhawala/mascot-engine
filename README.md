@@ -8,7 +8,7 @@ Draws cartoon mascot scenes from a JSON file, entirely with code: a picture, a s
 - `docs/SCENE-MENU.md`: everything a scene file may use, on one page
 - `docs/PLANS.md`: a picture from a plan in words, for a text model or for you
 - `docs/SPEED.md`: how long a picture or a loop takes, with and without a graphics card, and which browsers can save what
-- `src/characters/people`: what Dev, Meera and Kabir share. Each of them is one sheet of data on it
+- `src/characters/people`: what Dev, Kabir, Meera, Rao and Tara share. Each of them is one sheet of data on it
 - `src/characters/placeholder`: a plain dummy that uses every part of the engine. Read it before building a mascot.
 
 ## Start
@@ -53,7 +53,7 @@ npm run slides -- scenes/slides/tangle-to-launch.json
 | `asset sketch <files...>` | A thing described in a few parts, as a small text model can, becomes a recipe with places, grip and ways. `--guide` and `--schema` are what the model needs, `--json` is for programs. No model is asked |
 | `draw "<words>" --model <name>` | A picture from words. An Ollama model picks the approved scene that says the same, using the one-line descriptions in `scenes/cards.json`, and changes only its backdrop, face and colours; `check` must pass, else the approved scene is used as it is. Prints the choice and what the library lacks as JSON. A new `lib-*` scene needs a card |
 | `find "<words>"` | The assets that suit some words, each in one line with its ways, places and choices, and all poses, faces and places. `--schema` gives the JSON schema of a plan with these assets. No model is asked |
-| `plan <plans...>` | A whole scene file from a plan in words, which says what is in the picture and has no numbers: [`docs/PLANS.md`](docs/PLANS.md). `check` must pass; if it cannot, it says in words what to change. The same plan and `--seed` always give the same scene. 36 plans are in `scenes/plans` |
+| `plan <plans...>` | A whole scene file from a plan in words, which says what is in the picture and has no numbers: [`docs/PLANS.md`](docs/PLANS.md). `check` must pass; if it cannot, it says in words what to change. `who` says who is in it, Dev if it is left out. The same plan and `--seed` always give the same scene. 40 plans are in `scenes/plans` |
 | `menu` | One page with everything a scene may use, and five examples, for a text model. Made from the code; `-o docs/SCENE-MENU.md` brings the saved copy up to date |
 | `moves` | The menu of named moves, as JSON |
 
@@ -370,7 +370,15 @@ A backdrop may have `options` like a prop. `create(options, { seed, view })` als
 
 ### A person: `src/characters/<id>/sheet.ts`
 
-Dev and his colleagues share one skeleton, hands, poses, faces and way of drawing, in `src/characters/people`. What differs is a `Sheet`: data only, about 130 lines. Every field is explained in `people/sheet.ts`.
+Five people share one skeleton, hands, poses, faces and way of drawing, in `src/characters/people`. What differs is a `Sheet`: data only, about 130 lines. Every field is explained in `people/sheet.ts`.
+
+| Id | Who | Height |
+|---|---|---|
+| `dev` | Developer: glasses, green T-shirt | 1 |
+| `kabir` | Operations engineer, about 30: beard, maroon hoodie | 1 |
+| `meera` | Founder, mid 30s: long hair, mustard kurta | 0.97 |
+| `rao` | Customer, a shop owner of about 60: grey moustache, knitted vest | 1.04 |
+| `tara` | Designer, mid 20s: bob, red glasses, denim jacket | 0.93 |
 
 ```ts
 import { definePerson } from '../people/person.ts';
@@ -381,14 +389,17 @@ export default definePerson(MEERA);
 
 | Field | Says |
 |---|---|
-| `skin`, `head`, `face` | Slices of the skull from chin to crown, nose, ears, eyes, brows, mouth, lips. Judge these first, with the hair hidden: a new person is known by them |
-| `hair` | The cap close to the head and its edge, then any of: `locks` and `tufts` (Dev), `curls` (Kabir), `fall` for long hair (Meera) |
-| `glasses`, `beard` | Leave them out if there are none |
-| `top` | Slices of the trunk, which also give the build; sleeves, collar, folds and seams. `hood` and `skirt` if it has them |
+| `about`, `height` | Who it is in a few words, for the scene menu and the plan guide. Height as a share of Dev's: one scale for the whole body |
+| `skin`, `head`, `face` | Slices of the skull from chin to crown, nose, ears, eyes, brows, mouth, lips, and `lines` for an older face. Judge these first, with the hair hidden: a new person is known by them |
+| `hair` | The cap close to the head and its edge, then any of: `locks` and `tufts` (Dev), `curls` (Kabir), `fall` for hair that hangs (Meera, and Tara's bob), `bald` for a bare crown (Rao) |
+| `glasses`, `beard`, `moustache` | Leave them out if there are none. `tone` gives glasses a coloured frame |
+| `top` | Slices of the trunk, which also give the build; sleeves, collar, folds and seams. If it has them: `hood`, `pocket` across the belly, `skirt` below the hips, `vee` neck, `leaves` of a folded collar, `stripes` |
+| `over` | A second top worn over the first, a little wider all round: a jacket that hangs `open`, a vest without sleeves |
 | `trousers`, `shoes` | Legs, seat and turn-up; one of three kinds of shoe |
 | `poses`, `faces` | Their own `stand` and `smile`; the rest is shared |
 
-- Start from the sheet of the nearest person, not from nothing. All numbers are shares of the height, which is the same for everybody, because poses, grips and furniture are tuned to it. Show who is small or tall by build, hair and posture.
+- Start from the sheet of the nearest person, not from nothing. All numbers in it are shares of the same height; only `height` makes somebody small or tall, so write a sheet as if they were as tall as Dev.
+- Poses, grips and furniture are tuned to Dev. For somebody smaller or taller the engine puts hips on the chair, feet on the floor, and hands where they meet the prop. That was tried from 0.93 to 1.04.
 - `fall` and `skirt` are worked out from the pose alone: they hang the way the earth pulls them and are kept off neck, shoulders, trunk and thighs, so they need nothing for a new pose.
 - `npm test` runs over everybody with a sheet, and checks the approved scenes with each of them. Look too: `npm run turnaround -- <id>`, then `npm run sheet -- scenes/lib-*.json --set mascot=<id>`.
 
