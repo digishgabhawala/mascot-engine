@@ -2,6 +2,7 @@
 
 Draws cartoon mascot scenes from a JSON file, entirely with code: a picture, a set of slides, or a short loop. No image model, and a graphics card is optional.
 
+- `docs/overview.html`: start here. How it all works, with pictures, diagrams and example files. Open it in a browser
 - `docs/DESIGN.md`: goal and decisions
 - `docs/LOOK.md`: how lines and shadows work, and how to get clean ones
 - `docs/LIBRARY.md`: which poses, props and places to build

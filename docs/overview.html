@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How mascot-engine works</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Mukta:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15131c);--ink:light-dark(#17141f,#f3f0fa);--soft:light-dark(#55505f,#bbb4ca);--lilac:light-dark(#e4def4,#2b2640);--track:light-dark(#fff,#15131c);--green:#1d6b38;--coral:#ef6f53;--line:#0d0b12}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Mukta,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.in{max-width:1160px;margin:auto}
+h1,h2,h3{font-family:"Baloo 2",Mukta,system-ui,sans-serif;font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,52px);max-width:19ch}
+h2{font-size:clamp(28px,3.8vw,40px);max-width:24ch}
+h3{font-size:clamp(21px,2.4vw,26px);line-height:1.15}
+p{margin:12px 0 0;max-width:66ch}
+img,video{display:block;width:100%;height:auto;border:3px solid var(--line);border-radius:14px;background:#fff}
+figure{margin:0}figcaption{margin-top:8px;font-size:15px;line-height:1.4;color:var(--soft)}figcaption b{color:var(--ink)}
+.green{background:var(--green);color:#fff}.green figcaption,.green figcaption b{color:#fff}
+.lilac{background:var(--lilac)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+.hero .pair{margin-top:28px}
+.lead{font-size:18px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.step{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(18px,4vw,52px);align-items:center;margin-top:clamp(36px,5vw,64px)}
+.day{font-weight:700;font-size:15px;color:var(--soft);margin:0 0 4px}
+.loops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,22px);margin-top:26px}
+.head{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+button{font:700 16px Mukta,system-ui,sans-serif;min-height:44px;padding:8px 20px;border-radius:999px;border:3px solid var(--line);background:var(--coral);color:#17141f;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.bars{display:grid;gap:18px;margin-top:24px}
+.bar b{display:flex;justify-content:space-between;gap:12px;font-size:17px}
+.bar i{display:block;height:26px;margin-top:6px;border-radius:8px;background:var(--track);overflow:hidden}
+.bar i::before{content:"";display:block;height:100%;width:var(--w);background:var(--green);border-radius:8px}
+.bar.ai i::before{background:var(--coral)}
+ul{margin:14px 0 0;padding-left:1.2em;max-width:62ch}li{margin-top:8px}
+.note{font-size:15px;color:var(--soft)}
+.scroll{overflow-x:auto}.scroll svg{display:block;width:100%;min-width:640px;height:auto}
+.gap{margin-top:28px}.gap2{margin-top:clamp(40px,5vw,64px)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.stats{display:flex;flex-wrap:wrap;gap:12px 40px}.stats b{font:800 40px/1 "Baloo 2",sans-serif;margin-right:4px}
+pre{border:1.5px solid #55505f;overflow-x:auto;background:#17141f;color:#f3f0fa;border-radius:14px;padding:18px;font:14px/1.5 ui-monospace,Menlo,monospace;margin:14px 0 0}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:16px}th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1.5px solid var(--ink)}
+.links{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:8px}.links a{color:#fff;font-weight:700;padding:10px 0;text-underline-offset:4px}
+@media(max-width:700px){.three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1.5px solid var(--ink)}.stack td{border:0;padding:2px 0}}
+@media(max-width:700px){.two,.step{grid-template-columns:minmax(0,1fr)}.loops{grid-template-columns:repeat(2,minmax(0,1fr))}.loops figure:last-child{display:block}}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2vw,22px)}section a{color:inherit;font-weight:700}@media(max-width:700px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body>
+
+<header class="band green hero"><div class="in">
+<h1>Code now draws a cast of five. AI still tells a post’s own story better.</h1>
+<p class="lead">Between 24 December 2026 and 2 January 2027 we built a way to draw our LinkedIn mascot purely by code. It works, it is quick, and it can animate. Dev now has four colleagues and a library of 56 things. When a post has its own specific story, the AI image still wins, so AI stays the default in the app.</p>
+<nav class="links"><a href="#story">Why and what we built</a><a href="#how">How it works, with diagrams</a><a href="#things">What an asset file looks like</a><a href="#sizes">How big the files are</a></nav>
+<figure class="gap"><img src="overview/lineup.webp" width="1800" height="945" alt="Five cartoon people side by side: bearded Kabir in a maroon hoodie, Meera in a mustard kurta, Dev in a green T-shirt, Tara in a denim jacket with red glasses, and grey-haired Rao in a knitted vest"><figcaption><b>Kabir, Meera, Dev, Tara and Rao.</b> Every line is drawn by code. They share one body, its poses and every prop.</figcaption></figure>
+</div></header>
+
+<section class="band" id="story"><div class="in two">
+<div><h2>Why we started</h2>
+<p>Every post needed a new AI edit of the same mascot. One picture took about 28 minutes and 14 GB of memory on the Mac.</p>
+<p>Dev is a simple, flat cartoon, and he is the same person in every post. So the idea was to write the drawing code once, let it look at its own pictures and fix them, then reuse it cheaply for every post.</p></div>
+<div><h3>What we hoped to gain</h3>
+<ul><li>Pictures in seconds or minutes, not half an hour</li><li>The same Dev every time</li><li>No graphics card needed</li><li>Short animations, which were the bigger goal from the start</li></ul>
+<p class="note">Our research that day already carried a warning. In one published test, code-made pictures were preferred over an older AI image model 92% of the time for designs, but only 6% for people. We went ahead because one fixed cartoon character is a much smaller problem than drawing any person.</p></div>
+</div></section>
+
+<section class="band lilac"><div class="in">
+<h2>What happened at each step</h2>
+
+<div class="step"><div><p class="day">24 December</p><h3>The first Dev was accurate, but stiff</h3>
+<p>His proportions and colours were measured from the old pictures, and he could be turned to any side. The verdict on the first scenes: consistent, but average, like AI images from an earlier era.</p>
+<p>We then reworked the poses for life: weight on one leg, tilted shoulders, a clear direction.</p></div>
+<div class="pair"><figure><img src="overview/point-before.webp" alt="Early Dev stands upright and points stiffly to the side" width="518" height="518"><figcaption><b>Before</b></figcaption></figure><figure><img src="overview/point-after.webp" alt="Later Dev leans into the pointing gesture and smiles" width="518" height="518"><figcaption><b>After</b></figcaption></figure></div></div>
+
+<div class="step"><div><p class="day">25 December</p><h3>Three rounds of fixes gave us 20 good scenes</h3>
+<p>Face, hair, hands and shoulders were redrawn until the scenes and videos looked “really good”. Hands were the hardest part. They are fine at post size, but still plainer than the AI ones close up.</p>
+<p>A still picture takes about 1.4 seconds to draw, or 3.4 seconds without a graphics card.</p></div>
+<figure><img src="overview/scenes.webp" alt="Grid of twenty code-drawn scenes, such as coffee, dominoes, gears, a leaking pipe, a whiteboard and tangled cables" width="1800" height="1504" loading="lazy"></figure></div>
+
+<div class="step"><div><p class="day">25 and 26 December</p><h3>A local AI model learned to pick the scene</h3>
+<p>A text model running on the Mac read ten test posts, chose a ready scene for each and adjusted it. All ten passed our automatic checks, but a couple did not really show the post’s point.</p>
+<p>So we turned it round: imagine the picture from the post first, then see what the library can offer. This scene, for a post about a meeting nobody needed, was made that way. It also showed the catch: new ideas often need new drawing code.</p></div>
+<figure><img src="overview/no-meeting.webp" alt="Dev strolls past an empty meeting room with a mug of coffee" width="760" height="760" loading="lazy"></figure></div>
+
+<div class="step"><div><p class="day">26 December</p><h3>Real posts showed the limit</h3>
+<p>We connected it to the LinkedIn post generator. The first picture looked good. Then a post asked for Dev pointing at a monitor and got a compass, because the monitor scene was described badly.</p>
+<p>We fixed the description and added ten more faces, including “hopeful”. The same request then worked.</p></div>
+<div class="pair"><figure><img src="overview/compass.webp" alt="Dev holds a compass in a meeting room" width="760" height="760" loading="lazy"><figcaption><b>Asked for a monitor</b>, got a compass</figcaption></figure><figure><img src="overview/monitor.webp" alt="Dev points at a monitor in a meeting room" width="760" height="760" loading="lazy"><figcaption><b>After the fix</b></figcaption></figure></div></div>
+
+<div class="step"><div><p class="day">26 December</p><h3>The next post needed things we had never drawn</h3>
+<p>This post wanted Dev checking a queue on CCTV, phone in hand, a camera on the desk’s edge, looking curious. No wording fix could help: the library then had no phone for his hand and no camera.</p>
+<p>A second test post, about untangling threads, showed the same pattern even with the quick AI option.</p></div>
+<div><div class="pair"><figure><img src="overview/cctv-code.webp" width="900" height="900" alt="Code-drawn Dev points at a diagram of connected dots on a monitor"><figcaption><b>Drawn by code, 98 seconds.</b> The closest ready-made scene. No phone, no camera. (Redrawn for this page, as the first copy was not kept.)</figcaption></figure><figure><img src="overview/cctv-ai.webp" width="900" height="900" alt="AI image of Dev at a monitor with a phone in his hand, a camera on the monitor and a second phone on the desk"><figcaption><b>AI image, 27 minutes.</b> Phone in hand, camera, and a second phone on the desk.</figcaption></figure></div><div class="pair gap"><figure><img src="overview/tangle-code.webp" alt="Code-drawn Dev thinks beside a board of connected notes" width="760" height="760" loading="lazy"><figcaption><b>Code, 96 seconds.</b> A related idea</figcaption></figure><figure><img src="overview/tangle-ai.webp" alt="AI image of Dev untangling threads at a wooden table" width="760" height="760" loading="lazy"><figcaption><b>Quick AI, about 4 minutes.</b> What was asked, plus a laptop nobody asked for</figcaption></figure></div></div></div>
+
+<div class="step"><div><p class="day">1 January, overnight</p><h3>Things became data, and the library grew to 56</h3>
+<p>Every prop moved out of the program into a small data file of its own. Dev’s approved pictures did not change.</p>
+<p>33 new things followed, such as a phone, a CCTV camera, a padlock, a door and a price tag. Six foods came from a free 3D model set.</p>
+<p>A text model on the Mac can now plan a scene in words, and the program works out every position. Of 20 new sentences, 14 gave a usable picture. The weak ones were weak in the idea, not the drawing.</p></div>
+<figure><img src="overview/things.webp" alt="Sixteen scenes of Dev with new things, such as a padlock, key, envelope, trophy, warning sign, bucket, target, price tag, hourglass and door" width="1300" height="1371" loading="lazy"></figure></div>
+
+<div class="step"><div><p class="day">2 January</p><h3>Dev got four colleagues</h3>
+<p>Posts often need a boss, a teammate or a customer. So we added <b>Meera</b> (founder), <b>Kabir</b> (operations), <b>Tara</b> (designer) and <b>Rao</b> (shop owner, the customer).</p>
+<p>Each has their own face, hair, clothes, build and height. They can stand in for Dev in the scenes we already had. A picture still holds one person.</p></div>
+<figure><img src="overview/plans.webp" alt="Rao at a shop counter with a percent price tag, Meera presenting a bar chart, Tara sketching under a light bulb" width="1800" height="626" loading="lazy"><figcaption>Three scenes described only in words</figcaption></figure></div>
+
+<div class="step"><div><p class="day">2 January</p><h3>It went live, and the old limit showed again</h3>
+<p>The first live test asked for Dev trying to contain a spilling pile of marbles. There are no marbles in the library, so code offered a wobbly tower. Quick AI drew the marbles.</p></div>
+<div class="pair"><figure><img src="overview/lcode.webp" alt="Code-drawn Dev steadies a wobbly tower of blocks at night" width="760" height="760" loading="lazy"><figcaption><b>Code, 2 min 10 s.</b> A related idea</figcaption></figure><figure><img src="overview/llight.webp" alt="AI image of Dev reaching for marbles spilling over a desk beside a laptop" width="760" height="760" loading="lazy"><figcaption><b>Quick AI, 5 min 29 s.</b> What was asked, plus a laptop</figcaption></figure></div></div>
+</div></section>
+
+<section class="band"><div class="in">
+<div class="head"><div><h2>The animations are where code shines</h2></div><button id="play" type="button">Pause all</button></div>
+<p>Once Dev exists as code, he can move. These nine loops last 4 to 5 seconds each. A 4-second loop took 4.7 seconds to make, or 58 seconds without a graphics card. They work in the drawing tool today, but are not in the LinkedIn app yet. They show Dev; the four others have passed the automatic checks in motion, but nobody has watched their clips yet.</p>
+<div class="loops" id="loops"></div>
+</div></section>
+
+<section class="band lilac"><div class="in two">
+<div><h2>Why AI is the default for now</h2>
+<ul><li><b>It can follow any story.</b> Code can only show what has already been drawn. Even with 56 things, posts keep bringing new ones.</li>
+<li><b>Waiting is acceptable.</b> At about one post a week, 27 minutes in the background costs little.</li>
+<li><b>The quick AI option closes most of the speed gap.</b> It is good for trying an idea before making the final picture.</li></ul>
+<p>AI is not perfect. In the CCTV picture Dev looks shocked, not curious, we see only the back of the monitor, and the background is blank. His looks also vary a little each time.</p></div>
+<div><h3>Time for one picture, in our tests</h3>
+<div class="bars">
+<div class="bar ai" style="--w:100%"><b><span>AI image</span><span>27 min</span></b><i></i></div>
+<div class="bar ai" style="--w:14.6%"><b><span>AI image, quick</span><span>about 4 min</span></b><i></i></div>
+<div class="bar" style="--w:6%"><b><span>Drawn by code</span><span>about 1.6 min</span></b><i></i></div></div>
+<p class="note">Times from 26 December: one run each for the AI options, two for code. The live test on 2 January took 5 min 29 s for quick AI and 2 min 10 s for code, including the queue. Most of the code time is the local text model choosing the scene.</p></div>
+</div></section>
+
+<section class="band green"><div class="in two">
+<div><h2>What we decided</h2>
+<p>The app offers three choices: AI image (the default), quick AI, and drawn by code. All three have been live since 2 January 2027.</p>
+<p>The engine is now treated as a product of its own, grown in small steps: pictures first, then simple animations, then short stories. Voices and lip sync are out for now.</p>
+<p>The suggested next step is two people in one picture.</p></div>
+<div><h3>When code is still the right choice</h3>
+<ul><li>A common idea we already have, such as a chart, a tangle or a coffee break</li><li>A series where the characters must look exactly the same</li><li>Short animations, the most promising next use if we pick this up again</li></ul></div>
+</div></section>
+
+<section class="band" id="how"><div class="in">
+<h2>How it works: the code draws a small 3D stage</h2>
+<p>There is no image model in this route. The people and rooms are 3D models written as code, and the props are data files. A text model on the Mac only chooses and adjusts the scene. Ordinary code does all the drawing.</p>
+<h3 class="gap">From the app to the picture</h3>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="Diagram, scrolls sideways on small screens"><svg viewBox="0 0 960 600" role="img" aria-label="The app adds a job to the queue, the image agent on the Mac takes it and sends it either to mascot-engine or to character-forge-v2 and ComfyUI, then uploads the picture, which the app shows." font-family="Mukta,system-ui,sans-serif"><defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><rect x="20" y="20" width="240" height="88" rx="12" fill="var(--bg)" stroke="currentColor" stroke-width="2.5"/><text x="140.0" y="47" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">LinkedIn app</text><text x="140.0" y="68" text-anchor="middle" font-size="15" fill="var(--ink)">online, on Vercel</text><text x="140.0" y="88" text-anchor="middle" font-size="15" fill="var(--ink)">scene text + chosen way</text><rect x="360" y="20" width="240" height="88" rx="12" fill="var(--bg)" stroke="currentColor" stroke-width="2.5"/><text x="480.0" y="47" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">Task queue</text><text x="480.0" y="68" text-anchor="middle" font-size="15" fill="var(--ink)">online, on Vercel</text><text x="480.0" y="88" text-anchor="middle" font-size="15" fill="var(--ink)">keeps the job until taken</text><rect x="700" y="20" width="240" height="88" rx="12" fill="var(--bg)" stroke="currentColor" stroke-width="2.5"/><text x="820.0" y="47" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">Image agent</text><text x="820.0" y="68" text-anchor="middle" font-size="15" fill="var(--ink)">a Python program</text><text x="820.0" y="88" text-anchor="middle" font-size="15" fill="var(--ink)">on the Mac</text><polyline points="260,64 358,64" fill="none" stroke="currentColor" stroke-width="2.5"  marker-end="url(#a1)"/><text x="309" y="54" text-anchor="middle" font-size="15" fill="currentColor">adds a job</text><polyline points="600,64 698,64" fill="none" stroke="currentColor" stroke-width="2.5"  marker-end="url(#a1)"/><text x="649" y="54" text-anchor="middle" font-size="15" fill="currentColor">job taken</text><polyline points="820,108 820,164" fill="none" stroke="currentColor" stroke-width="2.5"  marker-end="url(#a1)"/><rect x="700" y="166" width="240" height="48" rx="12" fill="var(--bg)" stroke="currentColor" stroke-width="2.5"/><text x="820.0" y="193" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">Which way was chosen?</text><polyline points="700,190 480,190 480,254" fill="none" stroke="currentColor" stroke-width="2.5"  marker-end="url(#a1)"/><text x="590" y="180" text-anchor="middle" font-size="15" fill="currentColor">drawn by code</text><polyline points="820,214 820,254" fill="none" stroke="currentColor" stroke-width="2.5"  marker-end="url(#a1)"/><polyline points="820,214 820,254" fill="none" stroke="currentColor" stroke-width="2.5"  marker-end="url(#a1)"/><text x="806" y="238" text-anchor="end" font-size="15" fill="currentColor">AI image, or quick</text><rect x="360" y="256" width="240" height="88" rx="12" fill="#1d6b38" stroke="currentColor" stroke-width="2.5"/><text x="480.0" y="283" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">mascot-engine</text><text x="480.0" y="304" text-anchor="middle" font-size="15" fill="#fff">picks a scene, adjusts it,</text><text x="480.0" y="324" text-anchor="middle" font-size="15" fill="#fff">draws it in 3D</text><rect x="700" y="256" width="240" height="88" rx="12" fill="var(--bg)" stroke="currentColor" stroke-width="2.5"/><text x="820.0" y="283" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">character-forge-v2</text><text x="820.0" y="304" text-anchor="middle" font-size="15" fill="var(--ink)">sends Dev’s reference picture</text><text x="820.0" y="324" text-anchor="middle" font-size="15" fill="var(--ink)">and the scene text</text><polyline points="820,344 820,384" fill="none" stroke="currentColor" stroke-width="2.5"  marker-end="url(#a1)"/><rect x="700" y="386" width="240" height="88" rx="12" fill="var(--bg)" stroke="currentColor" stroke-width="2.5"/><text x="820.0" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">ComfyUI</text><text x="820.0" y="434" text-anchor="middle" font-size="15" fill="var(--ink)">Qwen-Image-Edit model</text><text x="820.0" y="454" text-anchor="middle" font-size="15" fill="var(--ink)">makes a new picture</text><rect x="360" y="514" width="580" height="68" rx="12" fill="var(--bg)" stroke="currentColor" stroke-width="2.5"/><text x="650.0" y="541" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">Image agent, again</text><text x="650.0" y="562" text-anchor="middle" font-size="15" fill="var(--ink)">turns the picture into a small WebP file and uploads it to the queue</text><polyline points="480,344 480,512" fill="none" stroke="currentColor" stroke-width="2.5"  marker-end="url(#a1)"/><polyline points="820,474 820,512" fill="none" stroke="currentColor" stroke-width="2.5"  marker-end="url(#a1)"/><polyline points="360,548 140,548 140,110" fill="none" stroke="currentColor" stroke-width="2.5"  marker-end="url(#a1)"/><text x="152" y="400" text-anchor="start" font-size="15" fill="currentColor">app shows</text><text x="152" y="420" text-anchor="start" font-size="15" fill="currentColor">the picture</text></svg></div>
+<figcaption>Both ways share the same app, queue and agent. Only the part that makes the picture differs. If code drawing fails, the app says so and offers an AI image; it never switches by itself.</figcaption></figure>
+</div></section>
+
+<section class="band lilac"><div class="in">
+<h2>Inside the code drawing step</h2>
+<figure class="gap"><div class="scroll" tabindex="0" role="group" aria-label="Diagram, scrolls sideways on small screens"><svg viewBox="0 0 960 470" role="img" aria-label="The text model picks one of 23 scenes and adjusts it, code checks it with up to three tries, then code builds the 3D stage, paints flat colours and draws the lines." font-family="Mukta,system-ui,sans-serif"><defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><rect x="10" y="20" width="205" height="88" rx="12" fill="var(--bg)" stroke="currentColor" stroke-width="2.5"/><text x="112.5" y="47" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">23 scene cards</text><text x="112.5" y="68" text-anchor="middle" font-size="15" fill="var(--ink)">one line about each</text><text x="112.5" y="88" text-anchor="middle" font-size="15" fill="var(--ink)">ready-made scene</text><rect x="265" y="20" width="205" height="88" rx="12" fill="var(--bg)" stroke="currentColor" stroke-width="2.5"/><text x="367.5" y="47" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">Menu of parts</text><text x="367.5" y="68" text-anchor="middle" font-size="15" fill="var(--ink)">places, faces and</text><text x="367.5" y="88" text-anchor="middle" font-size="15" fill="var(--ink)">options allowed</text><polyline points="112,108 112,166" fill="none" stroke="currentColor" stroke-width="2.5"  marker-end="url(#a2)"/><polyline points="367,108 367,166" fill="none" stroke="currentColor" stroke-width="2.5"  marker-end="url(#a2)"/><rect x="10" y="168" width="205" height="88" rx="12" fill="#ef6f53" stroke="currentColor" stroke-width="2.5"/><text x="112.5" y="195" text-anchor="middle" font-size="18" font-weight="700" fill="#17141f">1. Pick a scene</text><text x="112.5" y="216" text-anchor="middle" font-size="15" fill="#17141f">text model scores the</text><text x="112.5" y="236" text-anchor="middle" font-size="15" fill="#17141f">best three, 0 to 10</text><rect x="265" y="168" width="205" height="88" rx="12" fill="#ef6f53" stroke="currentColor" stroke-width="2.5"/><text x="367.5" y="195" text-anchor="middle" font-size="18" font-weight="700" fill="#17141f">2. Adjust it</text><text x="367.5" y="216" text-anchor="middle" font-size="15" fill="#17141f">text model changes place,</text><text x="367.5" y="236" text-anchor="middle" font-size="15" fill="#17141f">face and prop options</text><rect x="520" y="168" width="205" height="88" rx="12" fill="#1d6b38" stroke="currentColor" stroke-width="2.5"/><text x="622.5" y="195" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">3. Check it</text><text x="622.5" y="216" text-anchor="middle" font-size="15" fill="#fff">code measures the 3D</text><text x="622.5" y="236" text-anchor="middle" font-size="15" fill="#fff">scene for mistakes</text><polyline points="215,212 263,212" fill="none" stroke="currentColor" stroke-width="2.5"  marker-end="url(#a2)"/><polyline points="470,212 518,212" fill="none" stroke="currentColor" stroke-width="2.5"  marker-end="url(#a2)"/><polyline points="622,256 622,300 367,300 367,258" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray='7 6' marker-end="url(#a2)"/><text x="494" y="322" text-anchor="middle" font-size="15" fill="currentColor">mistakes found: try again, 3 tries in all</text><rect x="775" y="168" width="175" height="88" rx="12" fill="var(--bg)" stroke="currentColor" stroke-width="2.5"/><text x="862.5" y="195" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">Scene file</text><text x="862.5" y="216" text-anchor="middle" font-size="15" fill="var(--ink)">plain JSON data</text><polyline points="725,212 773,212" fill="none" stroke="currentColor" stroke-width="2.5"  marker-end="url(#a2)"/><polyline points="680,168 680,120 862,120 862,166" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray='7 6' marker-end="url(#a2)"/><text x="771" y="90" text-anchor="middle" font-size="15" fill="currentColor">still wrong after 3 tries:</text><text x="771" y="110" text-anchor="middle" font-size="15" fill="currentColor">use the approved scene as it was</text><polyline points="862,256 862,364" fill="none" stroke="currentColor" stroke-width="2.5"  marker-end="url(#a2)"/><rect x="745" y="366" width="205" height="88" rx="12" fill="#1d6b38" stroke="currentColor" stroke-width="2.5"/><text x="847.5" y="393" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">4. Build the stage</text><text x="847.5" y="414" text-anchor="middle" font-size="15" fill="#fff">place Dev, props, room</text><text x="847.5" y="434" text-anchor="middle" font-size="15" fill="#fff">and camera in 3D</text><rect x="500" y="366" width="205" height="88" rx="12" fill="#1d6b38" stroke="currentColor" stroke-width="2.5"/><text x="602.5" y="393" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">5. Paint flat colours</text><text x="602.5" y="414" text-anchor="middle" font-size="15" fill="#fff">one colour and one</text><text x="602.5" y="434" text-anchor="middle" font-size="15" fill="#fff">shadow per surface</text><rect x="255" y="366" width="205" height="88" rx="12" fill="#1d6b38" stroke="currentColor" stroke-width="2.5"/><text x="357.5" y="393" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">6. Draw the lines</text><text x="357.5" y="414" text-anchor="middle" font-size="15" fill="#fff">find edges, grow them</text><text x="357.5" y="434" text-anchor="middle" font-size="15" fill="#fff">into ink outlines</text><rect x="10" y="366" width="205" height="88" rx="12" fill="var(--bg)" stroke="currentColor" stroke-width="2.5"/><text x="112.5" y="393" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">Picture</text><text x="112.5" y="414" text-anchor="middle" font-size="15" fill="var(--ink)">1080 × 1080 PNG,</text><text x="112.5" y="434" text-anchor="middle" font-size="15" fill="var(--ink)">to the image agent</text><polyline points="745,410 707,410" fill="none" stroke="currentColor" stroke-width="2.5"  marker-end="url(#a2)"/><polyline points="500,410 462,410" fill="none" stroke="currentColor" stroke-width="2.5"  marker-end="url(#a2)"/><polyline points="255,410 217,410" fill="none" stroke="currentColor" stroke-width="2.5"  marker-end="url(#a2)"/></svg></div>
+<figcaption><b>Coral</b> steps use the text model, Qwen 3.6 27B, running locally through Ollama. <b>Green</b> steps are ordinary code. Nearly all of the 98 seconds goes to loading and asking the text model; building and drawing took about 3.</figcaption></figure>
+
+<div class="two gap">
+<div><h3>A real example: the CCTV post</h3>
+<p>The text model chose the scene “he points at a computer monitor on a desk” with 8 out of 10. It also reported what the library lacks: <b>phone in hand, camera on desk</b>.</p>
+<p>It then sent back three changes. They passed the checks the first time. (This run was on 26 December. A phone and a camera have been added since.)</p>
+<table><thead><tr><th>Part of the scene</th><th>Approved</th><th>Changed to</th></tr></thead><tbody>
+<tr><td>Dev’s face</td><td>smile</td><td>curious</td></tr>
+<tr><td>Monitor shows</td><td>rising line</td><td>connected dots</td></tr>
+<tr><td>Mug colour</td><td>coral</td><td>slate</td></tr></tbody></table>
+<p><b>This is also why code misses specific stories.</b> In the LinkedIn app the model may change the place, the face and the options of props already there. It may not change the pose or the camera, or add a prop. That keeps every picture clean, but it can’t put a phone in his hand.</p></div>
+<div><h3>A scene is just data</h3>
+<p>This is the scene file (JSON) for that picture, shortened. “props” lists the assets; each has its own file, shown in the next part:</p>
+<pre tabindex="0"><code>{
+  "mascot": "dev",
+  "pose": "tap",
+  "face": { "name": "curious" },
+  "props": [
+    { "id": "desk" },
+    { "id": "monitor", "on": "desk",
+      "meet": { "to": "fingerL", "at": "screen" },
+      "options": { "design": "nodes" } },
+    { "id": "mug", "on": "desk",
+      "options": { "color": "slate" } }
+  ],
+  "backdrop": { "id": "office" },
+  "camera": { "angle": -66, "framing": "waist" }
+}</code></pre>
+<p>“Meet” slides the monitor until its screen touches his left fingertip. The same file always gives the same picture.</p></div>
+</div></div></section>
+
+<section class="band" id="things"><div class="in">
+<h2>An asset is a JSON file too</h2>
+<p>There is no picture or finished 3D model stored for a mug. There is a JSON file that lists its parts, and code builds the mug from it each time. Every asset is one such file in the <a href="../assets/">assets</a> folder.</p>
+
+<h3 class="gap2">Example 1: the mug, part by part</h3>
+<div class="four gap"><figure><img src="overview/mug1.webp" width="420" height="420" alt="A plain cream cup without a handle"><figcaption><b>1.</b> An outline turned round, like clay on a wheel</figcaption></figure><figure><img src="overview/mug2.webp" width="420" height="420" alt="The cup with a handle"><figcaption><b>2.</b> A bent tube: the handle</figcaption></figure><figure><img src="overview/mug3.webp" width="420" height="420" alt="The cup with a soft shadow under it"><figcaption><b>3.</b> Coffee inside, shadow below</figcaption></figure><figure><img src="overview/mug4.webp" width="420" height="420" alt="A coral mug with steam"><figcaption><b>4.</b> Two options changed: coral, with steam</figcaption></figure></div>
+<div class="two gap"><div>
+<p>This is <a href="../assets/mug.json">assets/mug.json</a>, shortened. All sizes are in metres.</p><pre tabindex="0"><code>{
+  "card": {
+    "what": "Coffee mug, 13 cm tall ...",
+    "when": "a break, a morning, a calm moment",
+    "words": ["coffee", "tea", "cup", "break"],
+    "size": [0.11, 0.13, 0.16],
+    "stands": ["table", "hand"],
+    "grip": { "at": [0, 0.070, 0.112], "thumb": "up" },
+    "ways": [
+      { "name": "held", "pose": "holdMug", "hand": "R" },
+      { "name": "on a table" }
+    ]
+  },
+  "options": {
+    "color": { "type": "choice",
+               "of": ["cream", "coral", "yellow",
+                      "blue", "slate"],
+               "default": "cream" },
+    "steam": { "type": "yes/no", "default": false }
+  },
+  "looks": {
+    "cup":    { "tone": "color" },
+    "coffee": { "color": "#5b3420" }
+  },
+  "parts": [
+    { "kind": "lathe", "look": "cup",
+      "profile": [[0, 0.001], [0.044, 0], ...] },
+    { "kind": "tube", "look": "cup",
+      "note": "the handle", "radius": 0.0085,
+      "path": [[0, 0.104, 0.049], ...] },
+    { "kind": "disc", "look": "coffee",
+      "radius": 0.049, "at": [0, 0.108, 0] },
+    { "kind": "behaviour", "if": "steam",
+      "do": "steam" },
+    { "kind": "shadow",
+      "shape": { "ellipse": [0.072, 0.066] } }
+  ]
+}</code></pre></div>
+<div><h3>How to read it</h3>
+<table class="stack"><thead><tr><th>Block</th><th>What it says</th></tr></thead><tbody>
+<tr><td><b>card</b></td><td>What it is, when it suits a post, where it may stand, where a hand holds it, and ready ways to use it. A text model searches these cards.</td></tr>
+<tr><td><b>options</b></td><td>What a scene may change: here the colour and the steam.</td></tr>
+<tr><td><b>looks</b></td><td>The colours. “tone: color” means: take the colour chosen in the options.</td></tr>
+<tr><td><b>parts</b></td><td>The shapes, one by one. A few kinds cover most things: turned outline, tube, plate, disc, ball.</td></tr></tbody></table>
+<p>The file may set how thick the black lines are. The engine finds where they go and adds the shading, so every asset has the same style.</p></div></div>
+
+<h3 class="gap2">Example 2: one padlock file, many padlocks</h3>
+<p>A scene names the asset and sets its options. The file <a href="../assets/padlock.json">assets/padlock.json</a> stays the same. This is all that changes in the scene:</p>
+<div class="three gap"><div><figure><img src="overview/pad1.webp" width="420" height="420" alt="A closed yellow padlock"></figure><pre tabindex="0"><code>{ "id": "padlock" }</code></pre></div><div><figure><img src="overview/pad2.webp" width="420" height="420" alt="The same padlock, open"></figure><pre tabindex="0"><code>{ "id": "padlock",
+  "options": { "open": 1 } }</code></pre></div><div><figure><img src="overview/pad3.webp" width="420" height="420" alt="The same padlock in blue"></figure><pre tabindex="0"><code>{ "id": "padlock",
+  "options": { "color": "blue" } }</code></pre></div></div>
+<p>“open” can be any number from 0 to 1, so in an animation the lock can open slowly. Inside the file, a small formula moves the shackle:</p><pre tabindex="0"><code>"at":   ["-leg", "top + open * 0.074", 0],
+"turn": [0, "open * -28", 0]</code></pre>
+
+<div class="two gap2"><div><h3>Example 3: a free 3D model</h3>
+<p>The burger was not described by hand. Its shape came from a free model, and a command turned it into two JSON files: the list of points, and a normal asset file that uses them. The engine then draws it in our style.</p><pre tabindex="0"><code>assets/meshes/burger.json   (the points)
+{ "points": [310, 1600, -310, 310, 1600, ...] }
+
+assets/burger.json          (the asset, shortened)
+{
+  "card": {
+    "what": "Burger with cheese, tomato and salad.",
+    "source": { "name": "Food Kit by Kenney",
+                "licence": "CC0" }
+  },
+  "parts": [
+    { "kind": "mesh", "mesh": "burger" },
+    { "kind": "shadow",
+      "shape": { "ellipse": [0.135, 0.135] } }
+  ]
+}</code></pre></div><figure><img src="overview/burger.webp" width="420" height="420" alt="A cartoon burger with thick black outlines"><figcaption>Imported, then drawn in our style</figcaption></figure></div>
+
+<h3 class="gap2">How the files fit together</h3>
+<table class="stack"><thead><tr><th>File</th><th>Format</th><th>What it describes</th></tr></thead><tbody>
+<tr><td><b>Asset</b>, <a href="../assets/">assets</a></td><td>JSON</td><td>One thing: its parts, options and where to hold it</td></tr>
+<tr><td><b>Scene</b>, <a href="../scenes/">scenes</a></td><td>JSON</td><td>Who is there, in which pose, with which assets and options, and the camera</td></tr>
+<tr><td><b>Plan</b>, <a href="../scenes/plans/">scenes/plans</a></td><td>JSON</td><td>The same in words only. The engine turns it into a scene</td></tr>
+<tr><td><b>Person</b>, such as <a href="../src/characters/kabir/sheet.ts">Kabir</a></td><td>TypeScript</td><td>A sheet of values for skin, face, hair, build and clothes. Data as well, but kept in a code file for now</td></tr></tbody></table>
+<p>To write a new asset, follow <a href="ASSETS.md">docs/ASSETS.md</a>.</p>
+</div></section>
+
+<section class="band lilac"><div class="in">
+<h2>The newer way: describe a scene in words</h2>
+<div class="two gap"><div>
+<p>The engine can also build a scene that nobody prepared. A text model finds the right things by searching their cards, then writes who does what, with no numbers at all. This is the whole plan for Rao’s picture above:</p>
+<pre tabindex="0"><code>{
+  "who": "rao",
+  "does": { "asset": "priceTag",
+            "way": "held up by its string" },
+  "things": [
+    { "asset": "counter",
+      "place": "in front of him" },
+    { "asset": "paperBag",
+      "on": "counter", "at": "left" }
+  ],
+  "face": "worried"
+}</code></pre></div>
+<div><h3>Rules do the rest</h3>
+<ul><li>A hand goes to the right spot on a thing, and the arm follows</li><li>Boards and screens turn to the viewer</li><li>Small things get a table to stand on</li><li>A face that contradicts the pose is refused, with a plain reason</li></ul>
+<p>Missing things can be made in two ways. A free 3D model can be imported and is redrawn in our style. Or a text model describes the parts and the program builds the thing.</p>
+<p>In a test with 12 new objects, the 27B model made about 8 usable ones when it could see its own drawing and correct it. It failed on a cricket bat and a piggy bank.</p>
+<p class="note">This way works in the engine, but the LinkedIn app does not use it yet. The app still starts from the 23 approved scenes, and draws only Dev by code.</p></div></div>
+</div></section>
+
+<section class="band" id="sizes"><div class="in">
+<h2>How big the files are: all 56 assets fit in about 0.3 MB</h2>
+<p>An asset is stored as a short description of its shapes, not as a picture. That is why it takes kilobytes, and why it stays sharp at any size.</p>
+<table class="stack"><thead><tr><th>What</th><th>Typical size</th><th>All together</th></tr></thead><tbody>
+<tr><td><b>An asset</b>, such as the mug (2 KB), laptop (5 KB) or server rack (8 KB)</td><td>4.5 KB, largest 11 KB</td><td>259 KB for 56</td></tr>
+<tr><td><b>Shape of an imported 3D model</b>, such as the burger (4 KB) or pizza (23 KB)</td><td>5 KB, largest 23 KB</td><td>56 KB for 6</td></tr>
+<tr><td><b>A scene</b>, or a plan in words</td><td>under 0.5 KB</td><td>50 KB for 130</td></tr>
+<tr><td><b>A person’s own sheet</b>: face, hair, clothes, build</td><td>9 to 18 KB</td><td>66 KB for 5</td></tr>
+<tr><td><b>The whole engine for a browser</b>, with every asset and person inside</td><td></td><td>1.35 MB, or 0.4 MB compressed</td></tr>
+<tr><td><b>A finished picture</b>, 1080 x 1080</td><td>about 70 KB</td><td></td></tr>
+<tr><td><b>A finished 4 to 5 second clip</b></td><td>0.9 to 2.1 MB</td><td></td></tr></tbody></table>
+<p>Assets and scenes need no CDN (a network of servers that hands out large files quickly). Today they are not even downloaded: the Mac has them, and only the finished picture is uploaded. Finished clips are the first thing that could need one.</p>
+</div></section>
+
+<section class="band lilac"><div class="in">
+<h2>How Dev and the others are made</h2>
+<figure class="gap"><img src="overview/turn.webp" width="1800" height="777" loading="lazy" alt="Dev standing, seen from the front, three-quarter, side and back"><figcaption>One 3D model, drawn from different sides. That is why he always looks the same.</figcaption></figure>
+<div class="two gap"><div><h3>One body, five sheets</h3><p>Skeleton, hands, poses, faces and the way everything is drawn are shared. What makes a person is one sheet: skin, head and face shape, hair, build, clothes, shoes, height, and their own way to stand and smile.</p><p>A new person is mostly a new sheet. New kinds of hair or clothes still need some new code.</p></div>
+<figure><img src="overview/faces.webp" alt="Kabir, Meera, Dev, Tara and Rao, each smiling, worried, surprised and focused" width="1400" height="1180" loading="lazy"><figcaption>The same four moods on each face</figcaption></figure></div>
+<div class="three gap">
+<div><h3>Body</h3><p>Simple shapes such as balls, sticks and rounded blocks are melted together by a formula, so a nose or finger has no seam. Inside is a skeleton with joints. A pose is a list of joint angles.</p></div>
+<div><h3>Hands and feet</h3><p>When a hand must touch something, the code works backwards from the hand to find the right elbow and shoulder angles. A held mug is attached to the palm.</p></div>
+<div><h3>Cartoon look</h3><p>Each surface has one flat colour and one hard shadow. Black lines are found where shapes end or overlap, then grown to pen width. The picture is drawn four times with tiny shifts and averaged, so edges are smooth.</p></div>
+</div>
+<div class="stats gap">
+<div><b>5</b> people</div><div><b>26</b> poses</div><div><b>25</b> faces</div><div><b>56</b> assets</div><div><b>4</b> places</div><div><b>11</b> movements</div></div>
+</div></section>
+
+<section class="band"><div class="in">
+<div class="two">
+<div><h2>How the checks work</h2>
+<p>The checks measure the 3D scene directly, without looking at a picture. Each fault comes with a suggested fix, which goes back to the text model. They look for:</p>
+<ul><li>names or values that don’t exist</li><li>joints bent further than a person can</li><li>hands that don’t reach what they should touch</li><li>props that float or stand in the wrong place</li><li>things that cut through each other</li><li>a head or prop cropped by the picture’s edge</li></ul>
+<p class="note">They can’t judge whether the picture suits the post.</p></div>
+<div><h2>How he moves</h2>
+<p>An animation is the same scene file with one more line, for example “5 seconds, sip”. For every moment the code works out what the movement adds to the still pose, then puts hands and feet back on what they touch.</p>
+<p>It draws 24 pictures a second, redrawing only what changed, and a tool called ffmpeg joins them into an MP4. Breathing and blinking are added by themselves. The end of a loop meets its beginning.</p></div>
+</div>
+<h2 class="gap2">Where the code lives</h2>
+<table class="stack"><thead><tr><th>Project</th><th>Its job</th><th>Built with</th></tr></thead><tbody>
+<tr><td><b>mascot-engine</b></td><td>New. Everything that draws by code: people, things, scenes, checks, animation</td><td>TypeScript, Three.js, a hidden Chromium browser</td></tr>
+<tr><td><b>character-forge-v2</b></td><td>The AI image route, unchanged</td><td>Python, ComfyUI, Qwen-Image-Edit</td></tr>
+<tr><td><b>task-queue</b></td><td>The queue, and the image agent that now chooses between the two</td><td>Python, FastAPI</td></tr>
+<tr><td><b>linkedin-content-agent</b></td><td>The app, with the new three-way choice</td><td>Python, FastAPI, React</td></tr></tbody></table>
+<p class="note">mascot-engine is about 18,000 lines of code with 1,029 automated tests. It is public on GitHub. It needs no paid service to draw a picture.</p>
+</div></section>
+
+<script>{
+const F={"loop-coffee.jpg":"overview/loop-coffee.webp","loop-coffee.mp4":"overview/loop-coffee.mp4","loop-gears.jpg":"overview/loop-gears.webp","loop-gears.mp4":"overview/loop-gears.mp4","loop-juggle.jpg":"overview/loop-juggle.webp","loop-juggle.mp4":"overview/loop-juggle.mp4","loop-lever.jpg":"overview/loop-lever.webp","loop-lever.mp4":"overview/loop-lever.mp4","loop-tangle.jpg":"overview/loop-tangle.webp","loop-tangle.mp4":"overview/loop-tangle.mp4","loop-tap-chart.jpg":"overview/loop-tap-chart.webp","loop-tap-chart.mp4":"overview/loop-tap-chart.mp4","loop-typing.jpg":"overview/loop-typing.webp","loop-typing.mp4":"overview/loop-typing.mp4","loop-walk.jpg":"overview/loop-walk.webp","loop-walk.mp4":"overview/loop-walk.mp4","loop-wave.jpg":"overview/loop-wave.webp","loop-wave.mp4":"overview/loop-wave.mp4"};
+const L=[['tangle','Untangling cables'],['coffee','Coffee break'],['tap-chart','A rising chart'],['gears','Turning the gears'],['juggle','Juggling'],['typing','Working late'],['lever','Pulling the lever'],['walk','Walking'],['wave','Saying hello']];
+const box=document.getElementById('loops'),b=document.getElementById('play');
+box.innerHTML=L.map(([f,t])=>`<figure><video src="${F[`loop-${f}.mp4`]}" poster="${F[`loop-${f}.jpg`]}" width="600" height="600" muted loop playsinline preload="auto" aria-label="Animation: ${t}"></video><figcaption>${t}</figcaption></figure>`).join('');
+const vs=[...box.querySelectorAll('video')];
+let on=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const set=()=>{b.textContent=on?'Pause all':'Play all';vs.forEach(v=>{v.muted=true;on?v.play().catch(()=>{}):v.pause()})};
+b.addEventListener('click',()=>{on=!on;set()});set();
+}</script>
+</body></html>
