@@ -2,14 +2,23 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { checkScene, type Check, type Finding } from '../src/check/index.ts';
 import { checkWays } from '../src/check/ways.ts';
+import { PEOPLE } from './people.ts';
 
 export const read = (file: string): unknown => JSON.parse(readFileSync(file, 'utf8'));
 const text = (found: Finding[]): string => found.map((f) => `${f.level} ${f.check}: ${f.problem} -> ${f.try}`).join('\n');
 
+const errors = (scene: unknown): string => text(checkScene(scene).filter((f) => f.level === 'error'));
+
 /** The owner has approved these scenes, so an error is a fault of the check. */
 export function checkApproved(kind: 'lib' | 'loop', part = 0, parts = 1): void {
   const files = readdirSync('scenes').filter((f) => f.startsWith(`${kind}-`)).filter((_, i) => i % parts === part);
-  test.each(files)('%s has no errors', (file) => expect(text(checkScene(read(`scenes/${file}`)).filter((f) => f.level === 'error'))).toBe(''));
+  test.each(files)('%s has no errors', (file) => expect(errors(read(`scenes/${file}`))).toBe(''));
+}
+
+/** The approved scenes also hold for everybody who shares his skeleton. */
+export function checkEverybody(part: number, parts: number): void {
+  const files = readdirSync('scenes').filter((f) => f.startsWith('lib-')), others = PEOPLE.filter((id) => id !== 'dev');
+  test.each(files.flatMap((file) => others.map((id) => [file, id] as const)).filter((_, i) => i % parts === part))('%s has no errors with %s', (file, mascot) => expect(errors({ ...read(`scenes/${file}`) as object, mascot })).toBe(''));
 }
 
 /** Every way, pose and angle on the card of each asset gives a scene without errors. */
