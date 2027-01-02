@@ -9,8 +9,8 @@ type V3 = THREE.Vector3;
 /** Threads that are worked out: across and down. Each square between them is drawn as FINE x FINE smaller ones. */
 const ACROSS = 25, ROWS = 15, FINE = 4;
 const DOWN = new THREE.Vector3(0, -1, 0), v3 = (x = 0, y = 0, z = 0): V3 => new THREE.Vector3(x, y, z);
-/** Half the thickness of a thigh with the cloth on it, by distance from the hip. */
-const THIGH = through([[0, 0.0525], [0.05, 0.0480], [0.10, 0.0435], [0.146, 0.0395]]);
+/** Half the thickness of a usual thigh with the cloth on it, by distance from the hip, and how far its middle lies inside the line of the bone. */
+const THIGH = through([[0, 0.0525], [0.05, 0.0480], [0.10, 0.0435], [0.146, 0.0395]]), INSIDE = through([[0, 0.005], [0.04, 0.004], [0.10, -0.001], [0.146, -0.002]]);
 /** The seat, which stays where it is when a thigh moves. */
 const SEAT = [egg([0.050, 0.354, -0.004], [0.0480, 0.0420, 0.0600]), egg([-0.050, 0.354, -0.004], [0.0480, 0.0420, 0.0600]), egg([0, 0.383, 0.002], [0.0940, 0.0440, 0.0655])];
 
@@ -22,10 +22,13 @@ const SEAT = [egg([0.050, 0.354, -0.004], [0.0480, 0.0420, 0.0600]), egg([-0.050
 export class Skirt {
   private readonly joints: Record<JointName, THREE.Object3D>;
   private readonly panels: Panel[];
+  /** How thick the thighs are, as a share of the usual. */
+  private readonly thigh: number;
   private done = '';
 
   constructor(joints: Record<JointName, THREE.Object3D>, sheet: TopSheet, trunk: Sections, host: Surface) {
     this.joints = joints;
+    this.thigh = sheet.skirt!.thigh;
     this.panels = ([1, -1] as const).map((face) => new Panel(joints.hips, sheet, trunk, host, face));
     this.update();
   }
@@ -36,15 +39,19 @@ export class Skirt {
     if (key === this.done) return;
     this.done = key;
     const pull = DOWN.clone().applyQuaternion(hips.quaternion.clone().invert());
-    const legs = [hipR, hipL].map((joint, i) => {
-      const along = DOWN.clone().applyQuaternion(joint.quaternion);
-      return { from: v3((i ? 1 : -1) * JOINT.hip[0], JOINT.hip[1], JOINT.hip[2]), along, turn: new THREE.Quaternion().setFromUnitVectors(DOWN, along), raised: (Math.atan2(along.z, -along.y) * 180) / Math.PI };
+    const legs = [hipR, hipL].map((joint, i): Leg => {
+      const along = DOWN.clone().applyQuaternion(joint.quaternion), raised = (Math.atan2(along.z, -along.y) * 180) / Math.PI, side = i ? 1 : -1;
+      // Trousers are wider where a leg is bent, so the cloth keeps the full distance from a raised one.
+      const bent = ease(Math.abs(raised), 12, 30), share = this.thigh + (1 - this.thigh) * bent;
+      return { side, from: v3(side * JOINT.hip[0], JOINT.hip[1], JOINT.hip[2]), along, turn: new THREE.Quaternion().setFromUnitVectors(DOWN, along), raised, thick: (t) => THIGH(t) * share + 0.005 * bent * (1 - ease(t, 0.03, 0.07)), inside: (t) => INSIDE(t) * (1 - bent) };
     });
     for (const panel of this.panels) panel.hang(pull, legs);
   }
 }
 
-interface Leg { from: V3; along: V3; turn: THREE.Quaternion; /** Degrees to the front. */ raised: number }
+interface Leg { /** 1 = left. */ side: number; from: V3; along: V3; turn: THREE.Quaternion; /** Degrees to the front. */ raised: number;
+  /** By distance from the hip: half its thickness, and how far its middle lies inside the line of the bone. */
+  thick: (t: number) => number; inside: (t: number) => number }
 
 class Panel {
   /** 1 = in front, -1 = behind. */
@@ -96,9 +103,11 @@ class Panel {
     const lengths = rest.map((row, i) => row.map((p, j) => (i ? p.distanceTo(rest[i - 1]![j]!) : 0)));
     for (let j = 0; j < ACROSS; j++) {
       const top = rest[0]![j]!, left = ease(top.x, -0.034, 0.034);
-      const paths = legs.map(({ from, along, turn, raised }, k) => {
+      const paths = legs.map(({ from, along, turn, raised, thick, inside }, k) => {
         if (k ? left === 0 : left === 1) return undefined;
-        const out = v3(0, 0, face).applyQuaternion(turn), towards = pull.dot(out), room = THIGH(0.05);
+        // The thigh is round: a thread beside it hangs past it, unless the thigh is raised and the cloth lies on it.
+        const wide = thick(0.05), beside = Math.min(1, Math.max(0, (k ? top.x : -top.x) - JOINT.hip[0] + inside(0)) / wide), flat = ease(Math.abs(raised), 25, 60);
+        const out = v3(0, 0, face).applyQuaternion(turn), towards = pull.dot(out), room = wide * (flat + (1 - flat) * Math.sqrt(1 - beside * beside));
         const gap = top.clone().sub(from).dot(out) - room, meets = gap <= 0 ? 0 : towards < -1e-3 ? gap / -towards : Infinity;
         // Seated, the cloth behind goes forward under the thighs.
         const under = face < 0 ? ease(raised, 38, 82) : 0;
@@ -123,9 +132,9 @@ class Panel {
     // Evened out, kept off the legs, and no longer or shorter than it is.
     const step = v3(), middle = v3();
     const keepOff = (p: V3): void => {
-      for (const { from, along } of legs) {
-        const t = Math.max(0, Math.min(BONE.thigh, step.copy(p).sub(from).dot(along))), r = THIGH(t) + 0.001;
-        const away = step.copy(p).sub(from).addScaledVector(along, -t), d = away.length();
+      for (const { side, from, along, thick, inside } of legs) {
+        const t = Math.max(0, Math.min(BONE.thigh, step.copy(p).sub(from).dot(along))), r = thick(t) + 0.001;
+        const away = step.copy(p).sub(from).addScaledVector(along, -t), d = away.setX(away.x + side * inside(t)).length();
         if (d < r && d > 1e-5) p.addScaledVector(away, r / d - 1);
       }
       for (const part of SEAT) {

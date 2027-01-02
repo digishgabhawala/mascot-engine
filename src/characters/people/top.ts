@@ -5,6 +5,7 @@ import { contour, ease, loft, onSection, perVertex, sections, strip, through, ty
 import { Garment, type Hinge } from './garment.ts';
 import { hoodOf } from './hood.ts';
 import { leavesOf } from './leaves.ts';
+import { pouchOf } from './pouch.ts';
 import type { Edge, Fold, P2, TopSheet } from './sheet.ts';
 import { H, JOINT, fromFront, seat } from './size.ts';
 import { Skirt } from './skirt.ts';
@@ -121,6 +122,7 @@ export function buildTop(joints: Record<JointName, THREE.Object3D>, sheet: TopSh
   drawFolds(shirt, joints, cloth, host, cut);
   if (sheet.stripes) drawStripes(shirt, cloth, sheet);
   if (sheet.leaves) for (const part of leavesOf(sheet.leaves, sheet, blend(0, ...[...under, sheet].map((s) => field(cutOf(s)))))) { seat(part.geometry, JOINT.hips); shirt.add(part); }
+  if (sheet.pocket) { const { mesh, lines } = pouchOf(sheet.pocket, sheet, cut.sections); for (const part of [mesh, ...lines]) shirt.add(part); }
   if (sheet.hood) for (const part of hoodOf(sheet.hood, sheet)) { seat(part.geometry, JOINT.hips); shirt.add(part); }
   const sleeved = sheet.long ? (['L', 'R'] as const).flatMap((side) => longSleeve(joints, side, sheet.long!, host)) : [];
   return [{ update: () => { shadeSides(); shirt.update(); } }, ...sleeved, ...(sheet.skirt ? [new Skirt(joints, sheet, cut.sections, host)] : [])];

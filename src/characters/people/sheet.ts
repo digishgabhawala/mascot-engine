@@ -205,6 +205,7 @@ export interface TopSheet {
   folds: readonly Fold[];
   seams?: readonly Seam[];
   hood?: HoodSheet;
+  pocket?: PocketSheet;
   skirt?: SkirtSheet;
 }
 
@@ -214,11 +215,15 @@ export interface LeavesSheet { fold: readonly P3[]; edge: readonly P3[]; thick: 
 /** A hood that lies on the shoulders: the roll round the neck, for the left half from behind to the front, with its thickness, and the bag behind: middle and half size. */
 export interface HoodSheet { roll: readonly P3[]; thick: readonly number[]; bag: readonly [P3, P3]; cord: Tone }
 
+/** A pocket across the belly, open at both slanted sides: its lower edge, half its width and the height where the slant begins and where it ends, and how far the openings stand off. */
+export interface PocketSheet { low: number; corner: P2; top: P2; gape: number }
+
 /**
  * A top that goes on below the hips, as one panel in front and one behind, open at the sides. Its outline is that of `trunk`.
- * Where it begins (inside the hem of the trunk), its own hem, half the width of the slit there in degrees, and a stitched line above it.
+ * Where it begins (inside the hem of the trunk), its own hem, half the width of the slit there in degrees, a stitched line above it,
+ * and how thick the thighs below it are, as a share of the usual.
  */
-export interface SkirtSheet { from: number; hem: number; slit: number; stitch: number }
+export interface SkirtSheet { from: number; hem: number; slit: number; stitch: number; thigh: number }
 
 export interface TrousersSheet {
   tone: Required<Tone>;
