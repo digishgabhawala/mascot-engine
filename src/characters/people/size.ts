@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { RigPlan, Vec3 } from '../../engine/kit.ts';
 
-/** Dev's height in metres. Every number in this folder is a share of it unless it says metres. */
+/** Everybody's height in metres: the skeleton is shared. Every number in this folder is a share of it unless it says metres. */
 export const H = 1.75;
 
 /**
@@ -36,12 +36,5 @@ export function seat<T extends THREE.BufferGeometry>(geometry: T, joint: readonl
   return geometry;
 }
 
-export const PALETTE = {
-  skin: '#fac28f', skinShade: '#d38663', skinLight: '#ffdfb0',
-  hair: '#362d25', hairShade: '#1e1915', hairLight: '#675545',
-  shirt: '#439a59', shirtShade: '#347348', shirtLight: '#7cc787',
-  trousers: '#5c5b5b', trousersShade: '#454344', trousersLight: '#7d7b7b',
-  shoe: '#474648', shoeShade: '#383738', shoeLight: '#6b696c',
-  sole: '#444444', soleShade: '#343334',
-  black: '#010101', frameLight: '#8c8782', white: '#fefefe', lens: '#fcca98', glass: '#e4f3f9', iris: '#43352b', lid: '#eba877', tongue: '#ce4345',
-} as const;
+/** Colours that are the same for everybody. */
+export const PALETTE = { black: '#010101', frameLight: '#8c8782', white: '#fefefe', glass: '#e4f3f9', tongue: '#ce4345' } as const;

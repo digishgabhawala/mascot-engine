@@ -2,36 +2,36 @@ import * as THREE from 'three';
 import { surface, type Side } from '../../engine/kit.ts';
 import { tube } from '../../shapes/index.ts';
 import { ease, gridMesh, through } from './form.ts';
-import { H, JOINT, PALETTE, fromFront, seat } from './size.ts';
+import type { GlassesSheet } from './sheet.ts';
+import { H, JOINT, PALETTE, seat } from './size.ts';
 
-/** One lens: centre, half sizes to the middle of the frame, and how far its outer edge is swept back. */
-export const LENS = { x: 0.0393, y: fromFront(0.834, 0.105), z: 0.1055, rx: 0.0297, ry: 0.0272, sweep: 11, frame: 0.0072 } as const;
+type Lens = GlassesSheet['lens'];
 
 const radians = Math.PI / 180;
 
 /** Lens plane to head: (u, v) from the lens centre, `up` in front of the glass. */
-export function onLens(side: Side, u: number, v: number, up = 0): THREE.Vector3 {
+export function onLens(LENS: Lens, side: Side, u: number, v: number, up = 0): THREE.Vector3 {
   const m = side === 'L' ? 1 : -1, a = LENS.sweep * radians;
   const out = u * m; // away from the nose
   return new THREE.Vector3(m * (LENS.x + out * Math.cos(a) + up * Math.sin(a)), LENS.y + v, LENS.z - out * Math.sin(a) + up * Math.cos(a));
 }
 
 /** A ring in the lens plane, or part of one, `from` and `to` in degrees from his left, up. */
-function hoop(side: Side, rx: number, ry: number, wide: number, deep: number, up = 0, from = 0, to = 360): THREE.BufferGeometry {
+function hoop(LENS: Lens, side: Side, rx: number, ry: number, wide: number, deep: number, up = 0, from = 0, to = 360): THREE.BufferGeometry {
   const steps = Math.round((to - from) / 3.75), whole = to - from >= 360;
   return gridMesh(steps + 1, 14, (i, j) => {
     const k = i / steps, a = (from + (to - from) * k) * radians, b = (j / 14) * Math.PI * 2;
     const thin = whole ? 1 : Math.max(0.05, Math.sin(Math.PI * k) ** 0.6), r = (Math.cos(b) * wide * thin) / 2;
-    return onLens(side, Math.cos(a) * (rx + r), Math.sin(a) * (ry + r), up + (Math.sin(b) * deep * thin) / 2);
+    return onLens(LENS, side, Math.cos(a) * (rx + r), Math.sin(a) * (ry + r), up + (Math.sin(b) * deep * thin) / 2);
   }, { loop: true });
 }
 
 /** The glass as a flat plate just behind the frame. Eyes are drawn on it, so they stay inside the frame from every side. */
-export function lensPlate(side: Side): THREE.BufferGeometry {
+export function lensPlate(LENS: Lens, side: Side): THREE.BufferGeometry {
   const rx = LENS.rx - 0.001, ry = LENS.ry - 0.001;
   return seat(gridMesh(9, 65, (i, j) => {
     const a = (j / 64) * Math.PI * 2, r = i / 8;
-    return onLens(side, Math.cos(a) * rx * r, Math.sin(a) * ry * r, -0.0015);
+    return onLens(LENS, side, Math.cos(a) * rx * r, Math.sin(a) * ry * r, -0.0015);
   }, { flip: true }), JOINT.head);
 }
 
@@ -44,7 +44,7 @@ export const slideAt = (yaw: number): number => 0.0200 * Math.sign(yaw) * ease(M
  */
 const NEAR = through([[0, 1], [45, 0.94], [60, 0.84], [75, 0.72], [90, 0.60], [120, 0.42]]);
 /** For the far one: how many degrees it is turned away from the viewer. Exactly from the side only its edge is left. */
-const FAR = through([[0, LENS.sweep], [20, 17], [32, 27], [45, 41], [60, 57], [75, 72], [90, 85], [120, 86]]);
+const farTurn = (sweep: number) => through([[0, sweep], [20, 17], [32, 27], [45, 41], [60, 57], [75, 72], [90, 85], [120, 86]]);
 
 /**
  * The glasses. A drawing never shows a lens edge-on: as the head turns to the side, both lenses
@@ -59,8 +59,13 @@ export class Glasses {
   /** The light along the top of each arm. */
   private readonly glint: Record<Side, THREE.Mesh>;
   private readonly bridge: THREE.Mesh;
+  private readonly far: (degrees: number) => number;
+  private readonly sheet: GlassesSheet;
 
-  constructor() {
+  constructor(sheet: GlassesSheet) {
+    this.sheet = sheet;
+    const LENS = sheet.lens;
+    this.far = farTurn(LENS.sweep);
     // Black already, so no line is added around it: the frame keeps its drawn weight.
     const black = surface({ color: PALETTE.black, shade: PALETTE.black, region: 'glasses', edge: 'none', fold: 'none', outline: 'none', shadowAt: -1, drops: 0.0075 });
     const gleam = surface({ color: PALETTE.white, region: 'glasses', edge: 'none', fold: 'none', outline: 'none', shadowAt: -1 });
@@ -69,10 +74,10 @@ export class Glasses {
     for (const side of ['L', 'R'] as const) {
       const lens = this.lens[side], hinge = this.hinge[side], pivot = this.pivot(side);
       lens.add(
-        mesh(hoop(side, LENS.rx, LENS.ry, LENS.frame, 0.0075)),
-        mesh(hoop(side, LENS.rx - LENS.frame / 2 - 0.0005, LENS.ry - LENS.frame / 2 - 0.0005, 0.0011, 0.001, 0.0008), gleam),
-        mesh(hoop(side, LENS.rx + 0.0006, LENS.ry + 0.0006, 0.0017, 0.001, 0.0040, 98, 172), sheen),
-        mesh(hoop(side, LENS.rx + 0.0006, LENS.ry + 0.0006, 0.0013, 0.001, 0.0040, -62, -18), sheen),
+        mesh(hoop(LENS, side, LENS.rx, LENS.ry, LENS.frame, 0.0075)),
+        mesh(hoop(LENS, side, LENS.rx - LENS.frame / 2 - 0.0005, LENS.ry - LENS.frame / 2 - 0.0005, 0.0011, 0.001, 0.0008), gleam),
+        mesh(hoop(LENS, side, LENS.rx + 0.0006, LENS.ry + 0.0006, 0.0017, 0.001, 0.0040, 98, 172), sheen),
+        mesh(hoop(LENS, side, LENS.rx + 0.0006, LENS.ry + 0.0006, 0.0013, 0.001, 0.0040, -62, -18), sheen),
       );
       hinge.position.copy(pivot);
       lens.position.copy(pivot).negate();
@@ -88,6 +93,7 @@ export class Glasses {
 
   /** `yaw` and `pitch`: degrees from which the head is seen, round it and above it. */
   look(yaw: number, pitch: number): void {
+    const LENS = this.sheet.lens;
     const far = Math.abs(yaw), front = 1 - ease(far, 110, 170), angle = yaw * radians;
     const turn = ease(far, 10, 88) * front;
     const slide = slideAt(yaw);
@@ -100,7 +106,7 @@ export class Glasses {
       const m = side === 'L' ? 1 : -1, near = m * yaw > 0, hinge = this.hinge[side], middle = new THREE.Vector3(...JOINT.head);
       // Up to three quarters the near one opens by a fixed amount; from there on by what the drawings show.
       const round = 40 * turn, look = far - Math.acos(NEAR(far)) / radians - LENS.sweep;
-      hinge.rotation.y = m * (near ? round + (look * front - round) * ease(far, 36, 60) : -(far + LENS.sweep - FAR(far)) * front) * radians;
+      hinge.rotation.y = m * (near ? round + (look * front - round) * ease(far, 36, 60) : -(far + LENS.sweep - this.far(far)) * front) * radians;
       hinge.position.copy(shift);
       if (near) hinge.position.add(new THREE.Vector3(m * 0.012, 0, -0.006).multiplyScalar(turn)); // clear of the nose
       else {
@@ -111,7 +117,7 @@ export class Glasses {
       }
       hinge.position.multiplyScalar(H).add(this.pivot(side));
       hinge.updateMatrix();
-      const placed = (u: number, v: number, up: number) => onLens(side, u, v, up).sub(middle).multiplyScalar(H).sub(this.pivot(side)).applyMatrix4(hinge.matrix).divideScalar(H).add(middle);
+      const placed = (u: number, v: number, up: number) => onLens(LENS, side, u, v, up).sub(middle).multiplyScalar(H).sub(this.pivot(side)).applyMatrix4(hinge.matrix).divideScalar(H).add(middle);
       const at = placed(m * (LENS.rx - 0.001), 0.0085, -0.003);
       inner[side] = placed(-m * (LENS.rx - 0.0005), 0.008, 0);
       // The far one goes behind its lens, and does so sooner when seen from above, where it would stand clear of the brow.
@@ -136,6 +142,6 @@ export class Glasses {
   }
 
   private pivot(side: Side): THREE.Vector3 {
-    return onLens(side, -(side === 'L' ? 1 : -1) * LENS.rx, 0).sub(new THREE.Vector3(...JOINT.head)).multiplyScalar(H);
+    return onLens(this.sheet.lens, side, -(side === 'L' ? 1 : -1) * this.sheet.lens.rx, 0).sub(new THREE.Vector3(...JOINT.head)).multiplyScalar(H);
   }
 }

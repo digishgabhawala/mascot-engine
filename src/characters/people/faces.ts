@@ -10,7 +10,7 @@ const lids = (l: number, r = l): Pick<FaceState, 'lidL' | 'lidR'> => ({ lidL: l,
  * Sizes are shares of his height. Each face is pushed until it reads without its name: a different
  * brow line and a different mouth for every one.
  */
-export const DEV_FACES: Record<string, FaceState> = {
+export const FACES: Record<string, FaceState> = {
   neutral: { ...both(0, 0), ...lids(1), gaze: [0, 0], mouth: line(0.052, 0.0016) },
   smile: { ...both(0.002, -2), ...lids(1), gaze: [0, 0], mouth: line(0.074, 0.0092) },
   bigSmile: { ...both(0.006, -5), ...lids(1.02), gaze: [0, 0], mouth: open(0.084, 0.013, 0.029) },

@@ -6,7 +6,7 @@ import { sceneSchema, type SceneInput } from './engine/scene.ts';
 import type { Pose } from './engine/types.ts';
 
 /** The sources as text: what stands in a comment above a place, its options or a pose is what the menu says about it. What it says about props comes from their cards. */
-const SOURCES = import.meta.glob<string>(['./backdrops/*.ts', './characters/dev/dev-poses.ts'], { eager: true, import: 'default', query: '?raw' });
+const SOURCES = import.meta.glob<string>(['./backdrops/*.ts', './characters/people/poses.ts'], { eager: true, import: 'default', query: '?raw' });
 const source = (file: string): string => SOURCES[`./${file}.ts`] ?? '';
 /** The comment right above the first place where `code` begins a line: at most `sentences` of it, not counting a mere "Yes!". */
 function said(text: string, code: string, sentences = 9): string {
@@ -79,7 +79,7 @@ const written = (scene: SceneInput): string => `{\n${Object.entries(scene).map((
 /** One page with everything a scene file may use, for people and for text models. It is made from the code, so it cannot be out of date. */
 export function menu(): string {
   const dev = registry.characters.get('dev')!, scene = schemaOf(sceneSchema).properties!, camera = scene.camera!.properties!, hands = scene.hands!.properties!.L!.enum!;
-  const text = source('characters/dev/dev-poses'), other = [...registry.poses.keys()].filter((id) => !(id in (dev.poses ?? {})));
+  const text = source('characters/people/poses'), other = [...registry.poses.keys()].filter((id) => !(id in (dev.poses ?? {})));
   const angles = (camera.angle!.anyOf ?? []).flatMap((a) => a.enum ?? []);
   const lines = [
     '# Scene menu',

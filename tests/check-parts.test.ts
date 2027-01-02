@@ -1,4 +1,4 @@
-import { DEV_FACES } from '../src/characters/dev/dev-faces.ts';
+import { FACES } from '../src/characters/people/faces.ts';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import * as THREE from 'three';
@@ -68,7 +68,7 @@ test('words: the nearest names, and suggestions in the terms of the scene file',
   // A mood is matched by what it means: "satisfied" is spelt like "strained".
   const faces = ['strained', 'focused', 'smile', 'bigSmile', 'determined', 'worried'];
   expect(['satisfied', 'excited', 'confident', 'stressed'].map((w) => nearest(w, faces))).toEqual([['smile'], ['bigSmile'], ['determined'], ['worried']]);
-  const dev = Object.keys(DEV_FACES);
+  const dev = Object.keys(FACES);
   expect(['optimistic', 'exploratory', 'disappointed', 'sheepish', 'calm', 'puzzled'].map((w) => nearest(w, dev))).toEqual([['hopeful'], ['curious'], ['sad'], ['embarrassed'], ['relieved'], ['confused']]);
   expect(nearest('focussed', faces)[0]).toBe('focused');
   expect(nearest('zzz', ['mug', 'desk'])).toEqual([]);

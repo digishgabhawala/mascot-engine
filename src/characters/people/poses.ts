@@ -2,7 +2,7 @@ import type { Pose } from '../../engine/kit.ts';
 import { pose } from './posing.ts';
 
 /** Written as directions to an actor; `posing.ts` turns them into joint angles. */
-export const DEV_POSES: Record<string, Pose> = {
+export const POSES: Record<string, Pose> = {
   /** At ease: weight on his right leg, that hip pushed out and up, shoulders tilted the other way, one hand in his pocket. */
   stand: pose({
     hips: [0, 6, -5], spine: [-3, -2, 5], chest: [2, -4, 5], head: [2, 3, -4], shift: [-0.040, 0.010], bend: 4,
