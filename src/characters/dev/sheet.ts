@@ -1,7 +1,7 @@
 import type { Lock, Sheet } from '../people/sheet.ts';
 import { fromFront } from '../people/size.ts';
 
-/** Measured from drawings; see `docs/dev-style-spec.md`. */
+/** Developer: glasses, swept dark hair, green T-shirt. Measured from drawings; see `docs/dev-style-spec.md`. */
 export const DEV: Sheet = {
   id: 'dev',
   skin: { color: '#fac28f', shade: '#d38663', light: '#ffdfb0' },

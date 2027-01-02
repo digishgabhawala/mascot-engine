@@ -72,6 +72,12 @@ Every `surface()` belongs to a **region**, by default its colour. Surfaces of on
 - Furniture stands clear of the picture's edge or runs well out of it. Something that only just touches the edge, or another object, looks like a mistake.
 - White steam or light in front of skin looks like a mark on it. Leave it out or move it.
 
+## People side by side
+What makes two people look drawn by the same hand, and still different:
+- The same for all: line widths, direction of the light, size of the head, whites and pupils of the eyes, light streaks and a shaded edge on every lock of hair, folds as narrow leaves.
+- Different for each: shape of skull and jaw, brows, nose, size and slant of the eyes, mouth, and the outline of hair and build. Compare them as black shapes, and with the hair hidden.
+- Darker skin needs a light trim that stands off further, or the face goes flat: 1.3 times as bright as the skin on Kabir, 1.1 times on Dev.
+
 ## Known weak spots
 - Inside of a knee bent beyond about 130°: a dot about 2 pixels wide can show.
 - Where a hem meets a raised thigh, a small nub can show.

@@ -15,6 +15,6 @@ Status: `[ ]` not started, `[~]` in progress, `[x]` done and checked.
 - [~] **T8 Scene menu and checks.** Text model output to scene file; catch overlaps, floating props and cropped heads.
 - [x] **T9 Slides and loops.** Multi-page export, 3 to 5 second loops, MP4.
 - [x] **T10 No-GPU and in-browser test.** Measured times for both.
-- [ ] **T11 Second mascot.** Shared body, new hair, face, clothes and colours.
+- [~] **T11 More people.** Shared body, new hair, face, clothes and colours: one sheet of data each. Meera and Kabir are built; the owner has not looked yet. Tara and Rao follow.
 - [ ] **T8b Small-model test.** A local model writes scenes and one new prop; an online model looks at the pictures.
 - [ ] **T12 LinkedIn app integration.** Needs its own go-ahead.

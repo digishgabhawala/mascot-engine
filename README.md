@@ -8,6 +8,7 @@ Draws cartoon mascot scenes from a JSON file, entirely with code: a picture, a s
 - `docs/SCENE-MENU.md`: everything a scene file may use, on one page
 - `docs/PLANS.md`: a picture from a plan in words, for a text model or for you
 - `docs/SPEED.md`: how long a picture or a loop takes, with and without a graphics card, and which browsers can save what
+- `src/characters/people`: what Dev, Meera and Kabir share. Each of them is one sheet of data on it
 - `src/characters/placeholder`: a plain dummy that uses every part of the engine. Read it before building a mascot.
 
 ## Start
@@ -367,7 +368,31 @@ The floor is at y = 0 and the backdrop turns with the camera, so it is behind th
 
 A backdrop may have `options` like a prop. `create(options, { seed, view })` also gets `view.head(z)`, the circle hidden by the head at that depth, and `view.frame(z)`, the edges of the picture. Use them to keep strong lines away from the head. `quiet()` in `src/backdrops/parts/set.ts` tones a normal prop down for the background.
 
-### A mascot: `src/characters/<id>/index.ts`
+### A person: `src/characters/<id>/sheet.ts`
+
+Dev and his colleagues share one skeleton, hands, poses, faces and way of drawing, in `src/characters/people`. What differs is a `Sheet`: data only, about 130 lines. Every field is explained in `people/sheet.ts`.
+
+```ts
+import { definePerson } from '../people/person.ts';
+import { MEERA } from './sheet.ts';
+
+export default definePerson(MEERA);
+```
+
+| Field | Says |
+|---|---|
+| `skin`, `head`, `face` | Slices of the skull from chin to crown, nose, ears, eyes, brows, mouth, lips. Judge these first, with the hair hidden: a new person is known by them |
+| `hair` | The cap close to the head and its edge, then any of: `locks` and `tufts` (Dev), `curls` (Kabir), `fall` for long hair (Meera) |
+| `glasses`, `beard` | Leave them out if there are none |
+| `top` | Slices of the trunk, which also give the build; sleeves, collar, folds and seams. `hood` and `skirt` if it has them |
+| `trousers`, `shoes` | Legs, seat and turn-up; one of three kinds of shoe |
+| `poses`, `faces` | Their own `stand` and `smile`; the rest is shared |
+
+- Start from the sheet of the nearest person, not from nothing. All numbers are shares of the height, which is the same for everybody, because poses, grips and furniture are tuned to it. Show who is small or tall by build, hair and posture.
+- `fall` and `skirt` are worked out from the pose alone: they hang the way the earth pulls them and are kept off neck, shoulders, trunk and thighs, so they need nothing for a new pose.
+- `npm test` runs over everybody with a sheet, and checks the approved scenes with each of them. Look too: `npm run turnaround -- <id>`, then `npm run sheet -- scenes/lib-*.json --set mascot=<id>`.
+
+### A mascot of another kind: `src/characters/<id>/index.ts`
 
 ```ts
 import * as THREE from 'three';
@@ -419,7 +444,7 @@ export default defineCharacter({ id: 'blob', create });
 - `setView(view)` is optional. It is called after posing with the camera's direction as seen by body and head, so a mascot can move the nose line to the far side. It must depend on `view` only.
 - `lips: [x, y, z]` in the space of the head is optional: where a cup meets the mouth. Without it the engine finds the front of the face above the chin.
 - `setPose` must set every joint, not only those in the pose. `applyPose` does this.
-- `followJoints()` is optional, for joints that also move: Dev's shoulder rises with his arm. The engine calls it while it bends an arm towards something, so that the hand still arrives exactly.
+- `followJoints()` is optional, for joints that also move: a person's shoulder rises with the arm. The engine calls it while it bends an arm towards something, so that the hand still arrives exactly.
 - To show the difference between two versions of one mascot, give them two folders and two ids.
 
 ## Shape helpers

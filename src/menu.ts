@@ -5,8 +5,8 @@ import { registry } from './engine/registry.ts';
 import { sceneSchema, type SceneInput } from './engine/scene.ts';
 import type { Pose } from './engine/types.ts';
 
-/** The sources as text: what stands in a comment above a place, its options or a pose is what the menu says about it. What it says about props comes from their cards. */
-const SOURCES = import.meta.glob<string>(['./backdrops/*.ts', './characters/people/poses.ts'], { eager: true, import: 'default', query: '?raw' });
+/** The sources as text: what stands in a comment above a place, its options, a pose or a person's sheet is what the menu says about it. What it says about props comes from their cards. */
+const SOURCES = import.meta.glob<string>(['./backdrops/*.ts', './characters/people/poses.ts', './characters/*/sheet.ts'], { eager: true, import: 'default', query: '?raw' });
 const source = (file: string): string => SOURCES[`./${file}.ts`] ?? '';
 /** The comment right above the first place where `code` begins a line: at most `sentences` of it, not counting a mere "Yes!". */
 function said(text: string, code: string, sentences = 9): string {
@@ -80,6 +80,8 @@ const written = (scene: SceneInput): string => `{\n${Object.entries(scene).map((
 export function menu(): string {
   const dev = registry.characters.get('dev')!, scene = schemaOf(sceneSchema).properties!, camera = scene.camera!.properties!, hands = scene.hands!.properties!.L!.enum!;
   const text = source('characters/people/poses'), other = [...registry.poses.keys()].filter((id) => !(id in (dev.poses ?? {})));
+  /** Dev first: the approved scenes show him. */
+  const people = [...registry.characters.keys()].filter((id) => source(`characters/${id}/sheet`)).sort((a, b) => Number(b === 'dev') - Number(a === 'dev'));
   const angles = (camera.angle!.anyOf ?? []).flatMap((a) => a.enum ?? []);
   const lines = [
     '# Scene menu',
@@ -89,7 +91,8 @@ export function menu(): string {
     'A scene is one JSON object. Start from an example at the end, change as little as needed, then run `node tools/cli.ts check <file>` and follow what it says.',
     '',
     '- Lengths are metres, angles degrees. `[x, y, z]`: x to his left (the right of the picture from the front), y up, z ahead of him, towards the viewer. He stands at `[0, 0, 0]`.',
-    '- Fields: `mascot` ("dev"), `pose`, `face`, `hands`, `headTurn`, `reach` (puts a hand at a point: `{"handL": [x, y, z]}`), `props`, `backdrop`, `seed`, `camera`, `motion`. Use only names from this page.',
+    `- Mascots share all poses and faces: ${people.map((id) => `"${id}" (${said(source(`characters/${id}/sheet`), 'export const', 1).replace(/\.$/, '').replace(/^./, (c) => c.toLowerCase())})`).join(', ')}.`,
+    '- Fields: `mascot`, `pose`, `face`, `hands`, `headTurn`, `reach` (puts a hand at a point: `{"handL": [x, y, z]}`), `props`, `backdrop`, `seed`, `camera`, `motion`. Use only names from this page.',
     '- A prop has an `id` and one of these: `"hand": "R"` (held in that hand); `"position"` (stands there); `"on": "desk"` (stands on an earlier prop, `position` then counts from the middle of its top); `"meet": {"to": "handR", "at": "lever"}` (slides until that place touches his hand). `to`: `handL`, `handR`, `fingerL`, `fingerR` or `seat`. `on` and `meet` go together. Choices go into `"options": {}`.',
     '- Props face the viewer (+z). When he uses a laptop, a monitor or a book, turn it to him with `"rotation": [0, 180, 0]`.',
     '',

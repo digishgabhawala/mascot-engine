@@ -1,7 +1,7 @@
 import { pose } from '../people/posing.ts';
 import type { Sheet } from '../people/sheet.ts';
 
-/** Founder, mid 30s: decides, confident and calm. An oval face, long wavy hair over her left shoulder, a mustard kurta. */
+/** Founder, mid 30s: long wavy hair, mustard kurta. Decides; confident and calm. An oval face, the hair over her left shoulder. */
 export const MEERA: Sheet = {
   id: 'meera',
   skin: { color: '#cf945f', shade: '#a86843', light: '#ecbd8a' },

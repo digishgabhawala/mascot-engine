@@ -1,7 +1,7 @@
 import { pose } from '../people/posing.ts';
 import type { Sheet } from '../people/sheet.ts';
 
-/** Operations engineer, about 30: easy-going and strong. Stocky, with a round broad face, a full beard and short curls. */
+/** Operations engineer, about 30: stocky, beard, maroon hoodie. Easy-going and strong. A round broad face and short curls. */
 export const KABIR: Sheet = {
   id: 'kabir',
   skin: { color: '#a86f48', shade: '#7f4c31', light: '#cd9866' },
