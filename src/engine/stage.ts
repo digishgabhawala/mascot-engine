@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { ellipse } from '../shapes/solids.ts';
 import { handsIn, meeterAt, slide, spotOn, type Meeter } from './meet.ts';
-import { reach, type Reacher } from './reach.ts';
+import { fasten, limbOf, reach, turnInWorld, type Reacher } from './reach.ts';
 import type { Contact, PoseSource, Prop, View } from './define.ts';
 import { pick, registry } from './registry.ts';
 import type { Stage } from './renderer.ts';
@@ -28,6 +28,11 @@ export interface BuiltStage extends Stage {
   };
   dispose(): void;
 }
+
+/** From the hips to what somebody sits on. */
+const HAUNCH = 0.11;
+/** Half a forearm with its sleeve. */
+const FOREARM = 0.045;
 
 /** Turns a checked scene into something the renderer can draw. */
 export function buildStage(spec: SceneSpec): BuiltStage {
@@ -60,6 +65,74 @@ export function buildStage(spec: SceneSpec): BuiltStage {
     shadow.scale.set(size.x / 2 + 0.14, 1, size.z / 2 + 0.1);
   };
 
+  /** Poses are written for somebody of scale 1: where a point of a shorter or taller one would be then, both standing on the same spot. */
+  const asWritten = (p: THREE.Vector3): THREE.Vector3 => {
+    const { root } = character, from = root.getWorldPosition(new THREE.Vector3()), size = root.scale.y;
+    return p.sub(from).divideScalar(size).add(from.setY(spec.position[1] + root.position.y / size));
+  };
+  /** How much higher they must go to sit as high as the chair is, which is made for scale 1 too. Matrices must be up to date. */
+  const ontoSeat = (): number => {
+    const { root, joints } = character, hips = joints.hips.getWorldPosition(new THREE.Vector3());
+    return root.scale.y === 1 || !seated ? 0 : asWritten(hips.clone()).y - HAUNCH * (1 - root.scale.y) - hips.y;
+  };
+  /** Is there something to lean on right under this place? */
+  const restsAt = (p: THREE.Vector3): boolean => {
+    const ray = new THREE.Raycaster(p.clone().setY(p.y + 0.01), new THREE.Vector3(0, -1, 0), 0, 0.10), solid: THREE.Object3D[] = [];
+    for (const o of loose) o.traverseVisible((n) => { if ((n as THREE.Mesh).isMesh) solid.push(n); });
+    return ray.intersectObjects(solid, false).length > 0;
+  };
+  /** Furniture is as high for everybody: a shorter or taller one sits on it, puts the feet on the floor and the hands on what they touch. */
+  const fitIn = (pose: Pose): void => {
+    const { root, joints } = character;
+    if (root.scale.y === 1) return;
+    scene.updateMatrixWorld(true);
+    const goals = (['footL', 'footR', 'handL', 'handR'] as const).flatMap((who) => {
+      const { arm, side, names } = limbOf(who), end = joints[names[2]], at = end.getWorldPosition(new THREE.Vector3());
+      if (arm) {
+        if (spec.reach[who] || !(busy.has(side) || restsAt(asWritten(character.grips[side].getWorldPosition(new THREE.Vector3()))))) return [];
+        asWritten(at);
+      } else {
+        let low = Infinity;
+        eachPoint(end, held, (p) => { low = Math.min(low, p.y); });
+        if (!seated || low > spec.position[1] + 0.02) return [];
+      }
+      return [{ who, arm, side, end, at, goal: new THREE.Matrix4().compose(at, end.getWorldQuaternion(new THREE.Quaternion()), new THREE.Vector3(1, 1, 1)) }];
+    });
+    root.position.y += ontoSeat();
+    // A shoulder goes along with its arm, so this takes a few steps.
+    for (let round = 0; round < 4; round++) {
+      root.updateWorldMatrix(true, true);
+      const off = goals.filter(({ end, at }) => end.getWorldPosition(new THREE.Vector3()).distanceTo(at) > 0.001);
+      if (!off.length) break;
+      for (const { who, arm, side, goal } of off) pose.joints = { ...pose.joints, ...fasten(joints, who, goal, arm ? pose.handTwist?.[side] : 0).joints };
+      character.setPose(pose);
+    }
+  };
+
+  /** At a table that is high for them, shorter people hold their elbows out, so that the forearms lie on it and not in it. */
+  const liftElbows = (pose: Pose): void => {
+    const { root, joints } = character, tops = named.filter((n) => n.prop.top !== undefined && !n.heldBy).map((n) => n.prop.root), down = new THREE.Vector3(0, -1, 0);
+    if (root.scale.y >= 1 || !tops.length) return;
+    for (const side of ['L', 'R'] as const) for (let round = 0; round < 4; round++) {
+      const who = `hand${side}` as const, [shoulder, elbow, wrist] = limbOf(who).names.map((n) => joints[n]) as [THREE.Object3D, THREE.Object3D, THREE.Object3D];
+      root.updateWorldMatrix(true, true);
+      const [a, b, c] = [shoulder, elbow, wrist].map((o) => o.getWorldPosition(new THREE.Vector3())) as [THREE.Vector3, THREE.Vector3, THREE.Vector3];
+      const high = Math.max(...[0, 0.25, 0.5, 0.75].map((k) => {
+        const at = b.clone().lerp(c, k), top = new THREE.Raycaster(at.clone().setY(at.y + 0.3), down, 0, 0.35).intersectObjects(tops, true).find((h) => (h.object as THREE.Mesh).isMesh);
+        return top ? c.y + (top.point.y + FOREARM - c.y) / (1 - k) : -Infinity;
+      }));
+      if (high < b.y + 0.002) break;
+      // Round the line from shoulder to hand, which leaves both where they are.
+      const line = c.clone().sub(a).normalize(), foot = a.clone().addScaledVector(line, b.clone().sub(a).dot(line)), out = b.clone().sub(foot);
+      const up = new THREE.Vector3(0, 1, 0).addScaledVector(line, -line.y), most = out.length() * up.length();
+      const wanted = Math.acos(Math.max(-1, Math.min(1, (high - foot.y) / most))), now = Math.acos(Math.max(-1, Math.min(1, (b.y - foot.y) / most)));
+      const goal = new THREE.Matrix4().compose(c, wrist.getWorldQuaternion(new THREE.Quaternion()), new THREE.Vector3(1, 1, 1));
+      turnInWorld(shoulder, new THREE.Quaternion().setFromAxisAngle(line, (now - wanted) * Math.sign(out.cross(up).dot(line) || 1)));
+      pose.joints = { ...pose.joints, ...fasten(joints, who, goal, pose.handTwist?.[side]).joints };
+      character.setPose(pose);
+    }
+  };
+
   /** The still scene at time `t`. Returns the pose with hands and feet where `reach` and `meet` put them. */
   const setStill = (t: number): Pose => {
     const pose = turned(poseAt(t));
@@ -70,6 +143,7 @@ export function buildStage(spec: SceneSpec): BuiltStage {
     character.root.updateWorldMatrix(true, true);
     const low = lowest();
     if (pose.ground ?? true) character.root.position.y = spec.position[1] - low;
+    fitIn(pose);
 
     const targets = Object.entries(spec.reach) as [Reacher, [number, number, number]][];
     if (targets.length) {
@@ -95,6 +169,7 @@ export function buildStage(spec: SceneSpec): BuiltStage {
         if (missing > 0.02 && !settling && !warned.has(who + id)) { console.warn(`${who} is ${Math.round(missing * 100)} cm short of "${id}"`); warned.add(who + id); }
       }
     }
+    liftElbows(pose);
     character.root.updateWorldMatrix(true, true);
     for (const { prop, place } of bending) { place.updateWorldMatrix(true, false); prop.follow!(handsIn(character, place)); }
     if (camera && character.setView) character.setView(viewFrom(camera, character));
@@ -103,6 +178,9 @@ export function buildStage(spec: SceneSpec): BuiltStage {
   };
 
   const held = new Set<THREE.Object3D>();
+  /** Hands that a prop is brought to. */
+  const busy = new Set<Side>();
+  const seated = spec.props.some((p) => p.meet && (typeof p.meet === 'string' ? p.meet : p.meet.to) === 'seat');
   const warned = new Set<string>();
   let settling = false;
   let shadow: THREE.Object3D | undefined;
@@ -158,7 +236,7 @@ export function buildStage(spec: SceneSpec): BuiltStage {
       const contact = prop.contacts?.[at ?? names[0] ?? ''];
       if (!contact) throw new Error(`Prop "${p.id}" has no contact${at ? ` "${at}"` : ''}. Available: ${names.join(', ') || 'none'}`);
       meets.push({ who: to, contact, spot, id: p.id, place, entry });
-      if (to !== 'seat') entry.touchedBy = to.endsWith('L') ? 'L' : 'R';
+      if (to !== 'seat') busy.add(entry.touchedBy = to.endsWith('L') ? 'L' : 'R');
     }
     if (prop.follow) bending.push({ prop, place });
   });
@@ -249,14 +327,14 @@ export function buildStage(spec: SceneSpec): BuiltStage {
       character.root.position.set(0, 0, 0);
       character.setPose(pose);
       character.root.updateWorldMatrix(true, true);
-      return pose.ground ?? true ? spec.position[1] - lowest() : 0;
+      return pose.ground ?? true ? spec.position[1] - lowest() + ontoSeat() : 0;
     };
     const plan = planMotion({
       spec, motion, still, face, groundOf, ...(self ? { poseAt: (t: number) => turned(poseAt(t)) } : {}),
       resolvePose: (pose) => turned(resolvePose({ ...spec, pose }, def.poses)(0)), resolveFace: (f) => resolveFace({ ...spec, face: f }, def.faces),
       feet: contacts.stance(),
       findPose: find((n) => at0(def.poses?.[n] ?? registry.poses.get(n)?.pose)), findFace: find((n) => def.faces?.[n] ?? registry.faces.get(n)?.face),
-      props: named, touching: { L: !!touching.handL, R: !!touching.handR }, sits: spec.props.some((p) => p.meet && (typeof p.meet === 'string' ? p.meet : p.meet.to) === 'seat'),
+      props: named, touching: { L: !!touching.handL, R: !!touching.handR }, sits: seated,
     });
     // Locked knees look wooden, and jerk when the weight shifts: he always stands a little lower.
     const soft = !self && (motion.life > 0 || motion.moves.length > 0) ? 0.002 : 0;

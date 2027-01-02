@@ -82,6 +82,7 @@ export interface ViewAngles {
 /** Every mascot meets this. The engine never looks past it. */
 export interface Character {
   id: string;
+  /** Its scale says how tall they are: poses, seats and places to touch are written for somebody of scale 1. */
   root: THREE.Object3D;
   joints: Record<JointName, THREE.Object3D>;
   setPose(pose: Pose): void;

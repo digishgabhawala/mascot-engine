@@ -6,7 +6,7 @@ export const REACHERS = ['handL', 'handR', 'footL', 'footR'] as const;
 export type Reacher = (typeof REACHERS)[number];
 
 /** Turns a joint by a rotation given in world space. */
-function turnInWorld(joint: THREE.Object3D, turn: THREE.Quaternion): void {
+export function turnInWorld(joint: THREE.Object3D, turn: THREE.Quaternion): void {
   const parent = joint.parent!.getWorldQuaternion(new THREE.Quaternion());
   joint.quaternion.premultiply(parent.clone().invert().multiply(turn).multiply(parent));
   joint.updateWorldMatrix(false, true);

@@ -158,7 +158,7 @@ export class Contacts {
 
 /** The spots the foot stands and turns on, in world space: under the toes and under the back of the heel, so that none of the shoe goes through the floor when either comes up. */
 function soleOf(ankle: THREE.Object3D): { ball: THREE.Vector3; heel: THREE.Vector3 } {
-  const box = new THREE.Box3(), p = new THREE.Vector3(), inside = frameOf(ankle).invert();
+  const box = new THREE.Box3(), p = new THREE.Vector3(), inside = ankle.matrixWorld.clone().invert();
   ankle.traverse((n) => {
     const position = (n as THREE.Mesh).isMesh ? (n as THREE.Mesh).geometry.getAttribute('position') : undefined;
     if (position) for (let i = 0; i < position.count; i++) box.expandByPoint(p.fromBufferAttribute(position, i).applyMatrix4(n.matrixWorld).applyMatrix4(inside));
