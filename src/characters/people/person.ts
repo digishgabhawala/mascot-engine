@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { LINE, applyPose, createRig, defineCharacter, surface, type Character, type CharacterDef, type HandShape, type Side } from '../../engine/kit.ts';
 import { inkLine, mirrored } from '../../shapes/index.ts';
+import { Beard } from './beard.ts';
 import { buildBody } from './body.ts';
 import { Face } from './face.ts';
+import { Fall } from './fall.ts';
 import { FACES } from './faces.ts';
 import type { OnForm } from './form.ts';
 import { Glasses } from './glasses.ts';
@@ -17,11 +19,12 @@ import { H, HEAD_SCALE, PLAN } from './size.ts';
 function create(sheet: Sheet): Character {
   const { root, joints } = createRig(PLAN);
   const { parts } = buildBody(joints, sheet);
-  const head = buildHead(sheet.head, sheet.skin), glasses = sheet.glasses && new Glasses(sheet.glasses), face = new Face(head.mesh, sheet, glasses), hair = buildHair(sheet.hair);
+  const head = buildHead(sheet), glasses = sheet.glasses && new Glasses(sheet.glasses), beard = sheet.beard && new Beard(sheet.beard, sheet, head.turn), face = new Face(head, sheet, { glasses, beard: beard?.mesh }), hair = buildHair(sheet.hair);
   const top = new THREE.Group();
   top.scale.set(...HEAD_SCALE);
-  top.add(head.mesh, ...head.ears, face.root, ...(glasses ? [glasses.root] : []), hair.root);
+  top.add(head.mesh, ...head.ears, face.root, ...(glasses ? [glasses.root] : []), ...(beard ? [beard.root] : []), hair.root);
   joints.head.add(top);
+  const fall = sheet.hair.fall && new Fall(joints, sheet.hair.fall, sheet);
 
   const skin = { ...sheet.skin, region: 'skin', edge: 'heavy', fold: 0.0042 * H, inside: 0.2, shadowAt: 0.27, receives: false } as const;
   const palm = surface(skin), digit = Array.from({ length: 5 }, (_, i) => surface({ ...skin, outline: LINE.heavy * FINGER_LINE, edge: LINE.heavy * FINGER_LINE, part: `digit ${i + 1}`, seam: 0.0040 * H }));
@@ -51,7 +54,7 @@ function create(sheet: Sheet): Character {
   return {
     id: sheet.id, root, joints, grips, lips: face.lips.multiply(top.scale).toArray(),
     followJoints: () => moveShoulders(joints),
-    setPose(pose) { applyPose(joints, pose); moveShoulders(joints); parts.forEach((p) => p.update()); },
+    setPose(pose) { applyPose(joints, pose); moveShoulders(joints); parts.forEach((p) => p.update()); fall?.update(); },
     setFace: (state) => face.set(state),
     setView: (view) => {
       // Nobody draws a bowed head as foreshortened as it is: beyond this it tips back half the way.
@@ -59,8 +62,10 @@ function create(sheet: Sheet): Character {
       top.quaternion.setFromAxisAngle(new THREE.Vector3(-Math.cos(turn), 0, Math.sin(turn)), (up * Math.PI) / 180);
       head.look(seen.head, seen.pitch);
       glasses?.look(seen.head, seen.pitch);
+      beard?.look(seen.head);
       face.look(seen);
       hair.look(seen.head, seen.pitch);
+      fall?.look(view.head, view.pitch);
     },
     setHand(side, shape) {
       const key = `${side} ${shape}`;

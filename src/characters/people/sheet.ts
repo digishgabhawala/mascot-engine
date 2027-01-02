@@ -13,6 +13,7 @@ export interface Sheet {
   face: FaceSheet;
   glasses?: GlassesSheet;
   hair: HairSheet;
+  beard?: BeardSheet;
   top: TopSheet;
   trousers: TrousersSheet;
   shoes: ShoeSheet;
@@ -34,21 +35,33 @@ export interface HeadSheet {
     ridge: readonly P3[]; r: readonly number[];
     /** One wing: its place and half its size. */
     wing: readonly [P3, P3];
+    /** How much further it stands out in a drawing from the side. */
+    out: number;
+    /** Its line from the front: width and height as shares of Dev's, and the height of its base as seen. */
+    drawn: { wide: number; rise: number; base: number };
   };
+  /** Middle of the left ear, its size as a share of Dev's, and the colour of a small earring. */
+  ear: { at: P3; size: number; ring?: Tone };
 }
 
 export interface FaceSheet {
-  /** Middle of the eye (height as seen in a standard picture) and half its size. */
-  eye: { x: number; y: number; w: number; h: number };
+  /**
+   * Middle of the eye (height as seen in a standard picture) and half its size. `almond`: 0 = round, 1 = pointed at
+   * the corners. `slant`: how much higher the outer corner is, as a share of `h`. `lash`: width of the line of
+   * the upper lid; `flick`: how steeply it goes on past the outer corner.
+   */
+  eye: { x: number; y: number; w: number; h: number; almond: number; slant: number; lash: number; flick: number };
   iris: string;
   /** The lid when it has come down, a little darker than the skin. */
   lid: string;
   /** Height of the closed mouth, as seen. */
   mouth: number;
+  /** Lips with a colour of their own, and how full they are. Without them the mouth is a line. */
+  lips?: { color: string; upper: number; lower: number };
   /** Middle line of a calm brow, from the nose outwards, heights as seen; its thickness from there (0) to its end (1), and where it begins and ends. */
   brow: { line: Points; thick: Points; from: number; to: number };
-  /** Edge of the cheek that carries a sliver of shade: [height, distance from the middle]. */
-  cheek: Points;
+  /** Edge of the cheek that carries a sliver of shade: [height, distance from the middle]. Not under a beard. */
+  cheek?: Points;
 }
 
 export interface GlassesSheet {
@@ -99,12 +112,37 @@ export interface HairSheet {
   cap: readonly Slice[];
   /** Its lower edge: degrees round the head (0 = front, + = their left), height as seen. */
   edge: Points;
+  /** How far the cap goes up on its inside. Less where its edge comes near the crown. */
+  lining?: number;
   /** Height where its colour turns to shade, by degrees away from the front: uneven points leaning back, as if locks ended there. */
   shade: Points;
   /** Light streaks on it: from and to (degrees round the head), height at both ends, width. */
   streaks: readonly (readonly [number, number, number, number, number])[];
   locks: readonly Lock[];
   tufts: readonly Tuft[];
+  curls?: CurlSheet;
+  fall?: FallSheet;
+}
+
+/**
+ * Long hair: strands that start on the head and come to rest over a shoulder. Each is one stroke along `path`, in space,
+ * as it lies on somebody who stands straight and looks ahead; it then follows head, chest, arm and the pull of the earth.
+ */
+export interface FallSheet {
+  strands: readonly (Pick<Lock, 'narrow' | 'root' | 'under' | 'shaded' | 'rim' | 'streaks' | 'over'> & { path: readonly P3[]; width: number; /** Shifts its waves against those of the others, in turns. */ phase?: number })[];
+  /** How far the waves swing out, their length, and the height where they begin. */
+  wave: { size: number; length: number; from: number };
+}
+
+/** Short curls all over the cap: how thick (half) at the sides and on top, the height where they begin, and how far their middle stands off, as a share of their size. */
+export interface CurlSheet { size: P2; from: number; lift: number }
+
+export interface BeardSheet {
+  /** Its upper edge: degrees away from the front round the jaw, height as seen. */
+  edge: Points;
+  thick: number;
+  /** Light streaks on each side, like those of the hair. */
+  streaks: HairSheet['streaks'];
 }
 
 /** The edge of the trunk itself as seen from the front, on their left (1) or right, from one height to another. */
