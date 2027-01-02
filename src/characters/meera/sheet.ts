@@ -73,7 +73,7 @@ export const MEERA: Sheet = {
   // A kurta to the middle of the thigh, open at the sides, with sleeves to below the elbow.
   top: {
     tone: { color: '#dda032', shade: '#b0761f', light: '#f6cd74' }, region: 'shirt', hem: 0.3800,
-    collar: { at: 0.7165, front: 0.80, back: 0.20, band: [0.0100, 0.0010] }, cuff: [0.0860, 0], armhole: 0.1000,
+    collar: { at: 0.7165, front: 0.72, back: 0.20, band: [0.0100, 0.0010] }, cuff: [0.0860, 0], armhole: 0.1000,
     trunk: [
       { y: 0.2600, w: 0.1060, front: 0.0760, back: -0.0700 }, { y: 0.3000, w: 0.1045, front: 0.0765, back: -0.0700 }, { y: 0.3400, w: 0.1020, front: 0.0765, back: -0.0690 }, { y: 0.3700, w: 0.0990, front: 0.0755, back: -0.0675 },
       { y: 0.4000, w: 0.0950, front: 0.0735, back: -0.0645 }, { y: 0.4300, w: 0.0900, front: 0.0710, back: -0.0610 }, { y: 0.4700, w: 0.0850, front: 0.0690, back: -0.0580 }, { y: 0.5100, w: 0.0855, front: 0.0710, back: -0.0585 },
@@ -82,8 +82,8 @@ export const MEERA: Sheet = {
       { y: 0.6970, w: 0.0610, front: 0.0405, back: -0.0440 }, { y: 0.7060, w: 0.0490, front: 0.0395, back: -0.0410 }, { y: 0.7165, w: 0.0440, front: 0.0390, back: -0.0390 }, { y: 0.7350, w: 0.0420, front: 0.0385, back: -0.0380 },
     ],
     sleeve: [
-      { y: 0.0120, w: 0.0170, x: -0.0170, front: 0.0260, back: -0.0270 }, { y: 0, w: 0.0230, x: -0.0130, front: 0.0325, back: -0.0335 },
-      { y: -0.0300, w: 0.0265, x: -0.0070, front: 0.0338, back: -0.0343 }, { y: -0.0600, w: 0.0278, x: -0.0010, front: 0.0315, back: -0.0320 }, { y: -0.0860, w: 0.0240, x: 0, front: 0.0270, back: -0.0270 },
+      { y: 0.0190, w: 0.0170, x: -0.0170, front: 0.0260, back: -0.0270 }, { y: 0.0060, w: 0.0240, x: -0.0130, front: 0.0325, back: -0.0335 },
+      { y: -0.0300, w: 0.0275, x: -0.0045, front: 0.0338, back: -0.0343 }, { y: -0.0600, w: 0.0292, x: 0.0003, front: 0.0315, back: -0.0320 }, { y: -0.0860, w: 0.0265, x: 0.0005, front: 0.0270, back: -0.0270 },
     ],
     long: {
       rings: [
@@ -100,7 +100,7 @@ export const MEERA: Sheet = {
     ],
     // The placket below the collar band, with its buttons.
     seams: [
-      { on: 'front', straight: true, points: [[-0.0085, 0.6880], [-0.0085, 0.5880], [0.0085, 0.5880], [0.0085, 0.6880]], width: 0.0026 },
+      { on: 'front', straight: true, points: [[-0.0085, 0.6910], [-0.0085, 0.5880], [0.0085, 0.5880], [0.0085, 0.6910]], width: 0.0026 },
       ...[0.664, 0.638, 0.612].map((y) => ({ on: 'front', straight: true, points: [[-0.0016, y], [0.0016, y]], width: 0.0060 }) as const),
     ],
     skirt: { from: 0.4120, hem: 0.2680, slit: 7, stitch: 0.0090 },

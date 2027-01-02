@@ -112,10 +112,10 @@ export const KABIR: Sheet = {
     /** At ease on both feet, wide, a little leaned back, both hands in the front pocket. */
     stand: pose({
       hips: [-3, 4, 0], spine: [-2, 0, -2], chest: [5, 0, -2], head: [1, 4, 5], shift: [0.004, 0.010], bend: 4,
-      feet: { L: { at: [0.135, 0.010], out: 30 }, R: { at: [-0.140, 0.020], out: 34 } },
+      feet: { L: { at: [0.147, 0.010], out: 30 }, R: { at: [-0.152, 0.020], out: 34 } },
       hands: {
-        L: { from: 'floor', at: [0.128, 0.795, 0.140], elbow: [1, 0, -0.9], fingers: [-1, -0.25, 0.05], palm: [0, -0.1, -1] },
-        R: { from: 'floor', at: [-0.122, 0.795, 0.146], elbow: [-1, 0, -0.9], fingers: [1, -0.25, 0.05], palm: [0, -0.1, -1] },
+        L: { from: 'floor', at: [0.128, 0.795, 0.140], elbow: [1, 0, -1.4], fingers: [-1, -0.25, 0.05], palm: [0, -0.1, -1] },
+        R: { from: 'floor', at: [-0.122, 0.795, 0.146], elbow: [-1, 0, -1.4], fingers: [1, -0.25, 0.05], palm: [0, -0.1, -1] },
       },
     }),
   },
