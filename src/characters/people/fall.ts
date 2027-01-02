@@ -18,6 +18,8 @@ interface Strand {
   heights: number[];
   /** The first knot that hangs freely. */
   free: number;
+  /** It ends at the nape, so it belongs to the head. */
+  short: boolean;
   brush: Brush;
   sheet: FallSheet['strands'][number];
 }
@@ -50,8 +52,11 @@ export class Fall {
       const places = curve.getSpacedPoints(KNOTS - 1), knots = places.map((at, i) => ({ at, head: ease(at.y, 0.690, 0.780), length: i ? at.distanceTo(places[i - 1]!) : 0 }));
       const free = knots.findIndex((k) => k.head < 0.5), line = new THREE.CatmullRomCurve3(places, false, 'centripetal');
       const brush = new Brush(host, light, STEPS, { joint: JOINT.chest, middle: MIDDLE, lean: 0.45 });
-      joints.chest.add(brush.root);
-      return { knots, free: free < 0 ? KNOTS : free, heights: Array.from({ length: POINTS }, (_, i) => line.getPoint(i / (POINTS - 1)).y), brush, sheet: strand };
+      const short = free < 0 || free > KNOTS - 4;
+      (short ? joints.head : joints.chest).add(brush.root);
+      brush.root.name = 'hanging';
+      brush.root.matrixAutoUpdate = !short;
+      return { knots, short, free: free < 0 ? KNOTS : free, heights: Array.from({ length: POINTS }, (_, i) => line.getPoint(i / (POINTS - 1)).y), brush, sheet: strand };
     });
   }
 
@@ -93,7 +98,8 @@ export class Fall {
     ];
     const swing = new THREE.Quaternion().setFromUnitVectors(DOWN, pull);
 
-    for (const { knots, free, heights, brush, sheet } of this.strands) {
+    for (const { knots, free, short, heights, brush, sheet } of this.strands) {
+      if (short) brush.root.matrix.copy(back); // all is worked out in the space of the chest
       const at = knots.map(({ at, head: share }) => at.clone().lerp(onHead(at), share));
       // The free end hangs from the shoulder.
       const pivot = at[free]?.clone(), rest = knots[free]?.at;

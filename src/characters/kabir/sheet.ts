@@ -1,4 +1,4 @@
-import { DEV } from '../dev/sheet.ts';
+import { pose } from '../people/posing.ts';
 import type { Sheet } from '../people/sheet.ts';
 
 /** Operations engineer, about 30: easy-going and strong. Stocky, with a round broad face, a full beard and short curls. */
@@ -6,6 +6,7 @@ export const KABIR: Sheet = {
   id: 'kabir',
   skin: { color: '#a86f48', shade: '#7f4c31', light: '#cd9866' },
   head: {
+    neck: 1.12,
     // Broad: cheeks and jaw are nearly as wide as the temples, and the chin is wide and flat.
     skull: [
       { y: 0.7350, w: 0.0300, front: 0.0840, back: 0.048, n: 2.8 },
@@ -43,8 +44,8 @@ export const KABIR: Sheet = {
     cap: [
       { y: 0.7655, w: 0.050, front: 0.03, back: -0.0385, n: 2.2 }, { y: 0.7935, w: 0.0680, front: 0.05, back: -0.050, n: 2.2 },
       { y: 0.8189, w: 0.0790, front: 0.078, back: -0.060, n: 2.4 }, { y: 0.8340, w: 0.0800, front: 0.085, back: -0.067, n: 2.4 },
-      { y: 0.8480, w: 0.0830, front: 0.092, back: -0.0710, n: 2.35 }, { y: 0.8713, w: 0.0855, front: 0.0985, back: -0.0755, n: 2.35 },
-      { y: 0.9003, w: 0.0845, front: 0.0995, back: -0.0760, n: 2.3 }, { y: 0.9243, w: 0.0780, front: 0.0960, back: -0.071, n: 2.3 },
+      { y: 0.8480, w: 0.0810, front: 0.092, back: -0.0710, n: 2.35 }, { y: 0.8713, w: 0.0815, front: 0.0985, back: -0.0735, n: 2.35 },
+      { y: 0.9003, w: 0.0805, front: 0.0995, back: -0.0735, n: 2.3 }, { y: 0.9243, w: 0.0750, front: 0.0960, back: -0.071, n: 2.3 },
       { y: 0.9420, w: 0.0660, front: 0.0860, back: -0.060, n: 2.2 }, { y: 0.9530, w: 0.0500, front: 0.0680, back: -0.044, n: 2.1 },
       { y: 0.9600, w: 0.0300, front: 0.0450, back: -0.022, n: 2 }, { y: 0.9630, w: 0.0005, front: 0.0165, back: 0.0155, n: 2 },
     ],
@@ -54,7 +55,72 @@ export const KABIR: Sheet = {
     ],
     shade: [[0, 0.80], [180, 0.80]],
     streaks: [], locks: [], tufts: [],
-    curls: { size: [0.0120, 0.0235], from: 0.862, lift: 0.10 },
+    curls: { size: [0.0120, 0.0235], from: 0.800, lift: 0.10 },
   },
-  top: DEV.top, trousers: DEV.trousers, shoes: DEV.shoes,
+  // A thick hoodie over broad shoulders and a fuller middle, gathered by the band at its hem.
+  top: {
+    tone: { color: '#84303d', shade: '#5f202b', light: '#b0515f' }, region: 'shirt', hem: 0.3700, ribs: 0.0190,
+    collar: { at: 0.7120, front: 0.70, back: 0.20, band: [0.0100, 0.0020] }, cuff: [0.0860, 0], armhole: 0.1130,
+    trunk: [
+      { y: 0.3550, w: 0.1105, front: 0.0850, back: -0.0725 }, { y: 0.3700, w: 0.1105, front: 0.0860, back: -0.0725 }, { y: 0.3850, w: 0.1120, front: 0.0890, back: -0.0725 },
+      { y: 0.4000, w: 0.1170, front: 0.0960, back: -0.0740 }, { y: 0.4250, w: 0.1185, front: 0.0995, back: -0.0735 }, { y: 0.4650, w: 0.1170, front: 0.0985, back: -0.0700 },
+      { y: 0.5050, w: 0.1145, front: 0.0935, back: -0.0695 }, { y: 0.5450, w: 0.1140, front: 0.0875, back: -0.0710 }, { y: 0.5800, w: 0.1165, front: 0.0825, back: -0.0735 },
+      { y: 0.6100, w: 0.1215, front: 0.0755, back: -0.0735 }, { y: 0.6400, w: 0.1285, front: 0.0665, back: -0.0705 }, { y: 0.6590, w: 0.1305, front: 0.0600, back: -0.0665 },
+      { y: 0.6720, w: 0.1240, front: 0.0550, back: -0.0615 }, { y: 0.6830, w: 0.1105, front: 0.0505, back: -0.0565 }, { y: 0.6930, w: 0.0925, front: 0.0470, back: -0.0515 },
+      { y: 0.7020, w: 0.0745, front: 0.0450, back: -0.0475 }, { y: 0.7105, w: 0.0570, front: 0.0435, back: -0.0445 }, { y: 0.7300, w: 0.0490, front: 0.0430, back: -0.0430 },
+    ],
+    sleeve: [
+      { y: 0.0160, w: 0.0205, x: -0.0170, front: 0.0310, back: -0.0320 }, { y: 0, w: 0.0285, x: -0.0120, front: 0.0390, back: -0.0400 },
+      { y: -0.0300, w: 0.0340, x: -0.0050, front: 0.0410, back: -0.0415 }, { y: -0.0600, w: 0.0366, x: 0.0010, front: 0.0395, back: -0.0395 }, { y: -0.0860, w: 0.0320, x: 0.0010, front: 0.0340, back: -0.0340 },
+    ],
+    long: {
+      rings: [
+        { at: 0.055, r: [0.0355, 0.0380], shift: [0.001, 0] }, { at: 0.078, r: [0.0380, 0.0402], shift: [0.001, 0] }, { at: 0.120, r: [0.0372, 0.0380], shift: [0.001, 0] }, { at: 0.164, r: [0.0350, 0.0362], shift: [0.001, -0.001] },
+        { at: 0.205, r: [0.0336, 0.0336], shift: [0.001, 0] }, { at: 0.240, r: [0.0318, 0.0318] }, { at: 0.256, r: [0.0305, 0.0305] }, { at: 0.2640, r: [0.0250, 0.0250] }, { at: 0.2700, r: [0.0224, 0.0224] }, { at: 0.2860, r: [0.0212, 0.0212] },
+      ], lines: [0.2655], ribs: [0.2690, 0.2835],
+    },
+    flank: [[60, 0.36], [70.9, 0.36], [71, 0.566], [78, 0.548], [90, 0.512], [104, 0.488], [114, 0.492], [120, 0.470], [127, 0.430], [134, 0.36]],
+    folds: [
+      { // Under the belly, above the band.
+        on: 'front', look: 'shade', curves: [
+          [[-0.1120, 0.4700], [-0.1000, 0.4380], [-0.0720, 0.4130], [-0.0300, 0.4010], [0.0200, 0.4010], [0.0650, 0.4110], [0.0980, 0.4360], [0.1120, 0.4700]],
+          { side: 1, from: 0.470, to: 0.390 }, [[0.1080, 0.3880], [0.080, 0.3760], [0, 0.3680], [-0.080, 0.3760], [-0.1080, 0.3880]], { side: -1, from: 0.390, to: 0.470 },
+        ],
+      },
+      { on: 'back', look: 'shade', upright: true, curves: [[[-0.1120, 0.480], [-0.085, 0.445], [-0.025, 0.420], [-0.065, 0.418], [-0.1120, 0.432]]] },
+      { on: 'back', look: 'shade', upright: true, curves: [[[0.1120, 0.480], [0.085, 0.445], [0.025, 0.420], [0.065, 0.418], [0.1120, 0.432]]] },
+    ],
+    // The front pocket: its top, the slanted openings and the sides down to the band.
+    seams: [
+      { on: 'front', straight: true, points: [[-0.0780, 0.3990], [-0.0780, 0.4250], [-0.0450, 0.4820], [0.0450, 0.4820], [0.0780, 0.4250], [0.0780, 0.3990]], width: 0.0038 },
+      { on: 'front', points: [[-0.0710, 0.4230], [-0.0385, 0.4785]], width: 0.0024 }, { on: 'front', points: [[0.0710, 0.4230], [0.0385, 0.4785]], width: 0.0024 },
+    ],
+    hood: {
+      roll: [[0, 0.7060, -0.0620], [0.0400, 0.7080, -0.0470], [0.0620, 0.7030, -0.0120], [0.0560, 0.6920, 0.0260], [0.0330, 0.6770, 0.0530], [0.0130, 0.6620, 0.0640]],
+      thick: [0.0180, 0.0190, 0.0190, 0.0175, 0.0145, 0.0100], bag: [[0, 0.6660, -0.0710], [0.0780, 0.0480, 0.0250]], cord: { color: '#efe3cf', shade: '#cdbda3' },
+    },
+  },
+  trousers: {
+    tone: { color: '#3f5d88', shade: '#2c4466', light: '#6e8dba' }, ride: 0.0060, girth: 1.10, seat: [1.10, 1.10], turnUp: { tone: { color: '#8aa5cb', shade: '#6682ab' }, from: 0.2770 },
+    leg: [
+      { at: -0.004, r: [0.0545, 0.0580], shift: [-0.0030, 0] }, { at: 0.028, r: [0.0540, 0.0530], shift: [-0.0030, 0] }, { at: 0.040, r: [0.0520, 0.0505], shift: [-0.0015, 0] }, { at: 0.0515, r: [0.0492, 0.0480], shift: [0, 0.001] }, { at: 0.1025, r: [0.0442, 0.0425], shift: [0.0015, 0.001] },
+      { at: 0.1475, r: [0.0395, 0.0395], shift: [0.004, -0.002] }, { at: 0.194, r: [0.0375, 0.0375], shift: [0.004, -0.005] }, { at: 0.246, r: [0.0355, 0.0350], shift: [0.004, -0.0065] }, { at: 0.266, r: [0.0350, 0.0342], shift: [0.004, -0.0065] }, { at: 0.3010, r: [0.0345, 0.0335], shift: [0.004, -0.0055] },
+    ],
+  },
+  shoes: { kind: 'trainer', upper: { color: '#f4f1ea', shade: '#cfcac6', light: '#ffffff' }, sole: { color: '#dcd6cc', shade: '#b9b2a8' } },
+  poses: {
+    /** At ease on both feet, wide, a little leaned back, both hands in the front pocket. */
+    stand: pose({
+      hips: [-3, 4, 0], spine: [-2, 0, -2], chest: [5, 0, -2], head: [1, 4, 5], shift: [0.004, 0.010], bend: 4,
+      feet: { L: { at: [0.135, 0.010], out: 30 }, R: { at: [-0.140, 0.020], out: 34 } },
+      hands: {
+        L: { from: 'floor', at: [0.128, 0.795, 0.140], elbow: [1, 0, -0.9], fingers: [-1, -0.25, 0.05], palm: [0, -0.1, -1] },
+        R: { from: 'floor', at: [-0.122, 0.795, 0.146], elbow: [-1, 0, -0.9], fingers: [1, -0.25, 0.05], palm: [0, -0.1, -1] },
+      },
+    }),
+  },
+  faces: {
+    // Broad and warm, with the eyes half in it.
+    smile: { browL: { raise: 0.005, tilt: -5 }, browR: { raise: 0.005, tilt: -5 }, lidL: 0.88, lidR: 0.88, gaze: [0, 0], mouth: { kind: 'line', width: 0.086, curve: 0.0135, open: 0 } },
+  },
 };

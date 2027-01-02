@@ -6,6 +6,7 @@ export const DEV: Sheet = {
   id: 'dev',
   skin: { color: '#fac28f', shade: '#d38663', light: '#ffdfb0' },
   head: {
+    neck: 1,
     // A soft wedge: cheeks almost straight, then round into a broad flat chin. Behind y = 0.79 the jaw sweeps up to the ear.
     skull: [
       { y: 0.7360, w: 0.0230, front: 0.0835, back: 0.052, n: 2.8 },
@@ -77,7 +78,7 @@ export const DEV: Sheet = {
     ],
   },
   top: {
-    tone: { color: '#439a59', shade: '#347348', light: '#7cc787' }, region: 'shirt', hem: 0.3830,
+    tone: { color: '#439a59', shade: '#347348', light: '#7cc787' }, region: 'shirt', hem: 0.3830, collar: { at: 0.7085, front: 0.80, back: 0.30, band: [0.0135, 0.0045] }, cuff: [0.0945, 0.30], armhole: 0.1085,
     trunk: [
       { y: 0.3700, w: 0.1035, front: 0.0775, back: -0.0640 }, { y: 0.3900, w: 0.1005, front: 0.0755, back: -0.0620 },
       { y: 0.4080, w: 0.0972, front: 0.0745, back: -0.0605 }, { y: 0.4300, w: 0.0968, front: 0.0755, back: -0.0605 },
@@ -113,8 +114,16 @@ export const DEV: Sheet = {
       { on: 'back', look: 'shade', upright: true, curves: [[[0.0920, 0.500], [0.070, 0.462], [0.018, 0.436], [0.055, 0.436], [0.0920, 0.452]]] },
     ],
   },
-  trousers: { tone: { color: '#5c5b5b', shade: '#454344', light: '#7d7b7b' } },
-  shoes: { upper: { color: '#474648', shade: '#383738', light: '#6b696c' }, sole: { color: '#444444', shade: '#343334' } },
+  trousers: {
+    tone: { color: '#5c5b5b', shade: '#454344', light: '#7d7b7b' }, ride: 0.0095, girth: 1, seat: [1, 1],
+    leg: [
+      // Up here the two legs run into each other, so the crotch is a clean point.
+      { at: -0.004, r: [0.0495, 0.0530], shift: [-0.0060, 0] }, { at: 0.028, r: [0.0492, 0.0480], shift: [-0.0058, 0] }, { at: 0.040, r: [0.0470, 0.0455], shift: [-0.0040, 0] }, { at: 0.0515, r: [0.0443, 0.0432], shift: [-0.0017, 0.001] }, { at: 0.1025, r: [0.0396, 0.0380], shift: [0.0012, 0.001] },
+      { at: 0.1475, r: [0.0350, 0.0350], shift: [0.004, -0.002] }, { at: 0.194, r: [0.0335, 0.0335], shift: [0.004, -0.005] }, { at: 0.246, r: [0.0325, 0.0320], shift: [0.004, -0.0065] },
+      { at: 0.266, r: [0.0330, 0.0320], shift: [0.004, -0.0065] }, { at: 0.2780, r: [0.0358, 0.0340], shift: [0.004, -0.0065] }, { at: 0.2900, r: [0.0338, 0.0325], shift: [0.004, -0.006] }, { at: 0.3030, r: [0.0345, 0.0330], shift: [0.004, -0.0055] },
+    ],
+  },
+  shoes: { kind: 'slip-on', upper: { color: '#474648', shade: '#383738', light: '#6b696c' }, sole: { color: '#444444', shade: '#343334' } },
 };
 
 /**

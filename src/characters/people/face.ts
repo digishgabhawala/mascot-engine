@@ -107,7 +107,7 @@ export class Face {
     this.shades();
     for (const side of ['L', 'R'] as const) { this.eye(side); this.brow(side); }
     // A drawing cheat: past three quarters the mouth slides towards the viewer, as in the side drawings.
-    this.slide = Math.sign(this.view.head) * ease(Math.abs(this.view.head), 34, 88) * 0.028;
+    this.slide = Math.sign(this.view.head) * ease(Math.abs(this.view.head), 34, 88) * 0.028 * (this.sheet.face.mouthWide ?? 1) ** 2;
     this.squeeze = this.state.mouth.kind === 'open' ? 0.50 * ease(Math.abs(this.view.head), 34, 74) : 0;
     this.mouth();
     this.slide = this.squeeze = 0;
@@ -325,7 +325,7 @@ export class Face {
   }
 
   private mouth(): void {
-    const { mouth: { kind, width, curve, open }, browL, browR } = this.state!, y = this.mouthY, w = width / 2;
+    const { mouth: { kind, width: plain, curve, open }, browL, browR } = this.state!, width = plain * (this.sheet.face.mouthWide ?? 1), y = this.mouthY, w = width / 2;
     const smile = ease(curve, 0.002, 0.007);
     // One brow up pulls the mouth to that side, and lifts its corner.
     const wry = clamp((browL.raise - browR.raise) / 0.020, -1, 1) * (1 - smile);

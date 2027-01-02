@@ -1,4 +1,5 @@
 import type { FaceState, Pose } from '../../engine/kit.ts';
+import type { Ring } from '../../shapes/index.ts';
 import type { P3, Slice } from './form.ts';
 
 /**
@@ -28,6 +29,8 @@ export type P2 = readonly [number, number];
 export type Points = readonly P2[];
 
 export interface HeadSheet {
+  /** Thickness of the neck as a share of Dev's. */
+  neck: number;
   /** Level slices of the skull, chin to crown, without the nose. */
   skull: readonly Slice[];
   nose: {
@@ -56,6 +59,8 @@ export interface FaceSheet {
   lid: string;
   /** Height of the closed mouth, as seen. */
   mouth: number;
+  /** How wide mouths are, as a share of Dev's. Default 1; less on a narrow jaw. */
+  mouthWide?: number;
   /** Lips with a colour of their own, and how full they are. Without them the mouth is a line. */
   lips?: { color: string; upper: number; lower: number };
   /** Middle line of a calm brow, from the nose outwards, heights as seen; its thickness from there (0) to its end (1), and where it begins and ends. */
@@ -150,18 +155,56 @@ export interface Edge { side: 1 | -1; from: number; to: number }
 /** A flat drawing on cloth: smooth curves one after the other, closed to one shape. */
 export interface Fold { on: 'front' | 'back'; look: 'shade' | 'lit'; curves: readonly (Points | Edge)[]; /** Gone when they bend far over. */ upright?: boolean }
 
+/** A pen line on cloth, as seen from the front or from behind: smooth through its points, its width, and the share of it that runs out at both ends. */
+export interface Seam { on: 'front' | 'back'; points: Points; width: number; taper?: P2; /** Corners stay corners. */ straight?: boolean }
+
 export interface TopSheet {
   tone: Required<Tone>;
   region: string;
+  /** Height of the neck opening at the sides, how deep it dips in front and rises behind, and how far below it the band is stitched: at the sides, and more in front. */
+  collar: { at: number; front: number; back: number; band: P2 };
   /** Level slices of the trunk, hem to neck, before the neck is dipped. */
   trunk: readonly Slice[];
   /** The left sleeve on a straight arm: y down from the shoulder, outside towards +X. */
   sleeve: readonly Slice[];
+  /** How far down the arm that sleeve ends, and how much shorter it is on the outside. */
+  cuff: P2;
+  /** The rest of a longer sleeve, along the arm from the shoulder, with lines round it. It takes over inside the short one. */
+  long?: { rings: readonly Ring[]; lines: readonly number[]; /** Short lines along the arm, from and to. */ ribs?: P2 };
+  /** Distance of the armhole from the middle, at the height of the armpit. */
+  armhole: number;
   hem: number;
+  /** A knitted band along the hem, this high. */
+  ribs?: number;
   /** Where the always shaded flank ends, by degrees away from the front. */
   flank: Points;
   folds: readonly Fold[];
+  seams?: readonly Seam[];
+  hood?: HoodSheet;
+  skirt?: SkirtSheet;
 }
 
-export interface TrousersSheet { tone: Required<Tone> }
-export interface ShoeSheet { upper: Required<Tone>; sole: Tone }
+/** A hood that lies on the shoulders: the roll round the neck, for the left half from behind to the front, with its thickness, and the bag behind: middle and half size. */
+export interface HoodSheet { roll: readonly P3[]; thick: readonly number[]; bag: readonly [P3, P3]; cord: Tone }
+
+/**
+ * A top that goes on below the hips, as one panel in front and one behind, open at the sides. Its outline is that of `trunk`.
+ * Where it begins (inside the hem of the trunk), its own hem, half the width of the slit there in degrees, and a stitched line above it.
+ */
+export interface SkirtSheet { from: number; hem: number; slit: number; stitch: number }
+
+export interface TrousersSheet {
+  tone: Required<Tone>;
+  /** The left leg, from the hip down. */
+  leg: readonly Ring[];
+  /** How much the end rides up over the instep. */
+  ride: number;
+  /** Thickness of the thigh, and width and depth of the seat, as shares of Dev's. */
+  girth: number;
+  seat: P2;
+  /** Turned up at the end: colour, and from where. */
+  turnUp?: { tone: Tone; from: number };
+}
+
+/** `slip-on`: closed and plain. `trainer`: thick sole, toe cap, laces. `flat`: cut low, the instep is bare. */
+export interface ShoeSheet { kind: 'slip-on' | 'trainer' | 'flat'; upper: Required<Tone>; sole: Tone }
