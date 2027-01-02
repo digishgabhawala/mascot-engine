@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Warning sign: a triangle with an exclamation mark, on a stand or on the wall.",
     "when": "a warning, a risk, a danger, an error, take care, a known problem",

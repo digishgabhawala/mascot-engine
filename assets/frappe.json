@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Iced coffee in a clear cup, with cream and a straw.",
     "when": "a hot day, something to go, a treat, on the way to work",

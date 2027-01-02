@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Birthday cake with six candles.",
     "when": "a birthday, an anniversary, a launch, a milestone, a celebration, years of something",

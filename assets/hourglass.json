@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Hourglass in a wooden frame, its sand running down.",
     "when": "time that runs out, waiting, a deadline, patience, a slow process",

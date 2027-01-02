@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Megaphone.",
     "when": "an announcement, marketing, a call to action, news, shouting, feedback",

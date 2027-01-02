@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Large magnifying glass.",
     "when": "looking closely, searching, a review, finding a bug, research, details",

@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "One sheet of paper: a list, a list with ticks, text, or nothing on it.",
     "when": "a list, a plan, a checklist, rules, a contract, a document, a blank page, tasks done",

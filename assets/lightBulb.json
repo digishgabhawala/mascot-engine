@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Light bulb with a filament, twice its real size.",
     "when": "an idea, a solution, insight, energy, something switched on",

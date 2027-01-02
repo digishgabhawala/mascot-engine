@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Pile of paper with folders in it.",
     "when": "too much work, paperwork, documentation, a backlog, bureaucracy, research",

@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Whole pizza with salami and olives.",
     "when": "a team lunch, a party, overtime, a small team, sharing, slices of something",

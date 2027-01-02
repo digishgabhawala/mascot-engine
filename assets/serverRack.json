@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Server rack.",
     "when": "backend, hosting, a data centre, an outage, load, the cloud",

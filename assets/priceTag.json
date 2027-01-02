@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Large price tag on a string: a percent sign, a rising arrow, or blank.",
     "when": "a price, a discount, a sale, costs that rise, an offer, what something is worth",

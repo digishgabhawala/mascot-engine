@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "One toothed wheel to hold by its rim, or a small train on a board with a crank. They face +Z.",
     "when": "how things work together, a process, a machine, cause and effect",

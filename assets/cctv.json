@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Security camera on a pole or on a wall, its lens turned to where it looks.",
     "when": "watching over something, monitoring, security, privacy, being watched",

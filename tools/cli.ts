@@ -26,6 +26,7 @@ const HELP = `Usage: npm run <command> -- <arguments> [options]
   check <scene.json> [more...]      what is wrong with scenes, measured without drawing them; ends with 1 if there are errors
   asset check [file.json...]        what is wrong with assets: the file, floating or hidden parts, size, grip, contacts and the ways to use it; without a file, all
   asset show <file.json>            an asset from three sides, small, and with Dev as its card says. See docs/ASSETS.md
+  asset schema                      the contract of an asset file, as a JSON schema; -o asset.schema.json saves it
   asset import <file.glb>           a free 3D model becomes an asset: its shape in assets/meshes, and a first recipe to go on from
   asset sketch <file.json...>       a thing described in a few parts, as a small text model can, becomes a recipe; --guide says how to describe one
   draw <words>                      a picture from words: a text model picks an approved scene and changes its details
@@ -324,6 +325,9 @@ async function main(): Promise<void> {
       const file = need('an asset file', files[0]), id = nameOf(file), recipe = await readJson(file);
       await withLibrary(async (load) => (await load<typeof import('../src/assets/recipe.ts')>('/src/assets/recipe.ts')).readRecipe(id, recipe)); // mistakes show before a browser opens
       await save(`asset-${id}`, ({ page }) => page.evaluate(([name, r, opt, l, n]) => window.mascot.asset(name, r, opt, l, n), [id, recipe, { options: o.with ? readOptions(o.with) : {}, cell: number('cell', o.cell, 420), ways: o.ways ?? false }, look, quality] as const));
+    } else if (what === 'schema') {
+      const text = await withLibrary(async (load) => (await load<typeof import('../src/assets/schema.ts')>('/src/assets/schema.ts')).assetSchemaText());
+      if (o.out) await writeFile(resolve(o.out), text); else process.stdout.write(text);
     } else if (what === 'import') {
       const model = need('a model file (.glb)', files[0]), { recipe, mesh, says } = await importFile(model, { id: need('--id', o.id), height: number('height', need('--height, in metres', o.height), 1), source: readSource(o.source) });
       console.log(`${mesh}  ${says}\n${recipe}  a first recipe: correct its card, and write the "ways" to use it`);
@@ -331,7 +335,7 @@ async function main(): Promise<void> {
     } else if (what === 'sketch') {
       if (o.schema || o.guide) console.log(await withLibrary(async (load) => { const { GUIDE, jsonSchema } = await load<typeof import('../src/sketch/words.ts')>('/src/sketch/words.ts'); return o.guide ? GUIDE : JSON.stringify(jsonSchema(), null, 2); }));
       else { need('a sketch file, or --guide or --schema', files[0]); await sketches(files); }
-    } else throw new Error(`asset needs "check", "show", "import" or "sketch", got "${what ?? ''}"`);
+    } else throw new Error(`asset needs "check", "show", "schema", "import" or "sketch", got "${what ?? ''}"`);
   } else if (command === 'draw') {
     const wanted = need('words that describe the picture', args.join(' ').trim()), model = need('--model', o.model), out = resolve(o.out ?? 'out/draw.png');
     const log = (line: string) => { console.error(`draw: ${line}`); };

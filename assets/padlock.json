@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Large padlock, locked or open.",
     "when": "security, a password, access, privacy, something blocked or set free, a lock-in",

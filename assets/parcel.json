@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Cardboard parcel, taped shut or open.",
     "when": "a delivery, a package, a dependency, shipping, a surprise, moving house",

@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Laptop with its keys towards +Z: whoever uses it faces -Z. Its middle is at the origin.",
     "when": "work, typing, a late fix, carrying work along",

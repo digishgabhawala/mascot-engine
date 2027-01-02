@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Whiteboard facing +Z, on a rolling stand or as a framed panel. Its middle is above the origin.",
     "when": "explaining an idea, a plan, a diagram, a workshop",

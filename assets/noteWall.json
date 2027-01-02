@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Pin board facing +Z, full of notes, printed charts, or notes joined by threads.",
     "when": "collecting ideas, research, an investigation, planning with many pieces",

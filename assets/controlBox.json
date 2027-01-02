@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Table-top control box, its front towards +Z. The part that moves is a lever on top, a dial, or a lock.",
     "when": "setting something, tuning, access, turning something up or down",

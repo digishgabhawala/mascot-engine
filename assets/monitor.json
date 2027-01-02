@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Computer screen on a foot, standing at the origin.",
     "when": "results, charts, code or a diagram that matters",

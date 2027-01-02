@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Pocket compass with a lid, and a needle in two colours. The dial faces +Z.",
     "when": "finding a direction, a decision, a plan, where to go next",

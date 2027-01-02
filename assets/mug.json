@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Coffee mug, 13 cm tall because Dev's hands are big. Stands on its base.",
     "when": "a break, a morning, a calm or friendly moment",

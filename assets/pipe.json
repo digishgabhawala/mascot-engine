@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "A pipe that comes out of the ground, bends, runs level at the height of his chest, and goes down again. It leaks from a crack in the level part; a patch stops it. It faces +Z.",
     "when": "a leak, a bug in production, a quick fix, data that flows or gets lost",

@@ -47,12 +47,13 @@ table{width:100%;border-collapse:collapse;margin-top:16px;font-size:16px}th,td{t
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1.5px solid var(--ink)}.stack td{border:0;padding:2px 0}}
 @media(max-width:700px){.two,.step{grid-template-columns:minmax(0,1fr)}.loops{grid-template-columns:repeat(2,minmax(0,1fr))}.loops figure:last-child{display:block}}
 .four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2vw,22px)}section a{color:inherit;font-weight:700}@media(max-width:700px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px clamp(20px,4vw,56px);margin-top:24px}.kind{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px 16px;align-content:start;align-items:center}.kind p{margin-top:4px}.kind pre{grid-column:1/-1;margin:0;padding:12px 14px;font-size:13px}.kind code,#candle{white-space:pre-wrap;overflow-wrap:anywhere}#candle{font-size:12.5px}h4{margin:0;font:800 21px/1.2 "Baloo 2",Mukta,system-ui,sans-serif}h4 span{font:400 15px Mukta,system-ui,sans-serif;color:var(--soft);margin-left:6px}@media(max-width:800px){.kinds{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){.kind{grid-template-columns:88px minmax(0,1fr)}}
 </style></head><body>
 
 <header class="band green hero"><div class="in">
 <h1>Code now draws a cast of five. AI still tells a post’s own story better.</h1>
 <p class="lead">Between 24 December 2026 and 2 January 2027 we built a way to draw our LinkedIn mascot purely by code. It works, it is quick, and it can animate. Dev now has four colleagues and a library of 56 things. When a post has its own specific story, the AI image still wins, so AI stays the default in the app.</p>
-<nav class="links"><a href="#story">Why and what we built</a><a href="#how">How it works, with diagrams</a><a href="#things">What an asset file looks like</a><a href="#sizes">How big the files are</a></nav>
+<nav class="links"><a href="#story">Why and what we built</a><a href="#how">How it works, with diagrams</a><a href="#things">What an asset file looks like</a><a href="#sizes">How big the files are</a><a href="#words">What each word means</a></nav>
 <figure class="gap"><img src="overview/lineup.webp" width="1800" height="945" alt="Five cartoon people side by side: bearded Kabir in a maroon hoodie, Meera in a mustard kurta, Dev in a green T-shirt, Tara in a denim jacket with red glasses, and grey-haired Rao in a knitted vest"><figcaption><b>Kabir, Meera, Dev, Tara and Rao.</b> Every line is drawn by code. They share one body, its poses and every prop.</figcaption></figure>
 </div></header>
 
@@ -265,7 +266,7 @@ assets/burger.json          (the asset, shortened)
 <tr><td><b>Scene</b>, <a href="../scenes/">scenes</a></td><td>JSON</td><td>Who is there, in which pose, with which assets and options, and the camera</td></tr>
 <tr><td><b>Plan</b>, <a href="../scenes/plans/">scenes/plans</a></td><td>JSON</td><td>The same in words only. The engine turns it into a scene</td></tr>
 <tr><td><b>Person</b>, such as <a href="../src/characters/kabir/sheet.ts">Kabir</a></td><td>TypeScript</td><td>A sheet of values for skin, face, hair, build and clothes. Data as well, but kept in a code file for now</td></tr></tbody></table>
-<p>To write a new asset, follow <a href="ASSETS.md">docs/ASSETS.md</a>.</p>
+<p>What do all these words mean? See <a href="#words">the guide at the end of this page</a>. To write a new asset, follow <a href="ASSETS.md">docs/ASSETS.md</a>.</p>
 </div></section>
 
 <section class="band lilac"><div class="in">
@@ -295,7 +296,7 @@ assets/burger.json          (the asset, shortened)
 <h2>How big the files are: all 56 assets fit in about 0.3 MB</h2>
 <p>An asset is stored as a short description of its shapes, not as a picture. That is why it takes kilobytes, and why it stays sharp at any size.</p>
 <table class="stack"><thead><tr><th>What</th><th>Typical size</th><th>All together</th></tr></thead><tbody>
-<tr><td><b>An asset</b>, such as the mug (2 KB), laptop (5 KB) or server rack (8 KB)</td><td>4.5 KB, largest 11 KB</td><td>259 KB for 56</td></tr>
+<tr><td><b>An asset</b>, such as the mug (2 KB), laptop (5 KB) or server rack (8 KB)</td><td>4.5 KB, largest 11 KB</td><td>261 KB for 56</td></tr>
 <tr><td><b>Shape of an imported 3D model</b>, such as the burger (4 KB) or pizza (23 KB)</td><td>5 KB, largest 23 KB</td><td>56 KB for 6</td></tr>
 <tr><td><b>A scene</b>, or a plan in words</td><td>under 0.5 KB</td><td>50 KB for 130</td></tr>
 <tr><td><b>A person’s own sheet</b>: face, hair, clothes, build</td><td>9 to 18 KB</td><td>66 KB for 5</td></tr>
@@ -335,7 +336,155 @@ assets/burger.json          (the asset, shortened)
 <tr><td><b>character-forge-v2</b></td><td>The AI image route, unchanged</td><td>Python, ComfyUI, Qwen-Image-Edit</td></tr>
 <tr><td><b>task-queue</b></td><td>The queue, and the image agent that now chooses between the two</td><td>Python, FastAPI</td></tr>
 <tr><td><b>linkedin-content-agent</b></td><td>The app, with the new three-way choice</td><td>Python, FastAPI, React</td></tr></tbody></table>
-<p class="note">mascot-engine is about 18,000 lines of code with 1,029 automated tests. It is public on GitHub. It needs no paid service to draw a picture.</p>
+<p class="note">mascot-engine is about 18,000 lines of code with 1,104 automated tests. It is public on GitHub. It needs no paid service to draw a picture.</p>
+</div></section>
+
+<section class="band lilac" id="words"><div class="in">
+<h2>Guide: every word in an asset file</h2>
+<p>Someone who opens an asset file sees three sorts of words. It helps to know which is which.</p>
+<table class="stack"><thead><tr><th>Sort of word</th><th>Who chose it</th><th>Examples</th><th>Can you change it?</th></tr></thead><tbody>
+<tr><td><b>Standard words</b></td><td>The 3D world</td><td>lathe, tube, box, radius</td><td>No. But you can look them up anywhere</td></tr>
+<tr><td><b>Our own words</b></td><td>This project</td><td>card, looks, patch, grip</td><td>No. They are explained below</td></tr>
+<tr><td><b>Made-up names</b></td><td>Whoever writes the file</td><td>wax, wick, flame</td><td>Yes. Call them what you like</td></tr></tbody></table>
+<h3 class="gap2">The contract lists them all</h3>
+<p><a href="../asset.schema.json">asset.schema.json</a> is the formal list of every allowed word, what it takes and what it means. It is a <a href="https://json-schema.org/learn/getting-started-step-by-step">JSON Schema</a>, a common format that editors, programs and AI models can read.</p>
+<ul><li>The first line of each asset file points to it. VS Code then suggests the allowed words, explains a word when you point at it, and underlines mistakes.</li><li>It is made from the same rules as our checker, and a test fails if the two differ.</li><li>It knows only the form of a file. Whether parts float, or a hand can hold the thing, is found by the checker: <code>npm run asset -- check assets/mug.json</code></li></ul>
+<h3 class="gap2">The 15 kinds of parts</h3>
+<p>Every thing is built from these. Each example shows the blue part, or what is added to it.</p>
+<div class="kinds">
+<div class="kind"><img src="overview/kind-lathe.webp" width="280" height="280" loading="lazy" alt="A blue bucket shape"><div><h4>lathe <span>standard word</span></h4><p>A round thing, made by turning an outline once around the upright axis, as clay on a potter’s wheel: cups, bottles, bells.</p></div><pre tabindex="0"><code>{ "kind": "lathe", "look": "blue",
+  "profile": [[0, 0], [0.05, 0], [0.08, 0.14], [0, 0.14]] }</code></pre></div>
+<div class="kind"><img src="overview/kind-box.webp" width="280" height="280" loading="lazy" alt="A blue block"><div><h4>box <span>standard word</span></h4><p>A block with six sides.</p></div><pre tabindex="0"><code>{ "kind": "box", "look": "blue",
+  "size": [0.2, 0.12, 0.12], "round": 0.01,
+  "at": [0, 0.06, 0] }</code></pre></div>
+<div class="kind"><img src="overview/kind-tube.webp" width="280" height="280" loading="lazy" alt="A blue rod bent into an arch"><div><h4>tube <span>standard word</span></h4><p>A round rod that follows a path: handles, legs, cables, pipes.</p></div><pre tabindex="0"><code>{ "kind": "tube", "look": "blue",
+  "radius": 0.012,
+  "path": [[-0.08, 0.02, 0], [-0.06, 0.14, 0], [0.06, 0.14, 0], [0.08, 0.02, 0]] }</code></pre></div>
+<div class="kind"><img src="overview/kind-ball.webp" width="280" height="280" loading="lazy" alt="A blue ball"><div><h4>ball <span>standard word</span></h4><p>A ball. With “stretch” it becomes an egg, a pebble or a cushion.</p></div><pre tabindex="0"><code>{ "kind": "ball", "look": "blue", "radius": 0.07,
+  "at": [0, 0.07, 0] }</code></pre></div>
+<div class="kind"><img src="overview/kind-disc.webp" width="280" height="280" loading="lazy" alt="A thick blue coin lying flat"><div><h4>disc <span>standard word</span></h4><p>A round slice that lies flat, as a coin on a table: tea in a cup, a wheel, a button.</p></div><pre tabindex="0"><code>{ "kind": "disc", "look": "blue", "radius": 0.08,
+  "thick": 0.03, "at": [0, 0.03, 0] }</code></pre></div>
+<div class="kind"><img src="overview/kind-ring.webp" width="280" height="280" loading="lazy" alt="A blue ring"><div><h4>ring <span>standard word</span></h4><p>A ring that faces the viewer: an eyelet, a hoop, the rim of a bucket.</p></div><pre tabindex="0"><code>{ "kind": "ring", "look": "blue", "radius": 0.06,
+  "thick": 0.014, "at": [0, 0.08, 0] }</code></pre></div>
+<div class="kind"><img src="overview/kind-plate.webp" width="280" height="280" loading="lazy" alt="A flat blue board with round corners"><div><h4>plate <span>our word</span></h4><p>A flat shape with some thickness, as if cut out of board. It faces the viewer.</p></div><pre tabindex="0"><code>{ "kind": "plate", "look": "blue",
+  "shape": {"rect": [0.2, 0.14], "round": 0.04},
+  "thick": 0.02, "at": [0, 0.08, 0] }</code></pre></div>
+<div class="kind"><img src="overview/kind-mesh.webp" width="280" height="280" loading="lazy" alt="A burger with cheese and tomato"><div><h4>mesh <span>standard word</span></h4><p>A ready-made 3D model from assets/meshes, for things with too many small shapes to write.</p></div><pre tabindex="0"><code>{ "kind": "mesh", "mesh": "burger" }</code></pre></div>
+<div class="kind"><img src="overview/kind-group.webp" width="280" height="280" loading="lazy" alt="A red ball on a tilted blue bar"><div><h4>group <span>standard word</span></h4><p>Several parts that move, turn and grow together, such as a lid with its handle.</p></div><pre tabindex="0"><code>{ "kind": "group", "turn": [0, 0, 20],
+  "parts": [{"kind": "box", "look": "blue", "size": [0.16, 0.05, 0.1], "at": [0, 0.06, 0]}, {"kind": "ball", "look": "red", "radius": 0.03, "at": [0, 0.11, 0]}] }</code></pre></div>
+<div class="kind"><img src="overview/kind-patch.webp" width="280" height="280" loading="lazy" alt="A blue ball with a light spot"><div><h4>patch <span>our word</span></h4><p>A flat shape laid on a part, without an outline: a light spot, a shadow or a stain.</p></div><pre tabindex="0"><code>{ "kind": "patch", "look": "blue", "on": "body",
+  "lit": 0.6,
+  "shape": {"brush": [[0, 0.118], [-0.022, 0.1], [-0.03, 0.07]], "width": 0.018} }</code></pre></div>
+<div class="kind"><img src="overview/kind-band.webp" width="280" height="280" loading="lazy" alt="A blue ball with a light stripe"><div><h4>band <span>our word</span></h4><p>A strip of colour that follows a path over a curved surface, such as the light on a glass.</p></div><pre tabindex="0"><code>{ "kind": "band", "look": "blue", "lit": 0.6,
+  "path": [{"arc": [0, 0, 0.058, 235, 325], "steps": 14, "point": ["x", 0.113, "-y"]}],
+  "out": ["x", 0.043, "-y"], "width": 0.016 }</code></pre></div>
+<div class="kind"><img src="overview/kind-pen.webp" width="280" height="280" loading="lazy" alt="A blue pot with one black curved line on it"><div><h4>pen <span>our word</span></h4><p>A thin line drawn on a thing, as with a pen: a fold, a seam, a crack.</p></div><pre tabindex="0"><code>{ "kind": "pen", "look": "blue", "on": "body",
+  "points": [[-0.02, 0.06], [0.015, 0.085], [0.05, 0.06]],
+  "width": 0.007 }</code></pre></div>
+<div class="kind"><img src="overview/kind-print.webp" width="280" height="280" loading="lazy" alt="A blue board with a white bar and a yellow dot printed on it"><div><h4>print <span>our word</span></h4><p>Flat colours without lines, as if printed on a surface: a screen, a label, the page of a book.</p></div><pre tabindex="0"><code>{ "kind": "print", "region": "blue",
+  "at": [0, 0.08, 0.0106],
+  "shapes": [{"box": [-0.03, 0.02, 0.09, 0.02], "color": "#ffffff"}, {"disc": [0.05, -0.02, 0.018], "color": "#f3bb45"}] }</code></pre></div>
+<div class="kind"><img src="overview/kind-shadow.webp" width="280" height="280" loading="lazy" alt="A blue ball with a grey shadow below"><div><h4>shadow <span>our word</span></h4><p>The soft shadow on the ground below the thing.</p></div><pre tabindex="0"><code>{ "kind": "shadow",
+  "shape": {"ellipse": [0.09, 0.07]} }</code></pre></div>
+<div class="kind"><img src="overview/kind-behaviour.webp" width="280" height="280" loading="lazy" alt="A blue cup with steam"><div><h4>behaviour <span>our word</span></h4><p>Something that shapes alone cannot do, written as code: steam that rises, water that runs, a cable that hangs.</p></div><pre tabindex="0"><code>{ "kind": "behaviour", "do": "steam",
+  "with": {"from": 0.12} }</code></pre></div>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h3>1. Standard words</h3>
+<p>These are common 3D terms, and we use them with their usual meaning. Three.js is the 3D library that draws our pictures.</p>
+<table class="stack"><thead><tr><th>Word</th><th>What it means</th><th>Read more</th></tr></thead><tbody>
+<tr><td><b>lathe</b>, <b>profile</b></td><td>An outline, turned once around an upright line, makes a round thing. The machine that does this with wood is called a lathe, and the outline is its profile.</td><td><a href="https://en.wikipedia.org/wiki/Surface_of_revolution">Wikipedia</a>, <a href="https://threejs.org/docs/pages/LatheGeometry.html">Three.js</a></td></tr>
+<tr><td><b>tube</b>, <b>path</b></td><td>A round rod that follows a line. The line is the path.</td><td><a href="https://threejs.org/docs/pages/TubeGeometry.html">Three.js</a></td></tr>
+<tr><td><b>box</b></td><td>A block.</td><td><a href="https://threejs.org/docs/pages/BoxGeometry.html">Three.js</a></td></tr>
+<tr><td><b>ball</b>, <b>disc</b>, <b>ring</b></td><td>Everyday words. 3D programs say sphere, cylinder and torus.</td><td><a href="https://threejs.org/docs/pages/SphereGeometry.html">sphere</a>, <a href="https://threejs.org/docs/pages/CylinderGeometry.html">cylinder</a>, <a href="https://threejs.org/docs/pages/TorusGeometry.html">torus</a></td></tr>
+<tr><td><b>mesh</b></td><td>A 3D shape stored as many points joined by small flat faces.</td><td><a href="https://en.wikipedia.org/wiki/Polygon_mesh">Wikipedia</a></td></tr>
+<tr><td><b>group</b></td><td>Several parts that move as one.</td><td><a href="https://threejs.org/docs/pages/Group.html">Three.js</a></td></tr>
+<tr><td><b>radius</b></td><td>From the middle of a circle to its edge.</td><td><a href="https://en.wikipedia.org/wiki/Radius">Wikipedia</a></td></tr>
+<tr><td><b>bevel</b></td><td>An edge that is cut off at a slant.</td><td><a href="https://en.wikipedia.org/wiki/Bevel">Wikipedia</a></td></tr>
+<tr><td><b>shape</b>, <b>rect</b>, <b>circle</b>, <b>ellipse</b>, <b>polygon</b></td><td>Flat shapes. A polygon is any shape with straight sides.</td><td><a href="https://threejs.org/docs/pages/Shape.html">Three.js</a></td></tr>
+<tr><td><b>[x, y, z]</b></td><td>A place: how far right, how far up, how far towards you. Here always in metres.</td><td><a href="https://en.wikipedia.org/wiki/Cartesian_coordinate_system">Wikipedia</a></td></tr></tbody></table>
+<h3 class="gap2">2. Our own words</h3>
+<p>Standard 3D words describe a shape. They do not say how a cartoon is drawn, when a thing suits a picture, or how someone holds it. For that we chose short everyday words.</p>
+<table class="stack"><thead><tr><th>Word</th><th>What it means</th><th>Why we needed it</th></tr></thead><tbody>
+<tr><td><b>card</b></td><td>What the thing is, when it suits a picture, its size, and how to hold it.</td><td>A 3D file holds only a shape. A person or a text model must also know when to pick the thing.</td></tr>
+<tr><td><b>options</b></td><td>What a scene may change, such as the colour. Each has a default.</td><td>So that one file gives many versions. Other programs call these parameters or props.</td></tr>
+<tr><td><b>values</b></td><td>A name for a number or formula that is used more than once.</td><td>So that it is written in one place only.</td></tr>
+<tr><td><b>looks</b>, <b>tone</b></td><td>A look is a material: its colour and lines. A tone is one of our 15 colours, each with its own shadow colour.</td><td>A realistic material describes shine and roughness. A flat cartoon needs one colour, one shadow and black lines.</td></tr>
+<tr><td><b>lines</b>: outline, edge, fold</td><td>How thick the black lines are: round the whole thing, between two looks, and where one look overlaps itself.</td><td>Pen lines are the style of our pictures.</td></tr>
+<tr><td><b>plate</b></td><td>A flat shape with thickness, as if cut out of board.</td><td>3D programs say “extrude”. Plate is easier to picture.</td></tr>
+<tr><td><b>pen</b>, <b>patch</b>, <b>band</b>, <b>print</b></td><td>Four ways to draw on a surface: a thin line, a spot of light or colour, a strip on something round, and flat colours on something flat.</td><td>A cartoonist adds these by hand.</td></tr>
+<tr><td><b>shadow</b></td><td>The soft dark spot on the ground.</td><td>Without it a thing seems to float.</td></tr>
+<tr><td><b>behaviour</b></td><td>Something that only code can do, such as steam that rises. There are 16 to choose from.</td><td>Steam or water cannot be built from boxes and tubes.</td></tr>
+<tr><td><b>on</b>, <b>repeat</b>, <b>if</b></td><td>Lay this part on that one. Draw one copy for each value. Draw it only when something is true.</td><td>So that the file stays short.</td></tr>
+<tr><td><b>stands</b>, <b>tops</b></td><td>Where the thing may be, and where other things can be put on it.</td><td>So that the program can arrange a scene by itself.</td></tr>
+<tr><td><b>grip</b>, <b>contacts</b>, <b>heart</b></td><td>Where a fist closes round it, where a finger can touch it, and the contact that matters most.</td><td>So that a hand lands on the thing and not beside it.</td></tr>
+<tr><td><b>ways</b></td><td>Ready ways to use it, such as “held” or “on a table”.</td><td>So that nobody has to work out a pose again.</td></tr></tbody></table>
+<h3 class="gap2">3. Made-up names</h3>
+<p>These work like variable names in code. You invent a name in one place, so that you can use it in another. The program does not know what wax is. It only checks that the name exists. Good names help the next reader, so say what the thing is.</p>
+<p>These are the made-up names in the full example below:</p>
+<table class="stack"><thead><tr><th>Name</th><th>Where it is made up</th><th>What it means here</th></tr></thead><tbody>
+<tr><td><b>wax</b>, <b>wick</b>, <b>flame</b></td><td>in looks</td><td>Three materials. A part then says “look: wax”.</td></tr>
+<tr><td><b>color</b>, <b>height</b>, <b>burning</b></td><td>in options</td><td>What a scene may change about this candle.</td></tr>
+<tr><td><b>middle</b></td><td>in values</td><td>Half the height. It moves when the height changes.</td></tr>
+<tr><td><b>body</b></td><td>as the name of a part</td><td>So that the light spot can say “on: body”.</td></tr>
+<tr><td><b>side</b></td><td>in contacts</td><td>A place that a finger can touch.</td></tr></tbody></table>
+<h3 class="gap2" id="example">One full example</h3>
+<p>A candle that uses all three sorts of words. It passes our checker. It is only an example for this page and is not in the library.</p>
+<div class="two gap"><pre tabindex="0"><code id="candle">{
+  "$schema": "../asset.schema.json",
+  "card": {
+    "what": "Short thick candle that can be lit.",
+    "when": "hope, a small light, a power cut, a celebration",
+    "words": ["candle", "light", "hope"],
+    "size": [0.10, 0.20, 0.10],
+    "front": "the same all round",
+    "stands": ["table"],
+    "contacts": {
+      "side": { "at": [0, "middle", 0.05], "faces": "front" }
+    },
+    "ways": [
+      { "name": "burning on a table" },
+      { "name": "blown out", "options": { "burning": false } }
+    ]
+  },
+  "options": {
+    "color": { "type": "choice", "of": ["cream", "coral", "blue"],
+               "default": "cream" },
+    "height": { "type": "number", "min": 0.08, "max": 0.2,
+                "default": 0.12 },
+    "burning": { "type": "yes/no", "default": true }
+  },
+  "values": { "middle": "height / 2" },
+  "lines": { "outline": 0.0105, "edge": 0.006, "fold": 0.006 },
+  "looks": {
+    "wax": { "tone": "color" },
+    "wick": { "tone": "dark" },
+    "flame": { "color": "#ffb52e", "shade": "#f08a24" }
+  },
+  "parts": [
+    { "kind": "lathe", "name": "body", "look": "wax",
+      "profile": [[0, 0], [0.05, 0], [0.05, "height"],
+                  [0, "height"]] },
+    { "kind": "patch", "look": "wax", "on": "body", "lit": 0.6,
+      "shape": { "brush": [[-0.006, "height - 0.02"],
+                           [-0.008, "middle"]],
+                 "width": 0.01 } },
+    { "kind": "group", "at": [0, "height", 0], "parts": [
+      { "kind": "tube", "look": "wick", "radius": 0.004,
+        "path": [[0, -0.005, 0], [0, 0.025, 0]] },
+      { "kind": "lathe", "look": "flame", "if": "burning",
+        "profile": [[0, 0.015], [0.014, 0.025], [0.017, 0.038],
+                    [0.009, 0.06], [0, 0.08]] }
+    ] },
+    { "kind": "shadow", "shape": { "ellipse": [0.065, 0.06] } }
+  ]
+}</code></pre>
+<div><div class="pair"><figure><img src="overview/candle1.webp" width="420" height="420" loading="lazy" alt="A cream candle with a yellow flame"><figcaption>As the file says</figcaption></figure><figure><img src="overview/candle2.webp" width="420" height="420" loading="lazy" alt="A taller coral candle without a flame"><figcaption>color: coral, height: 0.18, burning: false</figcaption></figure></div>
+<h3 class="gap">How to read its parts</h3>
+<ul><li><b>lathe</b>: half of the outline goes from the middle of the foot (0, 0) out to 5 cm, up to the height, and back to the middle. Turned round, that is the wax.</li><li><b>patch</b>: a light stroke laid on the wax.</li><li><b>group</b>: wick and flame stand at the top of the wax. When the height changes, both move with it.</li><li><b>tube</b>: a thin rod, the wick.</li><li><b>lathe</b> again: the flame. It is drawn only “if: burning”.</li><li><b>shadow</b>: the dark spot on the table.</li></ul>
+<p>To make your own, copy it to <b>assets/candle.json</b> and change it. <a href="ASSETS.md">docs/ASSETS.md</a> has the rules for a good result.</p></div></div>
 </div></section>
 
 <script>{

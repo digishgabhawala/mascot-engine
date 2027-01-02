@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Large envelope, closed with a seal, or open with its letter.",
     "when": "a message, an email, a newsletter, an invitation, an offer, news, feedback",

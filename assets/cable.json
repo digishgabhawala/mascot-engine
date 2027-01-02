@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Cable whose pile lies at the origin, on whatever it stands on. Its raised ends run through both fists wherever they are, so hold it with a pose such as `holdCable`. Put it `on` the desk.",
     "when": "a tangle, untangling a hard problem, connecting two things",

@@ -1,0 +1,2080 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Asset file of mascot-engine",
+  "description": "The contract of an asset file of mascot-engine. Each file describes one thing that the program can draw. Made from the rules in the code by \"npm run asset -- schema\"; do not edit it by hand.\nAn editor can use it to suggest words and mark mistakes. It knows the form only. Whether names exist, formulas work, parts touch each other and hands can hold the thing, \"npm run asset -- check <file>\" says.\nMetres and degrees. x runs to the right, y up, z towards the viewer. The ground is y = 0.",
+  "type": "object",
+  "properties": {
+    "card": {
+      "type": "object",
+      "properties": {
+        "what": {"type": "string", "minLength": 1, "maxLength": 400, "description": "What the thing is, in one sentence."},
+        "when": {"type": "string", "minLength": 1, "maxLength": 400, "description": "What it can stand for in a picture, so that a person or an AI can choose it."},
+        "words": {"minItems": 1, "type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 400}, "description": "Words to find it by."},
+        "size": {
+          "type": "array",
+          "items": [{"type": "number", "exclusiveMinimum": 0}, {"type": "number", "exclusiveMinimum": 0}, {"type": "number", "exclusiveMinimum": 0}],
+          "additionalItems": false,
+          "minItems": 3,
+          "maxItems": 3,
+          "examples": [[0.2, 0.1, 0.2]],
+          "description": "Its width, height and depth in metres, with no option set."
+        },
+        "front": {"type": "string", "minLength": 1, "maxLength": 400, "description": "What one sees from the front."},
+        "stands": {
+          "minItems": 1,
+          "type": "array",
+          "items": {"type": "string", "enum": ["floor", "table", "hand", "both hands", "wall", "air"]},
+          "description": "Where it may be."
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string", "minLength": 1, "maxLength": 400, "description": "Who made it, and what it is called."},
+            "licence": {"type": "string", "minLength": 1, "maxLength": 400, "description": "How it may be used, such as CC0."},
+            "address": {"type": "string", "maxLength": 400, "format": "uri", "examples": ["https://kenney.nl/assets/food-kit"], "description": "Where it was found."}
+          },
+          "required": ["name", "licence", "address"],
+          "additionalProperties": false,
+          "description": "Who made the shape and how it may be used. Needed when it uses a mesh."
+        },
+        "as": {
+          "default": {},
+          "type": "object",
+          "propertyNames": {"type": "string", "enum": ["floor", "table", "hand", "both hands", "wall", "air"]},
+          "additionalProperties": {"type": "object", "propertyNames": {"type": "string"}, "additionalProperties": {}},
+          "description": "Options that it needs in one of its places, such as {\"wall\": {\"stand\": false}}."
+        },
+        "tops": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "height": {"description": "How high the top is, in metres. It takes: metres from -6 to 6, or a formula.", "allOf": [{"$ref": "#/definitions/length"}]},
+              "size": {
+                "type": "array",
+                "items": [{"$ref": "#/definitions/size"}, {"$ref": "#/definitions/size"}],
+                "additionalItems": false,
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "[width, depth] in metres."
+              },
+              "if": {
+                "description": "It counts only when this is true. It takes: true, false, or a question such as \"kind == wood\".",
+                "allOf": [{"$ref": "#/definitions/yes or no"}]
+              }
+            },
+            "required": ["height", "size"],
+            "additionalProperties": false
+          },
+          "description": "Flat tops on which other things can stand."
+        },
+        "grip": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "in": {"type": "string", "description": "A named group that it moves along with."},
+                "if": {
+                  "description": "It counts only when this is true. It takes: true, false, or a question such as \"kind == wood\".",
+                  "allOf": [{"$ref": "#/definitions/yes or no"}]
+                },
+                "at": {
+                  "type": "array",
+                  "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+                  "additionalItems": false,
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "description": "Where it is, in metres: [right, up, towards the viewer]."
+                },
+                "thumb": {"type": "string", "enum": ["front", "back", "left", "right", "up", "down"], "description": "Where the side of the fist with the thumb points."},
+                "fingers": {
+                  "type": "string",
+                  "enum": ["front", "back", "left", "right", "up", "down"],
+                  "description": "Where the fingers would point if the hand were open."
+                }
+              },
+              "required": ["at", "thumb", "fingers"],
+              "additionalProperties": false
+            },
+            {
+              "minItems": 1,
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "in": {"type": "string", "description": "A named group that it moves along with."},
+                  "if": {
+                    "description": "It counts only when this is true. It takes: true, false, or a question such as \"kind == wood\".",
+                    "allOf": [{"$ref": "#/definitions/yes or no"}]
+                  },
+                  "at": {
+                    "type": "array",
+                    "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+                    "additionalItems": false,
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "description": "Where it is, in metres: [right, up, towards the viewer]."
+                  },
+                  "thumb": {
+                    "type": "string",
+                    "enum": ["front", "back", "left", "right", "up", "down"],
+                    "description": "Where the side of the fist with the thumb points."
+                  },
+                  "fingers": {
+                    "type": "string",
+                    "enum": ["front", "back", "left", "right", "up", "down"],
+                    "description": "Where the fingers would point if the hand were open."
+                  }
+                },
+                "required": ["at", "thumb", "fingers"],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "description": "Where a hand holds it."
+        },
+        "contacts": {
+          "type": "object",
+          "propertyNames": {"type": "string", "pattern": "^[A-Za-z]\\w{0,30}$"},
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "in": {"type": "string", "description": "A named group that it moves along with."},
+                  "if": {
+                    "description": "It counts only when this is true. It takes: true, false, or a question such as \"kind == wood\".",
+                    "allOf": [{"$ref": "#/definitions/yes or no"}]
+                  },
+                  "at": {
+                    "type": "array",
+                    "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+                    "additionalItems": false,
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "description": "Where it is, in metres: [right, up, towards the viewer]."
+                  },
+                  "faces": {"type": "string", "enum": ["front", "back", "left", "right", "up", "down"], "description": "The direction away from the surface."},
+                  "area": {
+                    "type": "array",
+                    "items": [{"$ref": "#/definitions/size"}, {"$ref": "#/definitions/size"}],
+                    "additionalItems": false,
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "description": "Half the width and height of a place where anywhere will do."
+                  }
+                },
+                "required": ["at", "faces"],
+                "additionalProperties": false
+              },
+              {
+                "minItems": 1,
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "in": {"type": "string", "description": "A named group that it moves along with."},
+                    "if": {
+                      "description": "It counts only when this is true. It takes: true, false, or a question such as \"kind == wood\".",
+                      "allOf": [{"$ref": "#/definitions/yes or no"}]
+                    },
+                    "at": {
+                      "type": "array",
+                      "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+                      "additionalItems": false,
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "description": "Where it is, in metres: [right, up, towards the viewer]."
+                    },
+                    "faces": {"type": "string", "enum": ["front", "back", "left", "right", "up", "down"], "description": "The direction away from the surface."},
+                    "area": {
+                      "type": "array",
+                      "items": [{"$ref": "#/definitions/size"}, {"$ref": "#/definitions/size"}],
+                      "additionalItems": false,
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "description": "Half the width and height of a place where anywhere will do."
+                    }
+                  },
+                  "required": ["at", "faces"],
+                  "additionalProperties": false
+                }
+              }
+            ]
+          },
+          "description": "Named places on its surface that a hand can touch."
+        },
+        "heart": {"type": "string", "description": "The contact that matters most. The person points at it."},
+        "ways": {
+          "default": [],
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {"type": "string", "minLength": 1, "maxLength": 40, "description": "In plain words, such as \"carried by its handle\"."},
+              "pose": {
+                "anyOf": [
+                  {"type": "string"},
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string"},
+                      "joints": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "enum": [
+                            "hips",
+                            "spine",
+                            "chest",
+                            "neck",
+                            "head",
+                            "shoulderL",
+                            "shoulderR",
+                            "elbowL",
+                            "elbowR",
+                            "wristL",
+                            "wristR",
+                            "hipL",
+                            "hipR",
+                            "kneeL",
+                            "kneeR",
+                            "ankleL",
+                            "ankleR"
+                          ]
+                        },
+                        "additionalProperties": {
+                          "type": "array",
+                          "items": [{"type": "number"}, {"type": "number"}, {"type": "number"}],
+                          "additionalItems": false,
+                          "minItems": 3,
+                          "maxItems": 3
+                        }
+                      },
+                      "handTwist": {"type": "object", "properties": {"L": {"type": "number"}, "R": {"type": "number"}}, "additionalProperties": false},
+                      "forearmStretch": {
+                        "type": "object",
+                        "properties": {"L": {"type": "number", "minimum": 0.8, "maximum": 1.3}, "R": {"type": "number", "minimum": 0.8, "maximum": 1.3}},
+                        "additionalProperties": false
+                      },
+                      "offset": {
+                        "type": "array",
+                        "items": [{"type": "number"}, {"type": "number"}, {"type": "number"}],
+                        "additionalItems": false,
+                        "minItems": 3,
+                        "maxItems": 3
+                      },
+                      "ground": {"type": "boolean"}
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {"type": "string"},
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {"type": "string"},
+                            "joints": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string",
+                                "enum": [
+                                  "hips",
+                                  "spine",
+                                  "chest",
+                                  "neck",
+                                  "head",
+                                  "shoulderL",
+                                  "shoulderR",
+                                  "elbowL",
+                                  "elbowR",
+                                  "wristL",
+                                  "wristR",
+                                  "hipL",
+                                  "hipR",
+                                  "kneeL",
+                                  "kneeR",
+                                  "ankleL",
+                                  "ankleR"
+                                ]
+                              },
+                              "additionalProperties": {
+                                "type": "array",
+                                "items": [{"type": "number"}, {"type": "number"}, {"type": "number"}],
+                                "additionalItems": false,
+                                "minItems": 3,
+                                "maxItems": 3
+                              }
+                            },
+                            "handTwist": {"type": "object", "properties": {"L": {"type": "number"}, "R": {"type": "number"}}, "additionalProperties": false},
+                            "forearmStretch": {
+                              "type": "object",
+                              "properties": {"L": {"type": "number", "minimum": 0.8, "maximum": 1.3}, "R": {"type": "number", "minimum": 0.8, "maximum": 1.3}},
+                              "additionalProperties": false
+                            },
+                            "offset": {
+                              "type": "array",
+                              "items": [{"type": "number"}, {"type": "number"}, {"type": "number"}],
+                              "additionalItems": false,
+                              "minItems": 3,
+                              "maxItems": 3
+                            },
+                            "ground": {"type": "boolean"}
+                          },
+                          "additionalProperties": false
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "description": "How the person stands: a name from docs/SCENE-MENU.md, or a list with the best first."
+              },
+              "hands": {
+                "type": "object",
+                "properties": {
+                  "L": {"type": "string", "enum": ["relaxed", "fist", "point", "open", "cup", "grip", "pen", "thumbsUp"]},
+                  "R": {"type": "string", "enum": ["relaxed", "fist", "point", "open", "cup", "grip", "pen", "thumbsUp"]}
+                },
+                "additionalProperties": false,
+                "description": "The shape of each hand."
+              },
+              "reach": {
+                "type": "object",
+                "properties": {
+                  "handL": {
+                    "type": "array",
+                    "items": [{"type": "number"}, {"type": "number"}, {"type": "number"}],
+                    "additionalItems": false,
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "handR": {
+                    "type": "array",
+                    "items": [{"type": "number"}, {"type": "number"}, {"type": "number"}],
+                    "additionalItems": false,
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "footL": {
+                    "type": "array",
+                    "items": [{"type": "number"}, {"type": "number"}, {"type": "number"}],
+                    "additionalItems": false,
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "footR": {
+                    "type": "array",
+                    "items": [{"type": "number"}, {"type": "number"}, {"type": "number"}],
+                    "additionalItems": false,
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                },
+                "additionalProperties": false,
+                "description": "Where the hands or feet go, in metres."
+              },
+              "headTurn": {"type": "number", "description": "Degrees that the head is turned."},
+              "gaze": {
+                "type": "array",
+                "items": [{"type": "number", "minimum": -0.05, "maximum": 0.05}, {"type": "number", "minimum": -0.05, "maximum": 0.05}],
+                "additionalItems": false,
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Where the eyes look: [right, up]."
+              },
+              "hand": {"type": "string", "enum": ["L", "R"], "description": "Which hand holds it: R or L."},
+              "position": {
+                "type": "array",
+                "items": [{"type": "number"}, {"type": "number"}, {"type": "number"}],
+                "additionalItems": false,
+                "minItems": 3,
+                "maxItems": 3,
+                "description": "Where it stands in the scene, in metres."
+              },
+              "rotation": {
+                "type": "array",
+                "items": [{"type": "number"}, {"type": "number"}, {"type": "number"}],
+                "additionalItems": false,
+                "minItems": 3,
+                "maxItems": 3,
+                "description": "Degrees around x, y and z."
+              },
+              "scale": {"type": "number", "exclusiveMinimum": 0, "description": "Makes it larger or smaller."},
+              "on": {"type": "string", "description": "The other prop it stands on."},
+              "meet": {
+                "anyOf": [
+                  {"type": "string", "enum": ["handL", "handR", "fingerL", "fingerR", "seat"]},
+                  {
+                    "type": "object",
+                    "properties": {
+                      "to": {"type": "string", "enum": ["handL", "handR", "fingerL", "fingerR", "seat"]},
+                      "at": {"type": "string"},
+                      "spot": {
+                        "type": "array",
+                        "items": [{"type": "number", "minimum": -1, "maximum": 1}, {"type": "number", "minimum": -1, "maximum": 1}],
+                        "additionalItems": false,
+                        "minItems": 2,
+                        "maxItems": 2
+                      }
+                    },
+                    "required": ["to"],
+                    "additionalProperties": false
+                  }
+                ],
+                "description": "Puts two contacts together."
+              },
+              "options": {"type": "object", "propertyNames": {"type": "string"}, "additionalProperties": {}, "description": "The options it is used with."},
+              "with": {
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {"type": "string"},
+                    "hand": {"type": "string", "enum": ["L", "R"]},
+                    "position": {
+                      "type": "array",
+                      "items": [{"type": "number"}, {"type": "number"}, {"type": "number"}],
+                      "additionalItems": false,
+                      "minItems": 3,
+                      "maxItems": 3
+                    },
+                    "rotation": {
+                      "type": "array",
+                      "items": [{"type": "number"}, {"type": "number"}, {"type": "number"}],
+                      "additionalItems": false,
+                      "minItems": 3,
+                      "maxItems": 3
+                    },
+                    "scale": {"type": "number", "exclusiveMinimum": 0},
+                    "on": {"type": "string"},
+                    "meet": {
+                      "anyOf": [
+                        {"type": "string", "enum": ["handL", "handR", "fingerL", "fingerR", "seat"]},
+                        {
+                          "type": "object",
+                          "properties": {
+                            "to": {"type": "string", "enum": ["handL", "handR", "fingerL", "fingerR", "seat"]},
+                            "at": {"type": "string"},
+                            "spot": {
+                              "type": "array",
+                              "items": [{"type": "number", "minimum": -1, "maximum": 1}, {"type": "number", "minimum": -1, "maximum": 1}],
+                              "additionalItems": false,
+                              "minItems": 2,
+                              "maxItems": 2
+                            }
+                          },
+                          "required": ["to"],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "options": {"type": "object", "propertyNames": {"type": "string"}, "additionalProperties": {}},
+                    "seed": {"type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991}
+                  },
+                  "required": ["id"],
+                  "additionalProperties": false
+                },
+                "description": "Other props that the scene needs."
+              },
+              "camera": {
+                "type": "object",
+                "properties": {
+                  "angle": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": ["front", "three-quarter", "side", "profile", "back", "three-quarter-right", "side-right", "profile-right", "three-quarter-back"]
+                      },
+                      {"type": "number"},
+                      {
+                        "minItems": 1,
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": ["front", "three-quarter", "side", "profile", "back", "three-quarter-right", "side-right", "profile-right", "three-quarter-back"]
+                            },
+                            {"type": "number"}
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "framing": {"type": "string", "enum": ["full", "waist", "closeup", "all", "handL", "handR"]},
+                  "pitch": {"type": "number", "minimum": -60, "maximum": 80},
+                  "zoom": {"type": "number", "exclusiveMinimum": 0},
+                  "shift": {"type": "array", "items": [{"type": "number"}, {"type": "number"}], "additionalItems": false, "minItems": 2, "maxItems": 2}
+                },
+                "additionalProperties": false,
+                "description": "Where the scene is seen from, and how much of it is seen."
+              }
+            },
+            "required": ["name"],
+            "additionalProperties": false
+          },
+          "description": "How a person uses it, the usual way first. In the words of a scene."
+        }
+      },
+      "required": ["what", "when", "words", "size", "front", "stands"],
+      "additionalProperties": false,
+      "examples": [
+        {
+          "what": "A wooden box.",
+          "when": "something to keep things in",
+          "words": ["box", "chest"],
+          "size": [0.2, 0.1, 0.2],
+          "front": "the side with the lock",
+          "stands": ["floor", "table"]
+        }
+      ],
+      "description": "What the thing is, when to use it and how to hold it."
+    },
+    "options": {
+      "type": "object",
+      "propertyNames": {"type": "string", "pattern": "^[A-Za-z]\\w{0,30}$"},
+      "additionalProperties": {"$ref": "#/definitions/option"},
+      "description": "What a scene may choose, such as its colour or how far it is open. You make up the names."
+    },
+    "values": {
+      "type": "object",
+      "propertyNames": {"type": "string", "pattern": "^[A-Za-z]\\w{0,30}$"},
+      "additionalProperties": {"$ref": "#/definitions/anything"},
+      "description": "Names for numbers or formulas that are used more than once. Each may use those before it. You make up the names."
+    },
+    "lines": {
+      "type": "object",
+      "properties": {
+        "outline": {
+          "description": "The line round the whole thing. It takes: metres up to 0.1, or none, fine, medium or heavy, or a formula.",
+          "allOf": [{"$ref": "#/definitions/line"}]
+        },
+        "edge": {
+          "description": "The line where it meets another look. It takes: metres up to 0.1, or none, fine, medium or heavy, or a formula.",
+          "allOf": [{"$ref": "#/definitions/line"}]
+        },
+        "fold": {
+          "description": "The line where the same look passes in front of itself. It takes: metres up to 0.1, or none, fine, medium or heavy, or a formula.",
+          "allOf": [{"$ref": "#/definitions/line"}]
+        }
+      },
+      "additionalProperties": false,
+      "description": "How thick the black lines are, for every look that does not say so itself."
+    },
+    "looks": {
+      "type": "object",
+      "propertyNames": {"type": "string", "pattern": "^[A-Za-z]\\w{0,30}$"},
+      "additionalProperties": {"$ref": "#/definitions/look"},
+      "description": "The materials: a colour, and how its lines and shadow are drawn. You make up the names."
+    },
+    "parts": {
+      "minItems": 1,
+      "maxItems": 200,
+      "type": "array",
+      "items": {"$ref": "#/definitions/part"},
+      "examples": [[{"kind": "box", "look": "wood", "size": [0.2, 0.1, 0.2], "at": [0, 0.05, 0]}]],
+      "description": "The shapes that the thing is built of, in order."
+    },
+    "$schema": {"type": "string", "description": "Where this contract is, so that an editor can help: \"../asset.schema.json\"."}
+  },
+  "required": ["card", "parts"],
+  "additionalProperties": false,
+  "definitions": {
+    "option": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {"type": "string", "const": "choice", "description": "What may be chosen: one of some words (choice), a number, yes/no, or a row of numbers."},
+            "of": {"minItems": 1, "maxItems": 40, "type": "array", "items": {"type": "string", "maxLength": 40}, "description": "The words to choose from."},
+            "default": {"type": "string", "maxLength": 40, "description": "What it is when nobody chooses."},
+            "about": {"type": "string", "description": "What it does, in plain words."},
+            "moving": {
+              "type": "boolean",
+              "const": true,
+              "description": "It may change while the scene moves. It may then stand only in \"at\", \"turn\", \"scale\", \"if\" and the \"with\" of a behaviour."
+            }
+          },
+          "required": ["type", "of", "default"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {"type": "string", "const": "number", "description": "What may be chosen: one of some words (choice), a number, yes/no, or a row of numbers."},
+            "default": {"description": "What it is when nobody chooses. It takes: a number, or a formula.", "allOf": [{"$ref": "#/definitions/number"}]},
+            "min": {"type": "number", "description": "The lowest number that is allowed."},
+            "max": {"type": "number", "description": "The highest number that is allowed."},
+            "whole": {"type": "boolean", "const": true, "description": "Only whole numbers."},
+            "words": {
+              "type": "object",
+              "propertyNames": {"type": "string", "minLength": 1, "maxLength": 40},
+              "additionalProperties": {"type": "number"},
+              "description": "Words for some of its values, such as {\"shut\": 0, \"open\": 1}."
+            },
+            "about": {"type": "string", "description": "What it does, in plain words."},
+            "moving": {
+              "type": "boolean",
+              "const": true,
+              "description": "It may change while the scene moves. It may then stand only in \"at\", \"turn\", \"scale\", \"if\" and the \"with\" of a behaviour."
+            }
+          },
+          "required": ["type", "default"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {"type": "string", "const": "yes/no", "description": "What may be chosen: one of some words (choice), a number, yes/no, or a row of numbers."},
+            "default": {"type": "boolean", "description": "What it is when nobody chooses."},
+            "words": {
+              "type": "object",
+              "propertyNames": {"type": "string", "minLength": 1, "maxLength": 40},
+              "additionalProperties": {"type": "boolean"},
+              "description": "Words for some of its values, such as {\"shut\": 0, \"open\": 1}."
+            },
+            "about": {"type": "string", "description": "What it does, in plain words."},
+            "moving": {
+              "type": "boolean",
+              "const": true,
+              "description": "It may change while the scene moves. It may then stand only in \"at\", \"turn\", \"scale\", \"if\" and the \"with\" of a behaviour."
+            }
+          },
+          "required": ["type", "default"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {"type": "string", "const": "numbers", "description": "What may be chosen: one of some words (choice), a number, yes/no, or a row of numbers."},
+            "count": {"type": "integer", "minimum": 2, "maximum": 4, "description": "How many numbers there are."},
+            "default": {"type": "array", "items": {"type": "number"}, "description": "What it is when nobody chooses."},
+            "about": {"type": "string", "description": "What it does, in plain words."},
+            "moving": {
+              "type": "boolean",
+              "const": true,
+              "description": "It may change while the scene moves. It may then stand only in \"at\", \"turn\", \"scale\", \"if\" and the \"with\" of a behaviour."
+            }
+          },
+          "required": ["type", "count"],
+          "additionalProperties": false
+        }
+      ],
+      "properties": {"type": {"enum": ["choice", "number", "yes/no", "numbers"]}}
+    },
+    "look": {
+      "type": "object",
+      "properties": {
+        "tone": {
+          "description": "A colour from our palette, with its shadow colour. Or the name of an option that holds one.",
+          "anyOf": [
+            {
+              "enum": ["steel", "pale", "slate", "dark", "oak", "walnut", "birch", "red", "blue", "coral", "yellow", "cream", "terracotta", "leaf", "cork", "brass"]
+            },
+            {"$ref": "#/definitions/formula"}
+          ]
+        },
+        "color": {
+          "description": "A colour of its own instead of a tone, such as \"#3fa45b\". It takes: a word, or a formula that gives one.",
+          "allOf": [{"$ref": "#/definitions/word"}]
+        },
+        "shade": {"description": "With \"color\": its colour in the shadow. It takes: a word, or a formula that gives one.", "allOf": [{"$ref": "#/definitions/word"}]},
+        "region": {"type": "string", "description": "Parts of one region join without a line between them. Default: the name of the look."},
+        "apart": {
+          "description": "Draws a line between the copies of a repeated part: one region for each value of this, such as \"i\". It takes: a number, a word, true or false, or a formula.",
+          "allOf": [{"$ref": "#/definitions/anything"}]
+        },
+        "outline": {
+          "description": "The line round the whole thing. It takes: metres up to 0.1, or none, fine, medium or heavy, or a formula.",
+          "allOf": [{"$ref": "#/definitions/line"}]
+        },
+        "edge": {
+          "description": "The line where it meets another look. It takes: metres up to 0.1, or none, fine, medium or heavy, or a formula.",
+          "allOf": [{"$ref": "#/definitions/line"}]
+        },
+        "fold": {
+          "description": "The line where the same look passes in front of itself. It takes: metres up to 0.1, or none, fine, medium or heavy, or a formula.",
+          "allOf": [{"$ref": "#/definitions/line"}]
+        },
+        "inside": {
+          "description": "How much of the line lies inside the shape, 0 to 1. Thin parts need 0.25. It takes: a number from 0 to 1, or a formula.",
+          "allOf": [{"$ref": "#/definitions/share"}]
+        },
+        "shadowAt": {
+          "description": "How much of it is in shadow: 0.1 little, 0.4 much, -1 none. It takes: a number, or a formula.",
+          "allOf": [{"$ref": "#/definitions/number"}]
+        },
+        "casts": {"type": "boolean", "description": "Whether it may throw a shadow on other parts."},
+        "opacity": {"description": "How solid it is: 0 = invisible, 1 = solid. It takes: a number from 0 to 1, or a formula.", "allOf": [{"$ref": "#/definitions/share"}]},
+        "layer": {"type": "integer", "minimum": 1, "maximum": 9, "description": "Lifts the look over what it lies on, 1 to 9."}
+      },
+      "additionalProperties": false,
+      "oneOf": [{"required": ["tone"]}, {"required": ["color"]}]
+    },
+    "part": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string", "pattern": "^[A-Za-z]\\w{0,30}$", "description": "A name you make up, so that \"on\", \"in\" or a behaviour can find this part."},
+            "note": {"type": "string", "description": "A remark for people. The program ignores it."},
+            "if": {
+              "description": "The part is drawn only when this is true, such as \"kind == wood\". It takes: true, false, or a question such as \"kind == wood\".",
+              "allOf": [{"$ref": "#/definitions/yes or no"}]
+            },
+            "repeat": {
+              "description": "Draws one copy for each value. {\"i\": 5} counts 0 to 4, {\"side\": [-1, 1]} takes each in turn, two names give every pair. Or a list of rows: [{\"x\": 1, \"tall\": 2}, ...].",
+              "allOf": [{"$ref": "#/definitions/repeat"}]
+            },
+            "at": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Where it stands, in metres, from the middle of the group it is in: [right, up, towards the viewer]."
+            },
+            "turn": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Degrees around the x, y and z axis. [0, 0, 20] leans it to the left."
+            },
+            "look": {
+              "description": "The name of one of the \"looks\" in this file. It takes: a word, or a formula that gives one.",
+              "allOf": [{"$ref": "#/definitions/word"}]
+            },
+            "stretch": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/times"}, {"$ref": "#/definitions/times"}, {"$ref": "#/definitions/times"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "How much longer it is along x, y and z, before it is turned. [1, 0.5, 1] is half as high."
+            },
+            "kind": {
+              "type": "string",
+              "const": "lathe",
+              "description": "A round thing, made by turning an outline once around the upright axis, as clay on a potter's wheel: cups, bottles, bells."
+            },
+            "profile": {
+              "description": "Half of its outline, from bottom to top: rows of [how far from the middle, how high]. Begin and end at 0 from the middle, so that it is closed.",
+              "allOf": [{"$ref": "#/definitions/points"}]
+            },
+            "sides": {"type": "integer", "minimum": 3, "maximum": 256, "description": "How many flat pieces make the round shape. More = smoother. Seldom needed."}
+          },
+          "required": ["look", "kind", "profile"],
+          "additionalProperties": false,
+          "title": "lathe",
+          "description": "A round thing, made by turning an outline once around the upright axis, as clay on a potter's wheel: cups, bottles, bells.",
+          "examples": [{"kind": "lathe", "look": "blue", "profile": [[0, 0], [0.05, 0], [0.08, 0.14], [0, 0.14]]}]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string", "pattern": "^[A-Za-z]\\w{0,30}$", "description": "A name you make up, so that \"on\", \"in\" or a behaviour can find this part."},
+            "note": {"type": "string", "description": "A remark for people. The program ignores it."},
+            "if": {
+              "description": "The part is drawn only when this is true, such as \"kind == wood\". It takes: true, false, or a question such as \"kind == wood\".",
+              "allOf": [{"$ref": "#/definitions/yes or no"}]
+            },
+            "repeat": {
+              "description": "Draws one copy for each value. {\"i\": 5} counts 0 to 4, {\"side\": [-1, 1]} takes each in turn, two names give every pair. Or a list of rows: [{\"x\": 1, \"tall\": 2}, ...].",
+              "allOf": [{"$ref": "#/definitions/repeat"}]
+            },
+            "at": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Where it stands, in metres, from the middle of the group it is in: [right, up, towards the viewer]."
+            },
+            "turn": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Degrees around the x, y and z axis. [0, 0, 20] leans it to the left."
+            },
+            "kind": {"type": "string", "const": "mesh", "description": "A ready-made 3D model from assets/meshes, for things with too many small shapes to write."},
+            "mesh": {
+              "type": "string",
+              "maxLength": 40,
+              "description": "The name of a file in assets/meshes, without \".json\". That file names a look for each of its colours."
+            },
+            "smooth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 180,
+              "description": "Faces that meet at less than this many degrees look like one round surface. Default: 40."
+            }
+          },
+          "required": ["kind", "mesh"],
+          "additionalProperties": false,
+          "title": "mesh",
+          "description": "A ready-made 3D model from assets/meshes, for things with too many small shapes to write.",
+          "examples": [{"kind": "mesh", "mesh": "burger"}]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string", "pattern": "^[A-Za-z]\\w{0,30}$", "description": "A name you make up, so that \"on\", \"in\" or a behaviour can find this part."},
+            "note": {"type": "string", "description": "A remark for people. The program ignores it."},
+            "if": {
+              "description": "The part is drawn only when this is true, such as \"kind == wood\". It takes: true, false, or a question such as \"kind == wood\".",
+              "allOf": [{"$ref": "#/definitions/yes or no"}]
+            },
+            "repeat": {
+              "description": "Draws one copy for each value. {\"i\": 5} counts 0 to 4, {\"side\": [-1, 1]} takes each in turn, two names give every pair. Or a list of rows: [{\"x\": 1, \"tall\": 2}, ...].",
+              "allOf": [{"$ref": "#/definitions/repeat"}]
+            },
+            "at": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Where it stands, in metres, from the middle of the group it is in: [right, up, towards the viewer]."
+            },
+            "turn": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Degrees around the x, y and z axis. [0, 0, 20] leans it to the left."
+            },
+            "look": {
+              "description": "The name of one of the \"looks\" in this file. It takes: a word, or a formula that gives one.",
+              "allOf": [{"$ref": "#/definitions/word"}]
+            },
+            "kind": {"type": "string", "const": "box", "description": "A block with six sides."},
+            "size": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/size"}, {"$ref": "#/definitions/size"}, {"$ref": "#/definitions/size"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Width, height and depth in metres."
+            },
+            "round": {"description": "How round its edges are, in metres. It takes: metres from 0 to 6, or a formula.", "allOf": [{"$ref": "#/definitions/size"}]},
+            "lines": {"type": "boolean", "description": "Pen lines along its edges."},
+            "bend": {"description": "Bends it, in degrees. It takes: a number, or a formula.", "allOf": [{"$ref": "#/definitions/number"}]}
+          },
+          "required": ["look", "kind", "size"],
+          "additionalProperties": false,
+          "title": "box",
+          "description": "A block with six sides.",
+          "examples": [{"kind": "box", "look": "blue", "size": [0.2, 0.12, 0.12], "round": 0.01, "at": [0, 0.06, 0]}]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string", "pattern": "^[A-Za-z]\\w{0,30}$", "description": "A name you make up, so that \"on\", \"in\" or a behaviour can find this part."},
+            "note": {"type": "string", "description": "A remark for people. The program ignores it."},
+            "if": {
+              "description": "The part is drawn only when this is true, such as \"kind == wood\". It takes: true, false, or a question such as \"kind == wood\".",
+              "allOf": [{"$ref": "#/definitions/yes or no"}]
+            },
+            "repeat": {
+              "description": "Draws one copy for each value. {\"i\": 5} counts 0 to 4, {\"side\": [-1, 1]} takes each in turn, two names give every pair. Or a list of rows: [{\"x\": 1, \"tall\": 2}, ...].",
+              "allOf": [{"$ref": "#/definitions/repeat"}]
+            },
+            "at": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Where it stands, in metres, from the middle of the group it is in: [right, up, towards the viewer]."
+            },
+            "turn": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Degrees around the x, y and z axis. [0, 0, 20] leans it to the left."
+            },
+            "look": {
+              "description": "The name of one of the \"looks\" in this file. It takes: a word, or a formula that gives one.",
+              "allOf": [{"$ref": "#/definitions/word"}]
+            },
+            "stretch": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/times"}, {"$ref": "#/definitions/times"}, {"$ref": "#/definitions/times"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "How much longer it is along x, y and z, before it is turned. [1, 0.5, 1] is half as high."
+            },
+            "kind": {"type": "string", "const": "plate", "description": "A flat shape with some thickness, as if cut out of board. It faces the viewer."},
+            "shape": {"description": "The outline that is cut out.", "allOf": [{"$ref": "#/definitions/shape"}]},
+            "thick": {"description": "How thick it is, in metres. It takes: metres from 0 to 6, or a formula.", "allOf": [{"$ref": "#/definitions/size"}]},
+            "bevel": {"description": "How far its edges are cut off, in metres. It takes: metres from 0 to 6, or a formula.", "allOf": [{"$ref": "#/definitions/size"}]},
+            "bend": {"description": "Bends it, in degrees. It takes: a number, or a formula.", "allOf": [{"$ref": "#/definitions/number"}]}
+          },
+          "required": ["look", "kind", "shape", "thick"],
+          "additionalProperties": false,
+          "title": "plate",
+          "description": "A flat shape with some thickness, as if cut out of board. It faces the viewer.",
+          "examples": [{"kind": "plate", "look": "blue", "shape": {"rect": [0.2, 0.14], "round": 0.04}, "thick": 0.02, "at": [0, 0.08, 0]}]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string", "pattern": "^[A-Za-z]\\w{0,30}$", "description": "A name you make up, so that \"on\", \"in\" or a behaviour can find this part."},
+            "note": {"type": "string", "description": "A remark for people. The program ignores it."},
+            "if": {
+              "description": "The part is drawn only when this is true, such as \"kind == wood\". It takes: true, false, or a question such as \"kind == wood\".",
+              "allOf": [{"$ref": "#/definitions/yes or no"}]
+            },
+            "repeat": {
+              "description": "Draws one copy for each value. {\"i\": 5} counts 0 to 4, {\"side\": [-1, 1]} takes each in turn, two names give every pair. Or a list of rows: [{\"x\": 1, \"tall\": 2}, ...].",
+              "allOf": [{"$ref": "#/definitions/repeat"}]
+            },
+            "at": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Where it stands, in metres, from the middle of the group it is in: [right, up, towards the viewer]."
+            },
+            "turn": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Degrees around the x, y and z axis. [0, 0, 20] leans it to the left."
+            },
+            "look": {
+              "description": "The name of one of the \"looks\" in this file. It takes: a word, or a formula that gives one.",
+              "allOf": [{"$ref": "#/definitions/word"}]
+            },
+            "stretch": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/times"}, {"$ref": "#/definitions/times"}, {"$ref": "#/definitions/times"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "How much longer it is along x, y and z, before it is turned. [1, 0.5, 1] is half as high."
+            },
+            "kind": {"type": "string", "const": "tube", "description": "A round rod that follows a path: handles, legs, cables, pipes."},
+            "path": {
+              "examples": [[[0, 0, 0], [0, 0.1, 0]]],
+              "description": "The points it runs through: [right, up, towards the viewer].",
+              "allOf": [{"$ref": "#/definitions/points"}]
+            },
+            "radius": {
+              "description": "Half its thickness, in metres. It may change along the way: \"t\" runs from 0 to 1. It takes: metres from 0 to 6, or a formula.",
+              "allOf": [{"$ref": "#/definitions/size"}]
+            },
+            "closed": {"type": "boolean", "description": "Joins its end to its beginning."},
+            "straight": {"type": "boolean", "description": "Goes straight from point to point, with corners. Otherwise it bends smoothly."},
+            "steps": {"type": "integer", "minimum": 3, "maximum": 256, "description": "How many pieces there are along the path. Seldom needed."},
+            "sides": {"type": "integer", "minimum": 3, "maximum": 256, "description": "How many flat pieces make the round shape. More = smoother. Seldom needed."}
+          },
+          "required": ["look", "kind", "path", "radius"],
+          "additionalProperties": false,
+          "title": "tube",
+          "description": "A round rod that follows a path: handles, legs, cables, pipes.",
+          "examples": [{"kind": "tube", "look": "blue", "radius": 0.012, "path": [[-0.08, 0.02, 0], [-0.06, 0.14, 0], [0.06, 0.14, 0], [0.08, 0.02, 0]]}]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string", "pattern": "^[A-Za-z]\\w{0,30}$", "description": "A name you make up, so that \"on\", \"in\" or a behaviour can find this part."},
+            "note": {"type": "string", "description": "A remark for people. The program ignores it."},
+            "if": {
+              "description": "The part is drawn only when this is true, such as \"kind == wood\". It takes: true, false, or a question such as \"kind == wood\".",
+              "allOf": [{"$ref": "#/definitions/yes or no"}]
+            },
+            "repeat": {
+              "description": "Draws one copy for each value. {\"i\": 5} counts 0 to 4, {\"side\": [-1, 1]} takes each in turn, two names give every pair. Or a list of rows: [{\"x\": 1, \"tall\": 2}, ...].",
+              "allOf": [{"$ref": "#/definitions/repeat"}]
+            },
+            "at": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Where it stands, in metres, from the middle of the group it is in: [right, up, towards the viewer]."
+            },
+            "turn": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Degrees around the x, y and z axis. [0, 0, 20] leans it to the left."
+            },
+            "look": {
+              "description": "The name of one of the \"looks\" in this file. It takes: a word, or a formula that gives one.",
+              "allOf": [{"$ref": "#/definitions/word"}]
+            },
+            "stretch": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/times"}, {"$ref": "#/definitions/times"}, {"$ref": "#/definitions/times"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "How much longer it is along x, y and z, before it is turned. [1, 0.5, 1] is half as high."
+            },
+            "on": {
+              "type": "string",
+              "pattern": "^[A-Za-z]\\w{0,30}$",
+              "description": "The name of an earlier part in the same group. This one is laid on its surface, and its points are then flat: [right, up]."
+            },
+            "facing": {
+              "description": "With \"on\": the side from which it is laid on, in degrees. 0 = front, 90 = its right in the picture. It takes: a number, or a formula.",
+              "allOf": [{"$ref": "#/definitions/number"}]
+            },
+            "wrap": {
+              "description": "With \"on\": bends it round a thing of this radius. It takes: metres from 0 to 6, or a formula.",
+              "allOf": [{"$ref": "#/definitions/size"}]
+            },
+            "kind": {"type": "string", "const": "ball", "description": "A ball. With \"stretch\" it becomes an egg, a pebble or a cushion."},
+            "radius": {"description": "From its middle to its surface, in metres. It takes: metres from 0 to 6, or a formula.", "allOf": [{"$ref": "#/definitions/size"}]},
+            "sides": {
+              "type": "array",
+              "items": [{"type": "integer", "minimum": 3, "maximum": 256}, {"type": "integer", "minimum": 3, "maximum": 256}],
+              "additionalItems": false,
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "How many flat pieces it has around and from top to bottom. Seldom needed."
+            }
+          },
+          "required": ["look", "kind", "radius"],
+          "additionalProperties": false,
+          "title": "ball",
+          "description": "A ball. With \"stretch\" it becomes an egg, a pebble or a cushion.",
+          "examples": [{"kind": "ball", "look": "blue", "radius": 0.07, "at": [0, 0.07, 0]}]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string", "pattern": "^[A-Za-z]\\w{0,30}$", "description": "A name you make up, so that \"on\", \"in\" or a behaviour can find this part."},
+            "note": {"type": "string", "description": "A remark for people. The program ignores it."},
+            "if": {
+              "description": "The part is drawn only when this is true, such as \"kind == wood\". It takes: true, false, or a question such as \"kind == wood\".",
+              "allOf": [{"$ref": "#/definitions/yes or no"}]
+            },
+            "repeat": {
+              "description": "Draws one copy for each value. {\"i\": 5} counts 0 to 4, {\"side\": [-1, 1]} takes each in turn, two names give every pair. Or a list of rows: [{\"x\": 1, \"tall\": 2}, ...].",
+              "allOf": [{"$ref": "#/definitions/repeat"}]
+            },
+            "at": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Where it stands, in metres, from the middle of the group it is in: [right, up, towards the viewer]."
+            },
+            "turn": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Degrees around the x, y and z axis. [0, 0, 20] leans it to the left."
+            },
+            "look": {
+              "description": "The name of one of the \"looks\" in this file. It takes: a word, or a formula that gives one.",
+              "allOf": [{"$ref": "#/definitions/word"}]
+            },
+            "stretch": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/times"}, {"$ref": "#/definitions/times"}, {"$ref": "#/definitions/times"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "How much longer it is along x, y and z, before it is turned. [1, 0.5, 1] is half as high."
+            },
+            "kind": {"type": "string", "const": "disc", "description": "A round slice that lies flat, as a coin on a table: tea in a cup, a wheel, a button."},
+            "radius": {"description": "From its middle to its rim, in metres. It takes: metres from 0 to 6, or a formula.", "allOf": [{"$ref": "#/definitions/size"}]},
+            "thick": {
+              "description": "How thick it is, in metres. Without it, it is a flat circle that is seen only from above. It takes: metres from 0 to 6, or a formula.",
+              "allOf": [{"$ref": "#/definitions/size"}]
+            },
+            "sides": {"type": "integer", "minimum": 3, "maximum": 256, "description": "How many corners it has. 6 makes the head of a bolt."}
+          },
+          "required": ["look", "kind", "radius"],
+          "additionalProperties": false,
+          "title": "disc",
+          "description": "A round slice that lies flat, as a coin on a table: tea in a cup, a wheel, a button.",
+          "examples": [{"kind": "disc", "look": "blue", "radius": 0.08, "thick": 0.03, "at": [0, 0.03, 0]}]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string", "pattern": "^[A-Za-z]\\w{0,30}$", "description": "A name you make up, so that \"on\", \"in\" or a behaviour can find this part."},
+            "note": {"type": "string", "description": "A remark for people. The program ignores it."},
+            "if": {
+              "description": "The part is drawn only when this is true, such as \"kind == wood\". It takes: true, false, or a question such as \"kind == wood\".",
+              "allOf": [{"$ref": "#/definitions/yes or no"}]
+            },
+            "repeat": {
+              "description": "Draws one copy for each value. {\"i\": 5} counts 0 to 4, {\"side\": [-1, 1]} takes each in turn, two names give every pair. Or a list of rows: [{\"x\": 1, \"tall\": 2}, ...].",
+              "allOf": [{"$ref": "#/definitions/repeat"}]
+            },
+            "at": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Where it stands, in metres, from the middle of the group it is in: [right, up, towards the viewer]."
+            },
+            "turn": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Degrees around the x, y and z axis. [0, 0, 20] leans it to the left."
+            },
+            "look": {
+              "description": "The name of one of the \"looks\" in this file. It takes: a word, or a formula that gives one.",
+              "allOf": [{"$ref": "#/definitions/word"}]
+            },
+            "stretch": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/times"}, {"$ref": "#/definitions/times"}, {"$ref": "#/definitions/times"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "How much longer it is along x, y and z, before it is turned. [1, 0.5, 1] is half as high."
+            },
+            "kind": {"type": "string", "const": "ring", "description": "A ring that faces the viewer: an eyelet, a hoop, the rim of a bucket."},
+            "radius": {
+              "description": "From the middle of the hole to the middle of the rod, in metres. It takes: metres from 0 to 6, or a formula.",
+              "allOf": [{"$ref": "#/definitions/size"}]
+            },
+            "thick": {
+              "description": "The radius of the rod it is bent from, in metres. It takes: metres from 0 to 6, or a formula.",
+              "allOf": [{"$ref": "#/definitions/size"}]
+            },
+            "sides": {
+              "type": "array",
+              "items": [{"type": "integer", "minimum": 3, "maximum": 256}, {"type": "integer", "minimum": 3, "maximum": 256}],
+              "additionalItems": false,
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "How many flat pieces the rod and the ring have. Seldom needed."
+            }
+          },
+          "required": ["look", "kind", "radius", "thick"],
+          "additionalProperties": false,
+          "title": "ring",
+          "description": "A ring that faces the viewer: an eyelet, a hoop, the rim of a bucket.",
+          "examples": [{"kind": "ring", "look": "blue", "radius": 0.06, "thick": 0.014, "at": [0, 0.08, 0]}]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string", "pattern": "^[A-Za-z]\\w{0,30}$", "description": "A name you make up, so that \"on\", \"in\" or a behaviour can find this part."},
+            "note": {"type": "string", "description": "A remark for people. The program ignores it."},
+            "if": {
+              "description": "The part is drawn only when this is true, such as \"kind == wood\". It takes: true, false, or a question such as \"kind == wood\".",
+              "allOf": [{"$ref": "#/definitions/yes or no"}]
+            },
+            "repeat": {
+              "description": "Draws one copy for each value. {\"i\": 5} counts 0 to 4, {\"side\": [-1, 1]} takes each in turn, two names give every pair. Or a list of rows: [{\"x\": 1, \"tall\": 2}, ...].",
+              "allOf": [{"$ref": "#/definitions/repeat"}]
+            },
+            "at": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Where it stands, in metres, from the middle of the group it is in: [right, up, towards the viewer]."
+            },
+            "turn": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Degrees around the x, y and z axis. [0, 0, 20] leans it to the left."
+            },
+            "look": {
+              "description": "The name of one of the \"looks\" in this file. It takes: a word, or a formula that gives one.",
+              "allOf": [{"$ref": "#/definitions/word"}]
+            },
+            "on": {
+              "type": "string",
+              "pattern": "^[A-Za-z]\\w{0,30}$",
+              "description": "The name of an earlier part in the same group. This one is laid on its surface, and its points are then flat: [right, up]."
+            },
+            "facing": {
+              "description": "With \"on\": the side from which it is laid on, in degrees. 0 = front, 90 = its right in the picture. It takes: a number, or a formula.",
+              "allOf": [{"$ref": "#/definitions/number"}]
+            },
+            "wrap": {
+              "description": "With \"on\": bends it round a thing of this radius. It takes: metres from 0 to 6, or a formula.",
+              "allOf": [{"$ref": "#/definitions/size"}]
+            },
+            "kind": {"type": "string", "const": "pen", "description": "A thin line drawn on a thing, as with a pen: a fold, a seam, a crack."},
+            "points": {
+              "description": "The points it runs through. With \"on\" they are [right, up], else [right, up, towards the viewer].",
+              "allOf": [{"$ref": "#/definitions/points"}]
+            },
+            "width": {
+              "description": "How thick the line is. It takes: metres up to 0.1, or none, fine, medium or heavy, or a formula.",
+              "allOf": [{"$ref": "#/definitions/line"}]
+            },
+            "out": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "The direction away from the surface it lies on. [0, 0, 1] is towards the viewer."
+            },
+            "taper": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/share"}, {"$ref": "#/definitions/share"}],
+              "additionalItems": false,
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "How much of the line is used to grow thick at its start, and thin at its end. Shares from 0 to 1."
+            },
+            "color": {
+              "description": "Another colour than the outline of its look. It takes: a word, or a formula that gives one.",
+              "allOf": [{"$ref": "#/definitions/word"}]
+            },
+            "closed": {"type": "boolean", "description": "Joins its end to its beginning."},
+            "straight": {"type": "boolean", "description": "Goes straight from point to point, with corners."},
+            "plain": {"type": "boolean", "description": "A strip of even width, which may lie on a curved surface."},
+            "dash": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/size"}, {"$ref": "#/definitions/size"}],
+              "additionalItems": false,
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "A dashed line: [length of a dash, length of a gap], in metres."
+            },
+            "layer": {"type": "integer", "minimum": 1, "maximum": 9, "description": "Higher layers cover lower ones, 1 to 9."}
+          },
+          "required": ["look", "kind", "points"],
+          "additionalProperties": false,
+          "title": "pen",
+          "description": "A thin line drawn on a thing, as with a pen: a fold, a seam, a crack.",
+          "examples": [{"kind": "pen", "look": "blue", "on": "body", "points": [[-0.02, 0.06], [0.015, 0.085], [0.05, 0.06]], "width": 0.007}]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string", "pattern": "^[A-Za-z]\\w{0,30}$", "description": "A name you make up, so that \"on\", \"in\" or a behaviour can find this part."},
+            "note": {"type": "string", "description": "A remark for people. The program ignores it."},
+            "if": {
+              "description": "The part is drawn only when this is true, such as \"kind == wood\". It takes: true, false, or a question such as \"kind == wood\".",
+              "allOf": [{"$ref": "#/definitions/yes or no"}]
+            },
+            "repeat": {
+              "description": "Draws one copy for each value. {\"i\": 5} counts 0 to 4, {\"side\": [-1, 1]} takes each in turn, two names give every pair. Or a list of rows: [{\"x\": 1, \"tall\": 2}, ...].",
+              "allOf": [{"$ref": "#/definitions/repeat"}]
+            },
+            "at": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Where it stands, in metres, from the middle of the group it is in: [right, up, towards the viewer]."
+            },
+            "turn": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Degrees around the x, y and z axis. [0, 0, 20] leans it to the left."
+            },
+            "look": {"description": "The look of the part that it lies on. It takes: a word, or a formula that gives one.", "allOf": [{"$ref": "#/definitions/word"}]},
+            "on": {
+              "type": "string",
+              "pattern": "^[A-Za-z]\\w{0,30}$",
+              "description": "The name of an earlier part in the same group. This one is laid on its surface, and its points are then flat: [right, up]."
+            },
+            "facing": {
+              "description": "With \"on\": the side from which it is laid on, in degrees. 0 = front, 90 = its right in the picture. It takes: a number, or a formula.",
+              "allOf": [{"$ref": "#/definitions/number"}]
+            },
+            "wrap": {
+              "description": "With \"on\": bends it round a thing of this radius. It takes: metres from 0 to 6, or a formula.",
+              "allOf": [{"$ref": "#/definitions/size"}]
+            },
+            "lit": {
+              "description": "Makes its look lighter by this share: a patch of light. It takes: a number from 0 to 1, or a formula.",
+              "allOf": [{"$ref": "#/definitions/share"}]
+            },
+            "dim": {"type": "boolean", "const": true, "description": "Draws it in the shadow colour of its look."},
+            "tint": {
+              "description": "Draws it in any other colour, such as \"#3fa45b\". It takes: a word, or a formula that gives one.",
+              "allOf": [{"$ref": "#/definitions/word"}]
+            },
+            "layer": {"type": "integer", "minimum": 1, "maximum": 9, "description": "Higher layers cover lower ones, 1 to 9."},
+            "kind": {"type": "string", "const": "patch", "description": "A flat shape laid on a part, without an outline: a light spot, a shadow or a stain."},
+            "shape": {"description": "Its outline.", "allOf": [{"$ref": "#/definitions/shape"}]},
+            "sides": {"type": "integer", "minimum": 3, "maximum": 256, "description": "How many flat pieces make the round shape. More = smoother. Seldom needed."}
+          },
+          "required": ["look", "kind", "shape"],
+          "additionalProperties": false,
+          "title": "patch",
+          "description": "A flat shape laid on a part, without an outline: a light spot, a shadow or a stain.",
+          "examples": [{"kind": "patch", "look": "blue", "on": "body", "lit": 0.6, "shape": {"brush": [[0, 0.118], [-0.022, 0.1], [-0.03, 0.07]], "width": 0.018}}]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string", "pattern": "^[A-Za-z]\\w{0,30}$", "description": "A name you make up, so that \"on\", \"in\" or a behaviour can find this part."},
+            "note": {"type": "string", "description": "A remark for people. The program ignores it."},
+            "if": {
+              "description": "The part is drawn only when this is true, such as \"kind == wood\". It takes: true, false, or a question such as \"kind == wood\".",
+              "allOf": [{"$ref": "#/definitions/yes or no"}]
+            },
+            "repeat": {
+              "description": "Draws one copy for each value. {\"i\": 5} counts 0 to 4, {\"side\": [-1, 1]} takes each in turn, two names give every pair. Or a list of rows: [{\"x\": 1, \"tall\": 2}, ...].",
+              "allOf": [{"$ref": "#/definitions/repeat"}]
+            },
+            "at": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Where it stands, in metres, from the middle of the group it is in: [right, up, towards the viewer]."
+            },
+            "turn": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Degrees around the x, y and z axis. [0, 0, 20] leans it to the left."
+            },
+            "look": {
+              "description": "The name of one of the \"looks\" in this file. It takes: a word, or a formula that gives one.",
+              "allOf": [{"$ref": "#/definitions/word"}]
+            },
+            "lit": {
+              "description": "Makes its look lighter by this share: a patch of light. It takes: a number from 0 to 1, or a formula.",
+              "allOf": [{"$ref": "#/definitions/share"}]
+            },
+            "dim": {"type": "boolean", "const": true, "description": "Draws it in the shadow colour of its look."},
+            "tint": {
+              "description": "Draws it in any other colour, such as \"#3fa45b\". It takes: a word, or a formula that gives one.",
+              "allOf": [{"$ref": "#/definitions/word"}]
+            },
+            "layer": {"type": "integer", "minimum": 1, "maximum": 9, "description": "Higher layers cover lower ones, 1 to 9."},
+            "kind": {"type": "string", "const": "band", "description": "A strip of colour that follows a path over a curved surface, such as the light on a glass."},
+            "path": {
+              "examples": [[[0, 0, 0], [0, 0.1, 0]]],
+              "description": "The points its middle runs through: [right, up, towards the viewer].",
+              "allOf": [{"$ref": "#/definitions/points"}]
+            },
+            "out": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "The direction away from the surface it lies on. It may use x, y, i and t of the path."
+            },
+            "width": {
+              "description": "How wide it is, in metres. It may change along the way: \"t\" runs from 0 to 1. It takes: metres from 0 to 6, or a formula.",
+              "allOf": [{"$ref": "#/definitions/size"}]
+            }
+          },
+          "required": ["look", "kind", "path", "out", "width"],
+          "additionalProperties": false,
+          "title": "band",
+          "description": "A strip of colour that follows a path over a curved surface, such as the light on a glass.",
+          "examples": [
+            {
+              "kind": "band",
+              "look": "blue",
+              "lit": 0.6,
+              "path": [{"arc": [0, 0, 0.058, 235, 325], "steps": 14, "point": ["x", 0.113, "-y"]}],
+              "out": ["x", 0.043, "-y"],
+              "width": 0.016
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string", "pattern": "^[A-Za-z]\\w{0,30}$", "description": "A name you make up, so that \"on\", \"in\" or a behaviour can find this part."},
+            "note": {"type": "string", "description": "A remark for people. The program ignores it."},
+            "if": {
+              "description": "The part is drawn only when this is true, such as \"kind == wood\". It takes: true, false, or a question such as \"kind == wood\".",
+              "allOf": [{"$ref": "#/definitions/yes or no"}]
+            },
+            "repeat": {
+              "description": "Draws one copy for each value. {\"i\": 5} counts 0 to 4, {\"side\": [-1, 1]} takes each in turn, two names give every pair. Or a list of rows: [{\"x\": 1, \"tall\": 2}, ...].",
+              "allOf": [{"$ref": "#/definitions/repeat"}]
+            },
+            "at": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Where it stands, in metres, from the middle of the group it is in: [right, up, towards the viewer]."
+            },
+            "turn": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Degrees around the x, y and z axis. [0, 0, 20] leans it to the left."
+            },
+            "kind": {
+              "type": "string",
+              "const": "print",
+              "description": "Flat colours without lines, as if printed on a surface: a screen, a label, the page of a book."
+            },
+            "region": {
+              "type": "string",
+              "description": "The region of the look it is printed on, which is the name of that look if it gives none. So no line is drawn between them."
+            },
+            "shapes": {
+              "maxItems": 200,
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z]\\w{0,30}$",
+                        "description": "A name you make up, so that \"on\", \"in\" or a behaviour can find this part."
+                      },
+                      "note": {"type": "string", "description": "A remark for people. The program ignores it."},
+                      "if": {
+                        "description": "It is printed only when this is true. It takes: true, false, or a question such as \"kind == wood\".",
+                        "allOf": [{"$ref": "#/definitions/yes or no"}]
+                      },
+                      "repeat": {
+                        "description": "Draws one copy for each value. {\"i\": 5} counts 0 to 4, {\"side\": [-1, 1]} takes each in turn, two names give every pair. Or a list of rows: [{\"x\": 1, \"tall\": 2}, ...].",
+                        "allOf": [{"$ref": "#/definitions/repeat"}]
+                      },
+                      "at": {
+                        "type": "array",
+                        "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+                        "additionalItems": false,
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "description": "Moves it, in metres."
+                      },
+                      "turn": {
+                        "type": "array",
+                        "items": [{"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}],
+                        "additionalItems": false,
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "description": "Degrees around x, y and z."
+                      },
+                      "color": {
+                        "description": "Its colour, such as \"#3fa45b\" or \"light(oak)\". It takes: a word, or a formula that gives one.",
+                        "allOf": [{"$ref": "#/definitions/word"}]
+                      },
+                      "layer": {"type": "integer", "minimum": 0, "maximum": 9, "description": "Higher layers cover lower ones, 0 to 9."},
+                      "box": {
+                        "type": "array",
+                        "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/size"}, {"$ref": "#/definitions/size"}],
+                        "additionalItems": false,
+                        "minItems": 4,
+                        "maxItems": 4,
+                        "description": "A rectangle: [middle x, middle y, width, height]."
+                      },
+                      "round": {
+                        "description": "How round its corners are, in metres. It takes: metres from 0 to 6, or a formula.",
+                        "allOf": [{"$ref": "#/definitions/size"}]
+                      },
+                      "tilt": {"description": "Degrees that it is turned. It takes: a number, or a formula.", "allOf": [{"$ref": "#/definitions/number"}]}
+                    },
+                    "required": ["color", "box"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z]\\w{0,30}$",
+                        "description": "A name you make up, so that \"on\", \"in\" or a behaviour can find this part."
+                      },
+                      "note": {"type": "string", "description": "A remark for people. The program ignores it."},
+                      "if": {
+                        "description": "It is printed only when this is true. It takes: true, false, or a question such as \"kind == wood\".",
+                        "allOf": [{"$ref": "#/definitions/yes or no"}]
+                      },
+                      "repeat": {
+                        "description": "Draws one copy for each value. {\"i\": 5} counts 0 to 4, {\"side\": [-1, 1]} takes each in turn, two names give every pair. Or a list of rows: [{\"x\": 1, \"tall\": 2}, ...].",
+                        "allOf": [{"$ref": "#/definitions/repeat"}]
+                      },
+                      "at": {
+                        "type": "array",
+                        "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+                        "additionalItems": false,
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "description": "Moves it, in metres."
+                      },
+                      "turn": {
+                        "type": "array",
+                        "items": [{"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}],
+                        "additionalItems": false,
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "description": "Degrees around x, y and z."
+                      },
+                      "color": {
+                        "description": "Its colour, such as \"#3fa45b\" or \"light(oak)\". It takes: a word, or a formula that gives one.",
+                        "allOf": [{"$ref": "#/definitions/word"}]
+                      },
+                      "layer": {"type": "integer", "minimum": 0, "maximum": 9, "description": "Higher layers cover lower ones, 0 to 9."},
+                      "disc": {
+                        "type": "array",
+                        "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/size"}],
+                        "additionalItems": false,
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "description": "A circle: [middle x, middle y, radius]."
+                      }
+                    },
+                    "required": ["color", "disc"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z]\\w{0,30}$",
+                        "description": "A name you make up, so that \"on\", \"in\" or a behaviour can find this part."
+                      },
+                      "note": {"type": "string", "description": "A remark for people. The program ignores it."},
+                      "if": {
+                        "description": "It is printed only when this is true. It takes: true, false, or a question such as \"kind == wood\".",
+                        "allOf": [{"$ref": "#/definitions/yes or no"}]
+                      },
+                      "repeat": {
+                        "description": "Draws one copy for each value. {\"i\": 5} counts 0 to 4, {\"side\": [-1, 1]} takes each in turn, two names give every pair. Or a list of rows: [{\"x\": 1, \"tall\": 2}, ...].",
+                        "allOf": [{"$ref": "#/definitions/repeat"}]
+                      },
+                      "at": {
+                        "type": "array",
+                        "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+                        "additionalItems": false,
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "description": "Moves it, in metres."
+                      },
+                      "turn": {
+                        "type": "array",
+                        "items": [{"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}],
+                        "additionalItems": false,
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "description": "Degrees around x, y and z."
+                      },
+                      "color": {
+                        "description": "Its colour, such as \"#3fa45b\" or \"light(oak)\". It takes: a word, or a formula that gives one.",
+                        "allOf": [{"$ref": "#/definitions/word"}]
+                      },
+                      "layer": {"type": "integer", "minimum": 0, "maximum": 9, "description": "Higher layers cover lower ones, 0 to 9."},
+                      "poly": {"description": "A shape with corners: its points.", "allOf": [{"$ref": "#/definitions/points"}]}
+                    },
+                    "required": ["color", "poly"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z]\\w{0,30}$",
+                        "description": "A name you make up, so that \"on\", \"in\" or a behaviour can find this part."
+                      },
+                      "note": {"type": "string", "description": "A remark for people. The program ignores it."},
+                      "if": {
+                        "description": "It is printed only when this is true. It takes: true, false, or a question such as \"kind == wood\".",
+                        "allOf": [{"$ref": "#/definitions/yes or no"}]
+                      },
+                      "repeat": {
+                        "description": "Draws one copy for each value. {\"i\": 5} counts 0 to 4, {\"side\": [-1, 1]} takes each in turn, two names give every pair. Or a list of rows: [{\"x\": 1, \"tall\": 2}, ...].",
+                        "allOf": [{"$ref": "#/definitions/repeat"}]
+                      },
+                      "at": {
+                        "type": "array",
+                        "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+                        "additionalItems": false,
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "description": "Moves it, in metres."
+                      },
+                      "turn": {
+                        "type": "array",
+                        "items": [{"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}],
+                        "additionalItems": false,
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "description": "Degrees around x, y and z."
+                      },
+                      "color": {
+                        "description": "Its colour, such as \"#3fa45b\" or \"light(oak)\". It takes: a word, or a formula that gives one.",
+                        "allOf": [{"$ref": "#/definitions/word"}]
+                      },
+                      "layer": {"type": "integer", "minimum": 0, "maximum": 9, "description": "Higher layers cover lower ones, 0 to 9."},
+                      "line": {"description": "A line through these points. Needs \"width\".", "allOf": [{"$ref": "#/definitions/points"}]},
+                      "width": {"description": "How wide the line is, in metres. It takes: metres from 0 to 6, or a formula.", "allOf": [{"$ref": "#/definitions/size"}]}
+                    },
+                    "required": ["color", "line", "width"],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "description": "What is printed: box, disc, poly or line, each with a \"color\"."
+            }
+          },
+          "required": ["kind", "region", "shapes"],
+          "additionalProperties": false,
+          "title": "print",
+          "description": "Flat colours without lines, as if printed on a surface: a screen, a label, the page of a book.",
+          "examples": [
+            {
+              "kind": "print",
+              "region": "blue",
+              "at": [0, 0.08, 0.0106],
+              "shapes": [{"box": [-0.03, 0.02, 0.09, 0.02], "color": "#ffffff"}, {"disc": [0.05, -0.02, 0.018], "color": "#f3bb45"}]
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string", "pattern": "^[A-Za-z]\\w{0,30}$", "description": "A name you make up, so that \"on\", \"in\" or a behaviour can find this part."},
+            "note": {"type": "string", "description": "A remark for people. The program ignores it."},
+            "if": {
+              "description": "The part is drawn only when this is true, such as \"kind == wood\". It takes: true, false, or a question such as \"kind == wood\".",
+              "allOf": [{"$ref": "#/definitions/yes or no"}]
+            },
+            "repeat": {
+              "description": "Draws one copy for each value. {\"i\": 5} counts 0 to 4, {\"side\": [-1, 1]} takes each in turn, two names give every pair. Or a list of rows: [{\"x\": 1, \"tall\": 2}, ...].",
+              "allOf": [{"$ref": "#/definitions/repeat"}]
+            },
+            "at": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Where it stands, in metres, from the middle of the group it is in: [right, up, towards the viewer]."
+            },
+            "turn": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Degrees around the x, y and z axis. [0, 0, 20] leans it to the left."
+            },
+            "kind": {"type": "string", "const": "shadow", "description": "The soft shadow on the ground below the thing."},
+            "shape": {"description": "Its outline on the ground, seen from above.", "allOf": [{"$ref": "#/definitions/shape"}]},
+            "strength": {"description": "How dark it is, 0 to 1. It takes: a number from 0 to 1, or a formula.", "allOf": [{"$ref": "#/definitions/share"}]}
+          },
+          "required": ["kind", "shape"],
+          "additionalProperties": false,
+          "title": "shadow",
+          "description": "The soft shadow on the ground below the thing.",
+          "examples": [{"kind": "shadow", "shape": {"ellipse": [0.09, 0.07]}}]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string", "pattern": "^[A-Za-z]\\w{0,30}$", "description": "A name you make up, so that \"on\", \"in\" or a behaviour can find this part."},
+            "note": {"type": "string", "description": "A remark for people. The program ignores it."},
+            "if": {
+              "description": "The part is drawn only when this is true, such as \"kind == wood\". It takes: true, false, or a question such as \"kind == wood\".",
+              "allOf": [{"$ref": "#/definitions/yes or no"}]
+            },
+            "repeat": {
+              "description": "Draws one copy for each value. {\"i\": 5} counts 0 to 4, {\"side\": [-1, 1]} takes each in turn, two names give every pair. Or a list of rows: [{\"x\": 1, \"tall\": 2}, ...].",
+              "allOf": [{"$ref": "#/definitions/repeat"}]
+            },
+            "at": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Where it stands, in metres, from the middle of the group it is in: [right, up, towards the viewer]."
+            },
+            "turn": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Degrees around the x, y and z axis. [0, 0, 20] leans it to the left."
+            },
+            "kind": {
+              "type": "string",
+              "const": "behaviour",
+              "description": "Something that shapes alone cannot do, written as code: steam that rises, water that runs, a cable that hangs."
+            },
+            "do": {
+              "description": "Which one.",
+              "oneOf": [
+                {
+                  "const": "balls",
+                  "description": "Juggling balls that lie together, or go round between his hands. Settings: juggled, count, size, round, height, slip, swing."
+                },
+                {"const": "blanket", "description": "A striped blanket with a fringe, over the left arm of the armchair. Settings: look."},
+                {"const": "blocks", "description": "Toy blocks in a tower that sways, or in a small pyramid. Settings: build, count, size, wobble, sway, lift."},
+                {
+                  "const": "cable",
+                  "description": "A cable in a pile, whose ends run through both fists, or lie beside it. Settings: held, state, color, second, pull."
+                },
+                {"const": "confetti", "description": "Paper that falls through the air, and keeps falling in a moving scene. Settings: count, width, height."},
+                {
+                  "const": "dominoes",
+                  "description": "A row of dominoes that fall in a wave, each leaning on the next exactly as real ones do. Settings: count, color, bow, fall, raised."
+                },
+                {
+                  "const": "drawing",
+                  "description": "A drawing on a screen or a board that can draw itself, with a ring that runs out from a touch. Settings: design, width, height, paper, sheet, drawn, pulse, pulseAt, ring, wiped."
+                },
+                {
+                  "const": "gear",
+                  "description": "A toothed wheel facing +Z that turns under a light that stays. Two of them mesh when their middles are (teeth + teeth) * 0.008276 + 0.0012 apart. With its teeth it reaches teeth * 0.008276 + 0.0108 from the middle. Settings: teeth, thick, look, hub, turn, both."
+                },
+                {"const": "leaves", "description": "A bunch of leaves that rise, lean out and bend over. Settings: kind, long, radius, line."},
+                {
+                  "const": "net",
+                  "description": "The bag of a hand net, and jigsaw pieces that fall into it. It also puts the net into both fists. Settings: net, look, held, upper, pieces, caught, fall, swing."
+                },
+                {
+                  "const": "notes",
+                  "description": "Notes, printed charts, or notes joined by threads, pinned to a board in a loose order that the seed decides. Settings: content, count, width, height, look, cork, free."
+                },
+                {
+                  "const": "openBook",
+                  "description": "An open book whose page turns, or a notebook with a sketch that draws itself. It can lie in both hands. Settings: cover, paper, notebook, held, pen, turn, drawn."
+                },
+                {
+                  "const": "pad",
+                  "description": "A soft pad of an armchair, its back or its seat. Name it, and lines, patches and buttons can lie on it. Settings: shape, look."
+                },
+                {"const": "steam", "description": "Steam over something hot. In a moving scene it rises. Settings: from, heat."},
+                {
+                  "const": "water",
+                  "description": "Water from a leak: jets that run out to a point, drops that fly on from there, and a stream that falls into a puddle on the ground. Settings: x, height, front, leak, out, rounds."
+                },
+                {
+                  "const": "writing",
+                  "description": "Pen lines that draw themselves one after another, with a pen at the end of the line. Settings: lines, pen, done."
+                }
+              ]
+            },
+            "with": {
+              "type": "object",
+              "propertyNames": {"type": "string"},
+              "additionalProperties": {"$ref": "#/definitions/anything"},
+              "description": "Its settings. src/assets/behaviours explains those of each."
+            }
+          },
+          "required": ["kind", "do"],
+          "additionalProperties": false,
+          "title": "behaviour",
+          "description": "Something that shapes alone cannot do, written as code: steam that rises, water that runs, a cable that hangs.",
+          "examples": [{"kind": "behaviour", "do": "steam", "with": {"from": 0.12}}]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string", "pattern": "^[A-Za-z]\\w{0,30}$", "description": "A name you make up, so that \"on\", \"in\" or a behaviour can find this part."},
+            "note": {"type": "string", "description": "A remark for people. The program ignores it."},
+            "if": {
+              "description": "The part is drawn only when this is true, such as \"kind == wood\". It takes: true, false, or a question such as \"kind == wood\".",
+              "allOf": [{"$ref": "#/definitions/yes or no"}]
+            },
+            "repeat": {
+              "description": "Draws one copy for each value. {\"i\": 5} counts 0 to 4, {\"side\": [-1, 1]} takes each in turn, two names give every pair. Or a list of rows: [{\"x\": 1, \"tall\": 2}, ...].",
+              "allOf": [{"$ref": "#/definitions/repeat"}]
+            },
+            "at": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Where it stands, in metres, from the middle of the group it is in: [right, up, towards the viewer]."
+            },
+            "turn": {
+              "type": "array",
+              "items": [{"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Degrees around the x, y and z axis. [0, 0, 20] leans it to the left. A group turns about its own \"at\", as a lid about its hinge."
+            },
+            "kind": {"type": "string", "const": "group", "description": "Several parts that move, turn and grow together, such as a lid with its handle."},
+            "scale": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": [{"$ref": "#/definitions/times"}, {"$ref": "#/definitions/times"}, {"$ref": "#/definitions/times"}],
+                  "additionalItems": false,
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                {"$ref": "#/definitions/times"}
+              ],
+              "description": "Makes all of it larger or smaller: 2 is twice the size. Or three numbers, for x, y and z."
+            },
+            "mirror": {"type": "boolean", "const": true, "description": "Swaps left and right."},
+            "sign": {"type": "boolean", "const": true, "description": "It is no thing but a mark for sound, light or speed, which may hang in the air."},
+            "parts": {
+              "maxItems": 200,
+              "type": "array",
+              "items": {"$ref": "#/definitions/part"},
+              "description": "The parts in it. Their places count from the middle of the group."
+            }
+          },
+          "required": ["kind", "parts"],
+          "additionalProperties": false,
+          "title": "group",
+          "description": "Several parts that move, turn and grow together, such as a lid with its handle.",
+          "examples": [
+            {
+              "kind": "group",
+              "turn": [0, 0, 20],
+              "parts": [
+                {"kind": "box", "look": "blue", "size": [0.16, 0.05, 0.1], "at": [0, 0.06, 0]},
+                {"kind": "ball", "look": "red", "radius": 0.03, "at": [0, 0.11, 0]}
+              ]
+            }
+          ]
+        }
+      ],
+      "properties": {"kind": {"enum": ["lathe", "mesh", "box", "plate", "tube", "ball", "disc", "ring", "pen", "patch", "band", "print", "shadow", "behaviour", "group"]}}
+    },
+    "repeat": {
+      "anyOf": [
+        {
+          "type": "object",
+          "propertyNames": {"type": "string", "pattern": "^[A-Za-z]\\w{0,30}$"},
+          "additionalProperties": {"anyOf": [{"minItems": 1, "maxItems": 64, "type": "array", "items": {"$ref": "#/definitions/anything"}}, {"$ref": "#/definitions/number"}]},
+          "examples": [{"i": 5}]
+        },
+        {
+          "minItems": 1,
+          "maxItems": 64,
+          "type": "array",
+          "items": {"type": "object", "propertyNames": {"type": "string", "pattern": "^[A-Za-z]\\w{0,30}$"}, "additionalProperties": {"$ref": "#/definitions/anything"}}
+        }
+      ]
+    },
+    "points": {
+      "minItems": 1,
+      "maxItems": 200,
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "minItems": 2,
+            "maxItems": 6,
+            "type": "array",
+            "items": {"$ref": "#/definitions/number"},
+            "examples": [[0.1, 0.1]],
+            "description": "One point. In an outline, a row of 4 or 6 numbers bends on its way to the last two, pulled by the points before them."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "arc": {
+                "type": "array",
+                "items": [
+                  {"$ref": "#/definitions/number"},
+                  {"$ref": "#/definitions/number"},
+                  {"$ref": "#/definitions/number"},
+                  {"$ref": "#/definitions/number"},
+                  {"$ref": "#/definitions/number"}
+                ],
+                "additionalItems": false,
+                "minItems": 5,
+                "maxItems": 5,
+                "description": "Points on a circle: [middle x, middle y, radius, from, to], in degrees against the clock from the right."
+              },
+              "flow": {
+                "minItems": 2,
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": [{"$ref": "#/definitions/number"}, {"$ref": "#/definitions/number"}],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "description": "A smooth curve through these points."
+              },
+              "even": {"type": "boolean", "const": false, "description": "false: the points of \"flow\" lie closer together where those given do."},
+              "edge": {"description": "Points round the edge of a flat shape.", "allOf": [{"$ref": "#/definitions/shape"}]},
+              "repeat": {"description": "One point for each value. \"point\" says where.", "allOf": [{"$ref": "#/definitions/repeat"}]},
+              "if": {
+                "description": "Leaves out the points for which this is not true. It takes: true, false, or a question such as \"kind == wood\".",
+                "allOf": [{"$ref": "#/definitions/yes or no"}]
+              },
+              "steps": {"type": "integer", "minimum": 1, "maximum": 256, "description": "How many points it makes."},
+              "point": {
+                "minItems": 2,
+                "maxItems": 3,
+                "type": "array",
+                "items": {"$ref": "#/definitions/number"},
+                "description": "What to make of each point. It knows x, y, the counter i, and t, which runs from 0 to 1."
+              }
+            },
+            "additionalProperties": false,
+            "description": "Many points at once: exactly one of arc, flow, edge or repeat.",
+            "oneOf": [{"required": ["arc"]}, {"required": ["flow"]}, {"required": ["edge"]}, {"required": ["repeat"]}]
+          }
+        ]
+      },
+      "examples": [[[0, 0], [0.1, 0], [0.1, 0.1]]],
+      "$comment": "Points in order. Each is a row of numbers, or an object that makes many points at once."
+    },
+    "shape": {
+      "type": "object",
+      "properties": {
+        "rect": {
+          "type": "array",
+          "items": [{"$ref": "#/definitions/size"}, {"$ref": "#/definitions/size"}],
+          "additionalItems": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "[width, height]."
+        },
+        "circle": {"description": "The radius. It takes: metres from 0 to 6, or a formula.", "allOf": [{"$ref": "#/definitions/size"}]},
+        "ellipse": {
+          "type": "array",
+          "items": [{"$ref": "#/definitions/size"}, {"$ref": "#/definitions/size"}],
+          "additionalItems": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "[half the width, half the height]."
+        },
+        "polygon": {"description": "Any shape with corners: its points in order, as [right, up].", "allOf": [{"$ref": "#/definitions/points"}]},
+        "smooth": {
+          "minItems": 3,
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+            "additionalItems": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "description": "Any round shape: a smooth curve through these points, as [right, up]."
+        },
+        "brush": {
+          "minItems": 2,
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+            "additionalItems": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "description": "A stroke along these points, pointed at both ends. Needs \"width\"."
+        },
+        "sickle": {
+          "description": "A stroke along a circle of this radius. Needs \"from\", \"to\" and \"width\". It takes: metres from 0 to 6, or a formula.",
+          "allOf": [{"$ref": "#/definitions/size"}]
+        },
+        "round": {
+          "description": "How round the corners of a \"rect\" are, in metres. It takes: metres from 0 to 6, or a formula.",
+          "allOf": [{"$ref": "#/definitions/size"}]
+        },
+        "from": {
+          "description": "Where a \"sickle\" begins, in degrees against the clock from the right. It takes: a number, or a formula.",
+          "allOf": [{"$ref": "#/definitions/number"}]
+        },
+        "to": {"description": "Where a \"sickle\" ends, in degrees. It takes: a number, or a formula.", "allOf": [{"$ref": "#/definitions/number"}]},
+        "width": {
+          "description": "How wide a \"brush\" or \"sickle\" is at its widest. It takes: metres from 0 to 6, or a formula.",
+          "allOf": [{"$ref": "#/definitions/size"}]
+        },
+        "peak": {
+          "description": "Where a \"brush\" or \"sickle\" is widest: 0 = at its start, 1 = at its end. It takes: a number from 0 to 1, or a formula.",
+          "allOf": [{"$ref": "#/definitions/share"}]
+        },
+        "middle": {
+          "type": "array",
+          "items": [{"$ref": "#/definitions/length"}, {"$ref": "#/definitions/length"}],
+          "additionalItems": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Moves the shape: [right, up]."
+        },
+        "sides": {"type": "integer", "minimum": 1, "maximum": 64, "description": "For a hole: how many pieces each of its curves has. Seldom needed."},
+        "holes": {"maxItems": 16, "type": "array", "items": {"$ref": "#/definitions/shape"}, "description": "Shapes that are cut out of it."}
+      },
+      "additionalProperties": false,
+      "$comment": "A flat shape: exactly one of rect, circle, ellipse, polygon, smooth, brush or sickle.",
+      "oneOf": [
+        {"required": ["rect"]},
+        {"required": ["circle"]},
+        {"required": ["ellipse"]},
+        {"required": ["polygon"]},
+        {"required": ["smooth"]},
+        {"required": ["brush"]},
+        {"required": ["sickle"]}
+      ]
+    },
+    "number": {"anyOf": [{"type": "number", "minimum": -1000000, "maximum": 1000000}, {"$ref": "#/definitions/formula"}]},
+    "length": {"anyOf": [{"type": "number", "minimum": -6, "maximum": 6}, {"$ref": "#/definitions/formula"}]},
+    "size": {"anyOf": [{"type": "number", "minimum": 0, "maximum": 6}, {"$ref": "#/definitions/formula"}]},
+    "times": {"anyOf": [{"type": "number", "minimum": 0, "maximum": 6}, {"$ref": "#/definitions/formula"}]},
+    "share": {"anyOf": [{"type": "number", "minimum": 0, "maximum": 1}, {"$ref": "#/definitions/formula"}]},
+    "word": {"anyOf": [{"$ref": "#/definitions/formula"}]},
+    "yes or no": {"anyOf": [{"type": "boolean"}, {"$ref": "#/definitions/formula"}]},
+    "line": {"anyOf": [{"type": "number", "minimum": 0, "maximum": 0.1}, {"enum": ["none", "fine", "medium", "heavy"]}, {"$ref": "#/definitions/formula"}]},
+    "anything": {"anyOf": [{"type": "number", "minimum": -1000000, "maximum": 1000000}, {"type": "boolean"}, {"$ref": "#/definitions/formula"}]},
+    "formula": {
+      "$comment": "A formula, such as \"width / 2 - 0.1\" or \"open > 0.5 ? 1 : 0\". It may use the options, the values and the counters of a repeat. See docs/ASSETS-MORE.md.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    }
+  }
+}

@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Money bag, tied, with gold coins.",
     "when": "costs, budget, profit, savings, a price, salary, a grant, investment",

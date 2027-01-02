@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Deep armchair facing +Z, with rolled arms, a buttoned back and wooden feet. He sits in it by its contact `seat`.",
     "when": "reading, resting, a calm talk, the end of the day",

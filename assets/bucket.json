@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Metal bucket with a handle, empty or with water.",
     "when": "cleaning up, a leak, carrying water, collecting drops, putting out a fire",

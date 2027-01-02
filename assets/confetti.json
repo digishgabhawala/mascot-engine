@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Paper falling around whoever stands at its origin. In a moving scene it keeps falling: what leaves at the bottom comes in again at the top.",
     "when": "a success, a release, a birthday, something to celebrate",

@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Round target with rings, on an easel or on the wall; an arrow in its middle, beside it, or none.",
     "when": "a goal, hitting the mark, a missed goal, focus, precision, a plan that works",

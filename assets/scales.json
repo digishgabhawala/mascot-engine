@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Balance on a wooden foot, its front towards +Z. The beam tips, and the pans hang straight down from it.",
     "when": "weighing two things, a trade-off, fairness, a decision between two options",

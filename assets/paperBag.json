@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Brown paper bag, folded shut at the top.",
     "when": "lunch, shopping, food to take away, a small delivery, something hidden inside",

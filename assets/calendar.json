@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Calendar for desk or wall, one day ringed.",
     "when": "a date, a deadline, planning, a schedule, time passing, an appointment",

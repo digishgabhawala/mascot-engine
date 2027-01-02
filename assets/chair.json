@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Chair facing +Z.",
     "when": "sitting at a desk, a meeting, a waiting place",

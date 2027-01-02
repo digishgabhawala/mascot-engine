@@ -2,6 +2,10 @@
 
 What [ASSETS.md](ASSETS.md) leaves out. Most assets need none of it.
 
+## The contract
+
+`asset.schema.json` is the form of an asset file as a JSON schema (draft 7), with an explanation of every word. Begin a file in `assets` with `"$schema": "../asset.schema.json"`, and an editor suggests words and marks mistakes. It is made from the rules in `src/assets/recipe.ts` and the words in `src/assets/schema.ts`. After a change to either: `npm run asset -- schema -o asset.schema.json`. It knows the form only; `check` also finds names that stand for nothing and parts that float.
+
 ## Formulas
 
 Also `and or not == !=`, `sin cos sqrt pow abs sign round floor min max`, `soft` (0 to 1, slow at both ends), `chance` (a number from 0 to 1 that looks random, the same for the same input), and for colours `light(oak)`, `dark(oak)`, `mix(#a, #b, 0.5)`.

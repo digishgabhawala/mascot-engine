@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Wooden step ladder.",
     "when": "growth, a career, the next step, reaching higher, renovation, levels",

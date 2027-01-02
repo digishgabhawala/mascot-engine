@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Desk with a thick wooden top. Its middle is at the origin and Dev stands on its -Z side.",
     "when": "work, focus, a place for a screen, papers or tools",

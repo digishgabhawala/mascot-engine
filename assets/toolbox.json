@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Metal toolbox with two latches; its lid opens and shows hammer, spanner and screwdriver.",
     "when": "repairs, maintenance, being prepared, setting to work, the right tools",

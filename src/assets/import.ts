@@ -106,6 +106,7 @@ export function importModel(bytes: Uint8Array, picture: (from: string | Uint8Arr
     const foot = new THREE.Box3().setFromPoints(Array.from({ length: mesh.points.length / 3 }, (_, i) => new THREE.Vector3().fromArray(mesh.points, i * 3).divideScalar(1e4)).filter((p) => p.y < height * 0.3)), wide = foot.getSize(new THREE.Vector3()), at = foot.getCenter(new THREE.Vector3());
     const outline = far > 0.6 ? 0.0158 : far > 0.12 ? 0.0115 : 0.008, words = id.replace(/([a-z])([A-Z0-9])/g, '$1 $2').toLowerCase().split(' ');
     return { mesh, recipe: {
+      $schema: '../asset.schema.json',
       card: { what: `${words.join(' ').replace(/^./, (c) => c.toUpperCase())}.`, when: 'say here when a picture needs it', words, source, size: size.map((v) => round(v)), front: 'the side towards the viewer', stands: [far > 0.6 ? 'floor' : 'table'], ways: [] },
       lines: { outline, edge: round(outline / 2, 1e4), fold: round(outline / 2, 1e4) },
       looks: Object.fromEntries(looks.filter((l) => l.name in mesh.faces).map((l) => [l.name, l.look])),

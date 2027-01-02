@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Wooden toy blocks: a tower that can sway, or a small pyramid. The top one can be lifted off, to be put on by hand.",
     "when": "building something up, a stack that may fall, a base, a next step",

@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Book lying at the origin, its lower edge towards +Z: whoever reads it faces -Z, as with the laptop. With `held` the open book lies in both hands instead, wherever they are, and tilts towards the reader.",
     "when": "reading, learning, looking something up, taking notes, documentation",

@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Door in its frame, closed, ajar or open with light behind it.",
     "when": "an opportunity, a new start, leaving, an entrance, something that stays shut, an open door",

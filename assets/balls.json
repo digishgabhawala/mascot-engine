@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Three balls. At rest they lie together on the ground; juggled, they go round between his hands, wherever those are.",
     "when": "many tasks at once, balance, playfulness, one thing that slips",

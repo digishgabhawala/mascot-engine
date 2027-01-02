@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Smartphone in a slim case, 22 cm tall because Dev's hands are big. It is held, leans on a flap of its case, or lies.",
     "when": "a message, an alert, a call, an app, news that comes in",

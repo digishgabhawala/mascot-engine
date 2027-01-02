@@ -7,7 +7,7 @@ npm run asset -- check assets/bell.json   # lists every mistake with its place a
 npm run asset -- show assets/bell.json    # three sides, small, and with Dev; --ways shows all ways
 ```
 
-Fix the worst thing, look again, three times. Rare things, imports, sketches: [ASSETS-MORE.md](ASSETS-MORE.md).
+Fix the worst thing, look again, three times. [Every word](../asset.schema.json). Rare things, imports: [ASSETS-MORE.md](ASSETS-MORE.md).
 
 ## Example 1: turned parts, and one that moves
 

@@ -8,6 +8,7 @@ import { TONE, mix } from './looks.ts';
 import { meshOf, meshes } from './mesh.ts';
 
 // The form of a recipe, the JSON file that describes one asset. docs/ASSETS.md explains it to those who write one.
+// `schema.ts` makes the contract, asset.schema.json, out of this, and says what each word means.
 
 /**
  * So that no file can hang the page or fill its memory. `letters`: of the whole file; `nested`: lists and objects in each other;
@@ -17,7 +18,7 @@ export const LIMITS = { copies: 64, list: 200, deep: 8, reach: REACH, pieces: 15
 
 const place = <T>(wants: Formula['wants']) => z.unknown().transform((v, c): T | Formula<T> => {
   try { return read<T>(wants, v); } catch (e) { c.addIssue({ code: 'custom', message: (e as Error).message, params: { right: e instanceof Wrong ? e.right : undefined } }); return z.NEVER; }
-}).meta({ example: exampleFor(wants) });
+}).meta({ example: exampleFor(wants), wants });
 const num = place<number>('number'), far = place<number>('length'), size = place<number>('size'), times = place<number>('times'), part01 = place<number>('share');
 const word = place<string>('word'), yes = place<boolean>('yes/no'), line = place<number | 'none' | 'fine' | 'medium' | 'heavy'>('line'), any = place<unknown>('anything');
 const p2 = z.tuple([num, num]), p3 = z.tuple([num, num, num]), far2 = z.tuple([far, far]), far3 = z.tuple([far, far, far]), size2 = z.tuple([size, size]), times3 = z.tuple([times, times, times]), share = z.int().min(3).max(256);
@@ -33,7 +34,7 @@ export type Way = (typeof WAYS)[number];
  * One copy for each value: `{ "i": 5 }` counts 0 to 4, `{ "side": [-1, 1] }` takes each in turn, two names give every pair.
  * Later names may use earlier ones, and a single value, `{ "i": 5, "far": ["i * 0.1"] }`, is a handy name for it. Or a list of rows: `[{ "x": 1, "y": 2 }, ...]`.
  */
-const repeat = z.union([named(z.union([z.array(any).min(1).max(LIMITS.copies), num])).meta({ example: { i: 5 } }), z.array(named(any)).min(1).max(LIMITS.copies)]);
+const repeat = z.union([named(z.union([z.array(any).min(1).max(LIMITS.copies), num])).meta({ example: { i: 5 } }), z.array(named(any)).min(1).max(LIMITS.copies)]).meta({ id: 'repeat' });
 const oneOf = <T extends object>(names: readonly (keyof T & string)[]) => (c: { value: T; issues: unknown[] }): void => {
   const has = names.filter((n) => c.value[n] !== undefined);
   if (has.length !== 1) c.issues.push({ code: 'custom', input: c.value, path: [], message: has.length ? `has ${has.join(' and ')}, but takes only one of them` : `needs one of: ${names.join(', ')}` });
@@ -56,7 +57,7 @@ const run = z.strictObject({
   steps: z.int().min(1).max(256).optional(), point: z.array(num).min(2).max(3).optional(),
 }).check(oneOf<RunOf>(['arc', 'flow', 'edge', 'repeat']));
 /** In an outline, a row of 4 or 6 numbers bends on its way to the last two, pulled by the one or two points before them. */
-const points = many(z.union([z.array(num).min(2).max(6).meta({ example: [0.1, 0.1] }), run])).min(1).meta({ example: [[0, 0], [0.1, 0], [0.1, 0.1]] }), path = points.meta({ example: [[0, 0, 0], [0, 0.1, 0]] });
+const points = many(z.union([z.array(num).min(2).max(6).meta({ example: [0.1, 0.1] }), run])).min(1).meta({ id: 'points', example: [[0, 0], [0.1, 0], [0.1, 0.1]] }), path = points.meta({ example: [[0, 0, 0], [0, 0.1, 0]] });
 
 const SHAPES = ['rect', 'circle', 'ellipse', 'polygon', 'smooth', 'brush', 'sickle'] as const;
 /** A flat shape: x to the right, y up. */
@@ -70,7 +71,7 @@ const shape: z.ZodType<ShapeOf> = z.strictObject({
   /** For a hole: how many pieces each of its curves has. */
   sides: z.int().min(1).max(64).optional(),
   get holes() { return z.array(shape).max(16).optional(); },
-}).check(oneOf<ShapeOf>(SHAPES)) as never;
+}).check(oneOf<ShapeOf>(SHAPES)).meta({ id: 'shape' }) as never;
 type N = number | Formula<number>;
 export interface ShapeOf { rect?: [N, N]; circle?: N; ellipse?: [N, N]; polygon?: Points; smooth?: [N, N][]; brush?: [N, N][]; sickle?: N; round?: N; from?: N; to?: N; width?: N; peak?: N; middle?: [N, N]; sides?: number; holes?: ShapeOf[] }
 export type Points = z.output<typeof points>;
@@ -115,7 +116,7 @@ export type Group = z.output<z.ZodObject<typeof common>> & { kind: 'group'; scal
 export type Part = Simple | Group;
 /** `sign`: no things, but marks for sound, light or speed, which may hang in the air. */
 const group = z.strictObject({ ...common, kind: z.literal('group'), scale: z.union([times3, times]).optional(), mirror: z.literal(true).optional(), sign: z.literal(true).optional(), get parts(): z.ZodType<Part[]> { return many(part); } });
-const part = z.discriminatedUnion('kind', [...KINDS, group]) as unknown as z.ZodType<Part>;
+const part = z.discriminatedUnion('kind', [...KINDS, group]).meta({ id: 'part' }) as unknown as z.ZodType<Part>;
 
 const look = z.strictObject({
   /** A name from the palette, or a colour of its own with its shade. */
@@ -125,7 +126,7 @@ const look = z.strictObject({
   /** Copies of a repeated part are regions of their own, one for each value of this. Such a look may use the names of that repeat. */
   apart: any.optional(),
   outline: line.optional(), edge: line.optional(), fold: line.optional(), inside: part01.optional(), shadowAt: num.optional(), casts: z.boolean().optional(), opacity: part01.optional(), layer: z.int().min(1).max(9).optional(),
-}).check((c) => { if ((c.value.tone === undefined) === (c.value.color === undefined)) c.issues.push({ code: 'custom', input: c.value, path: [], message: 'needs either a tone or a color' }); });
+}).check((c) => { if ((c.value.tone === undefined) === (c.value.color === undefined)) c.issues.push({ code: 'custom', input: c.value, path: [], message: 'needs either a tone or a color' }); }).meta({ id: 'look' });
 
 /** What a plan may call a value: `{"shut": 0, "open": 1}`. Levels and yes/no say less. */
 const called = <T extends z.ZodType>(of: T) => z.record(z.string().min(1).max(LIMITS.word), of).optional();
@@ -136,7 +137,7 @@ const option = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('yes/no'), default: z.boolean(), words: called(z.boolean()), about: z.string().optional(), moving: z.literal(true).optional() }),
   /** A row of numbers, such as a place. */
   z.strictObject({ type: z.literal('numbers'), count: z.int().min(2).max(4), default: z.array(z.number()).optional(), about: z.string().optional(), moving: z.literal(true).optional() }),
-]);
+]).meta({ id: 'option' });
 const way = z.enum(WAYS), spot = {
   /** A named group it goes along with. Of several copies, say which: "pan 2". */
   in: z.string().optional(), if: yes.optional(), at: far3,
@@ -187,6 +188,8 @@ export const recipeSchema = z.strictObject({
   /** Line widths for every look that gives none itself. */
   lines: z.strictObject({ outline: line.optional(), edge: line.optional(), fold: line.optional() }).default({}),
   looks: named(look).default({}), parts: many(part).min(1).meta({ example: [{ kind: 'box', look: 'wood', size: [0.2, 0.1, 0.2], at: [0, 0.05, 0] }] }),
+  /** Where the contract is, for editors. The program does not read it. */
+  $schema: z.string().optional(),
 });
 export type Recipe = z.output<typeof recipeSchema>;
 export type Card = Recipe['card'];

@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Rocket that stands or lifts off.",
     "when": "a launch, a release, a start, growth, speed, an ambitious goal",

@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Trophy cup with two handles and a star.",
     "when": "success, a win, an award, a milestone, the best of all, recognition",

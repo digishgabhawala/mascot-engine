@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Burger with cheese, tomato and salad.",
     "when": "lunch, a break, hunger, layers, a stack of things, something with many parts",

@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "A footbridge of loose planks, lying across his way. The tops are at y = 0; its middle is at the origin.",
     "when": "a walk over something risky, a provisional solution",

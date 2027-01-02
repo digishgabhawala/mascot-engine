@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Small shop counter with a striped valance and a free flat top. Dev stands on its -Z side.",
     "when": "a shop, selling, serving customers, an offer, small business, a service at hand",

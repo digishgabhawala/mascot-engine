@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Very large key, for the hand, on a small stand, or on a hook on the wall.",
     "when": "access, a solution, the answer, ownership, a login, something handed over",

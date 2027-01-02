@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Alarm clock, or plain wall clock.",
     "when": "time, being late, a deadline, waiting, waking up, hurry, working hours",

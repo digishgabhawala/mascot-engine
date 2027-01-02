@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Umbrella with a wooden J handle, open or rolled up.",
     "when": "rain, protection, a safety net, insurance, being prepared, a shield from trouble",

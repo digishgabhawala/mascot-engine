@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "A row of dominoes from left to right, in a gentle bow so that their faces show from the front. They fall in a wave, each leaning on the next exactly as real ones do, and can be stood up again one by one.",
     "when": "a chain reaction, a small cause with a large effect, an outage that spreads",

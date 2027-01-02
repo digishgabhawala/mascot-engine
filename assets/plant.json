@@ -1,4 +1,5 @@
 {
+  "$schema": "../asset.schema.json",
   "card": {
     "what": "Potted plant. Its leaves are a dusty blue-green, so they never compete with Dev's shirt.",
     "when": "an office or a room that looks lived in, growth, care, patience",
